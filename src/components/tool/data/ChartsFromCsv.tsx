@@ -158,7 +158,7 @@ export function ChartsFromCsv() {
 
   return (
     <div className="grid gap-4">
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+      <div data-split className="grid items-start gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
         <Card label="Your chart">
           <figure aria-label="Preview" className="relative flex justify-center overflow-hidden rounded-xl border border-border bg-white p-3 sm:p-4" onPointerMove={tipAt} onPointerLeave={() => setTip(null)}>
             {chart.problem ? (

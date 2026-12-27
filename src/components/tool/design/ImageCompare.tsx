@@ -76,14 +76,14 @@ function Slot({ which, picture, onChange }: { which: 0 | 1; picture: Picture; on
   }, [picture]);
   return (
     <div data-slot={which} className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-2.5">
-      <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">
+      <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted min-[1000px]:max-[1200px]:hidden">
         <canvas ref={ref} aria-hidden="true" className="max-h-full max-w-full" />
       </span>
       <span className="min-w-0 flex-1 text-sm">
         <span className="block truncate font-semibold" title={picture.name}>
           {picture.name}
         </span>
-        <span className="block text-[13px] tabular-nums text-muted-foreground">
+        <span className="block truncate text-[13px] tabular-nums text-muted-foreground">
           {NAMES[which]} · {picture.canvas.width} × {picture.canvas.height}
         </span>
       </span>
@@ -340,7 +340,7 @@ export function ImageCompare() {
         </div>
         {view === "fade" && <Range label="Second picture" value={fade} min={0} max={100} unit="%" onChange={setFade} />}
         <div tabIndex={0} role="group" aria-label="Compared pictures" className="max-h-[78vh] overflow-auto rounded-xl border border-border bg-muted">
-          <div style={{ width }}>
+          <div data-fit={zoom === "fit" && view !== "side" ? "" : undefined} style={{ width, ["--ratio" as string]: both.w / both.h }}>
             {view === "changes" && marked && (
               <div ref={marks} className="relative">
                 <Pixels src={marked} label="What changed" className="h-auto w-full" />

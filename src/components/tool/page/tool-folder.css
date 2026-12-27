@@ -227,7 +227,8 @@
   /* With a file, the title makes room. */
   .tf-cols:not(:has([data-start])) .tf-head {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 4px 20px;
     align-items: baseline;
   }
 }
@@ -313,10 +314,10 @@
   }
 
   /* The main button stays at hand (AtHand.tsx). Its own place keeps its height, so nothing moves. */
-  .tf-tool[data-bar] aside :has(> button[class~="h-12"][class~="bg-cta"]) {
+  .tf-tool[data-bar] aside :has(> button[class~="h-12"][class~="bg-cta"]:not(:disabled)) {
     padding-bottom: 80px;
   }
-  .tf-tool[data-bar] aside button[class~="h-12"][class~="bg-cta"] {
+  .tf-tool[data-bar] aside button[class~="h-12"][class~="bg-cta"]:not(:disabled) {
     position: fixed;
     right: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom));

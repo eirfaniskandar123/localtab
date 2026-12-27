@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 /**
  * The tool. On a phone, its main button stays at the bottom of the screen until its own place comes into view (tool-folder.css),
- * so it's never far below a long list of files. A folder with an answer stays in view beside a long form (tool-answer.css).
+ * so it's never far below a long list of files. An answer or a picture stays in view beside a long form (tool-answer.css, tool-work.css).
  * A file that is dropped beside the folder still goes in.
  */
 export function AtHand({ className, children }: { className: string; children: ReactNode }) {
@@ -18,7 +18,7 @@ export function AtHand({ className, children }: { className: string; children: R
       const panel = el.querySelector("aside:not([data-answer])");
       const r = panel?.getBoundingClientRect();
       el.toggleAttribute("data-bar", !!r && r.bottom > innerHeight + 8);
-      const answer = el.querySelector<HTMLElement>("[data-answer]");
+      const answer = el.querySelector<HTMLElement>("[data-answer], :has(+ aside), [data-split] > :first-child");
       if (!answer) return;
       // One that is taller than the window stops when its last part shows, so its buttons are never out of reach.
       el.style.setProperty("--answer-top", `${Math.min(46, innerHeight - answer.offsetHeight - 16)}px`);

@@ -276,8 +276,8 @@ export function AnnotEditor({
   };
 
   return (
-    <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-      <div data-answer="Your picture" className="flex min-w-0 flex-col gap-3">
+    <div data-split className="grid items-start gap-6 2xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Tool" className="flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1">
             {TOOLS.map(([v, label, Icon, key]) => (

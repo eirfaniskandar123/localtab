@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { png, watchErrors } from "./helpers";
-import { FILE_TOOLS, TYPING_TOOLS } from "../src/components/tool/page/folder-tools";
+import { FILE_TOOLS, TYPING_TOOLS, WORK_TOOLS } from "../src/components/tool/page/folder-tools";
 
 /** The page of a tool (src/components/tool/page). This one starts with a file. */
 const PAGE = "/compress-image";
@@ -145,6 +145,36 @@ for (const [width, height] of [[1366, 768], [402, 740]]) {
     }
   });
 }
+
+for (const [width, height] of [[1366, 768], [402, 740]]) {
+  test(`every tool with a work area has this page, at ${width} px`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width, height });
+    for (const tool of WORK_TOOLS) {
+      await page.goto(`/${tool}`);
+      await expect(page.locator(".tr-rail [aria-current=page]"), tool).toBeInViewport();
+      await expect(page.locator(".tf-head h1"), tool).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), tool).toBeLessThanOrEqual(width);
+      if (width < 1000) continue;
+      const [title, logo] = await Promise.all([page.locator(".tf-head h1"), page.locator("header a").first()].map((e) => e.boundingBox()));
+      expect(Math.abs(title!.x - logo!.x), tool).toBeLessThan(6);
+    }
+  });
+}
+
+test("a work area fits the window with its settings beside it, and stays in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/thumbnail-maker");
+  const picture = page.getByRole("application");
+  await expect(picture).toBeInViewport({ ratio: 1 });
+  const [title, box, aside] = await Promise.all([page.locator("h1"), picture, page.locator(".tf-tool aside")].map((e) => e.boundingBox()));
+  expect(box!.y).toBeGreaterThan(title!.y + title!.height);
+  expect(aside!.x).toBeGreaterThan(box!.x + box!.width);
+  // It keeps the shape of a thumbnail.
+  expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
+  await page.evaluate(() => scrollBy(0, 300));
+  await expect(picture).toBeInViewport({ ratio: 1 });
+});
 
 test("the answer stays in view beside a long form", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });

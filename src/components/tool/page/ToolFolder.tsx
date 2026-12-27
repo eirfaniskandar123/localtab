@@ -6,19 +6,22 @@ import { Ground } from "@/components/folder/Ground";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { shadesOf } from "@/components/home/shades";
+import { cn } from "@/lib/utils";
 import type { ToolDef } from "@/tools/registry";
 import { sectionOfHref } from "@/tools/sections";
 import { AtHand } from "./AtHand";
-import { TYPING_TOOLS } from "./folder-tools";
+import { TYPING_TOOLS, WORK_TOOLS } from "./folder-tools";
 import { ToolHelp } from "./ToolHelp";
 import { ToolRail } from "./ToolRail";
 import "@/components/folder/folder-page.css";
 import "./tool-folder.css";
 import "./tool-answer.css";
+import "./tool-work.css";
 
 /**
  * The page of a tool, with the section's tools at the edge. A tool that starts with a file has a folder that takes it with a click
  * or a drop anywhere on it, and makes room for the tool then. A tool you type in has its answer in the folder.
+ * A tool with a big work area has its title on top once there is something to work on.
  */
 export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactNode }) {
   const section = sectionOfHref(`/${tool.slug}`)!;
@@ -30,7 +33,7 @@ export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactN
         <ToolRail tool={tool}>
           <div className="fp-top">
             <Ground id={section.id} />
-            <div className={typing ? "tf-cols tt" : "tf-cols"}>
+            <div className={cn("tf-cols", typing && "tt", WORK_TOOLS.includes(tool.slug) && "tw")}>
               <div className="tf-side">
                 <Link href={section.href} className="tf-back">
                   <ArrowLeft aria-hidden="true" />

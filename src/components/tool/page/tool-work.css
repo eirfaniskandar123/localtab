@@ -1,0 +1,95 @@
+/*
+ * The page of a tool with a big work area (ToolFolder.tsx). Without a file it is the page of a file tool (tool-folder.css).
+ * With one, the title is on top, your work is one card on the left and the settings are one card on the right.
+ * A picture takes its size from the window's height, not from all the width there is, so the work fits on one screen:
+ *   data-fit          the box around a picture. --ratio is its width / height, 16:9 without it.
+ *   data-fit="wide"   the same, and what stands over and under it is as wide as the picture.
+ *   data-fit="tall"   an upright picture, with little over and under it.
+ *   data-fit="page"   a page to read, which may be taller than the window.
+ *   data-tall         a field that is as high as the window allows.
+ *   data-split        two parts side by side with no aside. The section around it isn't a card then.
+ */
+.tw:not(:has([data-start])) .tf-head h1 {
+  font-size: clamp(32px, 2.9vw, 46px);
+  line-height: 1.06;
+}
+.tw:not(:has([data-start])) .tf-head p {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.tw section:has(> [data-split]) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tw [data-split] > * {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+@media (min-width: 1000px) {
+  .tw {
+    /* The bar, the title and the tool's own buttons come first. */
+    --tall: max(240px, 100svh - 390px);
+  }
+  .tw .tf-tool :has(> aside):not(:has(> [role="toolbar"])),
+  .tw [data-split] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 460px);
+    gap: clamp(16px, 1.8vw, 32px);
+    align-items: start;
+  }
+  /* The work is beside the settings, whichever comes first in the tool. All the rest is under or over both. */
+  .tw .tf-tool :has(> aside):not(:has(> [role="toolbar"])) > * {
+    grid-column: 1 / -1;
+  }
+  .tw .tf-tool :has(> aside):not(:has(> [role="toolbar"])) > :is(:has(+ aside), aside:first-child + *) {
+    grid-column: 1;
+  }
+  .tw .tf-tool :has(> aside):not(:has(> [role="toolbar"])) > aside {
+    grid-column: 2;
+  }
+  .tw .tf-tool :has(> aside):not(:has(> [role="toolbar"])) > :is(aside:first-child, aside:first-child + *) {
+    grid-row: 1;
+  }
+  /* In view while you change the settings (AtHand.tsx). */
+  .tw .tf-tool :is(:has(+ aside), [data-split] > :first-child) {
+    position: sticky;
+    top: var(--answer-top, 46px);
+  }
+
+  .tw [data-fit] {
+    width: 100%;
+    /* A long screenshot stays wide enough to read. */
+    max-width: clamp(420px, var(--tall) * var(--ratio, 1.7778), 860px);
+    margin-inline: auto;
+  }
+  .tw [data-fit="page"] {
+    max-width: 860px;
+  }
+  .tw [data-fit="tall"] {
+    max-width: min(600px, max(320px, 100svh - 280px) * var(--ratio));
+  }
+  .tw :has(> [data-fit="wide"]) > * {
+    width: 100%;
+    max-width: clamp(420px, var(--tall) * 1.7778, 860px);
+    margin-inline: auto;
+  }
+  .tw canvas[class*="max-h-["] {
+    max-width: min(100%, 860px);
+    max-height: var(--tall);
+  }
+  .tw [data-tall] {
+    height: max(320px, 100svh - 400px);
+    min-height: 0;
+  }
+}
+@media (max-width: 999.98px) {
+  /* The Docs builder's toolbar stops under the row of tools. */
+  .tw #doc-sheet > .sticky {
+    top: var(--row);
+  }
+}

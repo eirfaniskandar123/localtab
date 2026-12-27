@@ -216,7 +216,7 @@ function Editor({ book, sheet, error, onSheet, onFiles, onClose }: { book: Book;
             onChange={setView}
           />
           {view === "cols" && (
-            <ul>
+            <ul className="@container">
               {plan.cols.map((x) => (
                 <ColumnRow
                   key={x.c}
@@ -361,7 +361,7 @@ function ColumnRow({ x, sheet, cell, lost, words, onKind, onAct, onOrder, onRead
   const risky = x.act === "keep" && (direct || x.kind === "text");
   const out = at < 0 ? null : cell(at, x);
   return (
-    <li data-col={x.c} className="grid items-center gap-x-4 gap-y-2.5 border-t border-border py-3.5 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,170px)_minmax(0,1fr)_190px]">
+    <li data-col={x.c} className="grid items-center gap-x-4 gap-y-2.5 border-t border-border py-3.5 first:border-t-0 first:pt-0 @2xl:grid-cols-[minmax(0,170px)_minmax(0,1fr)_190px]">
       <div className="min-w-0">
         <p className="truncate text-[14.5px] font-semibold" title={x.name}>
           {x.name}
@@ -384,7 +384,7 @@ function ColumnRow({ x, sheet, cell, lost, words, onKind, onAct, onOrder, onRead
         )}
       </div>
       {(lost > 0 || (x.unsure && ["year", "ten", "month", "shift"].includes(x.act))) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted-foreground md:col-span-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted-foreground @2xl:col-span-3">
           {lost > 0 && (
             <span className="flex items-center gap-1.5 text-foreground">
               <TriangleAlert className="size-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />

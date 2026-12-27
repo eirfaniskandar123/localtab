@@ -31,10 +31,7 @@ export const toolsOf = (k: Kind) => KINDS[k].tools.split(" ");
 export const DESIGNS = {
   file: [["folder", "Folder"]],
   type: [["folder", "Answer in the folder"]],
-  work: [
-    ["beside", "1 Folder beside"],
-    ["plain", "2 Title on top"],
-  ],
+  work: [["folder", "Title on top"]],
   steps: [
     ["steps", "1 Steps beside"],
     ["steptabs", "2 Steps as tabs"],
@@ -55,7 +52,7 @@ export const TRY = {
     ["thumbnail-maker", "Thumbnail"],
     ["annotate-screenshot", "Annotate"],
     ["clean-up-sheet", "Clean up a sheet"],
-    ["markdown-editor", "Markdown"],
+    ["markdown-editor", "Markdown editor"],
   ],
   steps: [["match-data", "Match data"]],
 } as const satisfies Record<Kind, readonly (readonly [string, string])[]>;

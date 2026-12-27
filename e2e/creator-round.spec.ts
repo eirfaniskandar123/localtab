@@ -62,7 +62,7 @@ test("Feed planner: a plan is still there after a reload, and gone after it's de
   await expect(page.getByText("This is a sample")).toHaveCount(0);
   // Going to another page straight after typing must not lose the last words.
   await page.getByLabel("Caption", { exact: true }).fill("blue, last words");
-  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Creator tools" }).click();
+  await page.locator(".tr-home").click();
   await expect(page.getByRole("heading", { level: 1, name: "Creator tools" })).toBeVisible();
   await expect.poll(() => stored(page)).toEqual({ captions: ["red", "green", "blue, last words"], pics: 3 });
   await page.goto("/feed-planner");

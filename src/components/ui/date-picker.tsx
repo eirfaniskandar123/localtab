@@ -253,8 +253,8 @@ export function DateRangePicker({ start, end, onChange, label, id, disabled, cla
         aria-label={`${label}: ${shown || "not set"}${days > 1 ? `, ${days} days` : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        data-start={start}
-        data-end={end}
+        data-from={start}
+        data-to={end}
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(triggerCls, className)}

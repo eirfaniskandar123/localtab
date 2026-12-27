@@ -1,5 +1,5 @@
 /**
- * Tools with the new page (ToolFolder.tsx), with the homepage's bar and footer. The others still have the sidebar.
+ * Tools with the new page (ToolFolder.tsx), with the homepage's bar and footer. The others (Match data, Icon Refactor and Bootstrap+) still have the sidebar.
  * Kept small and apart, because every page loads it (NotHome.tsx).
  */
 
@@ -15,4 +15,10 @@ export const TYPING_TOOLS =
     " ",
   );
 
-export const FOLDER_TOOLS = [...FILE_TOOLS, ...TYPING_TOOLS];
+/** You work on one picture, page or table, with the settings beside it. The title is on top (tool-work.css). Most start with a file. */
+export const WORK_TOOLS =
+  "annotate-screenshot blur-image carousel-maker charts-from-csv clean-up-sheet collage combine-excel compare-sheets crop-pdf csv-studio docs-builder duplicate-finder equation-editor excel-to-pdf feed-planner flowchart-maker image-compare journal-figure json-studio link-preview-image logo-on-video markdown-editor mock-data organize-pdf pdf-to-excel pixel-profile-maker redact-pdf remove-background remove-personal-details safe-zones screen-recorder screenshot-mockups sign-pdf split-sheet subtitles text-from-picture text-on-image thumbnail-maker vertical-video".split(
+    " ",
+  );
+
+export const FOLDER_TOOLS = [...FILE_TOOLS, ...TYPING_TOOLS, ...WORK_TOOLS];

@@ -229,10 +229,10 @@ export function Screen({ stage, paint, label, handles, className }: { stage: Sta
     const n = e.shiftKey ? 5 : 1;
     handles.nudge(by[0] * n, by[1] * n);
   };
-  const style: CSSProperties = { aspectRatio: `${size.w} / ${size.h}`, width: `min(100%, ${(56 * size.w) / size.h}vh)` };
+  const style: CSSProperties = { aspectRatio: `${size.w} / ${size.h}`, width: `min(100%, ${(56 * size.w) / size.h}vh)`, ["--ratio" as string]: size.w / size.h };
   return (
     <div className={cn("mx-auto flex w-full flex-col gap-2", className)}>
-      <div className="relative mx-auto overflow-hidden rounded-xl bg-black" style={style}>
+      <div data-fit className="relative mx-auto overflow-hidden rounded-xl bg-black" style={style}>
         <video ref={stage.ref} playsInline preload="auto" tabIndex={-1} aria-hidden="true" className={cn("size-full object-fill", stage.broken && "hidden")} {...stage.props} />
         <canvas
           ref={canvas}

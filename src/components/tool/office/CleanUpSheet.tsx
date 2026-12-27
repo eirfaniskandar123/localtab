@@ -131,7 +131,7 @@ function Editor({ book, sheet, guard }: { book: Book; sheet: SheetTable; guard: 
 
   return (
     <div className="flex flex-wrap items-start gap-4">
-      <Main label="What to fix" answer="Your sheet">
+      <Main label="What to fix">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented<"fixes" | "sheet">
             label="Show"

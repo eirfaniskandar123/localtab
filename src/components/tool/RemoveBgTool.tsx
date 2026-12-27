@@ -787,7 +787,7 @@ export function RemoveBgTool() {
             </div>
           )}
 
-          <div ref={stage} className="relative flex h-[min(68vh,640px)] min-h-72 overflow-auto bg-muted/40">
+          <div ref={stage} data-tall className="relative flex h-[min(68vh,640px)] min-h-72 overflow-auto bg-muted/40">
             {src ? (
               <div
                 ref={box}

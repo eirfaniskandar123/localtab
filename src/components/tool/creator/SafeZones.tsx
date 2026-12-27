@@ -175,6 +175,8 @@ export function SafeZones() {
     <div className="flex flex-wrap items-start gap-4">
       <Card label="Preview" className="flex-[999_1_460px] items-center">
         <div
+          data-fit="tall"
+          style={{ ["--ratio" as string]: W / H }}
           className="relative w-full max-w-[340px] overflow-hidden rounded-2xl bg-black shadow-[0_0_0_1px_var(--border)]"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {

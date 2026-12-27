@@ -142,7 +142,7 @@ export function LinkPreview() {
             <Note tone="warn">{error}</Note>
           </div>
         )}
-        {see === "full" && view}
+        {see === "full" && <div data-fit="wide">{view}</div>}
         {see === "chat" && (
           <div className="flex flex-col gap-3 rounded-xl bg-muted p-4 sm:p-6">
             <div className="w-[min(360px,92%)] rounded-2xl rounded-bl-md bg-card p-2">

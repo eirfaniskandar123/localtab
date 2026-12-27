@@ -174,7 +174,7 @@ export function CropPdf() {
               size ? (
                 <CropStage file={file} page={page} size={size} edges={current} onChange={setFor} />
               ) : (
-                <div className="grid aspect-[3/4] place-items-center rounded-xl bg-muted">
+                <div className="mx-auto grid aspect-[3/4] w-full max-w-md place-items-center rounded-xl bg-muted">
                   <LoaderCircle aria-label="Reading the pages" className="size-5 animate-spin text-zinc-500" />
                 </div>
               )

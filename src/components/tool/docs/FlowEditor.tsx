@@ -63,7 +63,7 @@ export function FlowEditor({ value, onChange, figureTools, wide }: { value: Flow
   };
 
   return (
-    <div className={cn("grid items-start gap-4", wide ? "xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+    <div data-split={wide ? "" : undefined} className={cn("grid items-start gap-4", wide ? "xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
       <div className="flex min-w-0 flex-col gap-3">
         <figure aria-label="Your flowchart" className="flex min-h-48 justify-center overflow-auto rounded-xl border border-border bg-white p-3">
           {out.svg ? (

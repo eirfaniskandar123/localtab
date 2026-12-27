@@ -104,7 +104,7 @@
     padding: 0 16px;
   }
   /* The button that stays at the bottom of the screen lies inside the folder, not over its sides. */
-  .tt-tool.tf-tool[data-bar] aside button[class~="h-12"][class~="bg-cta"] {
+  .tt-tool.tf-tool[data-bar] aside button[class~="h-12"][class~="bg-cta"]:not(:disabled) {
     right: 29px;
     left: 29px;
   }

@@ -437,7 +437,7 @@ export function PixelMaker() {
               <Trash2 /> Clear
             </Button>
           </div>
-          <div className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] shadow-[0_30px_80px_-30px_var(--glow)]">
+          <div data-fit="tall" style={{ ["--ratio" as string]: 1 }} className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--primary)_30%,var(--border))] shadow-[0_30px_80px_-30px_var(--glow)]">
             <canvas
               ref={board}
               aria-label={`Pixel canvas, ${grid.n} by ${grid.n}. Click or drag to colour pixels.`}

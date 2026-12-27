@@ -215,7 +215,7 @@ export function RedactPdf() {
                 onRemove={(id) => setMarks((ms) => ms.filter((m) => m.id !== id))}
               />
             ) : (
-              <div className="grid aspect-[3/4] place-items-center rounded-xl bg-muted">
+              <div className="mx-auto grid aspect-[3/4] w-full max-w-xl place-items-center rounded-xl bg-muted">
                 <LoaderCircle aria-label="Reading the pages" className="size-5 animate-spin text-zinc-500" />
               </div>
             )}

@@ -82,7 +82,7 @@ test("Calendar event maker: one date field for one day or several, typed times, 
   await page.goto("/calendar-event");
   await page.locator("#ce-title").fill("Open studio");
   const dates = page.locator("#ce-date");
-  await expect(dates).not.toHaveAttribute("data-start", "");
+  await expect(dates).not.toHaveAttribute("data-from", "");
 
   // One click is a one-day event; Done keeps it.
   await dates.click();
@@ -91,9 +91,9 @@ test("Calendar event maker: one date field for one day or several, typed times, 
   await cal.getByRole("gridcell").getByRole("button", { name: /\b14\b/ }).first().click();
   await expect(cal.getByText("Pick the last day, or Done for one day.")).toBeVisible();
   await cal.getByRole("button", { name: "Done" }).click();
-  const day = await dates.getAttribute("data-start");
+  const day = await dates.getAttribute("data-from");
   expect(day).toMatch(/^\d{4}-\d{2}-14$/);
-  await expect(dates).toHaveAttribute("data-end", day!);
+  await expect(dates).toHaveAttribute("data-to", day!);
   await expect(page.getByText("Starts at", { exact: true })).toBeVisible();
 
   // Times are typed straight into the field.
@@ -108,11 +108,11 @@ test("Calendar event maker: one date field for one day or several, typed times, 
   await page.keyboard.type("0100");
   await page.keyboard.press("a");
   await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "01:00");
-  await expect(dates).toHaveAttribute("data-end", day!.replace(/14$/, "15"));
+  await expect(dates).toHaveAttribute("data-to", day!.replace(/14$/, "15"));
   await expect(page.getByText(/It ends the next day/)).toBeVisible();
   await page.getByRole("group", { name: "Length" }).getByRole("button", { name: "1 h 30 min" }).click();
   await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "20:00");
-  await expect(dates).toHaveAttribute("data-end", day!);
+  await expect(dates).toHaveAttribute("data-to", day!);
 
   // The counters: + moves the hour, the mouse wheel the minutes, and scrolling doesn't close or reset them.
   await page.locator("#ce-start-time").getByRole("button", { name: /Open the counters/ }).click();
@@ -133,7 +133,7 @@ test("Calendar event maker: one date field for one day or several, typed times, 
   await cells.filter({ hasText: /^14$/ }).first().click();
   await cells.filter({ hasText: /^16$/ }).first().click();
   await expect(cal).toBeHidden();
-  await expect(dates).toHaveAttribute("data-end", day!.replace(/14$/, "16"));
+  await expect(dates).toHaveAttribute("data-to", day!.replace(/14$/, "16"));
   await expect(page.getByText("Dates", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Ends .+ at$/)).toBeVisible();
 
@@ -153,8 +153,8 @@ test("Calendar event maker: late in the evening, the first event runs to midnigh
   await page.clock.setFixedTime(new Date(2026, 11, 31, 22, 30));
   await page.goto("/calendar-event");
   const dates = page.locator("#ce-date");
-  await expect(dates).toHaveAttribute("data-start", "2026-12-31");
-  await expect(dates).toHaveAttribute("data-end", "2027-01-01");
+  await expect(dates).toHaveAttribute("data-from", "2026-12-31");
+  await expect(dates).toHaveAttribute("data-to", "2027-01-01");
   await expect(page.locator("#ce-start-time")).toHaveAttribute("data-value", "23:00");
   await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "00:00");
   await expect(page.getByText(/It ends the next day/)).toBeVisible();
@@ -164,7 +164,7 @@ test("Calendar event maker: late in the evening, the first event runs to midnigh
   await page.keyboard.type("0630");
   await page.keyboard.press("p");
   await expect(page.locator("#ce-end-time")).toHaveAttribute("data-value", "19:30");
-  await expect(dates).toHaveAttribute("data-end", "2026-12-31");
+  await expect(dates).toHaveAttribute("data-to", "2026-12-31");
   await expect(page.getByText(/It ends the next day/)).toBeHidden();
 });
 

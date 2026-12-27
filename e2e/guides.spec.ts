@@ -53,13 +53,13 @@ test("the PDF guide's planner and level pictures answer to the controls", async 
 });
 
 test("guides open from the menu, the footer, a tool page and search", async ({ page }) => {
-  await page.goto("/sign-pdf");
+  await page.goto("/match-data");
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("region", { name: "Section preview" }).getByRole("link", { name: /^Guides/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
   await page.goto("/clean-up-sheet");
-  await page.getByRole("navigation", { name: "Guides with this tool" }).getByRole("link", { name: /Join monthly Excel files/ }).click();
+  await page.locator("main").getByRole("link", { name: /Join monthly Excel files/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Join monthly Excel files into one sheet" })).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: /Search tools/ }).fill("upload limit");

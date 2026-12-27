@@ -211,7 +211,7 @@ export function CarouselMaker() {
               <Button variant="outline" size="icon" aria-label="Slide before" disabled={!on} onClick={() => setOn(on - 1)} className="order-2 w-full rounded-full sm:order-1">
                 <ChevronLeft />
               </Button>
-              <div className="order-1 col-span-2 mx-auto w-full max-w-[450px] overflow-hidden rounded-xl ring-1 ring-border sm:order-2 sm:col-span-1">
+              <div data-fit="tall" style={{ ["--ratio" as string]: SLIDE_W / SLIDE_H[look.shape] }} className="order-1 col-span-2 mx-auto w-full max-w-[450px] overflow-hidden rounded-xl ring-1 ring-border sm:order-2 sm:col-span-1">
                 <SlidePic slides={slides} i={on} look={look} width={SLIDE_W} ready={ready} label={name(on)} onFit={setFit} />
               </div>
               <Button variant="outline" size="icon" aria-label="Next slide" disabled={on === n - 1} onClick={() => setOn(on + 1)} className="order-3 w-full rounded-full">

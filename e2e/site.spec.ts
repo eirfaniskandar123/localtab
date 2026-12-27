@@ -239,16 +239,16 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
 });
 
 test("tool pages have their section's sidebar", async ({ page }) => {
-  await page.goto("/collage");
-  const side = page.getByRole("complementary", { name: "Image tools" });
-  await expect(side.locator("summary", { hasText: "Make smaller" })).toBeVisible();
-  await side.getByLabel("Filter Image tools").fill("heic");
-  await expect(side.getByRole("link", { name: "HEIC to JPG" })).toBeVisible();
-  await expect(side.getByRole("link", { name: "Compress image" })).toHaveCount(0);
-  await side.getByRole("link", { name: "HEIC to JPG" }).click();
-  await expect(page).toHaveURL(/\/heic-to-jpg$/);
-  // A tool that starts with a file has its section's tools at the left instead (tool-folder.spec.ts).
-  await expect(page.getByRole("navigation", { name: "Image tools", exact: true }).getByRole("link", { name: "HEIC to JPG" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/match-data");
+  const side = page.getByRole("complementary", { name: "Excel & data tools" });
+  await expect(side.locator("summary", { hasText: "Excel files" })).toBeVisible();
+  await side.getByLabel("Filter Excel & data tools").fill("combine");
+  await expect(side.getByRole("link", { name: "Combine Excel files" })).toBeVisible();
+  await expect(side.getByRole("link", { name: "CSV studio" })).toHaveCount(0);
+  await side.getByRole("link", { name: "Combine Excel files" }).click();
+  await expect(page).toHaveURL(/\/combine-excel$/);
+  // The other tools have their section's tools at the left instead (tool-folder.spec.ts).
+  await expect(page.getByRole("navigation", { name: "Excel & data tools", exact: true }).getByRole("link", { name: "Combine Excel files" })).toHaveAttribute("aria-current", "page");
   await page.goto("/bootstrap");
   await expect(page.getByRole("heading", { name: "Three ways in" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Components/ }).first()).toBeVisible();
@@ -380,7 +380,7 @@ test("reduced motion turns animations off", async ({ page }) => {
 
 test("the section sidebar's groups fold and unfold, even when clicked quickly", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto("/sign-pdf");
+  await page.goto("/match-data");
   const groups = page.locator("details.group\\/nav");
   const first = groups.first();
   // Clicks spread over several moments, before React redraws: this used to crash the page (reading 'open' of null).
@@ -392,7 +392,7 @@ test("the section sidebar's groups fold and unfold, even when clicked quickly", 
     }
   });
   await expect(page.getByText("Application error")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sign PDF");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Match data");
   // A normal click still folds and unfolds a group.
   const wasOpen = await first.evaluate((d) => (d as HTMLDetailsElement).open);
   await first.locator("summary").click();

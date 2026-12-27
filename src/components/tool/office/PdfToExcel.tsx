@@ -480,7 +480,7 @@ function PagePanel({ file, page, table: t, tables, onAt, onTable }: { file: File
           <b>{many(v.left.length, "row needs", "rows need")} a look.</b> {v.left.length === 1 ? "It’s" : "They’re"} marked on the page. Compare {v.left.length === 1 ? "it" : "them"} with the sheet below and fix any mistakes there. Tick each row when it’s right.
         </Warn>
       )}
-      <div ref={box} className="relative w-full overflow-hidden rounded-xl border border-border bg-white" style={{ aspectRatio: `${page.w} / ${high}` }}>
+      <div ref={box} data-fit="page" className="relative w-full overflow-hidden rounded-xl border border-border bg-white" style={{ aspectRatio: `${page.w} / ${high}` }}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={`Page ${t.page} of the PDF`} draggable={false} className="absolute inset-x-0 top-0 w-full select-none" style={page.tilt ? { transform: `rotate(${-page.tilt}rad)`, transformOrigin: "0 0" } : undefined} />

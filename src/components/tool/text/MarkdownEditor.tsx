@@ -240,7 +240,7 @@ export function MarkdownEditor() {
   return (
     <div className="flex flex-col gap-5">
       {input}
-      <section aria-label="Editor" data-answer="Your text" data-wide className="motion-enter flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <section aria-label="Editor" className="motion-enter flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={open}>

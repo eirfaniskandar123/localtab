@@ -31,7 +31,8 @@ ToolShell (client)
   └─ Result: summary, warnings, before/after, file list, ZIP, "Continue with", ad spot
 ToolPage (server): breadcrumb, heading, how-to, FAQ, related tools, JSON-LD for search
   (tools in page/folder-tools.ts get page/ToolFolder instead: page/ToolRail with the section's tools, the tool, and page/ToolHelp with "On this page".
-   FILE_TOOLS: a folder takes the file. TYPING_TOOLS: the part marked data-answer="Your counts" is the folder, page/tool-answer.css)
+   FILE_TOOLS: a folder takes the file. TYPING_TOOLS: the part marked data-answer="Your counts" is the folder, page/tool-answer.css.
+   WORK_TOOLS: the title is on top, and the work area fits the window with the settings beside it, page/tool-work.css. Its marks: data-fit, data-tall, data-split)
 ```
 
 Each tool turns its settings into one `ImageJob` (`src/lib/image/types.ts`):
