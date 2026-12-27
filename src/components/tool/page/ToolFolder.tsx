@@ -22,7 +22,7 @@ import "./tool-folder.css";
  * click or a drop anywhere on it. With a file in, the folder makes room for the tool. The help below it has a list of its
  * parts that follows the reader.
  */
-export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactNode }) {
+export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Another list of tools (lists/, until one is chosen) */ list?: { id: string; side: ReactNode }; children: ReactNode }) {
   const { slug } = tool;
   const section = sectionOfHref(`/${slug}`)!;
   const { columns } = folderView(section.id as FolderId);
@@ -54,8 +54,8 @@ export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactN
       <main id="main" className="fp tf" style={shadesOf(section.id) as CSSProperties}>
         <div className="fp-top">
           <Ground id={section.id} />
-          <div className="tf-cols">
-            <div className="tf-side">
+          <div className="tf-cols" data-list={list?.id}>
+            {list ? list.side : <div className="tf-side">
               <Link href={section.href} className="tf-back">
                 <ArrowLeft aria-hidden="true" />
                 {section.title}
@@ -88,7 +88,7 @@ export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactN
                   All {count} {inSentence(section)}
                 </Link>
               </nav>
-            </div>
+            </div>}
             <div className="tf-stage">
               <div className="tf-sheet" aria-hidden="true">
                 <div className="fp-art fp-play">{ART[slug]}</div>
