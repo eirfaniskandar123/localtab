@@ -1,318 +1,277 @@
-/* Ways to show all of the section's tools beside an open one. Only until one is chosen (ToolList.tsx). */
-.tl ul {
-  position: relative;
+/* Ways to show the section's tools (SectionList.tsx). Only until one is chosen. They are the same on every kind of tool, with a file in or without. */
+/* The same air under the bar on every kind of tool */
+[data-list] .fp-top {
+  padding-top: calc(68px + clamp(22px, 5svh, 52px));
 }
-.tl a:focus-visible {
-  outline-offset: -3px;
-}
-
-/* 1 Squares: the ground's squares, grown up. The open tool is four of them. */
-.tf-cols:has([data-start]) .tl-squares {
-  margin-top: clamp(14px, 3.4svh, 34px);
-}
-.tf-cols:has([data-start]) .tl-squares ul {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-flow: dense;
-  max-width: 660px;
-}
-.tf-cols:has([data-start]) .tl-squares li {
-  position: relative;
-  height: clamp(66px, 10.6svh, 94px);
-  background: color-mix(in oklab, var(--front) var(--tint, 20%), var(--background));
-}
-.tl-squares li:nth-of-type(3n) {
-  --tint: 30%;
-}
-.tl-squares li:nth-of-type(4n + 1) {
-  --tint: 14%;
-}
-.tl-squares li:nth-of-type(7n + 3) {
-  --tint: 38%;
-}
-.tl-squares li:nth-of-type(5n + 4) {
-  --tint: 25%;
-}
-.tf-cols:has([data-start]) .tl-squares a {
-  position: absolute;
-  inset: 0;
+.sl-tiles a {
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: center;
   justify-content: center;
-  padding: 4px 3px;
-  font-size: 13px;
+  border-radius: 10px;
+  color: #0f1115;
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-align: center;
+  transition: background-color 0.15s;
 }
-.tl-squares svg {
+.sl-tiles svg {
   flex: none;
   width: 22px;
   height: 22px;
 }
-.tf-cols:has([data-start]) .tl-squares a:hover {
-  background: var(--front);
-  color: var(--on);
-}
-.tf-cols:has([data-start]) .tl-squares li:has([aria-current]) {
-  grid-column: span 2;
-  grid-row: span 2;
-  height: auto;
-}
-.tf-cols:has([data-start]) .tl-squares a[aria-current] {
-  gap: 10px;
-  align-items: start;
-  justify-content: end;
-  padding: 14px;
-  background: var(--front);
-  color: var(--on);
-  font-size: clamp(19px, 1.6vw, 23px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  text-align: left;
-}
-.tf-cols:has([data-start]) .tl-squares [aria-current] svg {
-  width: 40px;
-  height: 40px;
+.sl-tiles a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
 }
 
-/* 2 Marked line: it opens at the tool, and the rest is a scroll away. */
-.tf-cols:has([data-start]) .tl-line {
+/* 1 Open the folder */
+.sl-open {
   position: relative;
-  margin-top: clamp(14px, 3.4svh, 34px);
-}
-.tf-cols:has([data-start]) .tl-line ul {
-  height: clamp(250px, calc(100svh - 370px), 560px);
-  overflow-y: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(transparent, #000 28px calc(100% - 64px), transparent);
-}
-/* Room before the first and after the last, so neither of them fades. */
-.tf-cols:has([data-start]) .tl-line li:first-of-type {
-  padding-top: 24px;
-}
-.tf-cols:has([data-start]) .tl-line li:last-of-type {
-  padding-bottom: 60px;
-}
-.tf-cols:has([data-start]) .tl-line li {
-  border-left: 1px solid color-mix(in oklab, var(--foreground) 26%, transparent);
-}
-.tf-cols:has([data-start]) .tl-line a {
-  position: relative;
-  display: flex;
+  display: inline-flex;
+  gap: 9px;
   align-items: center;
-  width: fit-content;
-  height: clamp(36px, 5.4svh, 46px);
-  padding: 0 14px 0 24px;
-  color: var(--muted-foreground);
-  font-size: clamp(17px, 1.4vw, 21px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  transition: color 0.15s;
-}
-.tf-cols:has([data-start]) .tl-line a::before {
-  content: "";
-  position: absolute;
-  inset: 5px auto 5px -1px;
-  width: 6px;
-  border-radius: 0 4px 4px 0;
-  background: var(--back);
-  scale: 1 0;
-  transition: scale 0.18s var(--motion-ease-out);
-}
-.tf-cols:has([data-start]) .tl-line a:hover {
-  color: var(--foreground);
-}
-.tf-cols:has([data-start]) .tl-line a:is(:hover, [aria-current])::before {
-  scale: 1;
-}
-.tf-cols:has([data-start]) .tl-line a[aria-current] {
-  height: clamp(50px, 8svh, 70px);
-  color: var(--foreground);
-  font-size: clamp(25px, 2.3vw, 36px);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-/* 3 Picture strip: under the title and the folder, over the whole width. */
-.tf-cols[data-list="strip"]:has([data-start]) .tf-side {
-  display: contents;
-}
-.tf-cols:has([data-start]) .tl-strip {
-  min-width: 0;
-  margin-inline: calc(var(--pad) * -1);
-}
-.tf-cols:has([data-start]) .tl-strip ul {
-  display: flex;
-  gap: 14px;
-  align-items: start;
-  padding: 12px var(--pad) 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tf-cols:has([data-start]) .tl-strip li {
-  flex: none;
-  width: 112px;
-  padding-top: 34px;
-}
-.tl-strip a {
-  display: block;
-}
-.tl-strip .fp-art {
-  display: block;
-  border-radius: 10px;
-  transition: translate 0.2s var(--motion-ease-out);
-}
-.tl-strip a:hover .fp-art {
-  translate: 0 -5px;
-}
-.tf-cols:has([data-start]) .tl-strip .tl-name {
-  display: block;
-  margin-top: 7px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-.tf-cols:has([data-start]) .tl-strip li:has([aria-current]) {
-  width: 168px;
-  padding-top: 0;
-}
-.tf-cols:has([data-start]) .tl-strip [aria-current] .fp-art {
-  outline: 5px solid var(--front);
-}
-.tf-cols:has([data-start]) .tl-strip [aria-current] .tl-name {
-  margin-top: 11px;
-  padding: 3px 6px;
-  border-radius: 8px;
+  height: 44px;
+  margin: 8px 0 12px;
+  padding: 0 16px 0 13px;
+  border-radius: 3px 10px 10px;
   background: var(--front);
   color: var(--on);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-}
-@media (min-width: 1000px) {
-  .tf-cols[data-list="strip"]:has([data-start]) {
-    grid-template-rows: auto auto 1fr auto;
-    row-gap: 0;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-back {
-    justify-self: start;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-head {
-    grid-row: 2 / 4;
-    align-self: center;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-head h1 {
-    font-size: clamp(64px, 7vw, 128px);
-    line-height: 0.95;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-stage {
-    grid-row: 1 / 4;
-    grid-column: 2;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-sheet {
-    max-width: calc((100svh - 585px) * 1.333);
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tl {
-    grid-row: 4;
-    grid-column: 1 / -1;
-    margin-top: 18px;
-  }
-}
-
-@media (min-width: 1000px) and (max-height: 700px) {
-  .tf-cols:has([data-start]) .tl-strip li {
-    width: 92px;
-    padding-top: 26px;
-  }
-  .tf-cols:has([data-start]) .tl-strip li:has([aria-current]) {
-    width: 126px;
-  }
-  .tf-cols[data-list="strip"]:has([data-start]) .tf-sheet {
-    max-width: calc((100svh - 540px) * 1.333);
-  }
-}
-
-/* With a file in: one slim row, with the open tool in the middle. */
-.tf-cols:not(:has([data-start])) .tl {
-  min-width: 0;
-  margin-top: 12px;
-}
-.tf-cols:not(:has([data-start])) .tl ul {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-right: 40px;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
-}
-.tf-cols:not(:has([data-start])) .tl li {
-  flex: none;
-}
-.tf-cols:not(:has([data-start])) .tl a {
-  display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 9px;
-  font-size: 17px;
-  font-weight: 500;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.tf-cols:not(:has([data-start])) .tl :is(svg, .fp-art) {
-  display: none;
+.sl-open::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 40%;
+  height: 8px;
+  border-radius: 6px 6px 0 0;
+  background: var(--back);
 }
-.tf-cols:not(:has([data-start])) .tl a:hover {
-  background: color-mix(in oklab, var(--front) 34%, transparent);
+.sl-open svg {
+  width: 20px;
+  height: 20px;
 }
-.tf-cols:not(:has([data-start])) .tl a[aria-current] {
+.sl-open:hover {
+  background: var(--lit);
+}
+.sl-full .menu-rising {
+  --i: 2;
+  background: var(--back);
+}
+.sl-full .menu-page {
   background: var(--front);
-  color: var(--on);
+}
+.sl-full .menu-close {
+  top: 12px;
+  right: var(--pad);
+  height: 44px;
+  background: #0f1115;
+  color: #fff;
+}
+.sl-scroll {
+  display: grid;
+  grid-template-rows: 68px 1fr;
+  height: 100%;
+  padding: 0 var(--pad) max(16px, env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.sl-top {
+  display: flex;
+  align-items: center;
+  padding-right: 110px;
+  color: #0f1115;
+  font-size: clamp(20px, 2.4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.sl-full .sl-tiles {
+  --c: 3;
+  --r: var(--rows);
+  display: grid;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  /* As high as fits on one screen, and never too low for a finger. */
+  grid-auto-rows: clamp(62px, calc((100svh - 90px - env(safe-area-inset-bottom)) / var(--r) - 6px), 150px);
+  gap: 6px;
+  align-content: center;
+  width: 100%;
+  max-width: calc(var(--c) * 230px);
+  margin-inline: auto;
+}
+.sl-full .sl-tiles a {
+  height: 100%;
+  padding: 4px;
+  background: color-mix(in oklab, #fff 26%, var(--front));
+  font-size: clamp(13px, 1.25vw, 18px);
+}
+.sl-full .sl-tiles a:hover {
+  background: color-mix(in oklab, #fff 55%, var(--front));
+}
+.sl-full .sl-tiles a[aria-current] {
+  background: #0f1115;
+  color: #fff;
+}
+.sl-full .sl-tiles a:focus-visible {
+  outline-color: #0f1115;
+}
+@media (max-width: 599.98px) {
+  .sl-full li:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 600px) {
+  .sl-full .sl-tiles {
+    --c: var(--mid);
+    --r: var(--mid-rows);
+    gap: 10px;
+  }
+}
+@media (min-width: 1000px) {
+  .sl-full .sl-tiles {
+    --c: var(--wide);
+    --r: var(--wide-rows);
+  }
+  .sl-full .sl-tiles svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 
-@media (max-width: 999.98px) {
-  /* The folder comes right after the title, and the tools after the folder. */
-  .tf-cols[data-list]:has([data-start]) .tf-side {
-    display: contents;
-  }
-  .tf-cols[data-list]:has([data-start]) .tf-back {
-    justify-self: start;
-    margin-bottom: -20px;
-  }
-  .tf-cols[data-list]:has([data-start]) .tl {
-    order: 1;
-    margin-top: 12px;
-  }
-  .tf-cols:has([data-start]) .tl-squares ul {
-    max-width: none;
-  }
-  .tf-cols:has([data-start]) .tl-squares li {
-    height: 88px;
-  }
-  .tf-cols:has([data-start]) .tl-line ul {
-    height: 330px;
-  }
-  .tf-cols:has([data-start]) .tl-line a {
-    height: 44px;
+/* 2 Side rail: a row above the title, and on wide screens a column at the edge of the page. */
+.sl-rail {
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.sl-rail .sl-tiles {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sl-rail li {
+  flex: none;
+}
+.sl-rail a {
+  gap: 4px;
+  width: 96px;
+  height: 74px;
+  padding: 2px;
+  color: var(--foreground);
+  font-size: 13px;
+}
+.sl-rail a:hover {
+  background: color-mix(in oklab, var(--front) 34%, transparent);
+}
+.sl-rail a[aria-current] {
+  background: var(--front);
+  color: var(--on);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .sl-rail .sl-tiles {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent;
   }
 }
+@media (min-width: 1000px) {
+  [data-list="rail"] .fp-top {
+    padding-left: 112px;
+  }
+  .sl-rail {
+    position: absolute;
+    top: 72px;
+    bottom: 12px;
+    left: 0;
+    width: 112px;
+    margin: 0;
+  }
+  .sl-rail .sl-tiles {
+    position: sticky;
+    top: 8px;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(100svh - 84px);
+    padding: 6px;
+    border-radius: 0 14px 14px 0;
+    background: color-mix(in oklab, var(--front) 22%, var(--background));
+    overflow: hidden auto;
+  }
+  .sl-rail a {
+    width: 100%;
+  }
+}
+
+/* 3 Under the tool: a folder over the whole width, open, with all of the tools in it. */
+.sl-under {
+  position: relative;
+  margin: 34px var(--pad) 0;
+  padding: 18px;
+  border-radius: 0 16px 16px;
+  background: var(--front);
+}
+.sl-under::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 30%;
+  height: 24px;
+  border-radius: 12px 12px 0 0;
+  background: inherit;
+}
+.sl-under h2 {
+  margin-bottom: 14px;
+  color: var(--on);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.sl-under .sl-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(98px, 11vw, 150px), 1fr));
+  gap: 6px;
+}
+.sl-under a {
+  height: 82px;
+  padding: 4px;
+  background: color-mix(in oklab, #fff 26%, var(--front));
+  font-size: clamp(13px, 1.1vw, 15.5px);
+}
+.sl-under a:hover {
+  background: color-mix(in oklab, #fff 55%, var(--front));
+}
+.sl-under a[aria-current] {
+  background: #0f1115;
+  color: #fff;
+}
 @media (max-width: 760px) {
-  .tf-cols:has([data-start]) .tl-squares ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .sl-under {
+    margin-inline: 8px;
+    padding: 14px 10px 10px;
   }
-  .tf-cols:has([data-start]) .tl-squares li:has([aria-current]) {
-    grid-column: span var(--wide);
+}
+
+/* The title, now that no list stands under it beside an empty folder. */
+@media (min-width: 1000px) {
+  [data-list] .fp-top:has(.tf-stage, .ti-stage):has([data-start]) :is(.tf-side, .ti-side) {
+    align-self: center;
   }
-  .tf-cols:has([data-start]) .tl-line {
-    padding-inline: 8px;
+  [data-list] .fp-top:has(.tf-stage, .ti-stage):has([data-start]) h1 {
+    font-size: clamp(54px, 6.2vw, 116px);
+    line-height: 0.96;
   }
-  .tf-cols:has([data-start]) .tl-strip {
-    margin-inline: -8px;
-  }
+}
+/* A work tool with its file in: the list's own line, then the title on the folder. */
+[data-list]:is([data-list="open"], [data-list="rail"]) .ti-desk:not(:has([data-start])) .ti-side {
+  flex-wrap: wrap;
+}
+.ti-desk:not(:has([data-start])) .sl-rail {
+  flex-basis: 100%;
 }

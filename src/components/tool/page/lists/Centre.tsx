@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Keeps the open tool in the middle of a list that scrolls, also when the list takes another shape. */
+/** Brings the open tool into the middle of a list that scrolls, also when the list turns from a column into a row. */
 export function Centre() {
   const spot = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -13,9 +13,15 @@ export function Centre() {
       list.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
       list.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
     };
-    const size = new ResizeObserver(place);
-    size.observe(list);
-    return () => size.disconnect();
+    place();
+    let row = list.scrollWidth > list.clientWidth;
+    const turn = () => {
+      const now = list.scrollWidth > list.clientWidth;
+      if (now !== row) place();
+      row = now;
+    };
+    addEventListener("resize", turn);
+    return () => removeEventListener("resize", turn);
   }, []);
   return <i ref={spot} hidden />;
 }

@@ -591,6 +591,17 @@
     line-height: 1.2;
   }
 }
+/* Without its coloured ground, the open step has the page's own colours. */
+@media (max-width: 999.98px) {
+  .ti-is-steps.ti-steps ol[aria-label="Steps"] button[aria-current] {
+    color: var(--foreground);
+  }
+  .ti-is-steps.ti-steps ol[aria-label="Steps"] button[aria-current] > span:first-child {
+    border-color: var(--foreground);
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
 /* As tabs of the folder that holds the open step */
 .ti-steptabs .ti-work > div {
   gap: 0;

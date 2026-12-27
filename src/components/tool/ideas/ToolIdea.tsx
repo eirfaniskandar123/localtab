@@ -11,29 +11,34 @@ import { getTool, type ToolDef } from "@/tools/registry";
 import { liveItemsOf, sectionOfHref } from "@/tools/sections";
 import { ToolGuide } from "../ToolGuide";
 import { AtHand, Here } from "../page/AtHand";
+import { type ListId, sectionList } from "../page/lists/SectionList";
 import { ANSWER, type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
 import "@/components/folder/folder-page.css";
 import "./ideas.css";
 
 /** A tool page in one of the designs. The tool itself is the same in all of them. */
-export function ToolIdea({ design, slug, children }: { design: Design; slug: string; children: ReactNode }) {
+export function ToolIdea({ design, slug, list, children }: { design: Design; slug: string; list?: ListId; children: ReactNode }) {
   const tool = getTool(slug)!;
   const kind = (Object.keys(DESIGNS) as Kind[]).find((k) => DESIGNS[k].some(([id]) => id === design))!;
   const section = sectionOfHref(`/${slug}`)!;
   const live = liveItemsOf(section).map((i) => i.href);
   const near = section.groups.find((g) => g.items.some((i) => i.href === `/${slug}`))!.items.filter((i) => live.includes(i.href));
   const answer = ANSWER[slug];
+  const shown = list && sectionList(list, tool);
   const side = (
     <div className="ti-side">
-      <Link href={section.href} className="ti-back">
-        <ArrowLeft aria-hidden="true" />
-        {section.title}
-      </Link>
+      {shown?.top}
+      {shown?.back ?? (
+        <Link href={section.href} className="ti-back">
+          <ArrowLeft aria-hidden="true" />
+          {section.title}
+        </Link>
+      )}
       <div className="ti-head">
         <h1>{tool.name}</h1>
         <p>{tool.short}</p>
       </div>
-      {kind !== "steps" && (
+      {!shown && kind !== "steps" && (
         <nav aria-label="Tools like this one" className="ti-near" data-many={near.length > 8 || undefined}>
           <Here />
           {near.map((i) => (
@@ -49,7 +54,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
 
   return (
     <>
-      <nav aria-label="Designs to compare" className="ti-switch">
+      {!list && <nav aria-label="Designs to compare" className="ti-switch">
         <span>
           <Link href="/tool-ideas">All</Link>
           {(Object.keys(KINDS) as Kind[]).map((k) => (
@@ -73,10 +78,10 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
             </Link>
           ))}
         </span>
-      </nav>
-      <div className="ti-page">
+      </nav>}
+      <div className={list ? undefined : "ti-page"}>
         <HomeBar />
-        <main id="main" className="fp" style={shadesOf(section.id) as CSSProperties}>
+        <main id="main" className="fp" data-list={list} style={shadesOf(section.id) as CSSProperties}>
           <div className={`fp-top ti ti-${design} ti-is-${kind}`} data-answer={answer?.at}>
             <Ground id={section.id} />
             <div className="ti-cols">
@@ -100,6 +105,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
               )}
             </div>
           </div>
+          {shown?.under}
           <Help tool={tool} slug={slug} />
         </main>
         <HomeFooter />

@@ -13,6 +13,7 @@ import { getTool, type ToolDef } from "@/tools/registry";
 import { inSentence, sectionOfHref } from "@/tools/sections";
 import { GuideParts, partId } from "../ToolGuide";
 import { AtHand, Here } from "./AtHand";
+import { type ListId, sectionList } from "./lists/SectionList";
 import { OnThisPage, type Place } from "./OnThisPage";
 import "@/components/folder/folder-page.css";
 import "./tool-folder.css";
@@ -22,8 +23,9 @@ import "./tool-folder.css";
  * click or a drop anywhere on it. With a file in, the folder makes room for the tool. The help below it has a list of its
  * parts that follows the reader.
  */
-export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Another list of tools (lists/, until one is chosen) */ list?: { id: string; side: ReactNode }; children: ReactNode }) {
+export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Another list of tools (lists/, until one is chosen) */ list?: ListId; children: ReactNode }) {
   const { slug } = tool;
+  const design = list && sectionList(list, tool);
   const section = sectionOfHref(`/${slug}`)!;
   const { columns } = folderView(section.id as FolderId);
   const groups = columns.flat();
@@ -51,20 +53,23 @@ export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Anothe
   return (
     <>
       <HomeBar />
-      <main id="main" className="fp tf" style={shadesOf(section.id) as CSSProperties}>
+      <main id="main" className="fp tf" data-list={list} style={shadesOf(section.id) as CSSProperties}>
         <div className="fp-top">
           <Ground id={section.id} />
-          <div className="tf-cols" data-list={list?.id}>
-            {list ? list.side : <div className="tf-side">
-              <Link href={section.href} className="tf-back">
-                <ArrowLeft aria-hidden="true" />
-                {section.title}
-              </Link>
+          <div className="tf-cols">
+            <div className="tf-side">
+              {design?.top}
+              {design?.back ?? (
+                <Link href={section.href} className="tf-back">
+                  <ArrowLeft aria-hidden="true" />
+                  {section.title}
+                </Link>
+              )}
               <div className="tf-head">
                 <h1>{tool.name}</h1>
                 <p>{tool.short}</p>
               </div>
-              <nav aria-label={section.title} className="tf-names">
+              {!design && <nav aria-label={section.title} className="tf-names">
                 <Here />
                 {columns.map((column) => (
                   <div key={column[0].name}>
@@ -87,8 +92,8 @@ export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Anothe
                 <Link href={section.href} className="tf-all">
                   All {count} {inSentence(section)}
                 </Link>
-              </nav>
-            </div>}
+              </nav>}
+            </div>
             <div className="tf-stage">
               <div className="tf-sheet" aria-hidden="true">
                 <div className="fp-art fp-play">{ART[slug]}</div>
@@ -99,6 +104,8 @@ export function ToolFolder({ tool, list, children }: { tool: ToolDef; /** Anothe
             </div>
           </div>
         </div>
+
+        {design?.under}
 
         <div className="tf-help">
           <OnThisPage places={places} />
