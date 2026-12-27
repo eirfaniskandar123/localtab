@@ -157,6 +157,22 @@ test("the answer stays in view beside a long form", async ({ page }) => {
   expect((await answer.boundingBox())!.y).toBeGreaterThan(30);
 });
 
+test("an answer taller than the window stops when its last part shows, with its buttons in reach", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/bibtex-ris-converter");
+  const answer = page.locator("[data-answer]");
+  const end = async () => {
+    const at = (await answer.boundingBox())!;
+    return Math.round(at.y + at.height);
+  };
+  expect(await end()).toBeGreaterThan(768);
+  // Only as far as the folder needs, with the form still going on beside it.
+  await page.evaluate((by) => scrollBy(0, by), (await end()) - 768 + 100);
+  await expect.poll(end).toBeLessThanOrEqual(768);
+  expect(await end()).toBeGreaterThan(740);
+  await expect(answer.getByRole("button", { name: /^Download/ })).toBeInViewport({ ratio: 1 });
+});
+
 test("what a tool has beside its drop area still works", async ({ page }) => {
   await page.goto("/file-hash");
   await page.getByPlaceholder(/^Paste the checksum/).click();

@@ -4,27 +4,34 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 /**
  * The tool. On a phone, its main button stays at the bottom of the screen until its own place comes into view (tool-folder.css),
- * so it's never far below a long list of files. A file that is dropped beside the folder still goes in.
+ * so it's never far below a long list of files. A folder with an answer stays in view beside a long form (tool-answer.css).
+ * A file that is dropped beside the folder still goes in.
  */
 export function AtHand({ className, children }: { className: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current!;
     let frame = 0;
+    let folder: HTMLElement | null = null;
     const look = () => {
       frame = 0;
       const panel = el.querySelector("aside:not([data-answer])");
       const r = panel?.getBoundingClientRect();
       el.toggleAttribute("data-bar", !!r && r.bottom > innerHeight + 8);
+      const answer = el.querySelector<HTMLElement>("[data-answer]");
+      if (!answer) return;
+      // One that is taller than the window stops when its last part shows, so its buttons are never out of reach.
+      el.style.setProperty("--answer-top", `${Math.min(46, innerHeight - answer.offsetHeight - 16)}px`);
+      if (answer !== folder) size.observe((folder = answer));
     };
     const ask = () => {
       frame ||= requestAnimationFrame(look);
     };
+    const size = new ResizeObserver(ask);
+    size.observe(el);
     ask();
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", ask);
-    const size = new ResizeObserver(ask);
-    size.observe(el);
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("scroll", ask);

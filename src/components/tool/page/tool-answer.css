@@ -72,9 +72,9 @@
   }
   .tt:not(:has([data-wide])) .tt-tool [data-answer] {
     grid-area: 1 / 2 / -1 / 3;
-    /* In view while you work on a long form. */
+    /* In view while you work on a long form (AtHand.tsx). */
     position: sticky;
-    top: 46px;
+    top: var(--answer-top, 46px);
   }
   .tt:not(:has([data-wide])) .tf-head {
     display: block;
@@ -102,5 +102,10 @@
     left: -9px;
     height: 54px;
     padding: 0 16px;
+  }
+  /* The button that stays at the bottom of the screen lies inside the folder, not over its sides. */
+  .tt-tool.tf-tool[data-bar] aside button[class~="h-12"][class~="bg-cta"] {
+    right: 29px;
+    left: 29px;
   }
 }
