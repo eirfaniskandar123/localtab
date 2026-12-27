@@ -58,16 +58,29 @@ test("a pasted picture goes in once, and another kind of file says why not", asy
   await expect(page.getByText("1 image", { exact: true })).toBeVisible();
 });
 
-test("all of the section's tools stand beside the empty folder, and the nearest ones above a file", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(PAGE);
-  const names = page.getByRole("navigation", { name: "Image tools", exact: true }).getByRole("link");
-  await expect(names).toHaveCount(26);
-  await expect(names.and(page.locator("[aria-current=page]"))).toHaveText("Compress image");
-  await expect(names.last()).toBeInViewport();
-  await page.locator('.tf-tool input[type="file"]').first().setInputFiles([png("a.png")]);
-  await expect(names).toHaveText(["Compress image", "Resize image", "Crop image", "All 26 image tools"]);
-});
+for (const width of [1366, 402]) {
+  test(`the section's tools stay in view, with a file in and down to the help, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto(PAGE);
+    const rail = page.getByRole("navigation", { name: "Image tools", exact: true });
+    const names = rail.getByRole("listitem").getByRole("link");
+    const open = names.and(page.locator("[aria-current=page]"));
+    await expect(names).toHaveCount(26);
+    await expect(open).toHaveText("Compress image");
+    await page.locator('.tf-tool input[type="file"]').first().setInputFiles([png("a.png")]);
+    await expect(page.getByText("1 image", { exact: true })).toBeVisible();
+    await expect(names).toHaveCount(26);
+    for (const part of ["#about", "#questions"]) {
+      await page.locator(part).evaluate((e) => e.scrollIntoView());
+      await expect(open).toBeInViewport({ ratio: 1 });
+      expect(Math.abs((await rail.boundingBox())!.y)).toBeLessThan(1);
+    }
+    // The last one is a scroll away.
+    await names.last().scrollIntoViewIfNeeded();
+    await names.last().click();
+    await expect(page).toHaveURL("/screenshot-mockups");
+  });
+}
 
 for (const width of [1366, 402]) {
   test(`each name in On this page brings up its part and is marked, at ${width} px`, async ({ page }) => {
@@ -81,10 +94,11 @@ for (const width of [1366, 402]) {
       await link.click();
       await expect(link).toHaveAttribute("aria-current", "location");
       const part = page.locator((await link.getAttribute("href"))!);
-      const [at, bar] = [(await part.boundingBox())!, (await toc.boundingBox())!];
+      const at = (await part.boundingBox())!;
       expect(at.y).toBeLessThan(200);
-      if (width < 1000) expect(at.y).toBeGreaterThanOrEqual(bar.y + bar.height);
-      await expect(link).toBeInViewport();
+      // Beside the text on a wide screen. On a phone only the tools stay at the top, and the part stops under them.
+      if (width > 1000) await expect(link).toBeInViewport();
+      else expect(at.y).toBeGreaterThan((await page.locator(".tr-rail").boundingBox())!.height);
     }
   });
 }

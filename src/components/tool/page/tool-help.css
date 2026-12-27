@@ -1,0 +1,191 @@
+/* The help below a tool (ToolHelp.tsx): one column to read, and the list of its parts at the right. */
+.tf-help {
+  display: grid;
+  grid-template-columns: minmax(0, 900px) clamp(190px, 18vw, 300px);
+  gap: clamp(36px, 5vw, 96px);
+  justify-content: space-between;
+  align-items: start;
+  padding: clamp(56px, 6vw, 96px) var(--pad) 0;
+}
+.tf-toc {
+  position: sticky;
+  grid-row: 1;
+  grid-column: 2;
+  /* Under the bar, which comes back at the footer. */
+  top: 92px;
+}
+.tf-toc > b {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 500;
+}
+.tf-toc nav {
+  position: relative;
+}
+.tf-toc nav > ul {
+  border-left: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.tf-toc nav > i {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--back);
+  opacity: 0;
+  transition: transform 0.25s var(--motion-ease-out), height 0.25s var(--motion-ease-out);
+}
+.tf-toc a {
+  display: block;
+  padding: 6px 0 6px 18px;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.tf-toc ul ul a {
+  padding-left: 34px;
+  font-size: 15px;
+}
+.tf-toc a:hover {
+  color: var(--foreground);
+}
+.tf-toc a[aria-current] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.tf-read {
+  display: grid;
+  gap: clamp(48px, 5vw, 76px);
+}
+.tf-read section {
+  min-width: 0;
+}
+.tf-read :is(h2, h3) {
+  scroll-margin-top: 92px;
+}
+.tf-read h2 {
+  font-size: clamp(28px, 2.7vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.tf-read h2 + * {
+  margin-top: 18px;
+}
+.tf-read h3 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.tf-read section > p {
+  max-width: 68ch;
+  color: var(--muted-foreground);
+  font-size: 17px;
+  line-height: 1.65;
+}
+.tf-read > section > p + p {
+  margin-top: 14px;
+}
+.tf-steps {
+  border-top: 1px solid var(--border);
+  counter-reset: step;
+}
+.tf-steps li {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 17px;
+  counter-increment: step;
+}
+.tf-steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 20px;
+  color: var(--muted-foreground);
+  font-size: 22px;
+  font-weight: 600;
+}
+.tf-others {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.tf-others .fp-art {
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 2px 14px rgb(15 17 21 / 0.18);
+  transition: transform 0.25s var(--motion-ease-out);
+}
+.tf-others a:is(:hover, :focus-visible) .fp-art {
+  transform: translateY(-5px) rotate(-1deg);
+}
+.tf-others b {
+  display: block;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 999.98px) {
+  /* The parts of the page as a row above them. Only the tools stay at the top. */
+  .tf-help {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 44px;
+  }
+  .tf-toc {
+    position: static;
+    grid-column: 1;
+    margin-inline: calc(var(--pad) * -1);
+    border-bottom: 1px solid var(--border);
+  }
+  .tf-toc > b,
+  .tf-toc nav > i,
+  .tf-toc ul ul {
+    display: none;
+  }
+  .tf-toc nav {
+    padding: 7px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tf-toc nav > ul {
+    display: flex;
+    gap: 2px;
+    border: 0;
+  }
+  .tf-toc a {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tf-toc [data-on] > a {
+    background: var(--front);
+    color: var(--on);
+    font-weight: 500;
+  }
+  /* Under the row of tools */
+  .tf-read :is(h2, h3) {
+    scroll-margin-top: 90px;
+  }
+}
+@media (max-width: 760px) {
+  .tf-read :is(th, td) {
+    padding-inline: 10px;
+  }
+  .tf-read td {
+    white-space: nowrap;
+  }
+  .tf-others {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+}

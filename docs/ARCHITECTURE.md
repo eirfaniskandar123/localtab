@@ -30,7 +30,7 @@ ToolShell (client)
   ├─ processFile() for each file, one at a time, with a progress bar
   └─ Result: summary, warnings, before/after, file list, ZIP, "Continue with", ad spot
 ToolPage (server): breadcrumb, heading, how-to, FAQ, related tools, JSON-LD for search
-  (tools in page/folder-tools.ts get page/ToolFolder instead: the section's tools, a folder that takes the file, and "On this page")
+  (tools in page/folder-tools.ts get page/ToolFolder instead: page/ToolRail with the section's tools, a folder that takes the file, and page/ToolHelp with "On this page")
 ```
 
 Each tool turns its settings into one `ImageJob` (`src/lib/image/types.ts`):

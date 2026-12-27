@@ -29,15 +29,12 @@ export const toolsOf = (k: Kind) => KINDS[k].tools.split(" ");
 
 /** The designs for each kind, and tools to try them with. */
 export const DESIGNS = {
-  file: [["split", "Split"]],
+  file: [["folder", "Folder"]],
   type: [
     ["answer", "1 Answer in the folder"],
     ["pair", "2 Two folders"],
   ],
-  work: [
-    ["desk", "1 Slim top"],
-    ["spine", "2 Folder spine"],
-  ],
+  work: [["desk", "Slim top"]],
   steps: [
     ["steps", "1 Steps beside"],
     ["steptabs", "2 Steps as tabs"],

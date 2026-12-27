@@ -112,7 +112,7 @@
   text-wrap: balance;
 }
 
-/* Split: the names of the tools beside the folder that takes the file. */
+/* Work area: the title beside the folder that takes the file. */
 .ti-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -125,42 +125,16 @@
   height: 40px;
   color: var(--muted-foreground);
 }
-.ti-side .ti-near {
-  display: flex;
-  gap: 2px;
-  margin: 14px 0 0 -12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ti-side .ti-near a {
-  flex: none;
-  display: flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 12px;
-  border-radius: 9px;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.ti-side .ti-near a:hover {
-  background: color-mix(in oklab, var(--front) 34%, transparent);
-}
-.ti-side .ti-near a[aria-current] {
-  background: var(--front);
-  color: var(--on);
-}
 .ti-frame {
   display: none;
 }
-:is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-stage {
+.ti-desk:has([data-start]) .ti-stage {
   position: relative;
   margin-top: 30px;
   border-radius: 0 16px 16px;
   background: var(--back);
 }
-:is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-stage::before {
+.ti-desk:has([data-start]) .ti-stage::before {
   content: "";
   position: absolute;
   bottom: calc(100% - 1px);
@@ -170,52 +144,38 @@
   border-radius: 12px 12px 0 0;
   background: var(--back);
 }
-:is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-frame {
+.ti-desk:has([data-start]) .ti-frame {
   display: block;
   max-width: calc((100svh - 420px) * 1.333);
   margin: 0 auto -24px;
   padding: 18px 10px 34px;
   transform: rotate(-1.2deg);
 }
-:is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-front {
+.ti-desk:has([data-start]) .ti-front {
   position: relative;
   border-radius: 5px 16px 16px;
   background: var(--front);
   box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 16px -8px rgb(15 17 21 / 0.4);
   color: var(--on);
 }
-:is(.ti-split, .ti-desk, .ti-spine) [data-start] {
+.ti-desk [data-start] {
   min-height: 0;
   padding: 20px;
 }
-:is(.ti-split, .ti-desk, .ti-spine) [data-start] .dz-hint {
+.ti-desk [data-start] .dz-hint {
   color: inherit;
 }
-:is(.ti-split, .ti-desk, .ti-spine) [data-start] button {
+.ti-desk [data-start] button {
   background: #0f1115;
   color: #fff;
 }
 @media (min-width: 1000px) {
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-cols {
+  .ti-desk:has([data-start]) .ti-cols {
     grid-template-columns: minmax(0, 1fr) clamp(420px, 44vw, 760px);
     gap: clamp(32px, 5vw, 90px);
   }
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-near {
-    flex-direction: column;
-    align-items: start;
-    margin-top: 26px;
-  }
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-near a {
-    height: clamp(40px, 6svh, 54px);
-    font-size: clamp(20px, 1.8vw, 30px);
-  }
-  /* A long list stays on the first screen. */
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-near[data-many] a {
-    height: clamp(30px, 4.4svh, 42px);
-    font-size: clamp(16px, 1.3vw, 21px);
-  }
   /* With a file, the title and the names make room. */
-  :is(.ti-split, .ti-desk, .ti-spine):not(:has([data-start])) .ti-head {
+  .ti-desk:not(:has([data-start])) .ti-head {
     display: flex;
     gap: 20px;
     align-items: baseline;
@@ -260,18 +220,6 @@
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
-.ti-desk:not(:has([data-start])) .ti-near {
-  flex: 1;
-  min-width: 0;
-  margin: 0 0 3px;
-}
-.ti-desk .ti-near a {
-  height: 38px;
-  font-size: 16px;
-}
-.ti-desk:not(:has([data-start])) .ti-near a[aria-current] {
-  display: none;
-}
 .ti-desk:not(:has([data-start])) .ti-stage {
   min-height: calc(100svh - 150px);
   padding: 14px;
@@ -279,49 +227,6 @@
   border-radius: 0 14px 14px;
   background: var(--background);
 }
-.ti-spine .ti-stage {
-  min-width: 0;
-}
-@media (min-width: 1000px) {
-  .ti-spine:not(:has([data-start])) {
-    padding-left: 0;
-  }
-  .ti-spine:not(:has([data-start])) .ti-cols {
-    grid-template-columns: 64px minmax(0, 1fr);
-    column-gap: 22px;
-  }
-  .ti-spine:not(:has([data-start])) .ti-side {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    align-items: center;
-    align-self: start;
-    height: calc(100svh - 24px);
-    padding: 14px 0;
-    border-radius: 0 16px 16px 0;
-    background: var(--front);
-    color: var(--on);
-  }
-  .ti-spine:not(:has([data-start])) .ti-back {
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    color: inherit;
-    font-size: 0;
-  }
-  .ti-spine:not(:has([data-start])) .ti-head {
-    writing-mode: vertical-rl;
-  }
-  .ti-spine:not(:has([data-start])) .ti-head h1 {
-    font-size: 30px;
-  }
-  .ti-spine:not(:has([data-start])) .ti-near {
-    display: none;
-  }
-}
-
 /* Type: the words you type beside a folder, and the answer is the sheet in it. */
 .ti-label {
   display: none;
@@ -496,7 +401,7 @@
     font-size: 12px;
     letter-spacing: -0.03em;
   }
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-frame {
+  .ti-desk:has([data-start]) .ti-frame {
     max-width: calc((100svh - 580px) * 1.333);
   }
 }
@@ -676,61 +581,6 @@
   font-size: 15px;
 }
 
-/* The help */
-.ti-how {
-  margin-top: 22px;
-  border-top: 1px solid var(--border);
-  counter-reset: step;
-}
-.ti-how li {
-  display: flex;
-  gap: 18px;
-  align-items: baseline;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 17px;
-  counter-increment: step;
-}
-.ti-how li::before {
-  content: counter(step);
-  flex: none;
-  width: 20px;
-  color: var(--muted-foreground);
-  font-size: 22px;
-  font-weight: 600;
-}
-.ti-about {
-  display: grid;
-  gap: 14px;
-  max-width: 68ch;
-  margin-top: 22px;
-  color: var(--muted-foreground);
-}
-.ti-next {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 32px);
-  margin-top: 24px;
-}
-.ti-next .fp-art {
-  display: block;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 2px 14px rgb(15 17 21 / 0.18);
-  transition: transform 0.25s var(--motion-ease-out);
-}
-.ti-next a:is(:hover, :focus-visible) .fp-art {
-  transform: translateY(-5px) rotate(-1deg);
-}
-.ti-next b {
-  display: block;
-  margin-top: 12px;
-  font-size: clamp(17px, 1.5vw, 22px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
 /* Nothing to drop or paste on a touch screen. */
 @media (hover: none) {
   .ti-work :is(.dz-title, .dz-paste, .dz-more) {
@@ -753,20 +603,12 @@
     min-height: 0;
     padding: 18px 8px;
   }
-  .ti-side .ti-back,
-  .ti-side .ti-near {
-    margin-left: 0;
+  .ti-side .ti-back {
     padding-inline: 8px;
   }
-  .ti-side .ti-near a:first-of-type {
-    margin-left: -4px;
-  }
   /* The button stays on the first screen of a small phone. */
-  :is(.ti-split, .ti-desk, .ti-spine):has([data-start]) .ti-frame {
+  .ti-desk:has([data-start]) .ti-frame {
     max-width: calc((100svh - 500px) * 1.333);
-  }
-  .ti-next {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Files as rows: a small picture, the name, and the buttons. */
@@ -821,5 +663,23 @@
     z-index: 40;
     height: 52px;
     box-shadow: 0 6px 22px rgb(15 17 21 / 0.35);
+  }
+}
+
+@media (min-width: 1000px) {
+  /* The way back stands on the column of tools (page/ToolRail.tsx). */
+  .ti-side .ti-back.ti-back {
+    display: none;
+  }
+  .ti-desk:has([data-start]) .ti-side {
+    align-self: center;
+  }
+  .ti-desk:has([data-start]) h1 {
+    font-size: clamp(54px, 5.7vw, 112px);
+    line-height: 0.96;
+  }
+  .ti-desk:not(:has([data-start])) .ti-head {
+    padding-left: 18px;
+    border-radius: 12px 12px 0 0;
   }
 }

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-/** Brings the open tool into the middle of a list that scrolls, also when the list turns from a column into a row. */
-export function Centre() {
+/** Brings the open tool into the middle of its list, also when the list turns from a column into a row. */
+export function InMiddle() {
   const spot = useRef<HTMLElement>(null);
   useEffect(() => {
     const list = spot.current!.parentElement!;
@@ -14,14 +14,9 @@ export function Centre() {
       list.scrollTop += a.top + a.height / 2 - b.top - b.height / 2;
     };
     place();
-    let row = list.scrollWidth > list.clientWidth;
-    const turn = () => {
-      const now = list.scrollWidth > list.clientWidth;
-      if (now !== row) place();
-      row = now;
-    };
-    addEventListener("resize", turn);
-    return () => removeEventListener("resize", turn);
+    const wide = matchMedia("(min-width: 1000px)");
+    wide.addEventListener("change", place);
+    return () => wide.removeEventListener("change", place);
   }, []);
   return <i ref={spot} hidden />;
 }

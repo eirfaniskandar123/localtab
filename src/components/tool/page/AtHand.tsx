@@ -72,14 +72,3 @@ export function AtHand({ className, children }: { className: string; children: R
     </div>
   );
 }
-
-/** Brings the open tool's name into view in a row that scrolls sideways. */
-export function Here() {
-  const mark = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const row = mark.current!.parentElement!;
-    const on = row.querySelector<HTMLElement>("[aria-current]");
-    if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - 60;
-  }, []);
-  return <i ref={mark} hidden />;
-}
