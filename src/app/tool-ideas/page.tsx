@@ -19,7 +19,7 @@ export default function Page() {
           <p>{KINDS[k].line}</p>
           <div className="ti-index-links">
             {DESIGNS[k].map(([id, label]) => (
-              <Link key={id} href={`/tool-ideas/${id}/${TRY[k][0][0]}`}>
+              <Link key={id} href={k === "file" ? "/compress-image" : `/tool-ideas/${id}/${TRY[k][0][0]}`}>
                 {label}
               </Link>
             ))}

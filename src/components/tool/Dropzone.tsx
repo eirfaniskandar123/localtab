@@ -139,7 +139,8 @@ export function Dropzone({
           <CloudUpload aria-hidden="true" className="size-5 text-muted-foreground" />
           <span className="dz-more text-muted-foreground">Drop more files, paste with Ctrl + V, or</span>
           <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-            Browse
+            <span className="dz-pick">Browse</span>
+            <span className="dz-tap hidden">Add more {noun[1]}</span>
           </Button>
         </>
       ) : (
@@ -157,7 +158,10 @@ export function Dropzone({
             )}
           </p>
           <Button className="mt-2" onClick={() => input.current?.click()}>
-            Choose {multiple ? noun[1] : noun[0]}
+            <span className="dz-pick">Choose {multiple ? noun[1] : noun[0]}</span>
+            {/* In a tool page's folder, the whole folder is this button (page/tool-folder.css). */}
+            <span className="dz-click hidden">or click to choose {multiple ? noun[1] : noun[0]}</span>
+            <span className="dz-tap hidden">Tap to choose {multiple ? noun[1] : noun[0]}</span>
           </Button>
         </>
       )}

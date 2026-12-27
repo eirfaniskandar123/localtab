@@ -8,8 +8,15 @@ import { CATEGORIES, getTool, toolsIn, type ToolDef } from "@/tools/registry";
 import { GuideLinks } from "@/components/guides/GuideLinks";
 import { SectionLayout } from "@/components/site/SectionLayout";
 import { hasPage, sectionOfHref } from "@/tools/sections";
+import { FOLDER_TOOLS } from "./page/folder-tools";
+import { ToolFolder } from "./page/ToolFolder";
 import { RecentTracker } from "./RecentTracker";
 import { ToolGuide } from "./ToolGuide";
+
+/** What search engines read about a tool. */
+function JsonLd({ tool }: { tool: ToolDef }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(tool) }} />;
+}
 
 function jsonLd(tool: ToolDef) {
   const graph: object[] = [
@@ -136,10 +143,7 @@ export function ToolInfo({ slug }: { slug: string }) {
           </div>
         </section>
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(tool) }}
-      />
+      <JsonLd tool={tool} />
     </>
   );
 }
@@ -157,6 +161,15 @@ export function ToolPage({
   /** No breadcrumb or big heading: the tool brings its own title (Theme Builder). */ compact?: boolean;
 }) {
   const tool = getTool(slug)!;
+  if (FOLDER_TOOLS.includes(slug)) {
+    return (
+      <>
+        <ToolFolder tool={tool}>{children}</ToolFolder>
+        <JsonLd tool={tool} />
+        <RecentTracker slug={slug} />
+      </>
+    );
+  }
   const cat = CATEGORIES.find((c) => c.id === tool.category)!;
   const related = (tool.next ?? [])
     .map(getTool)

@@ -1,11 +1,17 @@
 import { rich } from "@/components/rich-text";
 import { GUIDES, type GuidePart } from "@/tools/guides";
 
-function Part({ part }: { part: GuidePart }) {
+/** The address of a part on its page. */
+export const partId = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function Part({ part, under }: { part: GuidePart; under?: boolean }) {
   const { h, p, table, list, code, after } = part;
+  const H = under ? "h3" : "h2";
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      <h2 className="text-xl font-semibold">{h}</h2>
+      <H id={under ? partId(h) : undefined} className="text-xl font-semibold">
+        {h}
+      </H>
       {p?.map((t) => (
         <p key={t} className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           {rich(t)}
@@ -66,11 +72,12 @@ export function ToolGuide({ slug }: { slug: string }) {
   return parts ? <GuideParts parts={parts} /> : null;
 }
 
-export function GuideParts({ parts }: { parts: GuidePart[] }) {
+/** With `under`, the parts stand under a heading of their own, and each has an address. */
+export function GuideParts({ parts, under }: { parts: GuidePart[]; under?: boolean }) {
   return (
     <div className="flex flex-col gap-8">
       {parts.map((part) => (
-        <Part key={part.h} part={part} />
+        <Part key={part.h} part={part} under={under} />
       ))}
     </div>
   );

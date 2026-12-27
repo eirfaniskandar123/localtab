@@ -6,19 +6,15 @@ import { AnnotateScreenshot } from "@/components/tool/docs/AnnotateScreenshot";
 import { type Design, DESIGNS, type Kind, TRY } from "@/components/tool/ideas/kinds";
 import { ToolIdea } from "@/components/tool/ideas/ToolIdea";
 import { CleanUpSheet } from "@/components/tool/office/CleanUpSheet";
-import { MergePdf } from "@/components/tool/pdf/MergePdf";
 import { QrGenerator } from "@/components/tool/text/QrGenerator";
 import { WordCounter } from "@/components/tool/text/WordCounter";
-import { ToolShell } from "@/components/tool/ToolShell";
 
-/** For the preview only, until they are chosen: tool pages in a few designs, with tools that work. */
+/** For the preview only, until they are chosen: tool pages in a few designs, with tools that work. File tools have theirs (page/ToolFolder.tsx). */
 export const metadata: Metadata = { title: "Tool pages, designs to compare", robots: { index: false, follow: false } };
 export const dynamicParams = false;
-export const generateStaticParams = () => (Object.keys(DESIGNS) as Kind[]).flatMap((k) => DESIGNS[k].flatMap(([design]) => TRY[k].map(([tool]) => ({ design, tool }))));
+export const generateStaticParams = () => (Object.keys(DESIGNS) as Kind[]).filter((k) => k !== "file").flatMap((k) => DESIGNS[k].flatMap(([design]) => TRY[k].map(([tool]) => ({ design, tool }))));
 
 const TOOL = {
-  "compress-image": <ToolShell slug="compress-image" />,
-  "merge-pdf": <MergePdf />,
   "word-counter": <WordCounter />,
   "qr-code-generator": <QrGenerator />,
   "contrast-checker": <ContrastChecker />,

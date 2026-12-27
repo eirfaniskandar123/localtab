@@ -10,7 +10,7 @@ import { guideHref, guidesFor } from "@/guides/list";
 import { getTool, type ToolDef } from "@/tools/registry";
 import { liveItemsOf, sectionOfHref } from "@/tools/sections";
 import { ToolGuide } from "../ToolGuide";
-import { AtHand, Here } from "./AtHand";
+import { AtHand, Here } from "../page/AtHand";
 import { ANSWER, type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
 import "@/components/folder/folder-page.css";
 import "./ideas.css";
@@ -45,7 +45,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
       )}
     </div>
   );
-  const work = <AtHand>{children}</AtHand>;
+  const work = <AtHand className="ti-work">{children}</AtHand>;
 
   return (
     <>
@@ -53,7 +53,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
         <span>
           <Link href="/tool-ideas">All</Link>
           {(Object.keys(KINDS) as Kind[]).map((k) => (
-            <Link key={k} href={`/tool-ideas/${DESIGNS[k][0][0]}/${TRY[k][0][0]}`} aria-current={k === kind ? "page" : undefined}>
+            <Link key={k} href={k === "file" ? "/compress-image" : `/tool-ideas/${DESIGNS[k][0][0]}/${TRY[k][0][0]}`} aria-current={k === kind ? "page" : undefined}>
               {KINDS[k].name}
             </Link>
           ))}

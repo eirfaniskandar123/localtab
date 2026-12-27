@@ -53,8 +53,8 @@ describe("tool guides", () => {
 
   it("stay out of the pages' scripts", () => {
     const users = execSync('git grep -l --untracked "tools/guides" -- src', { encoding: "utf8" }).trim().split(/\r?\n/).filter((f) => !f.endsWith(".test.ts"));
-    expect(users.sort()).toEqual(["src/app/ai-tools/page.tsx", "src/components/tool/ToolGuide.tsx"]);
+    expect(users.sort()).toEqual(["src/app/ai-tools/page.tsx", "src/components/tool/ToolGuide.tsx", "src/components/tool/page/ToolFolder.tsx"]);
     const shown = execSync('git grep -l --untracked "/ToolGuide\\"" -- src', { encoding: "utf8" }).trim().split(/\r?\n/);
-    expect(shown.sort()).toEqual(["src/app/ai-tools/page.tsx", "src/components/tool/ToolPage.tsx"]);
+    expect(shown.sort()).toEqual(["src/app/ai-tools/page.tsx", "src/components/tool/ToolPage.tsx", "src/components/tool/ideas/ToolIdea.tsx", "src/components/tool/page/ToolFolder.tsx"]);
   });
 });

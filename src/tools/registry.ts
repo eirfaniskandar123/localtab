@@ -230,7 +230,7 @@ const ALL_TOOLS: ToolDef[] = [
     description:
       "Make images smaller without visible quality loss. Compress up to 50 JPG, PNG and WebP files at once, right in your browser.",
     howTo: [
-      "Drop your JPG, PNG or WebP images.",
+      "Add your JPG, PNG or WebP images.",
       "Pick a compression level, or set a target size per file.",
       "Download the smaller files one by one or as a ZIP.",
     ],
