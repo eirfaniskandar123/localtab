@@ -308,7 +308,7 @@ export function ThumbnailMaker() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       {input}
-      <Main label="Thumbnail">
+      <Main label="Thumbnail" answer="Your thumbnail">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             label="Show"
@@ -333,7 +333,7 @@ export function ThumbnailMaker() {
         )}
 
         {see === "edit" && (
-          <div className="relative overflow-hidden rounded-xl">
+          <div data-fit className="relative overflow-hidden rounded-xl">
             <canvas
               ref={stage}
               width={TH_W}

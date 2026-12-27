@@ -13,7 +13,9 @@ import { ToolHelp } from "../page/ToolHelp";
 import { ToolRail } from "../page/ToolRail";
 import { type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
 import "@/components/folder/folder-page.css";
+import "../page/tool-folder.css";
 import "./ideas.css";
+import "./work.css";
 
 /** A tool page in one of the designs. The tool itself is the same in all of them. */
 export function ToolIdea({ design, slug, children }: { design: Design; slug: string; children: ReactNode }) {
@@ -32,7 +34,6 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
       </div>
     </div>
   );
-  const work = <AtHand className="ti-work">{children}</AtHand>;
 
   return (
     <>
@@ -65,22 +66,40 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
         <HomeBar />
         <main id="main" className="fp tr" style={shadesOf(section.id) as CSSProperties}>
           <ToolRail tool={tool}>
-            <div className={`fp-top ti ti-${design} ti-is-${kind}`}>
-              <Ground id={section.id} />
-              <div className="ti-cols">
-                {side}
-                {kind === "steps" ? (
-                  work
-                ) : (
-                  <div className="ti-stage">
-                    <div className="ti-frame" aria-hidden="true">
+            {kind === "work" ? (
+              <div className="fp-top">
+                <Ground id={section.id} />
+                {/* Without a file it is the page of a file tool (page/ToolFolder.tsx). */}
+                <div className={`tf-cols tw tw-${design}`}>
+                  <div className="tf-side">
+                    <Link href={section.href} className="tf-back">
+                      <ArrowLeft aria-hidden="true" />
+                      {section.title}
+                    </Link>
+                    <div className="tf-head">
+                      <h1>{tool.name}</h1>
+                      <p>{tool.short}</p>
+                    </div>
+                  </div>
+                  <div className="tf-stage">
+                    <div className="tf-sheet" aria-hidden="true">
                       <div className="fp-art fp-play">{ART[slug]}</div>
                     </div>
-                    <div className="ti-front">{work}</div>
+                    <div className="tf-front">
+                      <AtHand className="tf-tool">{children}</AtHand>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className={`fp-top ti ti-${design} ti-is-${kind}`}>
+                <Ground id={section.id} />
+                <div className="ti-cols">
+                  {side}
+                  <AtHand className="ti-work">{children}</AtHand>
+                </div>
+              </div>
+            )}
             <ToolHelp tool={tool} />
           </ToolRail>
         </main>

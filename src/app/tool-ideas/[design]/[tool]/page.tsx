@@ -5,6 +5,7 @@ import { AnnotateScreenshot } from "@/components/tool/docs/AnnotateScreenshot";
 import { type Design, DESIGNS, type Kind, TRY } from "@/components/tool/ideas/kinds";
 import { ToolIdea } from "@/components/tool/ideas/ToolIdea";
 import { CleanUpSheet } from "@/components/tool/office/CleanUpSheet";
+import { MarkdownEditor } from "@/components/tool/text/MarkdownEditor";
 
 /** For the preview only, until they are chosen: tool pages in a few designs, with tools that work. The others have theirs (page/ToolFolder.tsx). */
 export const metadata: Metadata = { title: "Tool pages, designs to compare", robots: { index: false, follow: false } };
@@ -15,6 +16,7 @@ const TOOL = {
   "annotate-screenshot": <AnnotateScreenshot />,
   "thumbnail-maker": <ThumbnailMaker />,
   "clean-up-sheet": <CleanUpSheet />,
+  "markdown-editor": <MarkdownEditor />,
   "match-data": <MatchData />,
 };
 

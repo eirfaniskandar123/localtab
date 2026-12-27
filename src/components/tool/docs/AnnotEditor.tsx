@@ -277,7 +277,7 @@ export function AnnotEditor({
 
   return (
     <div className="grid items-start gap-6 2xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
-      <div className="flex min-w-0 flex-col gap-3">
+      <div data-answer="Your picture" className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Tool" className="flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1">
             {TOOLS.map(([v, label, Icon, key]) => (
@@ -338,7 +338,7 @@ export function AnnotEditor({
         </div>
 
         <div className="overflow-auto rounded-xl border border-border bg-[repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
-          <div className="relative mx-auto" style={{ width: zoom === "fit" ? "100%" : value.W / (typeof devicePixelRatio === "number" ? devicePixelRatio : 1), aspectRatio: `${value.W} / ${H}` }}>
+          <div data-fit={zoom === "fit" ? "" : undefined} className="relative mx-auto" style={{ ["--ratio" as string]: value.W / H, width: zoom === "fit" ? "100%" : value.W / (typeof devicePixelRatio === "number" ? devicePixelRatio : 1), aspectRatio: `${value.W} / ${H}` }}>
             <canvas ref={cv} className="absolute inset-0 size-full" aria-hidden="true" />
             <svg
               ref={svg}

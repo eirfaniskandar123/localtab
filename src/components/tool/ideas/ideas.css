@@ -77,21 +77,6 @@
 .ti-work .tool-else {
   display: none;
 }
-.ti-front [data-start] {
-  border: 0;
-  background: none;
-}
-/* The words and the sample button on the folder's front */
-.ti-front > .ti-work:has([data-start]) {
-  padding-bottom: 18px;
-}
-.ti-front > .ti-work:has([data-start]) > div {
-  align-items: center;
-  gap: 0;
-}
-.ti-front > .ti-work:has([data-start]) .text-muted-foreground {
-  color: inherit;
-}
 .ti-work [data-start] .drop-icon {
   display: none;
 }
@@ -123,108 +108,7 @@
   height: 40px;
   color: var(--muted-foreground);
 }
-.ti-frame {
-  display: none;
-}
-.ti-desk:has([data-start]) .ti-stage {
-  position: relative;
-  margin-top: 30px;
-  border-radius: 0 16px 16px;
-  background: var(--back);
-}
-.ti-desk:has([data-start]) .ti-stage::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: 0;
-  width: 34%;
-  height: 31px;
-  border-radius: 12px 12px 0 0;
-  background: var(--back);
-}
-.ti-desk:has([data-start]) .ti-frame {
-  display: block;
-  max-width: calc((100svh - 420px) * 1.333);
-  margin: 0 auto -24px;
-  padding: 18px 10px 34px;
-  transform: rotate(-1.2deg);
-}
-.ti-desk:has([data-start]) .ti-front {
-  position: relative;
-  border-radius: 5px 16px 16px;
-  background: var(--front);
-  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.28), 0 -6px 16px -8px rgb(15 17 21 / 0.4);
-  color: var(--on);
-}
-.ti-desk [data-start] {
-  min-height: 0;
-  padding: 20px;
-}
-.ti-desk [data-start] .dz-hint {
-  color: inherit;
-}
-.ti-desk [data-start] button {
-  background: #0f1115;
-  color: #fff;
-}
-@media (min-width: 1000px) {
-  .ti-desk:has([data-start]) .ti-cols {
-    grid-template-columns: minmax(0, 1fr) clamp(420px, 44vw, 760px);
-    gap: clamp(32px, 5vw, 90px);
-  }
-  /* With a file, the title and the names make room. */
-  .ti-desk:not(:has([data-start])) .ti-head {
-    display: flex;
-    gap: 20px;
-    align-items: baseline;
-  }
-}
 
-/* Work area: with the file in, the title is one slim line and the tool gets the screen. */
-.ti-is-work:not(:has([data-start])) .ti-cols {
-  gap: 0;
-}
-.ti-is-work:not(:has([data-start])) .ti-head p {
-  display: none;
-}
-.ti-desk:not(:has([data-start])) .ti-side {
-  display: flex;
-  gap: 6px 22px;
-  align-items: end;
-  min-width: 0;
-}
-.ti-desk:not(:has([data-start])) :is(.ti-back, .ti-head) {
-  background: var(--front);
-  color: var(--on);
-}
-.ti-desk:not(:has([data-start])) .ti-back {
-  height: 46px;
-  margin-right: -22px;
-  padding: 0 4px 0 18px;
-  border-radius: 12px 0 0;
-  /* The arrow is enough beside the title. */
-  font-size: 0;
-}
-.ti-desk:not(:has([data-start])) .ti-head {
-  display: flex;
-  flex: none;
-  align-items: center;
-  height: 46px;
-  padding: 0 22px 0 10px;
-  border-radius: 0 12px 0 0;
-}
-.ti-is-work:not(:has([data-start])) .ti-head h1 {
-  font-size: 22px;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-.ti-desk:not(:has([data-start])) .ti-stage {
-  min-height: calc(100svh - 150px);
-  padding: 14px;
-  border-top: 5px solid var(--front);
-  border-radius: 0 14px 14px;
-  background: var(--background);
-}
 /* Phones and tablets: one under the other. */
 @media (max-width: 999.98px) {
   .ti-is-steps ol[aria-label="Steps"] {
@@ -236,9 +120,6 @@
   .ti-is-steps ol[aria-label="Steps"] b {
     font-size: 12px;
     letter-spacing: -0.03em;
-  }
-  .ti-desk:has([data-start]) .ti-frame {
-    max-width: calc((100svh - 580px) * 1.333);
   }
 }
 
@@ -442,10 +323,6 @@
   .ti-side .ti-back {
     padding-inline: 8px;
   }
-  /* The button stays on the first screen of a small phone. */
-  .ti-desk:has([data-start]) .ti-frame {
-    max-width: calc((100svh - 500px) * 1.333);
-  }
 
   /* Files as rows: a small picture, the name, and the buttons. */
   .ti-work section:is([aria-label="Your files"], [aria-label="Files"]) {
@@ -506,16 +383,5 @@
   /* The way back stands on the column of tools (page/ToolRail.tsx). */
   .ti-side .ti-back.ti-back {
     display: none;
-  }
-  .ti-desk:has([data-start]) .ti-side {
-    align-self: center;
-  }
-  .ti-desk:has([data-start]) h1 {
-    font-size: clamp(54px, 5.7vw, 112px);
-    line-height: 0.96;
-  }
-  .ti-desk:not(:has([data-start])) .ti-head {
-    padding-left: 18px;
-    border-radius: 12px 12px 0 0;
   }
 }
