@@ -70,7 +70,7 @@
   position: relative;
   z-index: -1;
   display: block;
-  max-width: calc((100svh - 440px) * 1.333);
+  max-width: max(150px, (100svh - 440px) * 1.333);
   margin: 0 auto -24px;
   padding: 18px 10px 34px;
   transform: rotate(-1.2deg);
@@ -173,7 +173,7 @@
 }
 /* A smaller picture, so a sample or a field under the drop area is on the first screen too. */
 .tf-stage:has([data-start] ~ :is(div, section)) .tf-sheet {
-  max-width: calc((100svh - 550px) * 1.333);
+  max-width: max(150px, (100svh - 550px) * 1.333);
 }
 /* The picture comes up, to make room for yours. */
 .tf-stage:has([data-start] button:hover) .tf-sheet {
@@ -253,7 +253,7 @@
 
 @media (max-width: 999.98px) {
   .tf-stage:has([data-start]) .tf-sheet {
-    max-width: calc((100svh - 560px) * 1.333);
+    max-width: max(150px, (100svh - 560px) * 1.333);
   }
 }
 
@@ -265,7 +265,7 @@
     padding-inline: 8px;
   }
   .tf-stage:has([data-start]) .tf-sheet {
-    max-width: calc((100svh - 520px) * 1.333);
+    max-width: max(150px, (100svh - 520px) * 1.333);
   }
   .tf-stage:has([data-start] ~ :is(div, section)) .tf-sheet {
     max-width: max(150px, (100svh - 600px) * 1.333);
@@ -324,5 +324,12 @@
     z-index: 40;
     height: 52px;
     box-shadow: 0 6px 22px rgb(15 17 21 / 0.35);
+  }
+}
+
+/* A phone held sideways: no room for the picture, so the drop area comes first. */
+@media (max-height: 479.98px) {
+  .tf-stage.tf-stage:has([data-start]) .tf-sheet {
+    max-width: 0;
   }
 }
