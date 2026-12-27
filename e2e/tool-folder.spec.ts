@@ -177,6 +177,17 @@ test("a work area fits the window with its settings beside it, and stays in view
   await expect(picture).toBeInViewport({ ratio: 1 });
 });
 
+test("Excel to PDF's preview stays in view beside its long settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/excel-to-pdf");
+  const rows = Array.from({ length: 60 }, (_, i) => `Person ${i},Lagos,${i}`).join("\n");
+  await page.locator('.tf-tool input[type="file"]').first().setInputFiles([{ name: "people.csv", mimeType: "text/csv", buffer: Buffer.from(`Name,City,Amount\n${rows}`) }]);
+  const preview = page.locator(".tf-tool aside + *");
+  await expect(preview).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => scrollTo(0, 500));
+  await expect.poll(async () => (await preview.boundingBox())!.y).toBeGreaterThan(20);
+});
+
 test("an empty plan has the folder back, and a drop area inside a tool leaves the page as it is", async ({ page }) => {
   await page.goto("/feed-planner");
   await page.getByRole("button", { name: "Start with an empty plan" }).click();

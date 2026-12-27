@@ -18,7 +18,7 @@ export function AtHand({ className, children }: { className: string; children: R
       const panel = el.querySelector("aside:not([data-answer])");
       const r = panel?.getBoundingClientRect();
       el.toggleAttribute("data-bar", !!r && r.bottom > innerHeight + 8);
-      const answer = el.querySelector<HTMLElement>("[data-answer], :has(+ aside), [data-split] > :first-child");
+      const answer = el.querySelector<HTMLElement>("[data-answer], :has(+ aside), aside:first-child + *, [data-split] > :first-child");
       if (!answer) return;
       // One that is taller than the window stops when its last part shows, so its buttons are never out of reach.
       el.style.setProperty("--answer-top", `${Math.min(46, innerHeight - answer.offsetHeight - 16)}px`);
