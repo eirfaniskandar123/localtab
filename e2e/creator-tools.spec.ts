@@ -14,9 +14,9 @@ test("Creator: its own navbar item and page, and tools listed there keep their o
   await expect(page.getByRole("heading", { level: 1, name: "Creator tools" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Links/ })).toBeVisible();
   await expect(page.getByText("Can you shorten my links?")).toBeVisible();
-  // The QR code generator is listed in Creator, but its breadcrumb and sidebar stay in Text & code.
+  // The QR code generator is listed in Creator, but its own section stays Text & code.
   await page.getByRole("main").getByRole("link", { name: /^QR code generator/ }).first().click();
-  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Text & code tools");
+  await expect(page.getByRole("navigation", { name: "Text & code tools", exact: true }).locator("[aria-current=page]")).toHaveText("QR code generator");
   await expect(page.getByRole("link", { name: "WhatsApp chat" })).toBeVisible();
   expect(errors).toEqual([]);
 });

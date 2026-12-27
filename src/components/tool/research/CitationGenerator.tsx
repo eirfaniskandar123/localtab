@@ -284,7 +284,7 @@ export function CitationGenerator() {
               </div>
             </div>
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
             {FIELDS[form.type].map((k) => {
               const label = k === "container" ? (CONTAINER[form.type] ?? LABELS.container) : k === "publisher" ? (PUBLISHER[form.type] ?? LABELS.publisher) : LABELS[k];
               if (k === "degree")
@@ -304,7 +304,7 @@ export function CitationGenerator() {
               const id = `cg-${k}`;
               const value = k === "editors" ? form.editorsText : String(form[k] ?? "");
               return (
-                <div key={k} className={cn(WIDE.has(k) && "sm:col-span-2")}>
+                <div key={k} className={cn(WIDE.has(k) && "col-span-full")}>
                   <Field id={id} label={label} note={OPTIONAL.has(k) ? "if it has one" : undefined}>
                     <Input
                       id={id}
@@ -336,7 +336,7 @@ export function CitationGenerator() {
           </div>
         </Card>
 
-        <Card label="How it looks" className="lg:sticky lg:top-20">
+        <Card label="How it looks" answer="Your reference">
           <Field label="Style">
             <SelectMenu<Style> label="Style" value={style} groups={STYLE_GROUPS} onChange={(v) => (setStyle(v), localStorage.setItem(STYLE_KEY, v))} />
           </Field>

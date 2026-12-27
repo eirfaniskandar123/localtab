@@ -10,9 +10,9 @@ import { setTextFor } from "@/lib/store/handoff";
 import { cn } from "@/lib/utils";
 
 /** A tool card, as on every tool page. */
-export function Card({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+export function Card({ label, answer, children, className }: { label: string; /** This card is the tool's answer: the folder on its page, with this name (page/tool-answer.css). */ answer?: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={label} className={cn("motion-enter flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5", className)}>
+    <section aria-label={label} data-answer={answer} className={cn("motion-enter flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5", className)}>
       {children}
     </section>
   );

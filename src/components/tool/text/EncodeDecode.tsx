@@ -87,7 +87,7 @@ export function EncodeDecode() {
             <ArrowUpDown className="lg:rotate-90" />
           </Button>
         </div>
-        <section aria-label="Result" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+        <section aria-label="Result" data-answer="Your result" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="enc-out" className="font-semibold">
               {mode === "encode" ? info.label : "Plain text"}

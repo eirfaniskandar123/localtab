@@ -13,7 +13,7 @@ export function AtHand({ className, children }: { className: string; children: R
     let frame = 0;
     const look = () => {
       frame = 0;
-      const panel = el.querySelector("aside");
+      const panel = el.querySelector("aside:not([data-answer])");
       const r = panel?.getBoundingClientRect();
       el.toggleAttribute("data-bar", !!r && r.bottom > innerHeight + 8);
     };

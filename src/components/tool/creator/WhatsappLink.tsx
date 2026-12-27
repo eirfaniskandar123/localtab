@@ -40,7 +40,7 @@ export function WhatsappLink() {
         </Field>
       </Card>
 
-      <Card label="Your chat link">
+      <Card label="Your chat link" answer="Ready to share">
         <h2 className="font-semibold">Your chat link</h2>
         <LinkBox id="wa-out" empty={anyone ? "Type the message to build the link." : "Type your number to build the link."}>
           {link && (

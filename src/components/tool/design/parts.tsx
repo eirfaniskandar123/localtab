@@ -9,9 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 /** The big card on the left, with the result. */
-export function Main({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+export function Main({ label, answer, children, className }: { label: string; /** The name on the folder (page/tool-answer.css). */ answer?: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={label} className={cn("motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-5 rounded-2xl border border-border bg-card p-5", className)}>
+    <section aria-label={label} data-answer={answer} className={cn("motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-5 rounded-2xl border border-border bg-card p-5", className)}>
       {children}
     </section>
   );

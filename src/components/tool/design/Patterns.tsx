@@ -65,7 +65,7 @@ export function Patterns() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Main label="Background">
+      <Main answer="Your background" label="Background">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <Segmented
             label="Kind of background"

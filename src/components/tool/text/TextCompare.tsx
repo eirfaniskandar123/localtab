@@ -242,7 +242,7 @@ export function TextCompare() {
         </div>
       </section>
 
-      <section aria-label="Differences" className="motion-enter flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="Differences" data-answer="What changed" data-wide className="motion-enter flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p aria-live="polite" className="flex flex-wrap gap-1.5 text-[13px]">
             {!a && !b ? (

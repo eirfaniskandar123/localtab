@@ -34,6 +34,36 @@ export function TextCleaner() {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section aria-label="Your text" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="clean-in" className="font-semibold">
+              Your text
+            </label>
+            <Button variant="ghost" size="sm" disabled={!text} onClick={() => setText("")}>
+              Clear
+            </Button>
+          </div>
+          <Textarea
+            id="clean-in"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste messy text here: from a PDF, a web page, an email or a spreadsheet."
+            className="min-h-72 font-sans text-[15px] leading-relaxed"
+          />
+        </section>
+        <section aria-label="Clean text" data-answer="Ready to paste" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="clean-out" className="font-semibold">
+              Clean text
+            </label>
+            <CopyButton text={out} label="Copy the clean text" />
+          </div>
+          <Textarea id="clean-out" readOnly value={out} placeholder="The clean text shows here as you type." className="min-h-72 bg-surface font-sans text-[15px] leading-relaxed" />
+          <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
+            {!input ? "Cleaned in this tab. Nothing is uploaded." : removed > 0 ? `${fmt(removed)} ${removed === 1 ? "character" : "characters"} removed.` : "Nothing to clean with these settings."}
+          </p>
+        </section>
       <section aria-label="What to clean" className="motion-enter flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">What to clean</h2>
@@ -41,7 +71,7 @@ export function TextCleaner() {
             Reset
           </button>
         </div>
-        <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-x-8 gap-y-4">
           {FLAGS.map((f) => (
             <div key={f.key} className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 flex-col gap-0.5">
@@ -66,37 +96,6 @@ export function TextCleaner() {
           </div>
         </div>
       </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="Your text" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="clean-in" className="font-semibold">
-              Your text
-            </label>
-            <Button variant="ghost" size="sm" disabled={!text} onClick={() => setText("")}>
-              Clear
-            </Button>
-          </div>
-          <Textarea
-            id="clean-in"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Paste messy text here: from a PDF, a web page, an email or a spreadsheet."
-            className="min-h-72 font-sans text-[15px] leading-relaxed"
-          />
-        </section>
-        <section aria-label="Clean text" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="clean-out" className="font-semibold">
-              Clean text
-            </label>
-            <CopyButton text={out} label="Copy the clean text" />
-          </div>
-          <Textarea id="clean-out" readOnly value={out} placeholder="The clean text shows here as you type." className="min-h-72 bg-surface font-sans text-[15px] leading-relaxed" />
-          <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
-            {!input ? "Cleaned in this tab. Nothing is uploaded." : removed > 0 ? `${fmt(removed)} ${removed === 1 ? "character" : "characters"} removed.` : "Nothing to clean with these settings."}
-          </p>
-        </section>
       </div>
     </div>
   );

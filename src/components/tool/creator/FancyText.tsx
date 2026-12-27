@@ -26,7 +26,7 @@ export function FancyText() {
         <Note>These are special characters, not a font. Screen readers may read them letter by letter, and search can&apos;t find them, so keep your name and key words plain. Letters with accents stay as they are.</Note>
       </Card>
 
-      <Card label="Styles">
+      <Card label="Styles" answer="Your styles">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Pick a style</h2>
           <span className="text-xs text-muted-foreground">Copy one, then paste it anywhere</span>

@@ -36,7 +36,7 @@ function Uuids() {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <Card label="UUIDs">
+      <Card label="UUID settings">
         <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
           <Field label="Version" hint={version === "7" ? "Starts with the time, so they sort in order." : "Fully random."}>
             <Segmented
@@ -59,6 +59,8 @@ function Uuids() {
           <Toggle id="uuid-dash" label="Hyphens" checked={hyphens} onChange={setHyphens} />
           <Toggle id="uuid-q" label="In quotes, with commas" checked={quoted} onChange={setQuoted} />
         </div>
+      </Card>
+      <Card label="Your UUIDs" answer="Your UUIDs">
         <ol aria-label="Your UUIDs" className="flex max-h-[26rem] flex-col overflow-auto rounded-xl border border-border">
           {ids.slice(0, 100).map((id) => {
             const s = formatUuid(id, f);
@@ -135,15 +137,6 @@ function Hashes({ text, setText }: { text: string; setText: (t: string) => void 
           />
           {fmt === "hex" && <Toggle id="hash-up" label="Capital letters" checked={upper} onChange={setUpper} />}
         </div>
-        <dl aria-label="Hashes" className="flex flex-col rounded-xl border border-border">
-          {rows.map((r) => (
-            <div key={r.name} className={cn("flex items-center gap-3 border-b border-border px-3.5 py-2 last:border-b-0", match?.name === r.name && "bg-success/10")}>
-              <dt className="w-20 shrink-0 text-[13px] font-semibold">{r.name}</dt>
-              <dd className="min-w-0 flex-1 font-mono text-[13px] wrap-anywhere">{r.shown}</dd>
-              <CopyButton text={r.shown} label="Copy" />
-            </div>
-          ))}
-        </dl>
         <Field
           id="hash-check"
           label="Check against a hash"
@@ -159,6 +152,17 @@ function Hashes({ text, setText }: { text: string; setText: (t: string) => void 
         >
           <Input id="hash-check" value={given} onChange={(e) => setGiven(e.target.value)} spellCheck={false} autoComplete="off" className="font-mono text-[13px]" />
         </Field>
+      </Card>
+      <Card label="Your hashes" answer="Your hashes">
+        <dl aria-label="Hashes" className="flex flex-col rounded-xl border border-border">
+          {rows.map((r) => (
+            <div key={r.name} className={cn("flex items-center gap-3 border-b border-border px-3.5 py-2 last:border-b-0", match?.name === r.name && "bg-success/10")}>
+              <dt className="w-20 shrink-0 text-[13px] font-semibold">{r.name}</dt>
+              <dd className="min-w-0 flex-1 font-mono text-[13px] wrap-anywhere">{r.shown}</dd>
+              <CopyButton text={r.shown} label="Copy" />
+            </div>
+          ))}
+        </dl>
         <div>
           <CopyMain text={hashes["SHA-256"] ? show(hashes["SHA-256"]) : ""} label="Copy SHA-256" done="Copied the SHA-256" />
         </div>

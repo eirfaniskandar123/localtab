@@ -82,7 +82,7 @@ export function LinkExtractor() {
         </Field>
       </Card>
 
-      <Card label="Links found">
+      <Card label="Links found" answer="Your links">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold" aria-live="polite">
             {links.length} {links.length === 1 ? "link" : "links"}

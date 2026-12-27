@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { png, watchErrors } from "./helpers";
-import { FOLDER_TOOLS } from "../src/components/tool/page/folder-tools";
+import { FILE_TOOLS, TYPING_TOOLS } from "../src/components/tool/page/folder-tools";
 
-/** The page of a tool that starts with a file (src/components/tool/page). */
+/** The page of a tool (src/components/tool/page). This one starts with a file. */
 const PAGE = "/compress-image";
 
 /** Drops (or pastes) a small picture on something, the way a browser reports it. */
@@ -114,7 +114,7 @@ test("search engines still get the tool, its steps and its questions", async ({ 
 test("every tool that starts with a file has this page: its section's tools, one folder and one name", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 402, height: 740 });
-  for (const tool of FOLDER_TOOLS) {
+  for (const tool of FILE_TOOLS) {
     await page.goto(`/${tool}`);
     await expect(page.locator(".tr-rail [aria-current=page]"), tool).toBeInViewport();
     await expect(page.locator("h1"), tool).toHaveCount(1);
@@ -122,6 +122,39 @@ test("every tool that starts with a file has this page: its section's tools, one
     if (tool !== "svg-optimizer") await expect(page.locator(".tf-stage [data-start]"), tool).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), tool).toBeLessThanOrEqual(402);
   }
+});
+
+for (const [width, height] of [[1366, 768], [402, 740]]) {
+  test(`every tool you type in has one folder with its answer, at ${width} px`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width, height });
+    for (const tool of TYPING_TOOLS) {
+      await page.goto(`/${tool}`);
+      await expect(page.locator(".tr-rail [aria-current=page]"), tool).toBeInViewport();
+      await expect(page.locator("h1"), tool).toHaveCount(1);
+      const answer = page.locator(".tt-tool [data-answer]");
+      await expect(answer, tool).toHaveCount(1);
+      await expect(answer, tool).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), tool).toBeLessThanOrEqual(width);
+      if (width < 1000) continue;
+      // As far from the list of tools as the logo is from it, and beside the folder unless that is a wide one.
+      const [title, logo, folder] = await Promise.all([page.locator("h1"), page.locator("header a").first(), answer].map((e) => e.boundingBox()));
+      expect(Math.abs(title!.x - logo!.x), tool).toBeLessThan(6);
+      if (tool === "text-compare") expect(folder!.y, tool).toBeGreaterThan(title!.y + title!.height);
+      else expect(folder!.x, tool).toBeGreaterThan(title!.x + title!.width);
+    }
+  });
+}
+
+test("the answer stays in view beside a long form", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/qr-code-generator");
+  const answer = page.locator("[data-answer]");
+  const before = (await answer.boundingBox())!.y;
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 160);
+  await expect.poll(async () => (await answer.boundingBox())!.y).toBeLessThan(before);
+  expect((await answer.boundingBox())!.y).toBeGreaterThan(30);
 });
 
 test("what a tool has beside its drop area still works", async ({ page }) => {

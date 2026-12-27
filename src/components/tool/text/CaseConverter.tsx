@@ -44,7 +44,7 @@ export function CaseConverter() {
           </div>
           <Textarea id="case-in" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type or paste text, or names like userId and user_id." className="min-h-64 font-sans text-[15px]" />
         </section>
-        <section aria-label="Result" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+        <section aria-label="Result" data-answer="Your result" className="motion-enter flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="case-out" className="font-semibold">
               {CASES.find((c) => c.id === to)!.label}

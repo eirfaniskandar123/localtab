@@ -79,7 +79,7 @@ export function LoremIpsum() {
           </Button>
         </div>
       </Card>
-      <Card label="Preview">
+      <Card label="Preview" answer="Your text">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="font-semibold">Preview</h2>
           <span className="text-xs text-muted-foreground" aria-live="polite">

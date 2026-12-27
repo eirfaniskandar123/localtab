@@ -41,7 +41,7 @@ test("Sample size calculator: the usual survey numbers, and an A/B test", async 
   expect(errors).toEqual([]);
 });
 
-test("Research: sits under More until it has its own page, with a sidebar on its tools", async ({ page }) => {
+test("Research: sits under More until it has its own page, with the list of its tools on each one", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/tools");
   const bar = page.getByRole("navigation").first();
@@ -49,6 +49,6 @@ test("Research: sits under More until it has its own page, with a sidebar on its
   const preview = page.getByRole("region", { name: "Section preview" });
   await expect(preview.getByText("Research", { exact: true })).toBeVisible();
   await page.goto("/sample-size-calculator");
-  const side = page.getByRole("complementary", { name: "Research tools" });
+  const side = page.getByRole("navigation", { name: "Research tools", exact: true });
   await expect(side.getByRole("link", { name: "Random groups" })).toBeVisible();
 });

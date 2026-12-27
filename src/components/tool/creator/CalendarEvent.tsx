@@ -148,7 +148,7 @@ export function CalendarEvent() {
         </Field>
         {!e.allDay && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
               <Field label={multi ? `Starts ${shortDay(e.startDate)} at` : "Starts at"}>
                 <TimePicker id="ce-start-time" label="Start time" value={e.startTime} onChange={setStartTime} />
               </Field>
@@ -176,7 +176,7 @@ export function CalendarEvent() {
             {overnight && multi && <p className="-mt-2 text-xs text-muted-foreground">It ends the next day, {shortDay(e.endDate)}, because the end time is before the start.</p>}
           </>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
           {!e.allDay && (
             <Field label="Time zone">
               <SelectMenu label="Time zone" value={e.timeZone} onChange={(timeZone) => set({ timeZone })} items={zones.length ? zones : [{ value: e.timeZone, label: e.timeZone }]} search="Search cities" className="h-10 w-full" />
@@ -197,7 +197,7 @@ export function CalendarEvent() {
         </Field>
       </Card>
 
-      <Card label="Your event">
+      <Card label="Your event" answer="Your event">
         <h2 className="font-semibold">Preview</h2>
         {day && (
           <div className="flex items-start gap-4">

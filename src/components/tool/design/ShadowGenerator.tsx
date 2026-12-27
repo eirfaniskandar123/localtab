@@ -50,7 +50,7 @@ export function ShadowGenerator() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <section aria-label="Shadow" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="Shadow" data-answer="Your shadow" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
         <div className="grid aspect-[16/10] w-full place-items-center rounded-xl border border-border p-8" style={{ background: bg }}>
           <div role="img" aria-label="Shadow preview" className="h-2/5 w-1/2 max-w-72" style={{ background: card, borderRadius: radius, boxShadow: shadowValue(layers) }} />
         </div>

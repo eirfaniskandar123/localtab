@@ -125,7 +125,7 @@ export function CaptionHelper() {
         </Card>
       </div>
 
-      <aside aria-label="Fits on" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <aside aria-label="Fits on" data-answer="Where it fits" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">Fits on</h2>
           <SelectMenu

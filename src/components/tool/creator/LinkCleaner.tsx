@@ -43,7 +43,7 @@ export function LinkCleaner() {
         </div>
       </Card>
 
-      <Card label="Clean text">
+      <Card label="Clean text" answer="Ready to paste">
         <div className="flex items-center justify-between gap-3">
           <label htmlFor="lc-out" className="font-semibold">
             Clean {onlyLink ? "link" : "text"}

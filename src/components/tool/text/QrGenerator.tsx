@@ -86,7 +86,7 @@ export function QrGenerator() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <section aria-label="QR code" className="motion-enter flex min-w-0 flex-[999_1_420px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="QR code" data-answer="Your QR code" className="motion-enter flex min-w-0 flex-[999_1_420px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
         <div className="mx-auto w-full max-w-[22rem]">
           {svg ? (
             // eslint-disable-next-line @next/next/no-img-element

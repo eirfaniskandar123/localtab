@@ -44,7 +44,7 @@ export function TypeScale() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Main label="Sizes">
+      <Main answer="Your sizes" label="Sizes">
         <Segmented
           label="Show"
           className="max-w-72"

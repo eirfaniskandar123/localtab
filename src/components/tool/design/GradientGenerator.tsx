@@ -46,7 +46,7 @@ export function GradientGenerator() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <section aria-label="Gradient" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="Gradient" data-answer="Your gradient" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
         <div role="img" aria-label="Gradient preview" className="aspect-[16/9] w-full rounded-xl border border-border" style={{ background: gradientValue(g) }} />
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">

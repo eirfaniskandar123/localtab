@@ -73,7 +73,7 @@ export function JsonFormatter() {
           </div>
           <Textarea id="json-in" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste JSON here." className="min-h-96 text-[13px]" />
         </section>
-        <section aria-label="Result" className="motion-enter flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+        <section aria-label="Result" data-answer="Tidy JSON" className="motion-enter flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold">Result</p>
             {r?.ok && (

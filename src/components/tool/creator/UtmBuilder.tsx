@@ -68,13 +68,13 @@ export function UtmBuilder() {
         <Field id="utm-url" label="Link" hint={url.trim() && !r.ok ? r.error : undefined}>
           <Input id="utm-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/page" inputMode="url" autoComplete="off" spellCheck={false} className="text-[15px]" />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
           {field(FIELDS[0], SOURCES)}
           {field(FIELDS[1], MEDIUMS)}
         </div>
         {field(FIELDS[2])}
         {more ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
             {field(FIELDS[3])}
             {field(FIELDS[4])}
           </div>
@@ -98,7 +98,7 @@ export function UtmBuilder() {
         <Toggle id="utm-lower" label="Make everything lower case" hint="Stats tools count Email and email as two sources." checked={lower} onChange={setLower} />
       </Card>
 
-      <Card label="Your link">
+      <Card label="Your link" answer="Ready to share">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">Your link</h2>
           {link && <span className="text-xs text-muted-foreground">{link.length} characters</span>}

@@ -102,7 +102,7 @@ export function JsonToTs() {
           )}
           <Textarea id="ts-in" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste JSON here, like a reply from an API." className="min-h-96 font-mono text-[13px]" />
         </section>
-        <section aria-label="Result" className="motion-enter flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+        <section aria-label="Result" data-answer="Your types" className="motion-enter flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold">TypeScript</p>
             {r?.ok && (

@@ -66,7 +66,7 @@ function ColumnChips({ label, cols, value, onPick }: { label: string; cols: Col[
 
 function Results({ rows }: { rows: [string, string, string?][] }) {
   return (
-    <dl className="grid gap-x-7 sm:grid-cols-2">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-x-7">
       {rows.map(([k, v, hint]) => (
         <div key={k} className="flex items-start justify-between gap-3 border-t border-border py-2 text-sm">
           <dt>
@@ -256,7 +256,7 @@ export function Statistics() {
               )}
             </div>
           )}
-          <div className={two ? "grid gap-4 md:grid-cols-2" : ""}>
+          <div className={two ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4" : ""}>
             <Field id="st-a" label={two ? names[0] : "Your numbers"} hint={readHint(pa)}>
               <Textarea id="st-a" value={a} onChange={(e) => setA(e.target.value)} spellCheck={false} className="min-h-36 font-sans text-[15px]" />
             </Field>
@@ -307,6 +307,46 @@ export function Statistics() {
               Paired sets need the same count: {names[0]} has {pa.nums.length} and {names[1]} has {pb.nums.length}.
             </Note>
           )}
+        </section>
+
+        <aside aria-label="Result" data-answer="Your results" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+          {!two && sa ? (
+            <Figs
+              items={[
+                ["Average", fmt(sa.mean), "mean"],
+                ["Middle", fmt(sa.median), "median"],
+                ["Spread", fmt(sa.sd), "standard deviation"],
+                ["Count", sa.n.toLocaleString("en"), "numbers"],
+              ]}
+            />
+          ) : cmp && sa && sb ? (
+            <Figs
+              items={[
+                [names[0], fmt(sa.mean), "average"],
+                [names[1], fmt(sb.mean), "average"],
+                ["Difference", fmt(cmp.diff), "second minus first"],
+                ["p value", pText(cmp.p), cmp.paired ? "paired t test" : "Welch's t test"],
+              ]}
+            />
+          ) : null}
+          {summary ? (
+            <p aria-live="polite" className="rounded-xl bg-muted p-3 text-sm leading-relaxed">{summary}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">{two ? (pairProblem ? "Give both sets the same count to pair them." : "Add at least 2 numbers to each set to compare them.") : "Add at least 2 numbers to see the results."}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <CopyMain text={copyText} label="Copy results" />
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={!rows.length}
+              onClick={() => downloadBlob(new Blob([writeCsv({ headers: ["Measure", "Value", "Note"], rows: rows.map(([k, v, h]) => [k, v, h ?? ""]) })], { type: "text/csv" }), "statistics.csv")}
+            >
+              <Download aria-hidden="true" />
+              CSV
+            </Button>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">Copied results paste into a spreadsheet as two columns.</p>
           {(two ? sa && sb : sa) && (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -347,46 +387,6 @@ export function Statistics() {
               <p className="pt-2 text-xs text-muted-foreground">Quartiles use the inclusive method, the same as Excel&rsquo;s QUARTILE.INC and Google Sheets&rsquo; QUARTILE.</p>
             </div>
           )}
-        </section>
-
-        <aside aria-label="Result" aria-live="polite" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-          {!two && sa ? (
-            <Figs
-              items={[
-                ["Average", fmt(sa.mean), "mean"],
-                ["Middle", fmt(sa.median), "median"],
-                ["Spread", fmt(sa.sd), "standard deviation"],
-                ["Count", sa.n.toLocaleString("en"), "numbers"],
-              ]}
-            />
-          ) : cmp && sa && sb ? (
-            <Figs
-              items={[
-                [names[0], fmt(sa.mean), "average"],
-                [names[1], fmt(sb.mean), "average"],
-                ["Difference", fmt(cmp.diff), "second minus first"],
-                ["p value", pText(cmp.p), cmp.paired ? "paired t test" : "Welch's t test"],
-              ]}
-            />
-          ) : null}
-          {summary ? (
-            <p className="rounded-xl bg-muted p-3 text-sm leading-relaxed">{summary}</p>
-          ) : (
-            <p className="text-sm text-muted-foreground">{two ? (pairProblem ? "Give both sets the same count to pair them." : "Add at least 2 numbers to each set to compare them.") : "Add at least 2 numbers to see the results."}</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <CopyMain text={copyText} label="Copy results" />
-            <Button
-              variant="outline"
-              size="lg"
-              disabled={!rows.length}
-              onClick={() => downloadBlob(new Blob([writeCsv({ headers: ["Measure", "Value", "Note"], rows: rows.map(([k, v, h]) => [k, v, h ?? ""]) })], { type: "text/csv" }), "statistics.csv")}
-            >
-              <Download aria-hidden="true" />
-              CSV
-            </Button>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">Copied results paste into a spreadsheet as two columns.</p>
         </aside>
       </div>
     </div>

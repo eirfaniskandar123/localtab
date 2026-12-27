@@ -181,6 +181,8 @@ export function BibConverter() {
             onChange={setTo}
           />
         </Field>
+      </Card>
+      <Card label="The new file" answer="Your new file">
         <dl className="flex flex-wrap gap-x-6 gap-y-2">
           {summary.map(([v, l]) => (
             <div key={l} className="flex flex-col-reverse">
@@ -217,7 +219,7 @@ export function BibConverter() {
           </p>
         )}
       </Card>
-      <Card label="Tidy up" className="xl:sticky xl:top-20">
+      <Card label="Tidy up">
         <h2 className="text-base font-semibold">Tidy up</h2>
         <Toggle id="bb-dup" label="Take out repeats" hint="The same DOI, or the same title and year." checked={dedupe} onChange={setDedupe} />
         <Field label="Keys" hint={`For example ${done.refs[0]?.key ?? "tan2023"}. Keys are what you type in \\cite{…}.`}>

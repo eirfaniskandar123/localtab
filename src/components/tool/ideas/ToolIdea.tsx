@@ -11,7 +11,7 @@ import { sectionOfHref } from "@/tools/sections";
 import { AtHand } from "../page/AtHand";
 import { ToolHelp } from "../page/ToolHelp";
 import { ToolRail } from "../page/ToolRail";
-import { ANSWER, type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
+import { type Design, DESIGNS, type Kind, KINDS, TRY } from "./kinds";
 import "@/components/folder/folder-page.css";
 import "./ideas.css";
 
@@ -20,7 +20,6 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
   const tool = getTool(slug)!;
   const kind = (Object.keys(DESIGNS) as Kind[]).find((k) => DESIGNS[k].some(([id]) => id === design))!;
   const section = sectionOfHref(`/${slug}`)!;
-  const answer = ANSWER[slug];
   const side = (
     <div className="ti-side">
       <Link href={section.href} className="ti-back">
@@ -41,7 +40,7 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
         <span>
           <Link href="/tool-ideas">All</Link>
           {(Object.keys(KINDS) as Kind[]).map((k) => (
-            <Link key={k} href={k === "file" ? "/compress-image" : `/tool-ideas/${DESIGNS[k][0][0]}/${TRY[k][0][0]}`} aria-current={k === kind ? "page" : undefined}>
+            <Link key={k} href={k === "file" || k === "type" ? `/${TRY[k][0][0]}` : `/tool-ideas/${DESIGNS[k][0][0]}/${TRY[k][0][0]}`} aria-current={k === kind ? "page" : undefined}>
               {KINDS[k].name}
             </Link>
           ))}
@@ -66,18 +65,11 @@ export function ToolIdea({ design, slug, children }: { design: Design; slug: str
         <HomeBar />
         <main id="main" className="fp tr" style={shadesOf(section.id) as CSSProperties}>
           <ToolRail tool={tool}>
-            <div className={`fp-top ti ti-${design} ti-is-${kind}`} data-answer={answer?.at}>
+            <div className={`fp-top ti ti-${design} ti-is-${kind}`}>
               <Ground id={section.id} />
               <div className="ti-cols">
                 {side}
-                {kind === "type" ? (
-                  <>
-                    <b className="ti-label ti-label-in">{answer.input}</b>
-                    <i className="ti-fold" aria-hidden="true" />
-                    <b className="ti-label ti-label-out">{answer.label}</b>
-                    {work}
-                  </>
-                ) : kind === "steps" ? (
+                {kind === "steps" ? (
                   work
                 ) : (
                   <div className="ti-stage">

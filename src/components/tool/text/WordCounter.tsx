@@ -44,7 +44,7 @@ export function WordCounter() {
         <p className="text-xs text-muted-foreground">Counted as you type. Your text stays in this tab.</p>
       </section>
 
-      <aside aria-label="Counts" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+      <aside aria-label="Counts" data-answer="Your counts" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-4">
         <dl className="grid grid-cols-2 gap-2">
           {stats.map(([k, v], i) => (
             <div key={k} className={i === 0 ? "col-span-2 rounded-2xl border border-border bg-card p-4" : "rounded-xl border border-border bg-card p-3"}>

@@ -139,10 +139,12 @@ export function TimeConverter() {
             {ticking ? "Stop" : "Keep ticking"}
           </Button>
         </div>
+      </Card>
+      <Card label="Every format" answer="Every format">
         <dl aria-label="Formats" className="flex flex-col rounded-xl border border-border">
           {rows.map(([k, v]) => (
-            <div key={k} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-border px-3.5 py-2 last:border-b-0">
-              <dt className="w-full text-[13px] text-muted-foreground sm:w-36 sm:shrink-0">{k}</dt>
+            <div key={k} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-border px-3.5 py-1.5 last:border-b-0">
+              <dt className="w-full text-[13px] text-muted-foreground xl:w-32 xl:shrink-0">{k}</dt>
               <dd className="min-w-0 flex-1 font-mono text-[13.5px] wrap-anywhere">{v}</dd>
               <CopyButton text={v} label="Copy" />
             </div>

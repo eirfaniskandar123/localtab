@@ -109,7 +109,7 @@ export function SampleSize() {
           )}
         </section>
 
-        <aside aria-label="Result" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-border bg-card p-5" aria-live="polite">
+        <aside aria-label="Result" data-answer="Your answer" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-border bg-card p-5" aria-live="polite">
           {mode === "survey" ? (
             <>
               <p className="text-sm text-muted-foreground">You need</p>

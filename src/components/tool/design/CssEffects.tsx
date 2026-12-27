@@ -239,7 +239,7 @@ export function CssEffects() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="group" aria-label="Effect" className="grid grid-cols-4 gap-2.5 lg:grid-cols-8">
+      <div role="group" aria-label="Effect" className="grid grid-cols-4 gap-2.5 min-[1700px]:grid-cols-8">
         {EFFECTS.map((e) => (
           <button key={e.id} type="button" aria-pressed={e.id === id} onClick={() => setId(e.id)} className={tileButton}>
             <span aria-hidden="true" className="grid h-12 w-full place-items-center overflow-hidden rounded-lg" style={{ background: e.back }}>
@@ -256,7 +256,7 @@ export function CssEffects() {
         ))}
       </div>
       <div className="flex flex-wrap items-start gap-6">
-        <Main label="Result">
+        <Main answer="Your effect" label="Result">
           <Preview css={css} background={id === "glass" ? PHOTO : id === "glow" ? "#12151b" : id === "soft" ? soft.colour : PLAIN}>
             {example[id]}
           </Preview>

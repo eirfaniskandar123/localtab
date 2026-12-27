@@ -9,17 +9,20 @@ import { shadesOf } from "@/components/home/shades";
 import type { ToolDef } from "@/tools/registry";
 import { sectionOfHref } from "@/tools/sections";
 import { AtHand } from "./AtHand";
+import { TYPING_TOOLS } from "./folder-tools";
 import { ToolHelp } from "./ToolHelp";
 import { ToolRail } from "./ToolRail";
 import "@/components/folder/folder-page.css";
 import "./tool-folder.css";
+import "./tool-answer.css";
 
 /**
- * The page of a tool that starts with a file: the section's tools at the edge, and a folder that takes the file with a click or a
- * drop anywhere on it. With a file in, the folder makes room for the tool.
+ * The page of a tool, with the section's tools at the edge. A tool that starts with a file has a folder that takes it with a click
+ * or a drop anywhere on it, and makes room for the tool then. A tool you type in has its answer in the folder.
  */
 export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactNode }) {
   const section = sectionOfHref(`/${tool.slug}`)!;
+  const typing = TYPING_TOOLS.includes(tool.slug);
   return (
     <>
       <HomeBar />
@@ -27,7 +30,7 @@ export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactN
         <ToolRail tool={tool}>
           <div className="fp-top">
             <Ground id={section.id} />
-            <div className="tf-cols">
+            <div className={typing ? "tf-cols tt" : "tf-cols"}>
               <div className="tf-side">
                 <Link href={section.href} className="tf-back">
                   <ArrowLeft aria-hidden="true" />
@@ -38,14 +41,18 @@ export function ToolFolder({ tool, children }: { tool: ToolDef; children: ReactN
                   <p>{tool.short}</p>
                 </div>
               </div>
-              <div className="tf-stage">
-                <div className="tf-sheet" aria-hidden="true">
-                  <div className="fp-art fp-play">{ART[tool.slug]}</div>
+              {typing ? (
+                <AtHand className="tf-tool tt-tool">{children}</AtHand>
+              ) : (
+                <div className="tf-stage">
+                  <div className="tf-sheet" aria-hidden="true">
+                    <div className="fp-art fp-play">{ART[tool.slug]}</div>
+                  </div>
+                  <div className="tf-front">
+                    <AtHand className="tf-tool">{children}</AtHand>
+                  </div>
                 </div>
-                <div className="tf-front">
-                  <AtHand className="tf-tool">{children}</AtHand>
-                </div>
-              </div>
+              )}
             </div>
           </div>
           <ToolHelp tool={tool} />

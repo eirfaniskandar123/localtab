@@ -72,7 +72,7 @@ export function EmailSmsLink() {
         </Field>
       </Card>
 
-      <Card label="Your link">
+      <Card label="Your link" answer="Ready to share">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Your link</h2>
           <Segmented

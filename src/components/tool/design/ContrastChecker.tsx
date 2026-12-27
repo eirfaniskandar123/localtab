@@ -21,7 +21,7 @@ export function ContrastChecker() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <section aria-label="Contrast result" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-5 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="Contrast result" data-answer="Your result" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-5 rounded-2xl border border-border bg-card p-5">
         <div aria-label="Preview" role="img" className="flex flex-col gap-3 rounded-xl border border-border p-6" style={{ background: bg, color: fg }}>
           <span className="text-2xl font-semibold leading-tight">Large text, 24 pixels</span>
           <span className="text-[15px] leading-relaxed">Normal text like this paragraph needs more contrast than headings, because thin small letters are harder to read.</span>
@@ -43,7 +43,7 @@ export function ContrastChecker() {
           <p className={cn("rounded-full px-3 py-1 text-sm font-semibold", aa ? "bg-success/15 text-success" : "bg-destructive/12 text-destructive")}>{verdict}</p>
         </div>
 
-        <ul aria-label="WCAG checks" className="grid gap-2 sm:grid-cols-2">
+        <ul aria-label="WCAG checks" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-2">
           {checks.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-sm">
               <span>

@@ -91,8 +91,11 @@ export function RandomGroups() {
         </aside>
       </div>
 
-      {groups.length > 0 && (
-        <section aria-labelledby="rg-result" className="motion-enter flex flex-col gap-4">
+      <section aria-label="Groups" data-answer="Your groups" className="motion-enter flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+        {!groups.length ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">The groups show here.</p>
+        ) : (
+          <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="rg-result" className="text-lg font-semibold">
               {groups.length} groups
@@ -104,7 +107,7 @@ export function RandomGroups() {
               </Button>
             </div>
           </div>
-          <ol className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
+          <ol className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
             {groups.map((g, i) => (
               <li key={i} aria-label={`Group ${i + 1}`} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
                 <span className="flex items-baseline justify-between gap-2">
@@ -121,8 +124,9 @@ export function RandomGroups() {
               </li>
             ))}
           </ol>
-        </section>
-      )}
+          </>
+        )}
+      </section>
     </div>
   );
 }

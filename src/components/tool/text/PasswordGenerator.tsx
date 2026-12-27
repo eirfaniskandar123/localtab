@@ -32,7 +32,7 @@ export function PasswordGenerator() {
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <section aria-label="Password" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <section aria-label="Password" data-answer="Your password" className="motion-enter flex min-w-0 flex-[999_1_480px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
         <output aria-label="Your password" aria-live="polite" className="block min-h-16 break-all rounded-xl bg-surface px-4 py-4 font-mono text-xl leading-relaxed sm:text-2xl">
           {password || <span className="text-muted-foreground">Pick at least one kind of character</span>}
         </output>

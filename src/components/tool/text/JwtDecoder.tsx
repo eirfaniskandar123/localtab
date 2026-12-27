@@ -134,15 +134,6 @@ export function JwtDecoder() {
               <span className="text-[#c2410c] dark:text-[#fb923c]">{d.parts[0]}</span>.<span className="text-[#7c3aed] dark:text-[#c4b5fd]">{d.parts[1]}</span>.
               <span className="text-[#0369a1] dark:text-[#7dd3fc]">{d.parts[2]}</span>
             </p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Header" aside={<CopyButton text={header} label="Copy the header" />}>
-                <pre className="overflow-auto whitespace-pre-wrap rounded-xl bg-surface p-3.5 font-mono text-[13px] leading-relaxed text-[#c2410c] wrap-anywhere dark:text-[#fb923c]">{header}</pre>
-              </Field>
-              <Field label="Payload">
-                <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-surface p-3.5 font-mono text-[13px] leading-relaxed text-[#7c3aed] wrap-anywhere dark:text-[#c4b5fd]">{payload}</pre>
-              </Field>
-            </div>
-
             <Field
               id="jwt-key"
               label="Check the signature"
@@ -167,16 +158,12 @@ export function JwtDecoder() {
               />
             </Field>
             {kind === "secret" && <Toggle id="jwt-b64" label="The secret is Base64" hint="Some services, like Auth0 and older Firebase setups, give the secret as Base64." checked={b64Secret} onChange={setB64Secret} />}
-
-            <div className="flex flex-wrap items-center gap-2">
-              <CopyMain text={payload} label="Copy payload" done="Copied the payload" />
-            </div>
           </>
         )}
       </Card>
 
       <aside className="flex min-w-0 flex-col gap-4">
-        <Card label="Claims">
+        <Card label="Claims" answer="What it says">
           {st && (
             <p
               className={cn(
@@ -218,6 +205,21 @@ export function JwtDecoder() {
             </dl>
           ) : (
             <p className="text-sm text-muted-foreground">Paste a token to see what it says.</p>
+          )}
+          {d.ok && (
+            <>
+              <div className="flex flex-col gap-4">
+                <Field label="Header" aside={<CopyButton text={header} label="Copy the header" />}>
+                  <pre className="overflow-auto whitespace-pre-wrap rounded-xl bg-surface p-3.5 font-mono text-[13px] leading-relaxed text-[#c2410c] wrap-anywhere dark:text-[#fb923c]">{header}</pre>
+                </Field>
+                <Field label="Payload">
+                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-surface p-3.5 font-mono text-[13px] leading-relaxed text-[#7c3aed] wrap-anywhere dark:text-[#c4b5fd]">{payload}</pre>
+                </Field>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyMain text={payload} label="Copy payload" done="Copied the payload" />
+              </div>
+            </>
           )}
           <Note>Decoding doesn&rsquo;t prove a token is genuine: anyone can write one. Only a signature check with the right key does. Nothing you paste leaves your browser.</Note>
         </Card>

@@ -149,7 +149,7 @@ export function ColorBlindness() {
   return (
     <div className="flex flex-wrap items-start gap-6">
       {input}
-      <Main label="Check">
+      <Main answer="What they see" label="Check">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
             label="What to check"

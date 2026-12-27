@@ -140,19 +140,6 @@ export function RegexTester() {
           <Textarea id="rx-text" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste the text to search." className="min-h-32 text-[13px]" />
         </Field>
 
-        <Field label="Matches in the text">
-          <div aria-live="polite" className="min-h-16 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-surface px-3.5 py-3 font-mono text-[13px] leading-relaxed wrap-anywhere">
-            {result && !result.ok ? (
-              <span className="font-sans text-destructive">{result.error}</span>
-            ) : ok && text ? (
-              <Highlight text={text} matches={matches} />
-            ) : (
-              <span className="font-sans text-muted-foreground">{error ? "Fix the pattern to see matches." : "Matches show here."}</span>
-            )}
-          </div>
-          {ok?.more && <p className="text-xs text-muted-foreground">Showing the first 1,000 matches.</p>}
-        </Field>
-
         <Field
           id="rx-replace"
           label="Replace with"
@@ -180,23 +167,19 @@ export function RegexTester() {
       </Card>
 
       <aside className="flex min-w-0 flex-col gap-4">
-        <Card label="What it means">
-          <h2 className="font-semibold">What it means</h2>
-          {parts.length ? (
-            <ol className="flex flex-col gap-1.5 text-[13.5px]">
-              {parts.map(([piece, meaning], i) => (
-                <li key={i} className="flex items-baseline gap-2.5">
-                  <code className="shrink-0 rounded bg-surface px-1.5 py-0.5 font-mono text-[12.5px] wrap-anywhere">{piece}</code>
-                  <span className="text-muted-foreground">{meaning}</span>
-                </li>
-              ))}
-              {parts.length >= 60 && <li className="text-xs text-muted-foreground">And more…</li>}
-            </ol>
-          ) : (
-            <p className="text-sm text-muted-foreground">Type a pattern to read it piece by piece.</p>
-          )}
-        </Card>
-        <Card label="Matches">
+        <Card label="Matches" answer="What it finds">
+          <Field label="Matches in the text">
+            <div aria-live="polite" className="min-h-16 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-surface px-3.5 py-3 font-mono text-[13px] leading-relaxed wrap-anywhere">
+              {result && !result.ok ? (
+                <span className="font-sans text-destructive">{result.error}</span>
+              ) : ok && text ? (
+                <Highlight text={text} matches={matches} />
+              ) : (
+                <span className="font-sans text-muted-foreground">{error ? "Fix the pattern to see matches." : "Matches show here."}</span>
+              )}
+            </div>
+            {ok?.more && <p className="text-xs text-muted-foreground">Showing the first 1,000 matches.</p>}
+          </Field>
           <h2 className="font-semibold">Matches</h2>
           {matches.length ? (
             <ol className="flex max-h-[28rem] flex-col gap-2 overflow-auto text-[13px]">
@@ -224,6 +207,22 @@ export function RegexTester() {
             <p className="text-sm text-muted-foreground">No matches yet.</p>
           )}
           <Note>Uses your browser&rsquo;s JavaScript regex engine, so results match JavaScript, TypeScript and Node.js.</Note>
+        </Card>
+        <Card label="What it means">
+          <h2 className="font-semibold">What it means</h2>
+          {parts.length ? (
+            <ol className="flex flex-col gap-1.5 text-[13.5px]">
+              {parts.map(([piece, meaning], i) => (
+                <li key={i} className="flex items-baseline gap-2.5">
+                  <code className="shrink-0 rounded bg-surface px-1.5 py-0.5 font-mono text-[12.5px] wrap-anywhere">{piece}</code>
+                  <span className="text-muted-foreground">{meaning}</span>
+                </li>
+              ))}
+              {parts.length >= 60 && <li className="text-xs text-muted-foreground">And more…</li>}
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">Type a pattern to read it piece by piece.</p>
+          )}
         </Card>
       </aside>
     </div>

@@ -96,7 +96,7 @@ export function CsvToTable() {
         >
           <Textarea id="ct-in" value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} className="min-h-40 font-mono text-[13px]" />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-4">
           <Field id="ct-cap" label="Title" hint="Start with Table 1. to get an APA label.">
             <Input id="ct-cap" value={caption} onChange={(e) => setCaption(e.target.value)} />
           </Field>
@@ -127,7 +127,7 @@ export function CsvToTable() {
         </div>
       </Card>
 
-      <Card label="Your table">
+      <Card label="Your table" answer="Your table">
         <Field label="Copy as">
           <Segmented<TableFormat> className="[&>button]:whitespace-nowrap" label="Copy as" value={format} options={(Object.keys(FORMAT_NAMES) as TableFormat[]).map((f) => ({ value: f, label: FORMAT_NAMES[f] }))} onChange={setFormat} />
         </Field>

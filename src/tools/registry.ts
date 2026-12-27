@@ -987,7 +987,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Text compare: find the differences between two texts online",
     description: "Paste or open two versions of a text, file or code and see what was added, removed or changed, line by line and word by word. Side by side or in one column. Copy a standard diff.",
-    howTo: ["Paste the original on the left and the changed text on the right, or open a file on each side.", "Pick side by side, one column, or as text.", "Copy the differences to share them."],
+    howTo: ["Paste the original in the first box and the changed text in the second, or open a file in each.", "Pick side by side, one column, or as text.", "Copy the differences to share them."],
     details: [
       "Text compare finds the smallest set of changes between two texts, the way git and code review tools do, then marks the changed words inside each changed line. Long stretches that are the same fold away, so you only read what moved. Ignore capitals and Ignore extra spaces hide changes that don't matter.",
       "Open a file on each side, or drop one on a box: contracts, essays, CSV exports, config files and code all work. Copy differences gives a standard unified diff, with + and − lines, that you can paste into a chat, an email or a code review.",
@@ -1055,7 +1055,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Link cleaner: remove utm_, fbclid and other tracking from links",
     description: "Paste a link or a whole message and remove the tracking bits, like utm_source, fbclid, gclid and YouTube's si=. Opens Google and Facebook redirect links too. Free, and nothing is uploaded.",
-    howTo: ["Paste a link, or a whole message with links in it.", "The clean text shows as you type. Check what was removed below it.", "Copy the clean text and share it."],
+    howTo: ["Paste a link, or a whole message with links in it.", "The clean text shows as you type. Check the list of what was removed.", "Copy the clean text and share it."],
     details: [
       "Many links carry tracking bits, like utm_source or fbclid, that say where you found them. They make links long, and they tell sites who shared what with whom.",
       "Link cleaner removes the known tracking bits and keeps the parts a page needs, like a video's start time or a product's colour. It knows the share codes of YouTube, Spotify, Instagram, TikTok, X and Amazon, and opens redirect links from Google and Facebook. It only reads the link, and never opens it.",
@@ -2358,7 +2358,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "CSV viewer and cleaner online: sort, search, remove duplicates",
     description: "Open a CSV file as a table. Sort, search, trim spaces, remove repeated rows and pick columns, then download a clean CSV or JSON. Nothing is uploaded.",
-    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Sort, search and clean the rows, and pick the columns to keep.", "Download a clean CSV or JSON file."],
+    howTo: ["Add a CSV file, or paste rows from a spreadsheet.", "Sort, search and clean the rows, and pick the columns to keep.", "Download a clean CSV or JSON file."],
     details: [
       "CSV studio opens a CSV file as a table, without Excel or Google Sheets. It finds the separator by itself, whether that's a comma, a semicolon, a tab or a pipe. Files saved by Excel on Windows keep their accented letters.",
       "Cleaning is one switch each: trim extra spaces, remove empty rows and remove repeated rows. The tool tells you how many rows each step removed. Click a column name to sort. Numbers sort by value, so 9 comes before 10.",
@@ -2382,7 +2382,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "CSV to JSON converter: free, keeps numbers exact",
     description: "Convert a CSV file or pasted rows to JSON objects or arrays. Numbers keep every digit and ZIP codes keep their leading zeros. Nothing is uploaded.",
-    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Pick objects or arrays, and whether numbers become JSON numbers.", "Copy the JSON or download it."],
+    howTo: ["Add a CSV file, or paste rows from a spreadsheet.", "Pick objects or arrays, and whether numbers become JSON numbers.", "Copy the JSON or download it."],
     details: [
       "Each row becomes an object, with the column names as keys. Or pick arrays for a smaller file, with the column names as the first array.",
       "Many converters change your data without saying so. ZIP codes like 01100 lose their leading zero, and long ID numbers get rounded. This one keeps those as text, and writes every other number exactly as it is in the file.",
@@ -2405,7 +2405,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "CSV to SQL: INSERT statements for PostgreSQL, MySQL and SQLite",
     description: "Convert a CSV file to SQL. Get a CREATE TABLE with column types and INSERT statements for PostgreSQL, MySQL or SQLite, with quotes escaped safely.",
-    howTo: ["Drop a CSV file, or paste rows from a spreadsheet.", "Pick your database and name the table.", "Copy the SQL or download it, then run it in your database."],
+    howTo: ["Add a CSV file, or paste rows from a spreadsheet.", "Pick your database and name the table.", "Copy the SQL or download it, then run it in your database."],
     details: [
       "The tool reads every value in a column to pick its type: whole numbers, decimals, true/false, dates or text. Values that start with a zero, like ZIP codes, stay text so they keep the zero.",
       "Quotes in your data are escaped for the database you pick, so a name like O'Neil doesn't break the statement. For MySQL, backslashes are escaped too. Rows are grouped 500 to a statement, which loads much faster than one statement per row.",
