@@ -65,7 +65,7 @@ export function ImageIntake({ accept, onFiles, error, title = "Drop an image her
         </p>
       )}
       <Dropzone accept={accept} onFiles={onFiles} multiple={false} title={title} />
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="tool-else text-center text-sm text-muted-foreground">
         Need something else?{" "}
         <Link href="/" className="font-medium text-primary hover:underline">
           See all tools

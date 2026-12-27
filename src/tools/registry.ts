@@ -267,7 +267,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: STILL_IMAGES,
     title: "Resize images online by pixels or percentage, free",
     description: "Resize many images at once to exact pixels, a percentage or a maximum size. Free, private, in your browser.",
-    howTo: ["Drop your images.", "Choose a size in pixels or a percentage.", "Download the resized images."],
+    howTo: ["Add your images.", "Choose a size in pixels or a percentage.", "Download the resized images."],
     details: [
       "Most websites, forms and marketplaces ask for images of a certain size. Resizing changes the number of pixels, which also makes the file much smaller: halving the width of a photo cuts its pixels by three quarters.",
       "Set a width, a height or both. With Keep aspect ratio on, images are scaled to fit inside the box without stretching. Large reductions are done in steps, so edges stay crisp instead of jagged.",
@@ -294,7 +294,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: STILL_IMAGES,
     title: "Crop images to 1:1, 16:9 or a circle, free",
     description: "Crop many images at once to a fixed aspect ratio, a circle or rounded corners, keeping the part you choose. Free and private.",
-    howTo: ["Drop your images.", "Pick a ratio and which part to keep.", "Download the cropped images."],
+    howTo: ["Add your images.", "Pick a ratio and which part to keep.", "Download the cropped images."],
     details: [
       "An aspect ratio is the shape of an image: 1:1 is square, 4:5 is the tall Instagram post, 16:9 is widescreen video. Cropping to a ratio cuts the edges so every image has the same shape, which keeps product grids and galleries tidy.",
       "Pick which part to keep on the 3 × 3 grid, for example the top for portraits so heads are never cut off. The same crop is applied to every image you add.",
@@ -321,7 +321,7 @@ const ALL_TOOLS: ToolDef[] = [
     description:
       "Make dull or soft photos look better. Auto fix the light, sharpen details and set brightness, contrast and save quality, on many photos at once. Free and private.",
     howTo: [
-      "Drop your photos.",
+      "Add your photos.",
       "Leave Auto fix light on, and set Sharpen until the details look crisp in the preview.",
       "Pick how to save them, then download the fixed photos.",
     ],
@@ -357,7 +357,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Upscale image: 2× or 4× larger with AI, free, no upload",
     description: "Make a small picture two or four times as large with AI that runs in your browser. Works with JPG, PNG, WebP and HEIC, and keeps see-through backgrounds. Nothing is uploaded.",
-    howTo: ["Drop a small picture.", "Slide to compare, then pick 2× or 4× and how much AI detail you want.", "Download it as JPG, PNG or WebP."],
+    howTo: ["Add a small picture.", "Slide to compare, then pick 2× or 4× and how much AI detail you want.", "Download it as JPG, PNG or WebP."],
     details: [
       "Stretching a small picture makes it soft. This tool uses an AI that has seen how sharp pictures look, so it draws clean edges and texture where a stretched picture only has blur.",
       "The new detail is a good guess, not something that was in your photo. The AI detail slider mixes it with a plain enlargement. Turn it down for faces, where a guess is easy to spot.",
@@ -388,7 +388,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ALL_IMAGES,
     title: "Convert PNG, WebP, HEIC and SVG to JPG online, free",
     description: "Convert images to JPG in your browser. Transparent areas get the background colour you choose.",
-    howTo: ["Drop your images.", "Pick the JPG quality and a background colour for transparent areas.", "Download your JPGs."],
+    howTo: ["Add your images.", "Pick the JPG quality and a background colour for transparent areas.", "Download your JPGs."],
     details: [
       "JPG is the format every device, app and website accepts, which makes it the safest choice when someone asks you to send a photo. It is also small, because it was designed for photographs.",
       "JPG has no transparency, so transparent parts of PNG, WebP or SVG files are filled with the background colour you pick. White is the default.",
@@ -411,7 +411,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ALL_IMAGES,
     title: "Convert JPG, WebP, HEIC and SVG to PNG online, free",
     description: "Convert images to lossless PNG in your browser. Transparency is kept.",
-    howTo: ["Drop your images.", "Download your PNGs. There is nothing to set."],
+    howTo: ["Add your images.", "Download your PNGs. There is nothing to set."],
     details: [
       "PNG is lossless: saving again never adds blur or blocky artefacts. That makes it the right format for screenshots, logos, diagrams and anything you will edit again later.",
       "PNG also keeps transparency. The trade-off is size: photos saved as PNG are much bigger than JPG, so use Compress image afterwards if the file is too large.",
@@ -435,7 +435,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ALL_IMAGES,
     title: "Convert images to WebP online, free",
     description: "Convert JPG, PNG and more to WebP for faster websites. Free, private and in your browser.",
-    howTo: ["Drop your images.", "Pick a quality.", "Download your WebP files."],
+    howTo: ["Add your images.", "Pick a quality.", "Download your WebP files."],
     details: [
       "WebP is a modern image format made for the web. At the same visual quality it is usually 25–35% smaller than JPG, and it supports transparency like PNG, so one format covers photos and graphics.",
       "Smaller images make pages load faster, which visitors notice and search engines reward. Every current browser can show WebP.",
@@ -462,7 +462,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: HEIC,
     title: "Convert HEIC to JPG online, free and private",
     description: "Turn iPhone HEIC photos into JPGs that open everywhere. Convert up to 50 photos at once, right in your browser.",
-    howTo: ["Drop your HEIC or HEIF photos from an iPhone or iPad.", "Pick the JPG quality.", "Download your JPGs one by one or as a ZIP."],
+    howTo: ["Add your HEIC or HEIF photos from an iPhone or iPad.", "Pick the JPG quality.", "Download your JPGs one by one or as a ZIP."],
     details: [
       "iPhones save photos as HEIC to use less storage. Many Windows PCs, Android phones, websites and upload forms can't open HEIC, so the photo shows as a blank file or gets rejected.",
       "Converting to JPG fixes that: JPG opens everywhere. The photo is decoded and re-saved inside your browser, the rotation is applied, and nothing is uploaded, which matters for personal photos.",
@@ -490,7 +490,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ["image/svg+xml"],
     title: "Convert SVG to PNG at any size, free",
     description: "Render SVG files to sharp PNGs at 1x, 2x, 4x or an exact width. Free and private.",
-    howTo: ["Drop your SVG files.", "Pick a scale or an exact width.", "Download sharp PNGs."],
+    howTo: ["Add your SVG files.", "Pick a scale or an exact width.", "Download sharp PNGs."],
     details: [
       "SVG is a vector format: shapes are stored as maths, so they stay sharp at any size. Some apps, documents and social sites don't accept SVG, so you need a PNG.",
       "LocalTab draws the SVG directly at the size you choose instead of stretching a small picture, so a 4x export is as crisp as the original.",
@@ -514,7 +514,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ALL_IMAGES,
     title: "Convert images to PDF online, free: JPG, PNG and HEIC to PDF",
     description: "Combine photos, scans and screenshots into one PDF. Choose the page size, orientation and margins. Free and private.",
-    howTo: ["Drop your images and put them in order.", "Choose the page size, orientation and margins.", "Create the PDF and download it."],
+    howTo: ["Add your images and put them in order.", "Choose the page size, orientation and margins.", "Create the PDF and download it."],
     details: [
       "A PDF is the easiest way to send several images as one document, for example scanned receipts, signed forms, homework pages or a portfolio. Everyone can open it, and the pages stay in the order you chose.",
       "Pick A4 or Letter to print, or Fit to image to make each page exactly the size of its picture. Phone photos are turned the right way up automatically, and large photos can be reduced so the PDF stays small enough to email.",
@@ -541,7 +541,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Merge PDF files online, free and private",
     description: "Join several PDFs into one file in the order you choose. Pages keep their text and links. Nothing is uploaded.",
-    howTo: ["Drop the PDFs you want to join.", "Use the arrows to put them in order.", "Merge them and download one PDF."],
+    howTo: ["Add the PDFs you want to join.", "Use the arrows to put them in order.", "Merge them and download one PDF."],
     details: [
       "Merging is handy when a form, a contract and its attachments arrive as separate files, or when you scan pages one at a time. You get one PDF that is easy to send, print or upload.",
       "Pages are copied as they are, so text stays selectable and links keep working. Each page keeps its own size, so an A4 letter and a Letter-size form can sit in the same file.",
@@ -565,7 +565,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Split PDF online, free: extract pages or cut into files",
     description: "Pull pages out of a PDF, or cut it into several files by page ranges or every few pages. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Type the pages you want, like 1-3, 5, or split every few pages.", "Split and download the new PDFs."],
+    howTo: ["Add a PDF.", "Type the pages you want, like 1-3, 5, or split every few pages.", "Split and download the new PDFs."],
     details: [
       "Splitting is handy when you need one chapter of a report, one statement from a bank file, or the signed page of a contract. Type the pages you want and each part becomes its own PDF.",
       "You can also cut a long PDF into equal parts, for example every 2 pages for double-sided forms, or save every page as its own file. Several files come in one ZIP.",
@@ -613,7 +613,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Compress PDF online, free: smaller files, sharp text",
     description: "Make PDFs smaller for email and upload forms. Pictures are shrunk and text stays sharp and searchable. Nothing is uploaded.",
-    howTo: ["Drop one or more PDFs.", "Pick how small: Smallest, Balanced or Light.", "Compress and download the smaller files."],
+    howTo: ["Add one or more PDFs.", "Pick how small: Smallest, Balanced or Light.", "Compress and download the smaller files."],
     details: [
       "Most of a large PDF is usually its pictures: scans, photos and screenshots. This tool makes those pictures smaller and saves them again, which often cuts the file to a fraction of its size.",
       "Text, fonts, links and drawings are copied as they are, so the words stay sharp and you can still select and search them. If a PDF has no large pictures, it is already about as small as it can get.",
@@ -638,7 +638,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Add page numbers to a PDF online, free",
     description: "Number every page of a PDF. Pick the corner, the style and the first number, and leave out a cover page. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Pick where the numbers go and how they look.", "Add the numbers and download the PDF."],
+    howTo: ["Add a PDF.", "Pick where the numbers go and how they look.", "Add the numbers and download the PDF."],
     details: [
       "Page numbers make long documents easier to read, print and talk about: a reviewer can say \"see page 12\" and everyone finds it. Theses, reports and printed booklets often need them.",
       "Pick a corner, a style such as Page 3 of 10, and the first number. Leave out the first page if it is a cover. The preview shows the real result before you save, and turned pages get their numbers the right way up.",
@@ -662,7 +662,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Add a watermark to a PDF online, free",
     description: "Stamp text such as DRAFT or CONFIDENTIAL across every page of a PDF. Pick the layout, size, colour and opacity. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Type the watermark and pick how it looks.", "Add it and download the PDF."],
+    howTo: ["Add a PDF.", "Type the watermark and pick how it looks.", "Add it and download the PDF."],
     details: [
       "A watermark tells readers what a document is, such as a draft, a sample or a confidential copy, and makes a shared copy harder to pass off as the final one.",
       "Pick a diagonal or straight line across the middle, or repeat the text over the whole page. Keep the opacity low so the page stays easy to read. The preview shows the real result on your first page.",
@@ -710,7 +710,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Password protect or unlock a PDF online, free",
     description: "Lock a PDF with a password using AES-256, or remove a password you know. Your file and password never leave your device.",
-    howTo: ["Drop a PDF.", "Type a new password to lock it, or its password to unlock it.", "Download the locked or unlocked PDF."],
+    howTo: ["Add a PDF.", "Type a new password to lock it, or its password to unlock it.", "Download the locked or unlocked PDF."],
     details: [
       "A password stops anyone without it from opening the PDF, which is useful before you email payslips, contracts or medical letters. The file is locked with AES-256, the strongest kind PDF readers support.",
       "Unlocking saves a copy without the password, so you don't have to type it every time or so another tool can work with the file. Some PDFs open freely but block printing or copying. Those can be unlocked without a password.",
@@ -734,7 +734,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Convert PDF to JPG or PNG online, free",
     description: "Save every page of a PDF, or just the ones you pick, as JPG or PNG images. Choose screen or print size. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Pick the pages, the format and the size.", "Convert and download the images."],
+    howTo: ["Add a PDF.", "Pick the pages, the format and the size.", "Convert and download the images."],
     details: [
       "Images are easier to post, paste into slides or send in a chat app than a PDF. Each page becomes one picture, named with its page number so they stay in order.",
       "Pick JPG for small files or PNG for sharp text and lines. Screen size suits phones and websites. Print size gives 300 pixels per inch, enough to print the page again.",
@@ -814,7 +814,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "PDF to text online, free: copy the text out of a PDF",
     description: "Get the text of a PDF as clean paragraphs, or with columns and tables lined up. Headers and page numbers are left out. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Pick flowing text or keep the layout, and leave out pages you don't need.", "Copy the text or download it as a .txt file."],
+    howTo: ["Add a PDF.", "Pick flowing text or keep the layout, and leave out pages you don't need.", "Copy the text or download it as a .txt file."],
     details: [
       "Copying from a PDF viewer often breaks lines in the middle of sentences and mixes in page numbers. Here each paragraph comes out as one paragraph, words split with a hyphen at the end of a line are joined again, and headers and page numbers that repeat on every page are left out.",
       "Keep the layout when the columns matter, such as a table or a form: spaces line the text up the way it sits on the page. Pages that are scanned pictures have no text to copy, and the tool tells you which ones they are.",
@@ -1566,7 +1566,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: STILL_IMAGES,
     title: "Rotate and flip images online, free",
     description: "Rotate images by 90°, 180° or 270° and flip them, in bulk and in your browser.",
-    howTo: ["Drop your images.", "Pick a rotation and flip.", "Download the fixed images."],
+    howTo: ["Add your images.", "Pick a rotation and flip.", "Download the fixed images."],
     details: [
       "Phones often save photos sideways and store the correct rotation as a hidden note in the file. Some apps read that note and some don't, so the same photo can look right on your phone and sideways on a website.",
       "LocalTab turns the pixels themselves, so the photo looks right everywhere. Flipping mirrors the image, which is handy for selfies and scanned documents.",
@@ -1592,7 +1592,7 @@ const ALL_TOOLS: ToolDef[] = [
     title: "Add a watermark to photos online, free: text or logo",
     description: "Add a text or logo watermark to many photos at once. Choose the position, size, opacity or a repeating pattern. Free and private.",
     howTo: [
-      "Drop the photos you want to protect.",
+      "Add the photos you want to protect.",
       "Type your text or choose a logo, then set the position, size and opacity.",
       "Download the watermarked photos one by one or as a ZIP.",
     ],
@@ -1625,7 +1625,7 @@ const ALL_TOOLS: ToolDef[] = [
     description:
       "Add a white, black or coloured border to many photos at once, round the corners, or pad a photo to a square without cropping it. Free and private.",
     howTo: [
-      "Drop your photos.",
+      "Add your photos.",
       "Pick an even frame, or Make it square for a post that can't crop your photo.",
       "Set the width, colour and corners, then download.",
     ],
@@ -1658,7 +1658,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: STILL_IMAGES,
     title: "Photo filters online: black and white, vintage, vivid, free",
     description: "Add filters to many photos at once: black and white, sepia, vivid, warm, faded and more. Fine-tune brightness and contrast. Free and private.",
-    howTo: ["Drop your photos.", "Pick a look, then fine-tune it with the sliders.", "Download the filtered photos."],
+    howTo: ["Add your photos.", "Pick a look, then fine-tune it with the sliders.", "Download the filtered photos."],
     details: [
       "Filters give a set of photos the same mood, which makes a feed, an album or a product page look planned. Pick a look like Black & white or Vintage, then adjust brightness, contrast, saturation, warmth and dark corners.",
       "The same filter is applied to every photo you add, so a whole set matches. The preview shows your first photo, drawn with exactly the same maths as the download.",
@@ -1710,7 +1710,7 @@ const ALL_TOOLS: ToolDef[] = [
     title: "Remove EXIF and GPS data from photos, free",
     description: "See and remove hidden photo data such as GPS location, camera and date before you share. Free and private.",
     howTo: [
-      "Drop your photos. LocalTab shows what hidden data each one has.",
+      "Add your photos. LocalTab shows what hidden data each one has.",
       "Click Remove metadata.",
       "Download clean copies that are safe to share.",
     ],
@@ -1904,7 +1904,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: STILL_IMAGES,
     title: "Image splitter: cut a photo into a grid for Instagram, free",
     description: "Split one photo into 3, 4, 6 or 9 tiles for an Instagram grid or a seamless carousel. Tiles are numbered in posting order. Free and private.",
-    howTo: ["Drop a photo.", "Pick a grid, like 3 across or 3 × 3.", "Download the tiles as a zip and post them in order."],
+    howTo: ["Add a photo.", "Pick a grid, like 3 across or 3 × 3.", "Download the tiles as a zip and post them in order."],
     details: [
       "A split photo turns a profile grid or a carousel into one big picture. 3 across makes a swipeable panorama, and 3 × 3 fills three rows of a profile.",
       "A profile shows the newest post first, so the last tile has to go up first. Pick Posting order and the tiles are numbered for you: post tile 1, then 2, and so on.",
@@ -1930,7 +1930,7 @@ const ALL_TOOLS: ToolDef[] = [
     description:
       "Make every social media size from one image: Instagram posts and stories, YouTube thumbnails and banners, X, Facebook and LinkedIn. One ZIP, free and private.",
     howTo: [
-      "Drop one image.",
+      "Add one image.",
       "Tick the sizes you need, and choose Fill (crop) or Fit (add a background).",
       "Download every size in one ZIP, or one by one.",
     ],
@@ -1981,7 +1981,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: ALL_IMAGES,
     title: "GIF maker: turn pictures into an animated GIF, free",
     description: "Make an animated GIF from up to 50 pictures. Set the speed, size and looping, and see it play before you download. No watermark.",
-    howTo: ["Drop the pictures in the order they should play.", "Set the speed, size and looping.", "Make the GIF and download it."],
+    howTo: ["Add the pictures in the order they should play.", "Set the speed, size and looping.", "Make the GIF and download it."],
     details: [
       "An animated GIF plays anywhere: in chats, emails, slides and on most websites, with no play button. Use it for a quick product tour from screenshots, a step-by-step how-to or a fun sequence of photos.",
       "The preview plays at your chosen speed, so you can get it right before making the file. Each frame gets its own 256 colours, which keeps photos looking smooth. Pick Small or Medium to keep the file easy to send.",
@@ -2102,7 +2102,7 @@ const ALL_TOOLS: ToolDef[] = [
     title: "Get a colour palette from an image, free: HEX, RGB and CSS",
     description: "Find the main colours in any photo or logo. Copy HEX, RGB and HSL codes, or export them for CSS, SCSS and JSON. Free and private.",
     howTo: [
-      "Drop a photo, logo or screenshot.",
+      "Add a photo, logo or screenshot.",
       "Choose how many colours you want.",
       "Copy a colour code, export the palette as code, or open it in Theme Builder.",
     ],
@@ -2311,7 +2311,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "SVG optimizer: shrink and clean SVG files, with a before and after check",
     description: "Make SVG files smaller and clean out editor leftovers. Every file is drawn before and after to check it looks the same. Copy it as SVG, React or CSS. Free.",
-    howTo: ["Drop up to 100 SVG files, or paste the code of one.", "Choose what to remove, and how many decimals to keep.", "Compare before and after, then copy the code or download the files."],
+    howTo: ["Add up to 100 SVG files, or paste the code of one.", "Choose what to remove, and how many decimals to keep.", "Compare before and after, then copy the code or download the files."],
     details: [
       "Drawing programs save a lot that a browser never uses: comments, layer names, editor settings and numbers with eight decimals. Taking it out often makes a file less than half its size, with no change you can see.",
       "The work is done by SVGO, the tool many web teams use, running in your browser. Each file is drawn before and after, and you get a warning if they look different.",
@@ -2334,7 +2334,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Image to Base64: data URI, CSS and HTML snippets",
     description: "Convert an image to a Base64 data URI and copy it as CSS, HTML or JSON. Free and in your browser.",
-    howTo: ["Drop an image, ideally a small icon or logo.", "Pick the snippet you need: data URI, CSS, HTML, JSON or Markdown.", "Copy it into your code."],
+    howTo: ["Add an image, ideally a small icon or logo.", "Pick the snippet you need: data URI, CSS, HTML, JSON or Markdown.", "Copy it into your code."],
     details: [
       "Base64 turns an image into plain text, so it can live inside HTML, CSS or JSON instead of a separate file. That saves a network request for tiny images such as icons.",
       "The text is about a third bigger than the original file, so Base64 is best for images under about 20 KB. For larger images a normal file loads faster.",
@@ -2476,7 +2476,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Zip and unzip files online: free, nothing uploaded",
     description: "Make a ZIP from any files, or open a ZIP and save the files you need. Everything happens in your browser, so nothing is uploaded.",
-    howTo: ["Drop the files to zip, or drop one ZIP to open it.", "Name the ZIP, or find the files you need in the ZIP.", "Download the ZIP, or save each file."],
+    howTo: ["Add the files to zip, or one ZIP to open it.", "Name the ZIP, or find the files you need in the ZIP.", "Download the ZIP, or save each file."],
     details: [
       "Zip several files to send them as one attachment, or open a ZIP someone sent you without installing anything. It works on phones too, and on computers where you can't install apps.",
       "Photos, videos and other files that are already compressed are stored as they are, so zipping is fast. Text, documents and spreadsheets are compressed and get smaller.",
@@ -2500,7 +2500,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "File checksum online: MD5, SHA-1, SHA-256 and SHA-512",
     description: "Get the MD5, SHA-1, SHA-256 and SHA-512 checksums of any file, and compare them with the one on a download page. Files up to 1 GB, never uploaded.",
-    howTo: ["Drop any file.", "Paste the checksum from the download page, if you have one.", "See if it matches, or copy the checksum you need."],
+    howTo: ["Add any file.", "Paste the checksum from the download page, if you have one.", "See if it matches, or copy the checksum you need."],
     details: [
       "A checksum is a short code worked out from every byte of a file. If even one byte changes, the code changes completely. Download pages list them so you can check that a file arrived complete and unchanged.",
       "Paste the checksum from the page and the tool compares it for you, so you don't have to read 64 characters. It works out the kind from its length, ignores capitals and spaces, and takes lines copied from SHA256SUMS files.",
@@ -2523,7 +2523,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Encrypt a file with a password: free AES-256, in your browser",
     description: "Lock any file with a password using AES-256 encryption, then unlock it here again. Your file and your password never leave your device.",
-    howTo: ["Drop the file you want to lock.", "Type a password twice.", "Download the locked file. To open it, drop it here and type the password."],
+    howTo: ["Add the file you want to lock.", "Type a password twice.", "Download the locked file. To open it, drop it here and type the password."],
     details: [
       "Locking a file makes it unreadable to anyone without the password. Use it before you put private documents in cloud storage, on a USB stick or in an email.",
       "The file is encrypted with AES-256-GCM. The key is made from your password with 600,000 rounds of PBKDF2, which makes guessing passwords very slow. The file name is locked inside too.",
@@ -2548,7 +2548,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Batch rename files online: numbers, dates and find and replace",
     description: "Rename hundreds of files at once with a pattern like Holiday [Number] or [Date] [Name]. Use the date a photo was taken, find and replace, and download a ZIP or a rename script.",
-    howTo: ["Drop the files you want to rename.", "Type a pattern, like Holiday [Number], and check the new names in the list.", "Download the renamed files as a ZIP, or get a script that renames them where they are."],
+    howTo: ["Add the files you want to rename.", "Type a pattern, like Holiday [Number], and check the new names in the list.", "Download the renamed files as a ZIP, or get a script that renames them where they are."],
     details: [
       "Type a pattern with tags in square brackets. [Name] keeps the old name, [Number] counts up, and [Date] and [Time] use when the file was last changed, or when a photo was taken if the camera saved it.",
       "Numbers get leading zeros so the files stay in order in any folder: 01 to 12, or 001 to 120. Pick the order first, such as the order you added them or the date taken.",
@@ -2574,7 +2574,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "What is this file? Find a file's real type from its contents",
     description: "Drop any file to find out what it really is from the bytes inside, not its name. Spots missing and wrong extensions, and programs dressed up as documents.",
-    howTo: ["Drop any file, even one without an extension.", "See what kind of file it is and whether its name fits.", "Open it in a tool that works with it, or save it with the right extension."],
+    howTo: ["Add any file, even one without an extension.", "See what kind of file it is and whether its name fits.", "Open it in a tool that works with it, or save it with the right extension."],
     details: [
       "Most files start with a few bytes that say what they are, like %PDF for a PDF or PK for a ZIP. This tool reads those bytes, so a renamed or extension-less file is still recognised.",
       "It knows about 50 kinds: pictures, documents, archives, audio, video, fonts, programs and plain text such as CSV and JSON. Office files and EPUBs are told apart by looking inside them.",
@@ -3116,7 +3116,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Video to GIF: MP4, MOV and WebM, free and without a watermark",
     description: "Turn a part of an MP4, MOV or WebM video into a GIF. Pick the start and end, the size and the speed, and see how large the GIF will be before you make it.",
-    howTo: ["Drop a video.", "Drag the ends of the strip to pick the part you want.", "Pick a size and how smooth it moves, then download the GIF."],
+    howTo: ["Add a video.", "Drag the ends of the strip to pick the part you want.", "Pick a size and how smooth it moves, then download the GIF."],
     details: [
       "GIFs play by themselves almost anywhere: in chats, documents, slides and bug reports. They have no sound.",
       "GIFs are an old format and grow quickly. The page shows the expected size before you make one, so you can shorten the part or pick a smaller size first. Two to five seconds is enough for most.",
@@ -3142,7 +3142,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Compress video to 20 MB or any size: Discord, WhatsApp, email",
     description: "Make a video fit under 20 MB for Discord, 64 MB for WhatsApp, or any size you type. Free, without a watermark, and the video never leaves your device.",
-    howTo: ["Drop a video.", "Pick where it's going, or type a size in MB.", "Wait while it's made, check it, then download the MP4."],
+    howTo: ["Add a video.", "Pick where it's going, or type a size in MB.", "Wait while it's made, check it, then download the MP4."],
     details: [
       "Pick a size and the tool works backwards from there. It splits the space between picture and sound, and makes the picture smaller only when there isn't enough for the full size.",
       "The result is an MP4 that plays on phones, computers and TVs. You can play it on the page before you download it.",
@@ -3168,7 +3168,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Trim video and audio online: free, no watermark, no upload",
     description: "Cut the start and end off a video or sound file. Drag the marks or type exact times, for MP4, MOV, WebM, MP3, M4A, WAV and more.",
-    howTo: ["Drop a video or a sound file.", "Drag the ends of the strip, or type the start and end times.", "Play the selection to check it, then trim and download."],
+    howTo: ["Add a video or a sound file.", "Drag the ends of the strip, or type the start and end times.", "Play the selection to check it, then trim and download."],
     details: [
       "Exact cuts right at your marks and saves the picture again at high quality. Fast copies the video as it is, so it takes a second even for a long file.",
       "With Fast, videos can only start at certain frames. The file then keeps a few seconds from before your mark. Most players skip them, but some show them, so use Exact when those seconds are private.",
@@ -3194,7 +3194,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Save a frame from a video as PNG or JPG: free, full size",
     description: "Stop a video at the right moment and save that picture at the video's full size. Keep many frames, or put them all on one sheet. Free, and nothing is uploaded.",
-    howTo: ["Drop a video.", "Stop at the moment you like. Go frame by frame to get it exact.", "Download that picture, or keep several and download them together."],
+    howTo: ["Add a video.", "Stop at the moment you like. Go frame by frame to get it exact.", "Download that picture, or keep several and download them together."],
     details: [
       "A screenshot saves the video at the size of the player, often with buttons on top. This tool reads the frame out of the file, so you get every pixel the video has.",
       "Keep evenly spaced frames picks them for you, from the start to the end. That's handy for choosing a cover picture or showing what a video is about.",
@@ -3220,7 +3220,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Change video speed online: speed up or slow motion, free",
     description: "Make a video faster or slower, from 0.25× to 8×, and keep voices sounding natural. Or type the length you need. Free, no watermark, nothing uploaded.",
-    howTo: ["Drop a video.", "Pick a speed, or type how long the new video should be.", "Play it to check, then save it and download the MP4."],
+    howTo: ["Add a video.", "Pick a speed, or type how long the new video should be.", "Play it to check, then save it and download the MP4."],
     details: [
       "Speed up a long walk, a drawing or a screen recording, or slow down a moment that went by too fast. The preview plays at the new speed, so you hear and see it before you save.",
       "With Natural, voices keep their own pitch. With Changes too, they get higher or deeper with the speed, like an old tape. You can also leave the sound out.",
@@ -3327,7 +3327,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Extract audio from a video: MP4 to MP3, free, no upload",
     description: "Save the sound of a video as an MP3, M4A or WAV file. Works with MP4, MOV, WebM and MKV, many files at once, and nothing is uploaded.",
-    howTo: ["Drop one video, or several.", "Pick MP3, M4A or WAV, and a quality.", "Download the sound. Several files come as one ZIP."],
+    howTo: ["Add one video, or several.", "Pick MP3, M4A or WAV, and a quality.", "Download the sound. Several files come as one ZIP."],
     details: [
       "Keep the sound of a talk, a lesson or a song you filmed, without the picture. The file gets much smaller and plays in any music app.",
       "Most phones and cameras record sound as AAC. If you pick M4A for such a video, the sound is copied over exactly as it is. It takes a second and loses nothing.",
@@ -3353,7 +3353,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Voice cleanup: remove background noise from a recording, free",
     description: "Take fans, traffic and hiss out of a voice recording or a video with AI that runs in your browser. Compare before and after, then save it. Nothing is uploaded.",
-    howTo: ["Drop a recording or a video.", "Press play, and switch between Before and After to hear the difference.", "Set how much noise to take out, and download it."],
+    howTo: ["Add a recording or a video.", "Press play, and switch between Before and After to hear the difference.", "Set how much noise to take out, and download it."],
     details: [
       "A fan, an air conditioner or traffic can make a good recording hard to follow. This tool finds the voice in the sound and takes the rest down, so a lesson, an interview or a voice message is easier to listen to.",
       "Full strength isn't always best. If the voice sounds thin, or you want to keep a little of the room, turn the slider down until it sounds natural.",
@@ -3383,7 +3383,7 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Audio converter: OGG, Opus, M4A, WAV and FLAC to MP3",
     description: "Convert sound files to MP3, M4A or WAV. Opens OGG, Opus, FLAC and WhatsApp voice messages, up to 50 files at once, without uploading them.",
-    howTo: ["Drop your sound files.", "Pick MP3, M4A or WAV, and a quality.", "Download the files. Several come as one ZIP."],
+    howTo: ["Add your sound files.", "Pick MP3, M4A or WAV, and a quality.", "Download the files. Several come as one ZIP."],
     details: [
       "Some sound files won't open where you need them. WhatsApp voice messages are Opus files, recorders save WAV and music collections are often FLAC. An MP3 opens in all of these places.",
       "The quality choice sets how much space a minute of sound takes. Small is fine for speech, Good suits most music, and Best is for music you care about.",

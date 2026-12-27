@@ -466,7 +466,7 @@ export function ToolShell({ slug }: { slug: string }) {
         </div>
       )}
       {items.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="tool-else text-center text-sm text-muted-foreground">
           Need something else?{" "}
           <Link href="/" className="font-medium text-primary hover:underline">
             See all tools

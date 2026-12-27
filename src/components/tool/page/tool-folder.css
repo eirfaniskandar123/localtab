@@ -88,9 +88,25 @@
 .tf-tool .motion-enter {
   animation: none;
 }
-/* "Need something else?": the names are right there. */
-.tf-tool > div > [data-start] ~ p:last-child {
+/* "Need something else?": the other tools are right there. */
+.tf-tool .tool-else {
   display: none;
+}
+/* What a tool has beside its drop area, such as a sample or a message, lies over the folder's button and can be read on its colour. */
+.tf-tool :has(> [data-start]) > :not([data-start]) {
+  position: relative;
+  z-index: 1;
+}
+.tf-tool [data-start] ~ div .text-muted-foreground {
+  color: inherit;
+}
+.tf-tool :has(> [data-start]) > :is(.bg-card, .bg-muted) {
+  background: var(--card);
+  color: var(--foreground);
+}
+/* A message is on a plain card: a tint alone can't be read on the folder or the pixels. */
+.tf-tool [role="alert"] {
+  background: var(--card);
 }
 .tf-tool [data-start] {
   gap: 6px;
@@ -154,6 +170,10 @@
 .tf-stage:has([data-start] button:focus-visible) {
   outline: 3px solid var(--foreground);
   outline-offset: 4px;
+}
+/* A smaller picture, so a sample or a field under the drop area is on the first screen too. */
+.tf-stage:has([data-start] ~ :is(div, section)) .tf-sheet {
+  max-width: calc((100svh - 550px) * 1.333);
 }
 /* The picture comes up, to make room for yours. */
 .tf-stage:has([data-start] button:hover) .tf-sheet {
@@ -246,6 +266,9 @@
   }
   .tf-stage:has([data-start]) .tf-sheet {
     max-width: calc((100svh - 520px) * 1.333);
+  }
+  .tf-stage:has([data-start] ~ :is(div, section)) .tf-sheet {
+    max-width: max(150px, (100svh - 600px) * 1.333);
   }
   .tf-stage:has([data-start]) .tf-front {
     padding: 9px;

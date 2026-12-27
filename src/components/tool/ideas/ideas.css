@@ -77,7 +77,7 @@
   animation: none;
 }
 /* "Need something else?": the way back stands on the folder. */
-.ti-work > div > [data-start] ~ p:last-child {
+.ti-work .tool-else {
   display: none;
 }
 .ti-front [data-start] {

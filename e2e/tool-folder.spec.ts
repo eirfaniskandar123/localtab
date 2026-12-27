@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { png, watchErrors } from "./helpers";
+import { FOLDER_TOOLS } from "../src/components/tool/page/folder-tools";
 
 /** The page of a tool that starts with a file (src/components/tool/page). */
 const PAGE = "/compress-image";
@@ -109,3 +110,58 @@ test("search engines still get the tool, its steps and its questions", async ({ 
   expect(data["@graph"].map((g: { "@type": string }) => g["@type"])).toEqual(["WebApplication", "HowTo", "FAQPage"]);
   await expect(page.locator("h1")).toHaveText(["Compress image"]);
 });
+
+test("every tool that starts with a file has this page: its section's tools, one folder and one name", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 402, height: 740 });
+  for (const tool of FOLDER_TOOLS) {
+    await page.goto(`/${tool}`);
+    await expect(page.locator(".tr-rail [aria-current=page]"), tool).toBeInViewport();
+    await expect(page.locator("h1"), tool).toHaveCount(1);
+    // The SVG optimizer opens with its samples in, so its folder comes with Clear.
+    if (tool !== "svg-optimizer") await expect(page.locator(".tf-stage [data-start]"), tool).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), tool).toBeLessThanOrEqual(402);
+  }
+});
+
+test("what a tool has beside its drop area still works", async ({ page }) => {
+  await page.goto("/file-hash");
+  await page.getByPlaceholder(/^Paste the checksum/).click();
+  await expect(page.getByPlaceholder(/^Paste the checksum/)).toBeFocused();
+  for (const tool of ["upscale-image", "voice-cleanup"]) {
+    await page.goto(`/${tool}`);
+    // A real click fails when something lies over the button.
+    await page.getByRole("button", { name: "Try the sample" }).click({ trial: true, timeout: 5000 });
+  }
+});
+
+for (const [tool, name, says] of [
+  ["trim-video", "broken.mp4", /^This isn't a video or audio file/],
+  ["merge-pdf", "broken.pdf", "broken.pdf: it doesn't open as a PDF"],
+  ["image-to-base64", "notes.xyz", /^notes\.xyz can't be used here/],
+] as const) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`${tool} says why it can't use a file, on a plain card, in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(`/${tool}`);
+      await page.locator('.tf-tool input[type="file"]').first().setInputFiles([{ name, mimeType: "", buffer: Buffer.from("not a real file") }]);
+      const message = page.locator(".tf-tool").getByText(says);
+      await expect(message).toBeVisible();
+      const contrast = await message.evaluate((e) => {
+        const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+        const light = (colour: string) => {
+          pen.clearRect(0, 0, 1, 1);
+          pen.fillStyle = colour;
+          pen.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
+          if (a < 255) return NaN; // The folder shows through.
+          const [x, y, z] = [r, g, b].map((v) => ((v / 255 + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+        };
+        const pair = [light(getComputedStyle(e).color), light(getComputedStyle(e.closest("[role=alert], ul")!).backgroundColor)];
+        return (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05);
+      });
+      expect(contrast).toBeGreaterThan(4.5);
+    });
+  }
+}

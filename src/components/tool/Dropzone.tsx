@@ -26,6 +26,13 @@ export function acceptLabel(accept: string[]) {
   return [...new Set(accept.map((a) => NAMES[a] ?? (a.startsWith(".") ? a.slice(1).toUpperCase() : a)))].join(", ");
 }
 
+/** What to call the files, when a tool doesn't say. */
+function nounFor(accept: string[]): [string, string] {
+  if (accept.length && accept.every((a) => a.startsWith("image/"))) return ["an image", "images"];
+  if (accept.length && accept.every((a) => a === "application/pdf")) return ["a PDF", "PDFs"];
+  return ["a file", "files"];
+}
+
 /** File picker with drag and drop and paste (Ctrl/Cmd + V). */
 export function Dropzone({
   accept,
@@ -35,7 +42,7 @@ export function Dropzone({
   art,
   multiple = true,
   title = "Drop images here",
-  noun = ["an image", "images"],
+  noun = nounFor(accept),
   hint,
 }: {
   accept: string[];
@@ -65,6 +72,10 @@ export function Dropzone({
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
   }, [onFiles]);
+
+  // Nobody pastes with keys on a phone, so that part of the line can be hidden.
+  const paste = " · or paste with Ctrl + V";
+  const line = hint ?? `${acceptLabel(accept)} · ${multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"}${paste}`;
 
   const pick = (
     <input
@@ -150,12 +161,8 @@ export function Dropzone({
           </span>
           <p className="dz-title text-lg font-semibold">{title}</p>
           <p className="dz-hint text-sm text-muted-foreground">
-            {hint ?? (
-              <>
-                {acceptLabel(accept)} · {multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"}
-                <span className="dz-paste"> · or paste with Ctrl + V</span>
-              </>
-            )}
+            {line.replace(paste, "")}
+            {line.endsWith(paste) && <span className="dz-paste">{paste}</span>}
           </p>
           <Button className="mt-2" onClick={() => input.current?.click()}>
             <span className="dz-pick">Choose {multiple ? noun[1] : noun[0]}</span>
