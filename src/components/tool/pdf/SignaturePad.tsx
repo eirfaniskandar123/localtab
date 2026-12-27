@@ -173,6 +173,7 @@ export function SignaturePad({ onChange }: { onChange: (s: Signature | null) => 
       ) : (
         <>
           <Dropzone
+            inside
             accept={SIGNATURE_ACCEPT}
             multiple={false}
             title="Drop a picture of your signature"

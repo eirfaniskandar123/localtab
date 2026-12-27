@@ -38,6 +38,7 @@ export function Dropzone({
   accept,
   onFiles,
   compact,
+  inside,
   card,
   art,
   multiple = true,
@@ -48,6 +49,8 @@ export function Dropzone({
   accept: string[];
   onFiles: (files: File[]) => void;
   compact?: boolean;
+  /** A part of a tool that is already open, such as its settings. The page keeps its layout then. */
+  inside?: boolean;
   /** The small bordered card used on the home page (styles come from home.css). Pass a drawing as `art`. */
   card?: boolean;
   art?: React.ReactNode;
@@ -126,7 +129,7 @@ export function Dropzone({
     <div
       data-over={over}
       // The frame around a tool (ToolPage) looks different until there is a file.
-      data-start={compact ? undefined : ""}
+      data-start={compact || inside ? undefined : ""}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -141,7 +144,7 @@ export function Dropzone({
       className={cn(
         "dropzone flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed text-center transition-[border-color,background-color,transform] duration-300 ease-smooth",
         over ? "scale-[1.01] border-primary bg-accent" : "border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-surface",
-        compact ? "flex-row flex-wrap p-4 text-sm" : "min-h-72 p-10",
+        compact ? "flex-row flex-wrap p-4 text-sm" : inside ? "min-h-44 px-4 py-6" : "min-h-72 p-10",
       )}
     >
       {pick}
@@ -156,7 +159,7 @@ export function Dropzone({
         </>
       ) : (
         <>
-          <span className="drop-icon grid size-16 place-items-center rounded-full bg-accent text-accent-foreground shadow-[0_0_32px_var(--glow)]">
+          <span className={cn("drop-icon grid place-items-center rounded-full bg-accent text-accent-foreground shadow-[0_0_32px_var(--glow)]", inside ? "size-12" : "size-16")}>
             <CloudUpload aria-hidden="true" className="size-7" />
           </span>
           <p className="dz-title text-lg font-semibold">{title}</p>
@@ -164,7 +167,7 @@ export function Dropzone({
             {line.replace(paste, "")}
             {line.endsWith(paste) && <span className="dz-paste">{paste}</span>}
           </p>
-          <Button className="mt-2" onClick={() => input.current?.click()}>
+          <Button variant={inside ? "outline" : undefined} className="mt-2" onClick={() => input.current?.click()}>
             <span className="dz-pick">Choose {multiple ? noun[1] : noun[0]}</span>
             {/* In a tool page's folder, the whole folder is this button (page/tool-folder.css). */}
             <span className="dz-click hidden">or click to choose {multiple ? noun[1] : noun[0]}</span>

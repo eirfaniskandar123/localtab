@@ -41,7 +41,7 @@ test("home: pointing at a folder opens it, and its tools lead on", async ({ page
   await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
   await openFolder(page).getByRole("link", { name: "Combine Excel files" }).click();
   await expect(page).toHaveURL(/\/combine-excel$/);
-  await expect(page.getByRole("banner").getByRole("button", { name: "More" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Combine Excel files" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -195,7 +195,7 @@ export function SignPdf() {
                   </div>
                 )}
               </div>
-              <p className="mt-2 text-center text-xs text-muted-foreground">{sig ? "Drag the signature into place. Pull its corner to resize it." : "Make your signature on the right, then place it here."}</p>
+              <p className="mt-2 text-center text-xs text-muted-foreground">{sig ? "Drag the signature into place. Pull its corner to resize it." : "Make your signature, then place it here."}</p>
             </div>
           </section>
 

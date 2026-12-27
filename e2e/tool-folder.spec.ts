@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
 import { png, watchErrors } from "./helpers";
 import { FILE_TOOLS, TYPING_TOOLS, WORK_TOOLS } from "../src/components/tool/page/folder-tools";
 
@@ -174,6 +175,25 @@ test("a work area fits the window with its settings beside it, and stays in view
   expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
   await page.evaluate(() => scrollBy(0, 300));
   await expect(picture).toBeInViewport({ ratio: 1 });
+});
+
+test("an empty plan has the folder back, and a drop area inside a tool leaves the page as it is", async ({ page }) => {
+  await page.goto("/feed-planner");
+  await page.getByRole("button", { name: "Start with an empty plan" }).click();
+  await expect(page.locator(".tf-stage [data-start]")).toBeVisible();
+  await expect(page.locator(".tf-tool aside")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add an empty spot" }).click();
+  await expect(page.locator(".tf-tool aside")).toBeVisible();
+
+  await page.goto("/sign-pdf");
+  const doc = await PDFDocument.create();
+  doc.addPage([595, 842]);
+  await page.locator('.tf-tool input[type="file"]').first().setInputFiles([{ name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) }]);
+  await page.getByText("Upload a picture").click();
+  await expect(page.getByText("Drop a picture of your signature")).toBeVisible();
+  await expect(page.locator("[data-start]")).toHaveCount(0);
+  const [picker] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Choose a picture" }).click()]);
+  expect(picker.isMultiple()).toBe(false);
 });
 
 test("the answer stays in view beside a long form", async ({ page }) => {

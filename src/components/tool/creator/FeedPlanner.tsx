@@ -501,33 +501,72 @@ export function FeedPlanner() {
   };
   const KindIcon = ({ kind }: { kind: PostKind }) => (kind === "set" ? <Copy className="size-4" /> : kind === "reel" ? <SquarePlay className="size-4" /> : null);
 
+  const messages = (
+    <>
+      {!kept && !sample && <Note tone="warn">This browser can&apos;t keep your plan. It may be full or in a private window. Download your posts before you close the page.</Note>}
+      {notes.length > 0 && (
+        <div role="alert">
+          <Note tone="warn">{notes.length === 1 ? `${notes[0].replace(/\.$/, "")}.` : `${notes.length} things to know. ${notes.slice(0, 5).join(". ").replace(/\.\./g, ".")}.`}</Note>
+        </div>
+      )}
+      <div aria-live="polite" className="empty:hidden">
+        {said && (
+          <p className="flex flex-wrap items-center gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-[13.5px] text-foreground">
+            {said}
+            {undo && (
+              <button type="button" onClick={putBack} className="font-semibold underline underline-offset-4">
+                Undo
+              </button>
+            )}
+          </p>
+        )}
+      </div>
+    </>
+  );
+
+  // Nothing planned yet: the folder takes the photos (tool-folder.css). The settings come with the first post.
+  if (empty)
+    return (
+      <div className="flex flex-col gap-4">
+        {input}
+        {messages}
+        <Dropzone accept={STILL_IMAGES} onFiles={(f) => add(f)} title="Drop your photos here" noun={["photos", "photos"]} hint={`Up to ${MAX_POSTS}, in any order. You can move them after.`} />
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="outline" size="sm" onClick={spot}>
+            Add an empty spot
+          </Button>
+          <Button variant="outline" size="sm" onClick={trySample}>
+            Try a sample
+          </Button>
+        </div>
+      </div>
+    );
+
   return (
     <div className="flex flex-wrap items-start gap-6">
       {input}
       <Main label="Feed">
-        {!empty && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Segmented
-              label="Show"
-              className="w-full sm:w-auto sm:min-w-[290px] [&_button]:px-1"
-              value={see}
-              onChange={setSee}
-              options={[
-                { value: "grid", label: "Grid" },
-                { value: "tone", label: "Colours" },
-                { value: "order", label: "Posting order" },
-              ]}
-            />
-            <div className="flex flex-wrap gap-2 [&>button]:px-3">
-              <Button variant="outline" disabled={busy === "add"} onClick={() => choose()}>
-                {busy === "add" ? <LoaderCircle className="animate-spin" /> : <Plus />} Add photos
-              </Button>
-              <Button variant="outline" onClick={spot} disabled={!sample && plan.posts.length >= MAX_POSTS}>
-                Add an empty spot
-              </Button>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Segmented
+            label="Show"
+            className="w-full sm:w-auto sm:min-w-[290px] [&_button]:px-1"
+            value={see}
+            onChange={setSee}
+            options={[
+              { value: "grid", label: "Grid" },
+              { value: "tone", label: "Colours" },
+              { value: "order", label: "Posting order" },
+            ]}
+          />
+          <div className="flex flex-wrap gap-2 [&>button]:px-3">
+            <Button variant="outline" disabled={busy === "add"} onClick={() => choose()}>
+              {busy === "add" ? <LoaderCircle className="animate-spin" /> : <Plus />} Add photos
+            </Button>
+            <Button variant="outline" onClick={spot} disabled={!sample && plan.posts.length >= MAX_POSTS}>
+              Add an empty spot
+            </Button>
           </div>
-        )}
+        </div>
         {sample && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-surface px-3.5 py-2.5 text-[13.5px]">
             <span>This is a sample, so changes to it aren&apos;t kept. Your own photos take its place.</span>
@@ -536,40 +575,9 @@ export function FeedPlanner() {
             </button>
           </div>
         )}
-        {!kept && !sample && <Note tone="warn">This browser can&apos;t keep your plan. It may be full or in a private window. Download your posts before you close the page.</Note>}
-        {notes.length > 0 && (
-          <div role="alert">
-            <Note tone="warn">{notes.length === 1 ? `${notes[0].replace(/\.$/, "")}.` : `${notes.length} things to know. ${notes.slice(0, 5).join(". ").replace(/\.\./g, ".")}.`}</Note>
-          </div>
-        )}
-        <div aria-live="polite" className="empty:hidden">
-          {said && (
-            <p className="flex flex-wrap items-center gap-3 rounded-xl bg-surface px-3.5 py-2.5 text-[13.5px]">
-              {said}
-              {undo && (
-                <button type="button" onClick={putBack} className="font-semibold underline underline-offset-4">
-                  Undo
-                </button>
-              )}
-            </p>
-          )}
-        </div>
+        {messages}
 
-        {empty ? (
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-full">
-              <Dropzone accept={STILL_IMAGES} onFiles={(f) => add(f)} title="Drop your photos here" noun={["photos", "photos"]} hint={`Up to ${MAX_POSTS}, in any order. You can move them after.`} />
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={spot}>
-                Add an empty spot
-              </Button>
-              <Button variant="outline" size="sm" onClick={trySample}>
-                Try a sample
-              </Button>
-            </div>
-          </div>
-        ) : see === "order" ? (
+        {see === "order" ? (
           left ? (
             <ol className="flex flex-col gap-2">
               {upNext(plan, today).map(({ post, n, date }) => (
@@ -644,34 +652,32 @@ export function FeedPlanner() {
           </div>
         )}
 
-        {!empty && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="min-w-0 flex-1 basis-60 text-[13px] leading-relaxed text-muted-foreground">
-              {see === "tone" ? (
-                "Each post as its main colour, so you can see if the mix feels even."
-              ) : see === "order" ? (
-                "Number 1 goes up first. The newest post sits at the top left of a profile."
-              ) : (
-                <>
-                  <span className="pointer-coarse:hidden">Drag a post to move it.</span>
-                  <span className="hidden pointer-coarse:inline">Press and hold a post to move it.</span> Faded posts are already up.
-                </>
-              )}
-            </p>
-            {see !== "order" && (
-              <Segmented
-                label="Grid shape"
-                className="w-32"
-                value={plan.shape}
-                onChange={(shape) => change((p) => ({ ...p, shape }))}
-                options={[
-                  { value: "3:4", label: "3:4" },
-                  { value: "1:1", label: "1:1" },
-                ]}
-              />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1 basis-60 text-[13px] leading-relaxed text-muted-foreground">
+            {see === "tone" ? (
+              "Each post as its main colour, so you can see if the mix feels even."
+            ) : see === "order" ? (
+              "Number 1 goes up first. The newest post sits at the top left of a profile."
+            ) : (
+              <>
+                <span className="pointer-coarse:hidden">Drag a post to move it.</span>
+                <span className="hidden pointer-coarse:inline">Press and hold a post to move it.</span> Faded posts are already up.
+              </>
             )}
-          </div>
-        )}
+          </p>
+          {see !== "order" && (
+            <Segmented
+              label="Grid shape"
+              className="w-32"
+              value={plan.shape}
+              onChange={(shape) => change((p) => ({ ...p, shape }))}
+              options={[
+                { value: "3:4", label: "3:4" },
+                { value: "1:1", label: "1:1" },
+              ]}
+            />
+          )}
+        </div>
       </Main>
 
       <Settings label="Plan settings">
@@ -739,28 +745,26 @@ export function FeedPlanner() {
             <TimePicker label="Time" value={plan.time} onChange={(time) => time && change((p) => ({ ...p, time }))} className="w-full" />
           </Field>
         </Section>
-        {!empty && (
-          <Section title="Take it with you">
-            <Button onClick={() => files("zip")} disabled={!!busy || !left}>
-              {busy === "zip" ? <LoaderCircle className="animate-spin" /> : <Download />} {left ? `Download ${left} ${left === 1 ? "post" : "posts"}` : "Nothing left to post"}
-            </Button>
-            <Button variant="outline" onClick={() => files("grid")} disabled={!!busy}>
-              <ImageIcon /> Save the grid as a picture
-            </Button>
-            <Button variant="outline" onClick={() => files("ics")} disabled={!left}>
-              <CalendarDays /> Add the days to your calendar
-            </Button>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">You get the photos numbered in posting order, with every caption in one text file.</p>
-            {!sample && (
-              <div className="flex flex-col items-start gap-2 border-t border-border pt-3">
-                {kept && <p className="text-[13px] leading-relaxed text-muted-foreground">Your plan and its photos are kept in this browser, on this device only.</p>}
-                <Button variant="outline" size="sm" onClick={() => setAsking(true)}>
-                  <Trash2 /> Delete this plan
-                </Button>
-              </div>
-            )}
-          </Section>
-        )}
+        <Section title="Take it with you">
+          <Button onClick={() => files("zip")} disabled={!!busy || !left}>
+            {busy === "zip" ? <LoaderCircle className="animate-spin" /> : <Download />} {left ? `Download ${left} ${left === 1 ? "post" : "posts"}` : "Nothing left to post"}
+          </Button>
+          <Button variant="outline" onClick={() => files("grid")} disabled={!!busy}>
+            <ImageIcon /> Save the grid as a picture
+          </Button>
+          <Button variant="outline" onClick={() => files("ics")} disabled={!left}>
+            <CalendarDays /> Add the days to your calendar
+          </Button>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">You get the photos numbered in posting order, with every caption in one text file.</p>
+          {!sample && (
+            <div className="flex flex-col items-start gap-2 border-t border-border pt-3">
+              {kept && <p className="text-[13px] leading-relaxed text-muted-foreground">Your plan and its photos are kept in this browser, on this device only.</p>}
+              <Button variant="outline" size="sm" onClick={() => setAsking(true)}>
+                <Trash2 /> Delete this plan
+              </Button>
+            </div>
+          )}
+        </Section>
       </Settings>
 
       {heldPost &&
