@@ -1,18 +1,15 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { shadesOf } from "@/components/home/shades";
+import { useEffect, useRef, useState } from "react";
 
 export interface Place {
   id: string;
   name: string;
   under?: { id: string; name: string }[];
-  /** The folder whose colour marks it. The page's own colour without one. */
-  shade?: string;
 }
 
 /** The parts of the page, with a mark at the one that is being read. On a phone it's a row that stays at the top. */
-export function OnThisPage({ places, title = "On this page" }: { places: Place[]; title?: string }) {
+export function OnThisPage({ places }: { places: Place[] }) {
   const [on, setOn] = useState<string | null>(null);
   const nav = useRef<HTMLElement>(null);
   const mark = useRef<HTMLElement>(null);
@@ -54,7 +51,6 @@ export function OnThisPage({ places, title = "On this page" }: { places: Place[]
     return () => removeEventListener("resize", place);
   }, [on]);
 
-  const colour = (p?: Place) => (p?.shade ? (shadesOf(p.shade) as CSSProperties) : undefined);
   const link = (p: { id: string; name: string }) => (
     <a href={`#${p.id}`} aria-current={on === p.id ? "location" : undefined}>
       {p.name}
@@ -62,12 +58,12 @@ export function OnThisPage({ places, title = "On this page" }: { places: Place[]
   );
   return (
     <div className="tf-toc">
-      <b id="on-this-page">{title}</b>
+      <b id="on-this-page">On this page</b>
       <nav ref={nav} aria-labelledby="on-this-page">
-        <i ref={mark} aria-hidden="true" style={colour(places.find((p) => p.id === on))} />
+        <i ref={mark} aria-hidden="true" />
         <ul>
           {places.map((p) => (
-            <li key={p.id} style={colour(p)} data-part data-on={on === p.id || p.under?.some((u) => u.id === on) || undefined}>
+            <li key={p.id} data-part data-on={on === p.id || p.under?.some((u) => u.id === on) || undefined}>
               {link(p)}
               {p.under && (
                 <ul>

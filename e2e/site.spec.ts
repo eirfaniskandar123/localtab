@@ -297,38 +297,72 @@ test("phone menu lists the sections", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test("All tools: every tool is there, the folder list goes to a folder, and the search says what each tool does", async ({ page }) => {
+test("All tools: every tool has one card, a folder shows its own, and the search looks in all of them", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/tools");
   const main = page.getByRole("main");
   await expect(page.getByRole("heading", { level: 1, name: "All tools" })).toBeVisible();
-  const names = main.locator("li a:not(nav a)");
-  const links = await names.evaluateAll((a) => a.map((x) => x.getAttribute("href")!));
-  expect(new Set(links).size).toBe(Number((await main.getByText(/^\d+ free tools/).textContent())!.match(/^\d+/)![0]));
-  // On a wide screen the names stand in columns beside their folder.
-  const lefts = await main.locator("section li").evaluateAll((l) => new Set(l.slice(0, 26).map((x) => Math.round(x.getBoundingClientRect().left))).size);
-  expect(lefts).toBeGreaterThan(1);
-  // Only the four AI tools are there twice.
-  expect(links.length).toBe(new Set(links).size + 4);
+  const cards = main.locator("li a");
+  const links = await cards.evaluateAll((a) => a.map((x) => x.getAttribute("href")!));
+  expect(new Set(links).size).toBe(links.length);
+  expect(links.length).toBe(Number((await main.getByRole("status").textContent())!.match(/^(\d+) free tools/)![1]));
+  await expect(main.getByRole("link", { name: "See the AI tools" })).toHaveAttribute("href", "/ai-tools");
 
-  await page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: "Media" }).click();
-  await expect(main.getByRole("heading", { name: "Media tools" })).toBeInViewport();
-  await expect(page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: "Media" })).toHaveAttribute("aria-current", "location");
+  // A folder from far down the list starts at its top.
+  const folder = (name: string) => main.getByRole("group", { name: "Show" }).getByRole("button", { name, exact: true });
+  await main.getByRole("heading", { name: "Media tools" }).scrollIntoViewIfNeeded();
+  await folder("PDF").click();
+  await expect(folder("PDF")).toHaveAttribute("aria-pressed", "true");
+  await expect(folder("All")).toHaveAttribute("aria-pressed", "false");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveCount(1);
+  await expect(main.getByRole("heading", { name: "PDF tools" })).toBeInViewport({ ratio: 1 });
+  await expect(cards.filter({ hasText: "Merge PDF" })).toBeInViewport();
+  await expect(cards.filter({ hasText: "HEIC to JPG" })).toHaveCount(0);
+  await folder("AI tools").click();
+  await expect(cards.filter({ hasText: "Remove background" })).toHaveCount(1);
 
-  const field = page.getByLabel("Search tools", { exact: true });
+  // The search looks in every folder, and the words can be in any order.
+  const field = main.getByLabel("Search tools", { exact: true });
   await field.fill("heic");
-  await expect(names.filter({ hasText: "HEIC to JPG" })).toBeVisible();
-  await expect(main.getByRole("link", { name: "Merge PDF" })).toHaveCount(0);
-  // The words can be in any order, and a tool is found once.
+  await expect(folder("All")).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.filter({ hasText: "HEIC to JPG" })).toBeVisible();
+  await expect(main.getByRole("status")).toHaveText(/^\d+ tools? found\.$/);
   await field.fill("background remove");
-  await expect(names.filter({ hasText: "Remove background" })).toHaveCount(1);
+  await expect(cards.filter({ hasText: "Remove background" })).toHaveCount(1);
   await field.fill("zzzz");
   await expect(main.getByRole("heading", { name: "No tool matches “zzzz”" })).toBeVisible();
-  await expect(main.getByRole("status")).toHaveText("0 tools");
+  await expect(main.getByRole("status")).toHaveText("0 tools found.");
   await main.getByRole("button", { name: "Clear the search" }).click();
   await expect(field).toBeFocused();
-  await expect(names).toHaveCount(links.length);
+  await expect(cards).toHaveCount(links.length);
+  // The bar's own search is away while this one is on the screen. Its keys still work.
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("combobox", { name: "Search tools, components and icons" })).toBeFocused();
   expect(errors).toEqual([]);
+});
+
+test("All tools: on a large screen, the folders stay in reach after picking one with few tools", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/tools");
+  const folder = (name: string) => page.getByRole("group", { name: "Show" }).getByRole("button", { name, exact: true });
+  await page.getByRole("main").getByRole("heading", { name: "Media tools" }).evaluate((e) => e.scrollIntoView());
+  await folder("File").click();
+  await page.waitForTimeout(500);
+  await expect(page.locator(".home-bar")).toHaveAttribute("data-at", "page");
+  await folder("AI tools").click({ timeout: 3000 });
+  await expect(folder("AI tools")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("All tools: a folder in the address is picked", async ({ page }) => {
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.goto("/tools#pdf");
+    await expect(page.getByRole("button", { name: "PDF", exact: true, pressed: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(/^PDF tools/);
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
 
 test("page not found: at any address, with one bar and one footer, and ways back", async ({ page }) => {
