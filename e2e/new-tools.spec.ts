@@ -397,7 +397,7 @@ test("Social media sizes: make the common sizes as a ZIP", async ({ page }) => {
 test("About, Contact, offline support and share images", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { name: "About LocalTab" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Remove background" }).first()).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Image tools, 26 tools" })).toHaveAttribute("href", "/image-tools");
   await page.goto("/contact");
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "About" })).toBeVisible();

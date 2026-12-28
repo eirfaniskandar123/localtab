@@ -53,7 +53,7 @@ test("the PDF guide's planner and level pictures answer to the controls", async 
 });
 
 test("guides open from the menu, the footer, a tool page and search", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/bootstrap");
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("region", { name: "Section preview" }).getByRole("link", { name: /^Guides/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
@@ -65,10 +65,43 @@ test("guides open from the menu, the footer, a tool page and search", async ({ p
   await page.getByRole("combobox", { name: /Search tools/ }).fill("upload limit");
   await page.getByRole("option", { name: /Get a PDF under an upload limit/ }).click();
   await expect(page).toHaveURL(/\/guides\/pdf-upload-limit$/);
+  await page.locator("main").getByRole("link", { name: "Guides", exact: true }).click();
+  await expect(page).toHaveURL(/\/guides$/);
+  await page.goto("/guides/pdf-upload-limit");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name: /^Guides/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
+});
+
+test("guides: the folder takes the colour of the guide that is pointed at", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/guides");
+  const front = page.locator(".fp-stage-front");
+  const colour = () => front.evaluate((e) => getComputedStyle(e).backgroundColor);
+  await expect(front).toContainText("8 guides");
+  const grey = await colour();
+  await page.locator("main").getByRole("link", { name: /^Make a video small enough/ }).hover();
+  await expect(front).toContainText("Uses Trim video & audio and Compress video.");
+  await expect.poll(colour).not.toBe(grey);
+});
+
+test("pages to read have one bar, one footer and a list of their parts, at every width", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const path of ["/about", "/contact", "/privacy", "/terms", "/guides/remove-private-details"]) {
+    for (const width of [360, 1024, 1366]) {
+      await page.setViewportSize({ width, height: 768 });
+      await page.goto(path);
+      for (const one of ["header.home-bar", "main", "footer", "h1"]) await expect(page.locator(one), `${path} ${one}`).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
+      const links = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
+      const ids = await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+      for (const id of ids) await expect(page.locator(`main ${id}`), path).toHaveCount(1);
+      await links.last().click();
+      await expect(page.locator(`main ${ids.at(-1)}`)).toBeInViewport({ ratio: 1 });
+    }
+  }
+  expect(errors).toEqual([]);
 });
 
 test("the Contact page has an address to write to", async ({ page }) => {

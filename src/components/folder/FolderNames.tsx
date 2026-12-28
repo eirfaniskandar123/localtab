@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { shadesOf } from "@/components/home/shades";
 import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
 import { Ground } from "./Ground";
 import type { FolderView } from "./folders";
@@ -84,7 +85,7 @@ export function FolderNames({ view }: { view: FolderView }) {
   return (
     <div className="fp-top">
       <Ground id={view.id} />
-      <div className="fp-names">
+      <div className="fp-names" style={tool?.shade ? (shadesOf(tool.shade) as CSSProperties) : undefined}>
         <div className="fp-head">
           <h1 ref={title} tabIndex={-1}>
             {view.title}
@@ -99,11 +100,11 @@ export function FolderNames({ view }: { view: FolderView }) {
         <div ref={stage} className="fp-stage" aria-hidden="true">
           <i className="fp-stage-back" />
           <div className="fp-frame">
-            <PixelArt id={view.id} at={on} art={tool ? tool.art : view.rest.art} />
+            <PixelArt id={tool?.shade ?? view.id} at={on} art={tool ? tool.art : view.rest.art} />
           </div>
           <div className="fp-stage-front">
             <b>{tool ? tool.name : view.rest.title}</b>
-            <p>{tool ? tool.short : "Point at a name to see what it does."}</p>
+            <p>{tool ? tool.short : (view.rest.hint ?? "Point at a name to see what it does.")}</p>
           </div>
         </div>
         <div ref={list} className="fp-tools" data-columns={view.columns.length} data-few={tools.length < 8 || undefined} onPointerLeave={() => point(null, 160)}>
@@ -117,14 +118,21 @@ export function FolderNames({ view }: { view: FolderView }) {
                     {g.tools.map((t) => (
                       <li key={t.slug}>
                         <Link
-                          href={`/${t.slug}`}
+                          href={t.href ?? `/${t.slug}`}
                           data-slug={t.slug}
                           data-on={on === t.slug || undefined}
                           onPointerEnter={(e) => e.pointerType === "mouse" && point(t.slug, 30)}
                           onFocus={(e) => e.currentTarget.matches(":focus-visible") && point(t.slug)}
                           onBlur={() => point(null, 160)}
                         >
-                          {t.name}
+                          {t.line ? (
+                            <span>
+                              {t.name}
+                              <small>{t.line}</small>
+                            </span>
+                          ) : (
+                            t.name
+                          )}
                         </Link>
                       </li>
                     ))}

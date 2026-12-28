@@ -1,8 +1,10 @@
 import type { ComponentType, ReactNode } from "react";
 import { FOLDERS } from "@/components/home/folders";
 import { faqOf, GUIDE, type Help, RELATED } from "@/components/site/section-text";
+import { getGuide, GUIDE_GROUPS, GUIDE_LIST, guideHref, GUIDES_LINE } from "@/guides/list";
 import { AI_LINE, AI_TOOLS } from "@/tools/ai-tools";
-import { liveItemsOf, popularOf, type SectionId, sectionById } from "@/tools/sections";
+import { getTool } from "@/tools/registry";
+import { liveItemsOf, popularOf, type SectionId, sectionById, sectionOfHref } from "@/tools/sections";
 import { ART } from "./art";
 import { REST } from "./art/rest";
 
@@ -15,6 +17,17 @@ export interface FolderTool {
   name: string;
   short: string;
   art: ReactNode;
+  /** For something that is not a tool: its address, the section whose colour it has, and a line below its name. */
+  href?: string;
+  shade?: string;
+  line?: string;
+}
+/** A folder to open next. */
+export interface FolderLink {
+  id: string;
+  title: string;
+  href: string;
+  count: number;
 }
 export interface FolderGroup {
   name: string;
@@ -23,13 +36,13 @@ export interface FolderGroup {
 export type FolderId = Exclude<SectionId, "bootstrap"> | "ai";
 export interface FolderView {
   /** Its shades (home/shades.ts) */
-  id: FolderId;
+  id: FolderId | "guides";
   /** Its section, whose tools come first for a dropped file. */
   section?: SectionId;
   title: string;
   line: string;
   /** The picture and the words on the folder before a tool is picked. */
-  rest: { art: ReactNode; title: string };
+  rest: { art: ReactNode; title: string; hint?: string };
   /** The groups of names, by column. */
   columns: FolderGroup[][];
 }
@@ -85,12 +98,34 @@ export function folderView(id: FolderId): FolderView {
   };
 }
 
+/** The guides, as names beside the folder. Each has the colour and the picture of its main tool. */
+export const guidesView = (): FolderView => ({
+  id: "guides",
+  title: "Guides",
+  line: GUIDES_LINE,
+  rest: { art: REST.guides, title: `${GUIDE_LIST.length} guides`, hint: "Point at a guide to see the tools it uses." },
+  columns: [
+    GUIDE_GROUPS.map((group) => ({
+      name: group.title,
+      tools: group.slugs.map((slug) => {
+        const g = getGuide(slug)!;
+        const names = g.tools.map((t) => getTool(t)!.name);
+        const uses = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+        return { slug, name: g.title, short: `Uses ${uses}.`, line: g.line, href: guideHref(g), shade: sectionOfHref(`/${g.tools[0]}`)!.id, art: ART[g.tools[0]] };
+      }),
+    })),
+  ],
+});
+
+/** Folders to open next. */
+export const foldersFor = (ids: string[]) => ids.map((id) => FOLDERS.find((f) => f.id === id)!);
+
 /** The help below the folder. */
-export function folderHelp(id: FolderId): { which?: Help; guides: string[]; questions: [string, string][]; next: { id: string; title: string; href: string; count: number }[] } {
+export function folderHelp(id: FolderId): { which?: Help; guides: string[]; questions: [string, string][]; next: FolderLink[] } {
   return {
     which: id === "ai" ? undefined : GUIDE[id],
     guides: PLAN[id].guides ?? [],
     questions: id === "ai" ? [] : faqOf(id),
-    next: RELATED[id].map((n) => FOLDERS.find((f) => f.id === n)!),
+    next: foldersFor(RELATED[id]),
   };
 }

@@ -6,6 +6,7 @@ import { HomeFooter } from "@/components/home/HomeFooter";
 import { shadesOf } from "@/components/home/shades";
 import { Ad } from "@/components/site/Ad";
 import { getGuide, guideHref } from "@/guides/list";
+import { FolderCards } from "./FolderCards";
 import { FolderNames } from "./FolderNames";
 import { type FolderId, folderHelp, folderView } from "./folders";
 import "./folder-page.css";
@@ -85,19 +86,7 @@ export function FolderPage({ id, children }: { id: FolderId; children?: ReactNod
 
         <section className="fp-sec">
           <h2>Open another folder</h2>
-          <div className="fp-next">
-            {next.map((f) => (
-              <Link key={f.id} href={f.href} aria-label={f.id === "bootstrap" ? undefined : `${f.title}, ${f.count} tools`} style={shadesOf(f.id) as CSSProperties}>
-                <i className="fp-next-back" />
-                <i className="fp-next-sheet" />
-                <i className="fp-next-sheet" />
-                <i className="fp-next-front" />
-                {/* Bootstrap+ holds components, so a number of tools says little. */}
-                {f.id !== "bootstrap" && <em>{f.count}</em>}
-                <b>{f.title}</b>
-              </Link>
-            ))}
-          </div>
+          <FolderCards folders={next} />
         </section>
       </main>
       <HomeFooter />

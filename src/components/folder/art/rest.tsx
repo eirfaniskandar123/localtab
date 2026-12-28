@@ -57,6 +57,17 @@ export const REST: Record<string, ReactNode> = {
       <Wave x={18} y={76} n={16} step={5.6} tall={0.24} />
     </Sheet>
   ),
+  guides: (
+    <Sheet>
+      <Paper x={28} y={6} w={64} h={78} />
+      {[22, 45, 68].map((y, i) => (
+        <g key={y}>
+          <circle cx={42} cy={y} r={7} fill={i ? GREY : KIND} />
+          <Ink d={`M56 ${y - 3}h${i ? 26 : 17}M56 ${y + 4}h16`} c={GREY} w={3} />
+        </g>
+      ))}
+    </Sheet>
+  ),
   research: (
     <Sheet>
       <Card x={14} y={7} w={92} h={76} />
