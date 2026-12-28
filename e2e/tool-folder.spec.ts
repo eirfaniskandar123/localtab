@@ -200,6 +200,15 @@ test("Match data takes a file dropped beside its box once, and its steps stay in
   await expect(page.locator('[aria-label="Steps"]')).toBeInViewport({ ratio: 1 });
 });
 
+test("Icon Refactor takes a picture dropped beside its box, and another one after it", async ({ page }) => {
+  await page.goto("/icon-refactor");
+  for (const name of ["a.png", "b.png"]) {
+    await give(page, ".tf-head", name, "image/png");
+    await expect(page.locator(".ts-tool").getByText(name, { exact: true }).first()).toBeVisible();
+  }
+  await expect(page).toHaveURL("/icon-refactor");
+});
+
 test("Icon Refactor's help covers the page, and closes", async ({ page }) => {
   for (const width of [1366, 402]) {
     await page.setViewportSize({ width, height: 768 });

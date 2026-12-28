@@ -59,7 +59,8 @@ export function AtHand({ className, children }: { className: string; children: R
       el.removeAttribute("data-held");
       if (e.defaultPrevented) return;
       e.preventDefault();
-      const input = el.querySelector<HTMLInputElement>('.dropzone input[type="file"]');
+      // Icon Refactor has its own drop area, in its own main part.
+      const input = el.querySelector<HTMLInputElement>('.dropzone input[type="file"], main input[type="file"]');
       if (!input || !e.dataTransfer!.files.length) return;
       input.files = e.dataTransfer!.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));

@@ -209,7 +209,8 @@
   .ts-own nav[aria-label="Steps"] + button {
     position: absolute;
     top: 0;
-    right: 0;
+    /* Its word ends where the bar's Menu button does. */
+    right: calc(var(--pad) - 10px);
     min-height: 36px;
   }
   .ts-own nav[aria-label="Steps"] + button > span {
@@ -221,7 +222,7 @@
   z-index: 50;
 }
 /* Its warnings are in pale colours, made for dark mode. In light mode they are the same colours, dark enough to read. */
-html:not(.dark) .ts-own main [class~="text-amber-200"] {
+html:not(.dark) .ts-own main :is([class~="text-amber-200"], [class~="text-orange-400"]) {
   color: #7a4300;
 }
 html:not(.dark) .ts-own main :is([class~="text-emerald-300"], [class~="text-emerald-400"]) {
