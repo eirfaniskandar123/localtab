@@ -5,23 +5,14 @@ import Link from "next/link";
 import { type CSSProperties, useMemo, useRef, useState } from "react";
 import { FolderCard } from "@/components/folder/FolderCards";
 import { Ground } from "@/components/folder/Ground";
-import { FOLDERS } from "@/components/home/folders";
 import { shadesOf } from "@/components/home/shades";
 import { DropVeil, FileDialog, useFileDrop } from "@/components/site/FileStart";
 import { OnThisPage } from "@/components/tool/page/OnThisPage";
-import { AI_TOOLS } from "@/tools/ai-tools";
 import { TOOLS } from "@/tools/registry";
-import { liveItemsOf, sectionById } from "@/tools/sections";
 import "@/components/folder/folder-page.css";
 import "@/components/tool/page/tool-help.css";
+import { ALL, findTools } from "./list";
 import "./all-tools.css";
-
-/** Every folder with its own tools, in the order of the menu. The AI tools also stand in the folder they belong to. */
-const ALL = FOLDERS.map((f) => {
-  const s = sectionById(f.id);
-  const tools = s ? liveItemsOf(s).filter((i) => !i.also) : AI_TOOLS.map((t) => ({ name: t.name, short: t.short, href: `/${t.slug}` }));
-  return { id: f.id, name: f.name, title: f.title, href: f.href, tools: tools.map((t) => ({ name: t.name, href: t.href, short: t.short ?? "", words: `${t.name} ${t.short ?? ""} ${t.href}`.toLowerCase() })) };
-});
 
 /** The name of every tool beside its folder, with a search that shortens the list and says what each tool does. */
 export function AllTools() {
@@ -35,13 +26,7 @@ export function AllTools() {
   });
 
   const words = q.trim().toLowerCase();
-  const folders = useMemo(() => {
-    if (!words) return ALL;
-    const parts = words.split(/\s+/);
-    return ALL.filter((f) => f.id !== "ai")
-      .map((f) => ({ ...f, tools: f.tools.filter((t) => parts.every((w) => t.words.includes(w))) }))
-      .filter((f) => f.tools.length);
-  }, [words]);
+  const folders = useMemo(() => (words ? findTools(words) : ALL), [words]);
   const places = useMemo(() => folders.map((f) => ({ id: f.id, name: f.name, shade: f.id })), [folders]);
   const found = folders.reduce((n, f) => n + f.tools.length, 0);
 

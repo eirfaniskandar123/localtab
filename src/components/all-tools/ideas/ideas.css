@@ -1,0 +1,500 @@
+/* For the preview only: three ways to go through All tools. */
+.ai-switch {
+  position: fixed;
+  inset: auto 8px 10px;
+  z-index: 44;
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  margin-inline: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 10px 30px -8px rgb(15 17 21 / 0.45);
+}
+.ai-switch a {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ai-switch a[aria-current] {
+  background: var(--foreground);
+  color: var(--background);
+}
+body:has(.ai-switch) {
+  padding-bottom: 66px;
+}
+
+/* One search on the first screen: the page's own. The bar's comes back with the bar, at the footer. */
+body:has(.ai) .home-bar[data-at="page"] .home-find {
+  display: none;
+}
+body:has(.ai) .home-bar[data-at="page"] .home-find + * {
+  margin-left: auto;
+}
+
+/* The title, with the search at its right */
+.ai-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 40px;
+  padding: calc(68px + clamp(8px, 2.4svh, 28px)) var(--pad) clamp(28px, 3vw, 44px);
+}
+.ai-top h1 {
+  font-size: clamp(42px, min(6vw, 10svh), 92px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.ai-top p {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+}
+.ai-top .ai-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--destructive);
+}
+.ai-top .at-find {
+  flex: 0 1 420px;
+  margin: 0;
+}
+/* Above the squares, which reach a little below the title. */
+.ai > .ai-top ~ * {
+  position: relative;
+}
+.ai-found {
+  padding: 8px var(--pad) 0;
+}
+
+/* A name */
+.ai :is(.ai-index, .ai-open, .ai-side) li {
+  break-inside: avoid;
+}
+.ai :is(.ai-index, .ai-in, .ai-side) li a {
+  display: block;
+  border-radius: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  transition: background-color 0.16s, color 0.16s;
+}
+.ai-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.ai-page svg {
+  width: 18px;
+}
+.ai-page:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 1 Index */
+.ai-index {
+  column-width: 250px;
+  column-gap: clamp(16px, 2vw, 36px);
+  padding: 0 var(--pad);
+}
+.ai-index section {
+  padding-top: 10px;
+  margin-bottom: 26px;
+  break-inside: avoid;
+}
+.ai-index h2 {
+  scroll-margin-top: 24px;
+}
+.ai-index h2 a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 0 10px 10px;
+  background: var(--front);
+  color: var(--on);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  transition: background-color 0.16s;
+}
+/* Its tab */
+.ai-index h2 a::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 38%;
+  height: 10px;
+  border-radius: 8px 8px 0 0;
+  background: var(--back);
+}
+.ai-index h2 span {
+  font-size: 15px;
+}
+.ai-index ul {
+  margin-top: 6px;
+}
+.ai-index li a {
+  padding: 6px 14px;
+  font-size: 17px;
+}
+
+/* 2 Open */
+.ai-open {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* The names stand in the row below their folder, and the folders after it fill the row before. */
+  grid-auto-flow: row dense;
+  gap: clamp(18px, 1.8vw, 28px) clamp(10px, 1.6vw, 24px);
+  padding: 0 var(--pad);
+}
+.ai-open > h2 {
+  position: relative;
+  display: block;
+  margin: 0;
+  scroll-margin-top: 24px;
+}
+.ai-open button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(118px, min(11.5vw, 21svh), 190px);
+  color: var(--on);
+  text-align: left;
+  cursor: pointer;
+}
+.ai-open button > * {
+  position: absolute;
+}
+.ai-open button b {
+  bottom: 11px;
+  left: 14px;
+  right: 40px;
+  font-size: clamp(18px, 1.7vw, 27px);
+}
+.ai-open button em {
+  top: auto;
+  bottom: 13px;
+  right: 14px;
+  font-size: 16px;
+}
+.ai-open button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .ai-open button:hover .fp-next-front {
+    transform: perspective(600px) rotateX(-24deg);
+  }
+  .ai-open button:hover .fp-next-sheet {
+    transform: translateY(-14%) rotate(-7deg);
+  }
+  .ai-open button:hover .fp-next-sheet + .fp-next-sheet {
+    transform: translateY(-18%) rotate(8deg);
+  }
+}
+/* The front of an open folder runs down into its names. */
+.ai-open [data-open] .fp-next-front {
+  /* 12px further, over the round corner of the names at the edge of the page. */
+  bottom: calc(-12px - clamp(18px, 1.8vw, 28px));
+  border-radius: 5px 10px 0 0;
+  pointer-events: none;
+  transform: none !important;
+}
+.ai-in {
+  grid-column: 1 / -1;
+  padding: 16px clamp(6px, 1vw, 18px) 12px;
+  border-radius: 12px;
+  background: var(--front);
+  color: var(--on);
+  animation: ai-in 0.22s var(--motion-ease-out);
+}
+@keyframes ai-in {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+}
+/* Only here: the build turns `columns: 2` into a count, which leaves this width. */
+@media (min-width: 760px) {
+  .ai-in ul {
+    column-width: 230px;
+    column-gap: 8px;
+  }
+}
+.ai-in li a {
+  padding: 8px 12px;
+  font-size: clamp(18px, 1.25vw, 22px);
+}
+.ai-in li a:is(:active, :focus-visible) {
+  background: var(--on);
+  color: #fff;
+}
+.ai-in .ai-page {
+  margin: 6px 12px 0;
+}
+.ai-in a:focus-visible {
+  outline-color: var(--on) !important;
+}
+
+/* 3 Side */
+.ai-side {
+  display: grid;
+  grid-template-columns: clamp(200px, 17vw, 270px) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+  min-height: 70svh;
+  padding: 0 var(--pad);
+  scroll-margin-top: 16px;
+}
+.ai-rail {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 2px;
+  margin-left: -10px;
+}
+.ai-rail button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(40px, 5.6svh, 48px);
+  padding: 0 14px 0 10px;
+  border-radius: 9px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ai-rail button span {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+/* A small folder */
+.ai-rail i {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 18px;
+  margin-top: 4px;
+  border-radius: 0 4px 4px;
+  background: var(--front);
+}
+.ai-rail i::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 46%;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--back);
+}
+.ai-rail button[aria-pressed="true"] {
+  background: var(--front);
+  color: var(--on);
+}
+.ai-rail button[aria-pressed="true"] span {
+  color: inherit;
+}
+.ai-rail button[aria-pressed="true"] :is(i, i::before) {
+  background: var(--on);
+}
+.ai-rail button[aria-pressed="true"] i::before {
+  background: var(--on);
+}
+.ai-rail button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+.ai-side-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-inline: 12px;
+}
+.ai-side h2 {
+  font-size: clamp(26px, 2.5vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.ai-side ul {
+  column-width: 270px;
+  column-gap: 12px;
+  margin-top: 8px;
+}
+.ai-side li a {
+  padding: 8px 12px;
+  font-size: clamp(18px, 1.3vw, 22px);
+}
+.ai-side small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.ai-side section:not([hidden]) {
+  animation: ai-show 0.18s;
+}
+@keyframes ai-show {
+  from {
+    opacity: 0;
+  }
+}
+.ai :is(.ai-index, .ai-side) li a:is(:active, :focus-visible) {
+  background: var(--front);
+  color: var(--on);
+}
+.ai-side li a:is(:active, :focus-visible) small {
+  color: inherit;
+}
+/* Phones keep :hover after a tap. */
+@media (hover: hover) {
+  .ai-index h2 a:hover {
+    background: var(--lit);
+  }
+  .ai :is(.ai-index, .ai-side) li a:hover {
+    background: var(--front);
+    color: var(--on);
+  }
+  .ai-side li a:hover small {
+    color: inherit;
+  }
+  .ai-in li a:hover {
+    background: var(--on);
+    color: #fff;
+  }
+  .ai-rail button:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklab, var(--front) 22%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-in,
+  .ai-side section:not([hidden]) {
+    animation: none;
+  }
+}
+
+@media (max-width: 999.98px) {
+  .ai-open {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ai-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    scroll-margin-top: 0;
+  }
+  .ai-rail {
+    top: 0;
+    z-index: 3;
+    display: flex;
+    gap: 4px;
+    margin-inline: calc(var(--pad) * -1);
+    padding: 7px 8px;
+    overflow-x: auto;
+    border-block: 1px solid var(--border);
+    background: var(--background);
+    scrollbar-width: none;
+  }
+  .ai-rail button {
+    flex: none;
+    gap: 9px;
+    height: 44px;
+    padding: 0 12px 0 10px;
+    font-size: 16px;
+  }
+  .ai-rail button span {
+    display: none;
+  }
+  .ai-rail i {
+    width: 22px;
+    height: 15px;
+  }
+}
+@media (max-width: 759.98px) {
+  .ai-top {
+    padding-bottom: 24px;
+  }
+  .ai-top .at-find {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .ai-index {
+    padding: 0 8px;
+  }
+  .ai-index section {
+    margin-bottom: 20px;
+  }
+  .ai-index ul {
+    columns: 2;
+    column-gap: 4px;
+  }
+  .ai-index li a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 6px 4px 14px;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .ai-open {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .ai-open [data-open] .fp-next-front {
+    bottom: -28px;
+  }
+  .ai-open button b {
+    left: 12px;
+    font-size: 18px;
+  }
+  .ai-in ul {
+    columns: 2;
+    column-gap: 2px;
+  }
+  .ai-in li a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 4px 8px;
+    font-size: 16.5px;
+    line-height: 1.2;
+  }
+  .ai-in .ai-page {
+    margin-left: 8px;
+  }
+  .ai-side-head {
+    padding-inline: 0;
+  }
+  .ai-side ul {
+    margin-inline: -8px;
+  }
+  .ai-side li a {
+    padding: 9px 8px;
+    font-size: 19px;
+  }
+}
