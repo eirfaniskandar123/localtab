@@ -9,7 +9,7 @@ import { liveItemsOf, sectionById, type SectionId, sectionOfHref } from "./secti
  * so this only has to agree with what the tools take.
  */
 
-export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "refs" | "zip" | "locked" | "doc" | "other";
+export type Kind = "image" | "pdf" | "video" | "audio" | "csv" | "sheet" | "json" | "text" | "html" | "refs" | "zip" | "locked" | "doc" | "word" | "other";
 
 const MIB = 1024 * 1024;
 const ANY = "any";
@@ -26,6 +26,7 @@ export function kindOf(file: File): Kind {
   if (ext === ".pdf" || type === "application/pdf") return "pdf";
   if (ext === ".csv" || ext === ".tsv") return "csv";
   if ([".xlsx", ".xlsm", ".xltx", ".xltm", ".ods"].includes(ext)) return "sheet";
+  if ([".docx", ".docm", ".dotx"].includes(ext)) return "word";
   if (ext === ".json" || ext === ".geojson") return "json";
   if (AUDIO_TYPES.includes(ext) || type.startsWith("audio/")) return "audio";
   if (VIDEO_TYPES.includes(ext) || type.startsWith("video/")) return "video";
@@ -58,6 +59,9 @@ const OPENS: Record<string, Opens> = {
   "csv-to-sql": { kinds: ["csv", "text"], max: DATA },
   "json-studio": { kinds: ["json"], max: DATA },
   "excel-to-pdf": { kinds: ["sheet", "csv"], max: DATA },
+  "word-to-text": { kinds: ["word"], max: DATA },
+  "pictures-from-word": { kinds: ["word"], max: DATA },
+  "word-to-pdf": { kinds: ["word"], many: true, max: DATA },
   "match-data": { kinds: ["sheet", "csv"], except: OLD, many: true, max: DATA },
   "combine-excel": { kinds: ["sheet", "csv"], except: OLD, many: true, max: DATA },
   "split-sheet": { kinds: ["sheet", "csv"], except: OLD, max: DATA },
@@ -134,6 +138,7 @@ const BEST: Record<string, string[]> = {
   html: ["link-extractor", "text-cleaner"],
   video: ["compress-video", "trim-video", "video-to-gif", "extract-audio", "save-a-frame", "subtitles", "video-speed", "vertical-video", "logo-on-video", "voice-cleanup"],
   audio: ["audio-converter", "voice-cleanup", "trim-video"],
+  word: ["word-to-pdf", "word-to-text", "pictures-from-word"],
   zip: ["zip-files"],
   locked: ["encrypt-file"],
   doc: ["docs-builder"],
@@ -207,6 +212,7 @@ const NAMES: Record<Kind, [string, string]> = {
   text: ["Text", "Text files"],
   html: ["Web page", "Web pages"],
   refs: ["Reference list", "Reference lists"],
+  word: ["Word file", "Word files"],
   zip: ["ZIP", "ZIPs"],
   locked: ["Locked file", "Locked files"],
   doc: ["Saved document", "Saved documents"],

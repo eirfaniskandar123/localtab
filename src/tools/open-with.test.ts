@@ -53,8 +53,9 @@ describe("which tools can open a file", () => {
     expect(slugs([file("shot.png", "image/png")])).toContain("annotate-screenshot");
     expect(slugs([file("notice.jpg", "image/jpeg"), file("scan.jpg", "image/jpeg")])).toContain("text-from-picture");
     expect(slugs([file("small.png", "image/png")])).toContain("upscale-image");
+    expect(slugs([file("a.docx")])[0]).toBe("word-to-pdf");
     // A file nothing here opens: first find out what it is.
-    expect(slugs([file("a.docx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);
+    expect(slugs([file("a.pptx")])).toEqual(["what-is-this-file", ...ANY.filter((s) => s !== "what-is-this-file")]);
   });
 
   it("puts the section's own tools first", () => {

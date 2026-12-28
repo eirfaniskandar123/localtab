@@ -235,6 +235,8 @@ export interface Doc {
   tabEvery: number;
   /** The colour of every page. */
   back?: string;
+  /** The file has changes tracked in it. The pages show the text as if they were all accepted. */
+  tracked: boolean;
   /** What the reader leaves out, in plain words, with how many. */
   left: Map<string, number>;
 }

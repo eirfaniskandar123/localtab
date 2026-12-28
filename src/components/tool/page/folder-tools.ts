@@ -5,7 +5,7 @@
 
 /** They start with a file: the folder takes it. */
 export const FILE_TOOLS =
-  "add-border add-page-numbers add-watermark adjust-quality audio-converter batch-rename color-palette compress-image compress-pdf compress-video convert-to-jpg convert-to-png convert-to-webp crop-image csv-to-json csv-to-sql encrypt-file extract-audio file-hash gif-maker heic-to-jpg image-splitter image-to-base64 image-to-pdf merge-pdf pdf-to-jpg pdf-to-text photo-filters protect-pdf remove-metadata resize-image rotate-image save-a-frame social-media-sizes split-pdf svg-optimizer svg-to-png trim-video upscale-image video-speed video-to-gif voice-cleanup watermark-pdf what-is-this-file zip-files".split(
+  "add-border add-page-numbers add-watermark adjust-quality audio-converter batch-rename color-palette compress-image compress-pdf compress-video convert-to-jpg convert-to-png convert-to-webp crop-image csv-to-json csv-to-sql encrypt-file extract-audio file-hash gif-maker heic-to-jpg image-splitter image-to-base64 image-to-pdf merge-pdf pdf-to-jpg pdf-to-text photo-filters pictures-from-word protect-pdf remove-metadata resize-image rotate-image save-a-frame social-media-sizes split-pdf svg-optimizer svg-to-png trim-video upscale-image video-speed video-to-gif voice-cleanup watermark-pdf what-is-this-file word-to-text zip-files".split(
     " ",
   );
 
@@ -17,7 +17,7 @@ export const TYPING_TOOLS =
 
 /** You work on one picture, page or table, with the settings beside it. The title is on top (tool-work.css). Most start with a file. */
 export const WORK_TOOLS =
-  "annotate-screenshot blur-image carousel-maker charts-from-csv clean-up-sheet collage combine-excel compare-sheets crop-pdf csv-studio docs-builder duplicate-finder equation-editor excel-to-pdf feed-planner flowchart-maker image-compare journal-figure json-studio link-preview-image logo-on-video markdown-editor mock-data organize-pdf pdf-to-excel pixel-profile-maker redact-pdf remove-background remove-personal-details safe-zones screen-recorder screenshot-mockups sign-pdf split-sheet subtitles text-from-picture text-on-image thumbnail-maker vertical-video".split(
+  "annotate-screenshot blur-image carousel-maker charts-from-csv clean-up-sheet collage combine-excel compare-sheets crop-pdf csv-studio docs-builder duplicate-finder equation-editor excel-to-pdf feed-planner flowchart-maker image-compare journal-figure json-studio link-preview-image logo-on-video markdown-editor mock-data organize-pdf pdf-to-excel pixel-profile-maker redact-pdf remove-background remove-personal-details safe-zones screen-recorder screenshot-mockups sign-pdf split-sheet subtitles text-from-picture text-on-image thumbnail-maker vertical-video word-to-pdf".split(
     " ",
   );
 

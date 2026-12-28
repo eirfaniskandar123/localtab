@@ -253,3 +253,6 @@ export class Fonts {
     return subsetFont(f.bytes, new Map([...cps].map((c) => [c, f.glyph(c)] as [number, number])));
   }
 }
+
+/** Whether the letter widths of a font are known, so lines break where Word breaks them. */
+export const sameWidth = (font: string) => !!WIDTHS[font.toLowerCase()] || !!SIGNS[font.toLowerCase()] || /^(cambria math|carlito|caladea|liberation (sans|serif|mono))$/i.test(font);

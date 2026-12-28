@@ -89,6 +89,7 @@ export function headerRules(dev = false) {
     { path: "/ai/*", headers: [["Cache-Control", year]] },
     // The PDF fonts live in a numbered folder, so a new version gets a new address.
     { path: "/vendor/pdf-fonts-1/*", headers: [["Cache-Control", year]] },
+    { path: "/vendor/pdf-fonts-2/*", headers: [["Cache-Control", year]] },
     // The Equation editor's files: the folder names have the versions in them.
     { path: "/vendor/mathjax-*", headers: [["Cache-Control", year]] },
     { path: "/vendor/mathlive-*", headers: [["Cache-Control", year]] },

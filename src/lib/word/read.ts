@@ -35,6 +35,7 @@ export class Reader {
   private count: ReturnType<Styles["counter"]>;
   private fields: Field[] = [];
   private left = new Map<string, number>();
+  private tracked = false;
   private media: Doc["media"] = new Map();
   private notes = { foot: [] as string[], end: [] as string[] };
   private noteFormat = { foot: "decimal", end: "lowerRoman" };
@@ -90,6 +91,7 @@ export class Reader {
       mode: Number(mode) || 12,
       tabEvery: twips(kid(this.settings, "defaultTabStop")?.a.val, 36) || 36,
       ...(bg && /^[0-9a-f]{6}$/i.test(bg) && on(kid(this.settings, "displayBackgroundShape")) && { back: bg.toUpperCase() }),
+      tracked: this.tracked,
       left: this.left,
     };
   }
@@ -161,8 +163,11 @@ export class Reader {
   private *open(el: El | undefined): Generator<El> {
     for (const k of kids(el)) {
       if (k.n === "sdt") yield* this.open(kid(k, "sdtContent"));
-      else if (k.n === "ins" || k.n === "moveTo" || k.n === "smartTag" || k.n === "customXml") yield* this.open(k);
-      else if (k.n === "del" || k.n === "moveFrom") continue;
+      else if (k.n === "smartTag" || k.n === "customXml") yield* this.open(k);
+      else if (k.n === "ins" || k.n === "moveTo") {
+        this.tracked = true;
+        yield* this.open(k);
+      } else if (k.n === "del" || k.n === "moveFrom") this.tracked = true;
       else if (k.n === "AlternateContent") yield* this.open(pickAlternate(k));
       else yield k;
     }

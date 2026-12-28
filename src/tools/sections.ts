@@ -91,7 +91,7 @@ const RAW: Raw[] = [
     popular: ["Merge PDF", "Compress PDF", "Sign PDF"],
     groups: [
       ["Organise", ["merge-pdf", "split-pdf", "organize-pdf", "crop-pdf"]],
-      ["Convert", ["image-to-pdf", "excel-to-pdf", "pdf-to-excel", "pdf-to-jpg", "pdf-to-text", "+text-from-picture"]],
+      ["Convert", ["word-to-pdf", "image-to-pdf", "excel-to-pdf", "pdf-to-excel", "pdf-to-jpg", "pdf-to-text", "+text-from-picture"]],
       ["Edit & compress", ["compress-pdf", "add-page-numbers", "watermark-pdf"]],
       ["Sign & protect", ["sign-pdf", "protect-pdf", "redact-pdf"]],
     ],
@@ -162,6 +162,7 @@ const RAW: Raw[] = [
     groups: [
       ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "text-from-picture", "lorem-ipsum"]],
       ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "markdown-editor"]],
+      ["Word files", ["word-to-text", "pictures-from-word", "+word-to-pdf"]],
       ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],
