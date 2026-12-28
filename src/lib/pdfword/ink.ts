@@ -36,12 +36,20 @@ export function counter(OPS: Ops): (fn: number, args: unknown) => [first: number
 export function onlyInk(only: ReadonlySet<number>, OPS: Ops): (index: number, list: { fnArray: number[]; argsArray: unknown[] }) => boolean {
   const next = counter(OPS);
   const keep: boolean[] = [];
+  let clip = false;
   return (index, list) => {
     while (keep.length <= index) {
       const i = keep.length;
-      const d = next(list.fnArray[i], list.argsArray[i]);
+      const fn = list.fnArray[i];
+      const d = next(fn, list.argsArray[i]);
       let ok = !d;
       if (d) for (let k = 0; k < d[1] && !ok; k++) ok = only.has(d[0] + k);
+      if (fn === OPS.clip || fn === OPS.eoClip) clip = true;
+      else if (fn === OPS.constructPath) {
+        // The shape after a clip order sets the edges for what follows. Without it, PDF.js has nothing to clip to.
+        ok ||= clip;
+        clip = false;
+      }
       keep.push(ok);
     }
     return keep[index];

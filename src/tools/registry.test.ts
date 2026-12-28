@@ -88,6 +88,7 @@ describe("tool registry", () => {
         "pdf-to-excel",
         "csv-to-table",
         "word-to-pdf",
+        "pdf-to-word",
         "word-to-text",
         "pictures-from-word",
         "excel-to-pdf",

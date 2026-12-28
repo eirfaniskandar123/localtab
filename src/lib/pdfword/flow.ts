@@ -410,13 +410,28 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
         fresh = false;
       });
     }
+    // A page that is all picture, like a scan. It hangs on an empty line.
+    if (fresh && parts[n].behind.length) {
+      let s = sections.at(-1);
+      if (!s || s.key.split("|")[0] !== keyOf(p) || s.xs.length > 1 || s.run !== numbering[n]) {
+        s = { key: `${keyOf(p)}|1|`, from: n, w: p.w, h: p.h, margin: [area.top, p.w - area.x1, p.h - area.bottom, area.x0], headerAt: 36, footerAt: 36, cols: [], start: "nextPage", header: {}, footer: {}, titlePage: false, blocks: [], x0: area.x0, x1: area.x1, xs: [0], run: numbering[n] };
+        sections.push(s);
+      }
+      const f = emptyPara();
+      if (s.from !== n) { f.newPage = true; f.onPage = n; }
+      starts[n] = f;
+      s.blocks.push(f);
+      lastPara = null;
+    }
   });
   if (!sections.length) sections.push({ key: "", from: 0, w: pages[0]?.w ?? 595, h: pages[0]?.h ?? 842, margin: [72, 72, 72, 72], headerAt: 36, footerAt: 36, cols: [], start: "nextPage", header: {}, footer: {}, titlePage: false, blocks: [], x0: 72, x1: 523, xs: [0], run: null });
 
   // What lies behind the text: held by the header when every page has it.
   const back = parts.map((q) => q.behind[0] as PictureItem | undefined);
   const mark = (q?: PictureItem) => (q ? [q.x, q.top, q.x2, q.bottom].map(Math.round).join() + (q.only?.size ?? 0) : "");
-  const common = back.length > 2 && back.slice(1).every((q) => q && mark(q) === mark(back[1])) ? back[1]! : null;
+  // PDF.js gives a photo one name, with g_ in front, from the second page that shows it. Scans have another photo on every page.
+  const sameAs = (q: PictureItem, o: PictureItem) => mark(q) === mark(o) && (q.photos ?? []).every((id, i) => typeof id === "string" && id.startsWith("g_") && id === o.photos?.[i]);
+  const common = back.length > 2 && back.slice(1).every((q) => q && sameAs(q, back[1]!)) ? back[1]! : null;
   const held = (q: PictureItem): FItem => ({ t: "picture", pic: q, w: q.x2 - q.x, h: q.bottom - q.top, at: { x: q.x, y: q.top, behind: true } });
   back.forEach((q, i) => {
     if (q && !(common && (i > 0 || mark(q) === mark(common)))) starts[i]?.items.unshift(held(q));

@@ -21,6 +21,15 @@ export const WORD_ART: Record<string, ReactNode> = {
       </Go>
     </Sheet>
   ),
+  "pdf-to-word": (
+    <Sheet>
+      <Page x={7} y={18} w={40} h={54} c={RED} />
+      <Arrow x={54} y={45} />
+      <Go an="slide" dx="-24px">
+        <Page x={71} y={14} w={42} h={58} />
+      </Go>
+    </Sheet>
+  ),
   "word-to-text": (
     <Sheet>
       <Page x={8} y={14} w={46} h={62} plain />

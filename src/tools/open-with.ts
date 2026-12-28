@@ -129,7 +129,7 @@ const BEST: Record<string, string[]> = {
   image: ["compress-image", "resize-image", "remove-background", "convert-to-webp", "crop-image", "image-to-pdf"],
   "image/heic": ["heic-to-jpg", "convert-to-jpg", "compress-image", "image-to-pdf"],
   "image/svg+xml": ["svg-to-png", "svg-optimizer", "icon-refactor"],
-  pdf: ["compress-pdf", "merge-pdf", "sign-pdf", "split-pdf", "pdf-to-excel"],
+  pdf: ["compress-pdf", "merge-pdf", "pdf-to-word", "sign-pdf", "split-pdf", "pdf-to-excel"],
   csv: ["csv-studio", "clean-up-sheet", "csv-to-json", "match-data", "combine-excel"],
   refs: ["bibtex-ris-converter", "citation-generator"],
   sheet: ["excel-to-pdf", "clean-up-sheet", "combine-excel", "split-sheet", "compare-sheets", "match-data"],

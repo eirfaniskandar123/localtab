@@ -8,25 +8,19 @@ import { Segmented } from "@/components/ui/segmented";
 import { downloadBlob, zipFiles } from "@/lib/image/process";
 import { baseName, pdfBlob } from "@/lib/pdf/open";
 import { parseRanges } from "@/lib/pdf/pages";
-import { canDecode, measurePicture, pictureText, toPng } from "@/lib/sheet/browser";
-import type { Font } from "@/lib/sheet/types";
+import { measurePicture } from "@/lib/sheet/browser";
 import { formatBytes } from "@/lib/utils";
 import { drawJob, planWord, type WordJob } from "@/lib/word/convert";
-import type { WordPdfOptions } from "@/lib/word/draw";
-import type { Look } from "@/lib/word/fonts";
 import { Section } from "@/tools/image-tools";
 import { Note } from "../creator/parts";
 import { Dropzone } from "../Dropzone";
 import { Done, LocalNote, Notes, PdfThumb, Progress, ReadChip } from "../pdf/parts";
 import { PageView } from "../pdf/PageView";
+import { asFont, DRAW, plural } from "./draw";
 import { AddFiles, FileList, type Item, useWordFiles, WORD_ACCEPT } from "./parts";
 
 /** Pages in the preview. The download has them all. */
 const MAX_THUMBS = 200;
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-const asFont = (l: Look) => ({ name: l.font, bold: l.bold, italic: l.italic }) as Font;
-const DRAW: WordPdfOptions = { pictureText: (t, l, size, colour) => pictureText(t, asFont(l), size, colour), toPng, canDecode };
 
 interface Made {
   job: WordJob;

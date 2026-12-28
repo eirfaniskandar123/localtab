@@ -454,12 +454,15 @@ function path(out: PPage, st: State, op: number, d: ArrayLike<number> | null | u
 
 const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 
+/** Dots, or a long line of underscores before the last number. */
+const LEAD = /[.…]{4,}|_{8,}(?=\d{1,4}$)/;
+
 /** Dots that lead to a page number are words of their own. */
 function undot<T extends PWord & { turn: number }>(w: T, at: number[]): T[] {
-  if (!/[.…]{4,}/.test(w.s) || !/[^.…]/.test(w.s) || Math.abs(w.turn) > 0.03 || at.length !== w.s.length) return [w];
+  if (!LEAD.test(w.s) || !/[^.…]/.test(w.s) || Math.abs(w.turn) > 0.03 || at.length !== w.s.length) return [w];
   const out: T[] = [];
   let from = 0;
-  for (const m of w.s.matchAll(/[.…]{4,}/g)) {
+  for (const m of w.s.matchAll(new RegExp(LEAD, "g"))) {
     for (const [a, b] of [[from, m.index], [m.index, m.index + m[0].length]]) if (b > a) out.push({ ...w, s: w.s.slice(a, b), x: w.x + at[a], w: (at[b] ?? w.w) - at[a], ...(out.length && { glue: true }) });
     from = m.index + m[0].length;
   }

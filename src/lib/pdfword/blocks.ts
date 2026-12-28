@@ -40,6 +40,8 @@ export interface PictureItem {
   only?: ReadonlySet<number>;
   /** The drawing orders it's made of. */
   ops?: number[];
+  /** PDF.js's names for the photos in it. */
+  photos?: (string | object)[];
   page: number;
   /** Its words, for people who can't see it. */
   alt?: string;
@@ -420,7 +422,7 @@ export function takeApart(p: PPage): PageParts {
     const all = [...shown, ...loose, ...behind.map((b) => ({ x: b.x, y: b.top, w: b.x2 - b.x, h: b.bottom - b.top, op: (b.from as PPicture).op }))];
     const x = p.shades.length ? 0 : Math.max(0, Math.min(...all.map((b) => b.x)));
     const top = p.shades.length ? 0 : Math.max(0, Math.min(...all.map((b) => b.y)));
-    const item: PictureItem = { t: "picture", x, top, x2: p.shades.length ? p.w : Math.min(p.w, Math.max(...all.map((b) => b.x + b.w))), bottom: p.shades.length ? p.h : Math.min(p.h, Math.max(...all.map((b) => b.y + b.h))), from: "page", page: p.n, only: new Set([...all.map((b) => b.op), ...loose.flatMap((b) => b.ops), ...p.shades].map((i) => p.ink[i])) };
+    const item: PictureItem = { t: "picture", x, top, x2: p.shades.length ? p.w : Math.min(p.w, Math.max(...all.map((b) => b.x + b.w))), bottom: p.shades.length ? p.h : Math.min(p.h, Math.max(...all.map((b) => b.y + b.h))), from: "page", page: p.n, only: new Set([...all.map((b) => b.op), ...loose.flatMap((b) => b.ops), ...p.shades].map((i) => p.ink[i])), photos: behind.map((b) => (b.from as PPicture).id) };
     behind.length = 0;
     if (item.x2 - x > 4 && item.bottom - top > 4) behind.push(item);
   }

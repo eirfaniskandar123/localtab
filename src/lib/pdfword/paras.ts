@@ -116,7 +116,7 @@ export const textOfLine = (l: Line) => {
   return s;
 };
 /** Dots that lead to a page number at the end of a line. */
-const LEADS = /(?:[.…·]\s?){4,}\s*[\divxlcA-Z.–-]{0,8}$/;
+const LEADS = /(?:[.…·]\s?){4,}\s*[\divxlcA-Z.–-]{0,8}$|_{8,}\d{1,4}$/;
 const TICKED = /^[☐☑☒]/;
 
 /** Word's height of a line in this font: above and below the letters, for a size of 1. */
@@ -278,7 +278,7 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
   lines.forEach((l, n) => {
     const ws = l.frags.flatMap((f, k) => f.words.map((w, i) => ({ w, f, gap: k > 0 && i === 0 })));
     let before: PWord | null = null;
-    let lead = false;
+    let lead: "dot" | "underscore" | false = false;
     for (let i = 0; i < ws.length; i++) {
       const { w, f, gap } = ws[i];
       if (skip) {
@@ -291,8 +291,12 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
         let dots = 0;
         while (k < ws.length && /^[.…·]+$/.test(ws[k].w.s)) dots += ws[k++].w.s.replace(/…/g, "...").length;
         if (dots > 3 && k < ws.length) {
-          lead = true;
+          lead = "dot";
           i = k - 1;
+          continue;
+        }
+        if (/^_{8,}$/.test(w.s) && i === ws.length - 2 && /^\d{1,4}$/.test(ws[i + 1].w.s)) {
+          lead = "underscore";
           continue;
         }
       }
@@ -300,7 +304,7 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
       if (before && (gap || lead)) {
         const end = f === l.frags.at(-1) && (lead || (f.x2 > x1 - 4 && !f.words.some((q) => /^[.…]{4,}$/.test(q.s))));
         const at = end ? f.x2 - x0 : w.x - x0;
-        if (!tabs.some((t) => Math.abs(t.at - at) < 1.5)) tabs.push({ at, kind: end ? "right" : "left", ...(lead && { leader: "dot" as const }) });
+        if (!tabs.some((t) => Math.abs(t.at - at) < 1.5)) tabs.push({ at, kind: end ? "right" : "left", ...(lead && { leader: lead }) });
         items.push({ t: "tab", look: { ...lookOf(before), underline: undefined, strike: undefined, back: undefined, link: undefined, vert: undefined } });
         lead = false;
       } else if (before && spaced(before, w)) {

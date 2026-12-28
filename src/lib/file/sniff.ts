@@ -28,7 +28,7 @@ export const KINDS = {
   ico: { name: "Icon", ext: ["ico"], mime: "image/x-icon", line: "A Windows or website icon (favicon), often holding several sizes.", tools: ["icon-refactor"] },
   psd: { name: "Photoshop file", ext: ["psd"], mime: "image/vnd.adobe.photoshop", line: "A Photoshop picture with its layers. Photoshop, Photopea and GIMP open it.", tools: [] },
   svg: { name: "SVG drawing", ext: ["svg"], mime: "image/svg+xml", line: "A drawing made of shapes, so it stays sharp at any size. It's text inside.", tools: ["svg-to-png", "icon-refactor"] },
-  pdf: { name: "PDF document", ext: ["pdf"], mime: "application/pdf", line: "A document that looks the same everywhere.", tools: ["compress-pdf", "merge-pdf", "pdf-to-excel"] },
+  pdf: { name: "PDF document", ext: ["pdf"], mime: "application/pdf", line: "A document that looks the same everywhere.", tools: ["pdf-to-word", "compress-pdf", "merge-pdf", "pdf-to-excel"] },
   docx: { name: "Word document", ext: ["docx"], mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", line: "A Word document. Word, Google Docs, Pages and LibreOffice open it.", tools: ["word-to-pdf", "word-to-text", "pictures-from-word"] },
   xlsx: { name: "Excel workbook", ext: ["xlsx", "xlsm"], mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", line: "An Excel spreadsheet. Excel, Google Sheets, Numbers and LibreOffice open it.", tools: ["excel-to-pdf", "clean-up-sheet", "combine-excel"] },
   pptx: { name: "PowerPoint deck", ext: ["pptx"], mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation", line: "PowerPoint slides. PowerPoint, Google Slides and Keynote open it.", tools: [] },
