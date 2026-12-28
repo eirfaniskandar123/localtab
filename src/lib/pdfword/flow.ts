@@ -429,12 +429,12 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
   // What lies behind the text: held by the header when every page has it.
   const back = parts.map((q) => q.behind[0] as PictureItem | undefined);
   const mark = (q?: PictureItem) => (q ? [q.x, q.top, q.x2, q.bottom].map(Math.round).join() + (q.only?.size ?? 0) : "");
-  // PDF.js gives a photo one name, with g_ in front, from the second page that shows it. Scans have another photo on every page.
-  const sameAs = (q: PictureItem, o: PictureItem) => mark(q) === mark(o) && (q.photos ?? []).every((id, i) => typeof id === "string" && id.startsWith("g_") && id === o.photos?.[i]);
+  // Scans have another photo on every page, all of one size.
+  const sameAs = (q: PictureItem, o: PictureItem) => mark(q) === mark(o) && (q.photos ?? []).every((ref, i) => ref !== undefined && ref === o.photos?.[i]);
   const common = back.length > 2 && back.slice(1).every((q) => q && sameAs(q, back[1]!)) ? back[1]! : null;
   const held = (q: PictureItem): FItem => ({ t: "picture", pic: q, w: q.x2 - q.x, h: q.bottom - q.top, at: { x: q.x, y: q.top, behind: true } });
   back.forEach((q, i) => {
-    if (q && !(common && (i > 0 || mark(q) === mark(common)))) starts[i]?.items.unshift(held(q));
+    if (q && !(common && (i > 0 || sameAs(q, common)))) starts[i]?.items.unshift(held(q));
   });
 
   const evenOdd = headersOf(sections, parts, edges, env, numbering);
@@ -444,7 +444,7 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
       let p = firstPara(box);
       if (!p) box.unshift((p = emptyPara()));
       p.items.unshift(held(common));
-      if (s.titlePage && back[0] && mark(back[0]) === mark(common)) {
+      if (s.titlePage && back[0] && sameAs(back[0], common)) {
         const one = (s.header.first ??= []);
         let q = firstPara(one);
         if (!q) one.unshift((q = emptyPara()));

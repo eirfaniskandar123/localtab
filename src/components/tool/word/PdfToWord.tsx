@@ -67,7 +67,7 @@ function Editor({ file, pages, skipped, onClose }: { file: File; pages: number; 
   const key = keep?.join() ?? "";
 
   useEffect(() => {
-    if (!key) return;
+    if (!key) return setWorking(false);
     const mine = ++turn.n;
     const live = () => turn.n === mine;
     const list = key.split(",").map(Number);

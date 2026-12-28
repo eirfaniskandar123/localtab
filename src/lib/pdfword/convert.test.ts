@@ -99,6 +99,22 @@ it("keeps every scanned page as its own picture, and says which pages are scans"
   expect(paras(word.body).filter((p) => p.items.some((i) => i.t === "drawing"))).toHaveLength(3);
 });
 
+it("keeps the photo of the cover when the other pages share a background", async () => {
+  const { word, cut } = await convert(async (d, { plain }) => {
+    const cover = await d.embedJpg(readFileSync("public/samples/receipt.jpg"));
+    const back = await d.embedJpg(readFileSync("public/samples/scan.jpg"));
+    for (let n = 0; n < 4; n++) {
+      const p = d.addPage([595, 842]);
+      p.drawImage(n ? back : cover, { x: 0, y: 0, width: 595, height: 842 });
+      let y = 760;
+      for (let k = 0; k < (n ? 9 : 1); k++) y = wrap(p, plain, `${STORY} Part ${n}.${k}.`, 72, y, 451) - 8;
+    }
+  });
+  // The cover's own, and the one in the header for the rest.
+  expect(cut.map((p) => p.page).toSorted()).toEqual([1, 2]);
+  expect(paras(word.body)[0].items.some((i) => i.t === "drawing")).toBe(true);
+});
+
 it("writes the words read from a scan, without its picture", async () => {
   const words = STORY.split(" ").slice(0, 12);
   const read = new Map([[1, { w: 400, h: 600, words: words.map((s) => ({ s, x: 0, y: 100, w: 0, h: 9 })) }]]);

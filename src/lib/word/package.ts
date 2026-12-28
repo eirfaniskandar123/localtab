@@ -29,7 +29,7 @@ export interface Package {
 
 const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", jpe: "image/jpeg", gif: "image/gif", bmp: "image/bmp", tif: "image/tiff", tiff: "image/tiff", webp: "image/webp", svg: "image/svg+xml", emf: "image/x-emf", wmf: "image/x-wmf" };
 
-function decodeText(b: Uint8Array): string {
+export function decodeText(b: Uint8Array): string {
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b);
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b);
   return new TextDecoder().decode(b);
@@ -75,7 +75,7 @@ export async function openPackage(bytes: Uint8Array): Promise<Package> {
     const dir = part.slice(0, part.lastIndexOf("/") + 1);
     for (const r of kids(xml(`${dir}_rels/${part.slice(dir.length)}.rels`), "Relationship")) {
       const external = r.a.TargetMode === "External";
-      map.set(r.a.Id, { external, type: r.a.Type ?? "", target: external ? r.a.Target : real(resolve(dir, r.a.Target ?? "")) });
+      map.set(r.a.Id, { external, type: r.a.Type ?? "", target: external ? r.a.Target : real(resolvePath(dir, r.a.Target ?? "")) });
     }
     relCache.set(part, map);
     return map;
@@ -85,7 +85,7 @@ export async function openPackage(bytes: Uint8Array): Promise<Package> {
   return { parts, xml, text, rels, main, mime: (p) => MIME[p.split(".").pop()!.toLowerCase()] ?? "" };
 }
 
-function resolve(dir: string, target: string): string {
+export function resolvePath(dir: string, target: string): string {
   if (target.startsWith("/")) return target.slice(1);
   const out = dir.split("/").filter(Boolean);
   for (const s of target.split("/")) {

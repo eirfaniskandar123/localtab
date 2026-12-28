@@ -258,7 +258,7 @@ class Writer {
 }
 
 /** Text in the boxes and shapes that belong to a paragraph. */
-function boxes(p: Para): Block[] {
+export function boxes(p: Para): Block[] {
   return p.items.flatMap((i) => (i.t === "drawing" ? i.parts.flatMap((x) => [x, ...(x.parts ?? [])]).flatMap((x) => x.shape?.text?.blocks ?? []) : []));
 }
 

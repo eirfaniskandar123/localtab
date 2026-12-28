@@ -59,6 +59,8 @@ export interface PPicture {
   /** Its corners as a matrix, for turned and mirrored pictures. */
   m: number[];
   op: number;
+  /** The photo's own number in the file, for large ones. Two pages with one number show the same photo. */
+  ref?: string;
 }
 
 export interface PLink {
@@ -301,8 +303,20 @@ export async function readPage(page: PDFPageProxy, OPS: Record<string, number>):
       const [cx, cy] = [w.x + w.w / 2, w.y - w.size * 0.3];
       if (cx > l.x && cx < l.x + l.w && cy > l.y && cy < l.y + l.h) w.link = l.url;
     }
+  for (const q of out.pictures) if (q.w * q.h > out.w * out.h * 0.3 && typeof q.id === "string") q.ref = await refOf(page, q.id);
   return out;
 }
+
+/** The number of a photo, once PDF.js has it. A photo that never comes has none. */
+const refOf = (page: PDFPageProxy, id: string) =>
+  new Promise<string | undefined>((done) => {
+    const wait = setTimeout(done, 3000);
+    const objs = (id.startsWith("g_") ? page.commonObjs : page.objs) as { get: (id: string, f: (o: { ref?: unknown } | null) => void) => void };
+    objs.get(id, (o) => {
+      clearTimeout(wait);
+      done(o?.ref ? String(o.ref) : undefined);
+    });
+  });
 
 const DINGBATS = "✁✂✃✄☎✆✇✈✉☛☞✌✍✎✏✐✑✒✓✔✕✖✗✘✙✚✛✜✝✞✟✠✡✢✣✤✥✦✧★✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋●❍■❏❐❑❒▲▼◆❖◗❘❙❚❛❜❝❞";
 const BRACKETS = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪⎮⎞⎟⎠⎤⎥⎦⎫⎬⎭";

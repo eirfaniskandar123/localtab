@@ -133,7 +133,8 @@ export function diffLines(a: string, b: string, o: DiffOptions = {}): Row[] & { 
 
 export type Part = { t: "=" | "-" | "+"; s: string };
 
-const words = (s: string) => s.match(/\s+|[\p{L}\p{M}\p{N}_'’-]+|[^\s\p{L}\p{M}\p{N}]/gu) ?? [];
+/** An amount such as 1,800.50 is one word, so a new price is marked whole. */
+const words = (s: string) => s.match(/\s+|\p{N}+(?:[.,]\p{N}+)+(?![\p{L}\p{N}])|[\p{L}\p{M}\p{N}_'’-]+|[^\s\p{L}\p{M}\p{N}]/gu) ?? [];
 
 /** The words that changed inside a changed line: the old line, the new line, and both merged into one. */
 export function diffWords(a: string, b: string, o: DiffOptions = {}): { left: Part[]; right: Part[]; merged: Part[] } {

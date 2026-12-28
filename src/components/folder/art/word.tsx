@@ -30,6 +30,28 @@ export const WORD_ART: Record<string, ReactNode> = {
       </Go>
     </Sheet>
   ),
+  "compare-word": (
+    <Sheet>
+      <Page x={7} y={14} w={48} h={62} />
+      <Page x={65} y={14} w={48} h={62} />
+      <Text x={14} w={34} at={[30, 39, 57, 66]} t={3} />
+      <Text x={72} w={34} at={[30, 39, 57, 66]} t={3} />
+      <Fill d="M14 45.500h26v5h-26z" c="#e2867d" />
+      <Go an="wipe">
+        <Fill d="M72 45.500h32v5h-32z" c="#5fae7b" />
+      </Go>
+    </Sheet>
+  ),
+  "clean-word": (
+    <Sheet>
+      <Page x={30} y={10} w={56} h={70} plain />
+      <Text x={38} w={40} at={[28, 37, 46, 55, 64]} t={3} />
+      <Go an="slide" dx="-20px">
+        <Fill d="M66 60l18-18a4 4 0 0 1 5.6 0l8.400 8.400a4 4 0 0 1 0 5.600l-18 18z" c={BLUE} />
+        <Fill d="M66 60l14 14-4 4h-8l-6-6a4 4 0 0 1 0-5.600z" c="#f4a6a0" />
+      </Go>
+    </Sheet>
+  ),
   "word-to-text": (
     <Sheet>
       <Page x={8} y={14} w={46} h={62} plain />

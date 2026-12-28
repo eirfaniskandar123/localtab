@@ -66,11 +66,11 @@ test.describe("on a phone", () => {
 
 const PAGES: [string, string, number][] = [
   ["/image-tools", "Image tools", 26],
-  ["/pdf-tools", "PDF tools", 16],
+  ["/pdf-tools", "PDF tools", 18],
   ["/design-tools", "Design tools", 12],
   ["/creator-tools", "Creator tools", 26],
   ["/data-tools", "Excel & data tools", 16],
-  ["/text-tools", "Text & code tools", 20],
+  ["/text-tools", "Text & code tools", 26],
   ["/file-tools", "File tools", 6],
   ["/media-tools", "Media tools", 12],
   ["/research-tools", "Research tools", 11],
