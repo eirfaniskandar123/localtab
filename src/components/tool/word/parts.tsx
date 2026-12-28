@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, LoaderCircle, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, FileText, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { isWordFile, MAX_WORD_BYTES, WordError } from "@/lib/word/package";
@@ -81,6 +81,38 @@ export function useWordFiles<T>(read: (bytes: Uint8Array, file: File) => Promise
     setSkipped([]);
   }, []);
   return { items, setItems, skipped, add, remove, reset };
+}
+
+/** The files in the tool, in an order you can change. */
+export function OrderList<T>({ items, onMove, onRemove, line }: { items: Item<T>[]; onMove: (at: number, by: -1 | 1) => void; onRemove: (id: number) => void; line: (made: T) => string }) {
+  return (
+    <ol className="flex flex-col gap-1.5">
+      {items.map((it, i) => (
+        <li key={it.id} className="flex flex-wrap items-center rounded-xl border border-border py-1 pl-3.5">
+          <span className="w-6 shrink-0 text-sm text-muted-foreground tabular-nums">{i + 1}</span>
+          <span className="min-w-0 flex-1 basis-32 py-1.5">
+            <span className="line-clamp-2 text-sm font-medium wrap-anywhere" title={it.file.name}>
+              {it.file.name}
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {it.made ? line(it.made) : "Reading…"} · {formatBytes(it.file.size)}
+            </span>
+          </span>
+          <span className="ml-auto flex shrink-0">
+            <Button variant="ghost" size="icon" className="size-11" aria-label={`Move ${it.file.name} up`} disabled={i === 0} onClick={() => onMove(i, -1)}>
+              <ArrowUp />
+            </Button>
+            <Button variant="ghost" size="icon" className="size-11" aria-label={`Move ${it.file.name} down`} disabled={i === items.length - 1} onClick={() => onMove(i, 1)}>
+              <ArrowDown />
+            </Button>
+            <Button variant="ghost" size="icon" className="size-11" aria-label={`Remove ${it.file.name}`} onClick={() => onRemove(it.id)}>
+              <X />
+            </Button>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 /** The files in the tool. Pick one to look at it. */

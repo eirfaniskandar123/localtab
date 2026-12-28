@@ -42,6 +42,18 @@ export const WORD_ART: Record<string, ReactNode> = {
       </Go>
     </Sheet>
   ),
+  "merge-word": (
+    <Sheet>
+      <Page x={7} y={8} w={30} h={34} />
+      <Page x={7} y={48} w={30} h={34} />
+      <Arrow x={46} y={45} />
+      <Go an="slide" dx="-24px">
+        <Page x={66} y={10} w={48} h={70} plain />
+        <Text x={73} w={34} at={[25, 32, 39]} t={3} />
+        <Text x={73} w={34} at={[55, 62, 69]} t={3} />
+      </Go>
+    </Sheet>
+  ),
   "clean-word": (
     <Sheet>
       <Page x={30} y={10} w={56} h={70} plain />

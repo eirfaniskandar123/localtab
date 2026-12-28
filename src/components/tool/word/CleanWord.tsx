@@ -23,7 +23,14 @@ const TYPES: Record<string, string> = {
 const FEW = 6;
 
 const look = async (bytes: Uint8Array): Promise<WordFacts> => (await import("@/lib/word/clean")).wordFacts(bytes);
-const people = (l: string[]) => (l.length > 4 ? `${l.slice(0, 3).join(", ")} and ${l.length - 3} more` : l.join(", ").replace(/, ([^,]*)$/, " and $1"));
+/** Names in one line. A name such as "Tan, Mira" has a comma of its own, so then a semicolon goes between them. */
+const people = (l: string[]) => {
+  const gap = l.some((n) => n.includes(",")) ? "; " : ", ";
+  if (l.length > 4) return `${l.slice(0, 3).join(gap)} and ${l.length - 3} more`;
+  return l.length > 1 ? `${l.slice(0, -1).join(gap)} and ${l.at(-1)}` : (l[0] ?? "");
+};
+/** "By Mira B." needs no second full stop. */
+const by = (l: string[]) => `By ${people(l)}.`.replace("..", ".");
 const found = (f: WordFacts): Record<keyof CleanOptions, number> => ({ details: f.details.length, comments: f.comments.count, changes: f.changes.count, hidden: f.hidden.length, photos: f.photos.count });
 const NAMES: Record<keyof CleanOptions, string> = { details: "file details", comments: "comments", changes: "tracked changes", hidden: "hidden text", photos: "photo details" };
 
@@ -81,14 +88,16 @@ export function CleanWord() {
     return (
       <Done title={ready.length > 1 ? "Done. Your clean files are ready." : "Done. Your clean file is ready."} line={result.line}>
         {result.left.length > 0 && (
-          <div className="mx-auto flex w-full max-w-xl flex-col gap-2 text-left">
-            {result.left.map((l) => (
-              <Note key={l.file} tone="warn">
-                {ready.length > 1 && <b className="font-medium">{l.file}: </b>}
-                {l.names.length > 0 && `${people(l.names)} ${l.names.length === 1 ? "is" : "are"} still in the text itself. Search for ${l.names.length === 1 ? "the name" : "the names"} in Word if you want ${l.names.length === 1 ? "it" : "them"} gone. `}
-                {l.alt.length > 0 && `${people(l.alt)} ${l.alt.length === 1 ? "is" : "are"} in the description of a picture. Right-click the picture in Word and select View Alt Text to change it.`}
-              </Note>
-            ))}
+          <div className="flex basis-full justify-center">
+            <div className="flex w-full max-w-xl flex-col gap-2 rounded-2xl border border-border bg-card p-3 text-left">
+              {result.left.map((l) => (
+                <Note key={l.file} tone="warn">
+                  {ready.length > 1 && <b className="font-medium">{l.file}: </b>}
+                  {l.names.length > 0 && `${people(l.names)} ${l.names.length === 1 ? "is" : "are"} still in the text itself. Search for ${l.names.length === 1 ? "the name" : "the names"} in Word if you want ${l.names.length === 1 ? "it" : "them"} gone. `}
+                  {l.alt.length > 0 && `${people(l.alt)} ${l.alt.length === 1 ? "is" : "are"} in the description of a picture. Right-click the picture in Word and select View Alt Text to change it.`}
+                </Note>
+              ))}
+            </div>
           </div>
         )}
         <Button size="lg" onClick={() => downloadBlob(result.blob, result.name)}>
@@ -143,7 +152,7 @@ export function CleanWord() {
             <div className="flex flex-col gap-3 p-5">
               <div className="min-w-0">
                 <h2 className="font-semibold">{facts ? (none.length === kinds.length ? "This file is already clean" : "Take out of the file") : "Reading the file…"}</h2>
-                <p className="truncate text-sm text-muted-foreground" title={shown.file.name}>
+                <p className="text-sm text-muted-foreground wrap-anywhere">
                   {ready.length > 1 ? `Found in ${shown.file.name}. The switches count for all files.` : shown.file.name}
                 </p>
               </div>
@@ -157,13 +166,13 @@ export function CleanWord() {
                   </Found>
                 )}
                 {n.comments > 0 && (
-                  <Found k="comments" label={plural(n.comments, "comment")} hint={facts.comments.by.length ? `By ${people(facts.comments.by)}.` : undefined} on={take.comments} set={flip("comments")} />
+                  <Found k="comments" label={plural(n.comments, "comment")} hint={facts.comments.by.length ? by(facts.comments.by) : undefined} on={take.comments} set={flip("comments")} />
                 )}
                 {n.changes > 0 && (
                   <Found
                     k="changes"
                     label="Tracked changes"
-                    hint={`${facts.changes.by.length ? `By ${people(facts.changes.by)}. ` : ""}All are accepted: new text stays, and deleted text goes for good.`}
+                    hint={`${facts.changes.by.length ? `${by(facts.changes.by)} ` : ""}All are accepted: new text stays, and deleted text goes for good.`}
                     on={take.changes}
                     set={flip("changes")}
                   />

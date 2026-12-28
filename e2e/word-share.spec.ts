@@ -70,3 +70,29 @@ test("Compare Word files: marks new, changed and moved text, and folds the rest"
   await expect(out.locator("del", { hasText: "14" })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("Merge Word files: joins them in your order and shows the pages", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/merge-word");
+  const input = page.locator('input[type="file"]').first();
+  await input.setInputFiles([await wordFile("Cover.docx", head("Cover") + para("Made for the board."))]);
+  await expect(page.getByText("Add one more file to merge.")).toBeVisible({ timeout: 20_000 });
+  const save = page.getByRole("button", { name: "Download Word file" });
+  await expect(save).toBeDisabled();
+  await input.setInputFiles([await wordFile("Costs.docx", head("Costs") + table([["Rent", "RM 900"]])), await wordFile("Plan.docx", head("Plan") + para("Open in March."))]);
+  const view = page.getByRole("region", { name: "Preview" });
+  await expect(view.getByText("3 pages")).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: "Move Plan.docx up" }).click();
+  await expect(page.getByRole("list").filter({ hasText: "Costs.docx" }).getByRole("listitem").nth(1)).toContainText("Plan.docx");
+  await page.getByRole("button", { name: "Right after" }).click();
+  await expect(view.getByText("1 page", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(save).toBeEnabled();
+  const [file] = await Promise.all([page.waitForEvent("download"), save.click()]);
+  expect(file.suggestedFilename()).toBe("Cover-merged.docx");
+  const said = (await xmlOf(await file.path())).replace(/<[^>]+>/g, " ");
+  expect(said).toMatch(/Made for the board[^]*Open in March[^]*RM 900/);
+  await page.getByRole("button", { name: "Back to the files" }).click();
+  await expect(view.getByText("1 page", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});

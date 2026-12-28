@@ -90,6 +90,7 @@ describe("tool registry", () => {
         "word-to-pdf",
         "pdf-to-word",
         "compare-word",
+        "merge-word",
         "clean-word",
         "word-to-text",
         "pictures-from-word",

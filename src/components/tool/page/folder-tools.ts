@@ -17,7 +17,7 @@ export const TYPING_TOOLS =
 
 /** You work on one picture, page or table, with the settings beside it. The title is on top (tool-work.css). Most start with a file. */
 export const WORK_TOOLS =
-  "annotate-screenshot blur-image carousel-maker charts-from-csv clean-up-sheet clean-word collage combine-excel compare-sheets compare-word crop-pdf csv-studio docs-builder duplicate-finder equation-editor excel-to-pdf feed-planner flowchart-maker image-compare journal-figure json-studio link-preview-image logo-on-video markdown-editor mock-data organize-pdf pdf-to-excel pdf-to-word pixel-profile-maker redact-pdf remove-background remove-personal-details safe-zones screen-recorder screenshot-mockups sign-pdf split-sheet subtitles text-from-picture text-on-image thumbnail-maker vertical-video word-to-pdf".split(
+  "annotate-screenshot blur-image carousel-maker charts-from-csv clean-up-sheet clean-word collage combine-excel compare-sheets compare-word crop-pdf csv-studio docs-builder duplicate-finder equation-editor excel-to-pdf feed-planner flowchart-maker image-compare journal-figure json-studio link-preview-image logo-on-video markdown-editor merge-word mock-data organize-pdf pdf-to-excel pdf-to-word pixel-profile-maker redact-pdf remove-background remove-personal-details safe-zones screen-recorder screenshot-mockups sign-pdf split-sheet subtitles text-from-picture text-on-image thumbnail-maker vertical-video word-to-pdf".split(
     " ",
   );
 

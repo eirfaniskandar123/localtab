@@ -186,7 +186,7 @@ function Result({ a, b }: { a: Item<Doc> & { made: Doc }; b: Item<Doc> & { made:
 
       {rows.length > 0 && n.all > 0 && (
         <>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-y border-border bg-card px-5 py-2">
+          <div className="sticky top-[var(--row)] z-10 flex items-center justify-between gap-3 border-y border-border bg-card px-5 py-2 min-[1000px]:top-0">
             <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
               {now < 0 ? plural(stops, "place") : `${now + 1} of ${stops}`}
             </p>

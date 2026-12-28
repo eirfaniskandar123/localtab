@@ -1,7 +1,7 @@
 /** Taking out what a Word file says about people: names, comments, old text, hidden text and photo details. */
-import { decodeText, openPackage, resolvePath, WordError } from "./package";
+import { type Looks, on, openFile, WordFile } from "./file";
 import { photoInfo, withoutInfo } from "./photo-info";
-import { attr, child, dropAttr, each, isTag, type Node, parseRaw, root, setAttr, type Tag, tags, words, writeRaw } from "./raw";
+import { attr, child, dropAttr, each, isTag, type Node, root, setAttr, type Tag, tags, words } from "./raw";
 
 export interface CleanOptions {
   /** Names, company, dates and everything else kept about the file. */
@@ -32,125 +32,13 @@ export interface Cleaned {
   alt: string[];
 }
 
-const W = ["http://schemas.openxmlformats.org/wordprocessingml/2006/main", "http://purl.oclc.org/ooxml/wordprocessingml/main"];
 const CHANGE = /^(ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|numberingChange|\w+PrChange|\w+PrExChange|tblGridChange)$/;
 /** Marks that only say where a change starts or ends. */
 const CHANGE_MARK = /^(moveFromRange(Start|End)|moveToRange(Start|End)|customXml(Ins|Del|MoveFrom|MoveTo)Range(Start|End)|cellIns|cellMerge|numberingChange|\w+PrChange|\w+PrExChange|tblGridChange)$/;
 /** Names that say nothing about a person. */
 const NOBODY = /^(author|user|admin|administrator|microsoft( office)?( user)?|windows( user)?|unknown( author)?|python-docx|apache poi|openpyxl|owner|guest|test)$/i;
 
-interface Part {
-  path: string;
-  was: string;
-  nodes: Node[];
-  /** The prefix of Word's own tags here, with its colon. */
-  w: string;
-}
-
-class File {
-  parts = new Map<string, Part>();
-  constructor(readonly bytes: Map<string, Uint8Array>, readonly main: string) {
-    for (const [path, b] of bytes) {
-      if (!/\.(xml|rels)$/i.test(path)) continue;
-      const was = decodeText(b).replace(/^\ufeff/, "");
-      let nodes: Node[];
-      try {
-        nodes = parseRaw(was);
-      } catch {
-        // A part that can't be read stays as it is, unless it's one that matters.
-        if (path === main) throw new WordError("part of it is damaged. Open it in Word, save it again and try once more");
-        continue;
-      }
-      const top = root(nodes);
-      const ns = top && [...top.open.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g)].find((m) => W.includes(m[2]));
-      this.parts.set(path, { path, was, nodes, w: ns ? (ns[1] ? `${ns[1]}:` : "") : "none:" });
-    }
-  }
-  /** Word's own parts: the text, headers, notes, styles and settings. */
-  get word(): Part[] {
-    return [...this.parts.values()].filter((p) => p.w !== "none:");
-  }
-  top(path: string) {
-    const p = this.parts.get(path);
-    return p && root(p.nodes);
-  }
-  looks(): Looks {
-    const list = new Map<string, { base?: string; hides?: boolean }>();
-    for (const p of this.word) {
-      const top = root(p.nodes)!;
-      if (top.name === `${p.w}styles`)
-        for (const s of tags(top, `${p.w}style`)) {
-          const vanish = child(child(s, `${p.w}rPr`), `${p.w}vanish`);
-          const base = child(s, `${p.w}basedOn`);
-          list.set(attr(s, `${p.w}styleId`) ?? "", { base: base && attr(base, `${p.w}val`), hides: vanish && on(vanish, p.w) });
-        }
-    }
-    return (id) => {
-      for (let n = 0, s = id === undefined ? undefined : list.get(id); s && n < 20; n++, s = s.base === undefined ? undefined : list.get(s.base)) if (s.hides !== undefined) return s.hides;
-      return false;
-    };
-  }
-  /** Every link between parts: where it's written, and where it goes. */
-  links(): { from: string; rels: Tag; link: Tag; to: string; type: string }[] {
-    return [...this.parts.values()]
-      .filter((p) => p.path.endsWith(".rels"))
-      .flatMap((p) => {
-        const dir = p.path.replace(/_rels\/[^/]*$/, "");
-        const rels = root(p.nodes)!;
-        const from = dir + p.path.slice(p.path.lastIndexOf("/") + 1).replace(/\.rels$/, "");
-        return tags(rels).map((link) => ({ from, rels, link, type: attr(link, "Type") ?? "", to: attr(link, "TargetMode") === "External" ? "" : resolvePath(dir, attr(link, "Target") ?? "") }));
-      });
-  }
-  unlink(test: (l: { from: string; to: string; type: string }) => boolean) {
-    for (const l of this.links()) if (test(l)) l.rels.kids = l.rels.kids.filter((k) => k !== l.link);
-  }
-  /** Lets go of the parts that nothing points to any more. */
-  sweep() {
-    const by = new Map<string, string[]>();
-    for (const l of this.links()) by.set(l.from, [...(by.get(l.from) ?? []), l.to]);
-    const seen = new Set<string>();
-    const low = new Map([...this.bytes.keys()].map((k) => [k.toLowerCase(), k]));
-    const queue = [""];
-    while (queue.length) {
-      for (const t of by.get(queue.pop()!) ?? []) {
-        const to = low.get(t.toLowerCase());
-        if (to && !seen.has(to)) {
-          seen.add(to);
-          queue.push(to);
-        }
-      }
-    }
-    for (const path of [...this.bytes.keys()]) {
-      if (path === "[Content_Types].xml" || path === "_rels/.rels") continue;
-      const owner = path.endsWith(".rels") ? path.replace(/_rels\/([^/]*)\.rels$/, "$1") : path;
-      if (seen.has(owner)) continue;
-      this.bytes.delete(path);
-      this.parts.delete(path);
-    }
-    const types = this.top("[Content_Types].xml");
-    if (types) types.kids = types.kids.filter((k) => !isTag(k) || !k.name.endsWith("Override") || low.has((attr(k, "PartName") ?? "").slice(1).toLowerCase()) === false || this.bytes.has(low.get((attr(k, "PartName") ?? "").slice(1).toLowerCase())!));
-  }
-  async zip(): Promise<Uint8Array> {
-    const { default: Zip } = await import("jszip");
-    const zip = new Zip();
-    // The same date as Word writes, so the file doesn't say when it was cleaned.
-    const date = new Date(1980, 0, 1);
-    for (const [path, b] of [...this.bytes].sort((a, z) => Number(z[0] === "[Content_Types].xml") - Number(a[0] === "[Content_Types].xml"))) {
-      const p = this.parts.get(path);
-      const now = p && writeRaw(p.nodes);
-      zip.file(path, p && now !== p.was ? new TextEncoder().encode(now!.replace(/^(<\?xml[^>]*?encoding=["'])[^"']*/, "$1UTF-8")) : b, { date, createFolders: false });
-    }
-    return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
-  }
-}
-
-const on = (t?: Tag, w = "w:") => !!t && !/^(0|false|off)$/.test(attr(t, `${w}val`) ?? "1");
 const unique = (l: (string | undefined)[]) => [...new Set(l.map((s) => s?.trim()).filter((s): s is string => !!s))];
-
-async function open(bytes: Uint8Array): Promise<File> {
-  const pkg = await openPackage(bytes);
-  return new File(pkg.parts, pkg.main);
-}
 
 const DETAILS: [RegExp, string][] = [
   [/(^|:)creator$/, "Author"],
@@ -172,7 +60,7 @@ const isInfo = (type: string) => INFO.test(type) || /\/(coreProperties|extendedP
 
 /** What the file says, read before anything is changed. */
 export async function wordFacts(bytes: Uint8Array): Promise<WordFacts> {
-  const f = await open(bytes);
+  const f = await openFile(bytes);
   const details: WordFacts["details"] = [];
   const links = f.links();
   for (const l of links.filter((q) => q.from === "" && isInfo(q.type))) {
@@ -247,9 +135,6 @@ export async function wordFacts(bytes: Uint8Array): Promise<WordFacts> {
   };
 }
 
-/** Which styles hide their text. */
-type Looks = (id: string | undefined) => boolean;
-
 /**
  * Hidden words, by their own look or by their style. Fields keep hidden parts for themselves, and those stay.
  * Also the paragraphs whose end is hidden, which close up when their words are.
@@ -282,7 +167,7 @@ function hiddenIn(top: Tag, w: string, looks: Looks): { runs: Set<Tag>; ends: Se
 }
 
 export async function cleanWord(bytes: Uint8Array, o: CleanOptions): Promise<Cleaned> {
-  const f = await open(bytes);
+  const f = await openFile(bytes);
   const people = new Set<string>();
   const person = (s?: string) => {
     const n = s?.trim();
@@ -431,7 +316,7 @@ function undetail(t: Tag, w: string) {
  * Data kept beside the text, often put there by a company's file server, with names and email addresses.
  * The parts that the text shows stay, and so does the list of sources.
  */
-function unbind(f: File) {
+function unbind(f: WordFile) {
   const used = new Set<string>();
   for (const p of f.word)
     each(p.nodes, (t) => {
@@ -501,7 +386,7 @@ const SPOTS = /\s(?:descr|title|alt|name|[\w.-]+:title|[\w.-]+:href)\s*=\s*("[^"
 const folderIn = (s: string) => (MAC.exec(s) ?? LOCAL.exec(s))?.[0];
 
 /** Where the file names such a folder: in the description of a picture, or in a link. */
-function paths(f: File): { folder: string; drop: () => void }[] {
+function paths(f: WordFile): { folder: string; drop: () => void }[] {
   const out: { folder: string; drop: () => void }[] = [];
   for (const p of f.parts.values())
     each(p.nodes, (t) => {
@@ -518,7 +403,7 @@ function paths(f: File): { folder: string; drop: () => void }[] {
     });
   return out;
 }
-const localPaths = (f: File) =>
+const localPaths = (f: WordFile) =>
   unique(
     paths(f).map(({ folder }) => {
       let s = folder;
@@ -528,6 +413,6 @@ const localPaths = (f: File) =>
       return s.replace(/^file:\/+/, "").replace(/&amp;/g, "&");
     }),
   );
-const unpath = (f: File) => {
+const unpath = (f: WordFile) => {
   for (const p of paths(f)) p.drop();
 };
