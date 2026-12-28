@@ -287,7 +287,7 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
       }
       const look = lookOf(w);
       if (before && (gap || lead)) {
-        const end = f === l.frags.at(-1) && (lead || (Math.abs(f.x2 - x1) < 4 && !f.words.some((q) => /^[.…]{4,}$/.test(q.s))));
+        const end = f === l.frags.at(-1) && (lead || (f.x2 > x1 - 4 && !f.words.some((q) => /^[.…]{4,}$/.test(q.s))));
         const at = end ? f.x2 - x0 : w.x - x0;
         if (!tabs.some((t) => Math.abs(t.at - at) < 1.5)) tabs.push({ at, kind: end ? "right" : "left", ...(lead && { leader: "dot" as const }) });
         items.push({ t: "tab", look: { ...lookOf(before), underline: undefined, strike: undefined, back: undefined, link: undefined, vert: undefined } });

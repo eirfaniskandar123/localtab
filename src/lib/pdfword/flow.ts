@@ -34,6 +34,8 @@ export interface ListLevel {
   first: number;
   start: number;
   look?: Look;
+  /** A plain space follows the number, and later lines start under it. */
+  flush?: boolean;
 }
 export interface FDoc {
   sections: FSection[];
@@ -819,6 +821,7 @@ function fields(blocks: FBlock[], n: number, total: number, numbering: PageRun |
 function listsOf(all: FBlock[]): Pick<FDoc, "lists" | "nums"> {
   const lists: FDoc["lists"] = [];
   const nums: FDoc["nums"] = [];
+  const listed: FPara[] = [];
   const run = (blocks: FBlock[]) => {
     const ps: FPara[] = [];
     for (const b of blocks) {
@@ -875,9 +878,20 @@ function listsOf(all: FBlock[]): Pick<FDoc, "lists" | "nums"> {
       c.count.length = level + 1;
       c.at = i;
       p.list = { num: c.num, level };
+      listed.push(p);
     });
   };
   run(all);
+  // Where later lines start under the number itself, the words follow it after a space.
+  const groups = new Map<ListLevel, FPara[]>();
+  for (const p of listed) { const v = lists[nums[p.list!.num].list].levels[p.list!.level]; groups.set(v, [...(groups.get(v) ?? []), p]); }
+  for (const [v, ps] of groups) {
+    const flush = (p: FPara) => p.label!.hang < p.label!.x + 2;
+    const wide = (p: FPara) => p.label!.textX - p.label!.x > (p.label!.text.length * 0.6 + 0.9) * p.look.size;
+    if (v.format === "bullet" || !ps.some(flush) || ps.some((p) => !flush(p) && p.label!.hang < p.label!.textX - 1) || ps.some(wide)) continue;
+    Object.assign(v, { flush: true, left: Math.round((ps[0].label!.x - ps[0].x0) * 20) / 20, first: 0 });
+    for (const p of ps) [p.left, p.first] = [p.label!.x - p.x0, 0];
+  }
   for (const l of lists) for (let k = 0; k < l.levels.length; k++) l.levels[k] ??= { format: "decimal", text: `%${k + 1}.`, left: 0, first: 0, start: 1 };
   return { lists, nums };
 }

@@ -5,6 +5,7 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import { Fonts } from "@/lib/word/fonts";
 import { type FontLook, lookOfFont } from "./fonts";
+import { counter } from "./ink";
 
 export interface PWord {
   s: string;
@@ -84,6 +85,8 @@ export interface PPage {
   unread: number;
   /** Drawing orders for colours that run into each other. */
   shades: number[];
+  /** The name of each drawing order's first thing, see ink.ts. */
+  ink: number[];
   /** The words lie unseen over a scan. */
   scanned: boolean;
 }
@@ -147,7 +150,7 @@ const hex = (a: unknown): string => (typeof a === "string" && /^#[0-9a-f]{6}/i.t
 export async function readPage(page: PDFPageProxy, OPS: Record<string, number>): Promise<PPage> {
   const list = await page.getOperatorList();
   const view = page.getViewport({ scale: 1 });
-  const out: PPage = { n: page.pageNumber, w: view.width, h: view.height, words: [], turned: [], boxes: [], art: [], pictures: [], links: [], shades: [], unread: 0, scanned: false };
+  const out: PPage = { n: page.pageNumber, w: view.width, h: view.height, words: [], turned: [], boxes: [], art: [], pictures: [], links: [], shades: [], ink: [], unread: 0, scanned: false };
   let st: State = { m: view.transform, fill: "000000", stroke: "000000", lw: 1, font: "", size: 10, char: 0, word: 0, scale: 1, rise: 0, leading: 0, mode: 0, clip: [-1e6, -1e6, 1e6, 1e6], odd: false, blend: false };
   const stack: State[] = [];
   let tm: M = [1, 0, 0, 1, 0, 0];
@@ -177,6 +180,8 @@ export async function readPage(page: PDFPageProxy, OPS: Record<string, number>):
   const seen: number[] = [];
 
   const covers: Cover[] = [];
+  const next = counter(OPS);
+  out.ink = list.fnArray.map((f, i) => next(f, list.argsArray[i])?.[0] ?? 0);
   let clipNext = false;
 
   const show = (glyphs: (Glyph | number)[], op: number) => {
@@ -195,7 +200,9 @@ export async function readPage(page: PDFPageProxy, OPS: Record<string, number>):
       const [px, py] = at(base, x, y + st.rise);
       const long = Math.hypot(base[0], base[1]) * w * st.scale;
       const size = Math.abs(st.size) * Math.hypot(base[2], base[3]) * (f.type3 ? 1 : 1);
-      const s = f.look.symbol ? signOf(clean(g.unicode), f.look.raw) : clean(g.unicode);
+      let s = f.look.symbol ? signOf(clean(g.unicode), f.look.raw) : clean(g.unicode);
+      // This family of maths fonts keeps its full stop and comma under other keys.
+      if ((s === ":" || s === ";") && /^r?mtmi/i.test(f.look.raw)) s = s === ":" ? "." : ",";
       // Letters of formulas are ordinary letters set in italics.
       const math = g.unicode.length === 2 && g.unicode >= "\u{1d434}" && g.unicode <= "\u{1d7ff}" && /[a-zα-ω]/i.test(s);
       // Some files keep a comma where others keep the space, so only the letter's meaning counts.

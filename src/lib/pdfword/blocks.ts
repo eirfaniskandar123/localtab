@@ -37,7 +37,7 @@ export interface PictureItem {
   /** A picture of the file, or a part of the page to draw. */
   from: PPicture | "page";
   /** Only these drawing orders, without the text. */
-  only?: Set<number>;
+  only?: ReadonlySet<number>;
   page: number;
   /** Its words, for people who can't see it. */
   alt?: string;
@@ -158,11 +158,14 @@ export function linesOf(frags: Frag[]): Line[] {
 const textOf = (f: Frag) => f.words.map((w) => w.s).join(" ");
 
 /** Curves, slanted lines and what belongs to them, as pictures cut from the page. */
+/** A line round most of the page, or right across it. */
+const isFrame = (p: PPage, b: PBox) => !p.art.includes(b) && ((!b.fill && b.w * b.h > p.w * p.h * 0.35) || (b.h < 3 && b.w > p.w * 0.8) || (b.w < 3 && b.h > p.h * 0.5));
+
 function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[]; used: Set<PBox>; words: Set<PWord> } {
   const used = new Set<PBox>();
   const words = new Set<PWord>();
   if (!p.art.length) return { areas: [], used, words };
-  const parts = [...p.art, ...boxes].filter((b) => !(b.w > p.w * 0.9 && b.h > p.h * 0.5)).map((b) => ({ x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h, n: 1, art: p.art.includes(b) ? 1 : 0, src: [b] }));
+  const parts = [...p.art, ...boxes].filter((b) => !(b.w > p.w * 0.9 && b.h > p.h * 0.5) && !isFrame(p, b)).map((b) => ({ x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h, n: 1, art: p.art.includes(b) ? 1 : 0, src: [b] }));
   if (parts.length > 6000) return { areas: [], used, words };
   // Parts that touch or nearly touch grow into one.
   let again = true;
@@ -327,6 +330,8 @@ export function takeApart(p: PPage): PageParts {
   const under = [...boxes, ...p.art].filter((b) => !used.has(b) && !art.used.has(b) && b.fill && b.w > 6 && b.h > 6);
   const seen = under.filter((b) => !isLight(b.fill!) && (b.w * b.h > p.w * p.h * 0.004 || under.length > 60));
   const shown = under.filter((b) => seen.includes(b) || (isLight(b.fill!) && seen.some((s) => s.op < b.op && s.x < b.x + b.w && s.x + s.w > b.x && s.y < b.y + b.h && s.y + s.h > b.y)));
+  // A line round the page, and a line between its columns.
+  shown.push(...boxes.filter((b) => !used.has(b) && !shown.includes(b) && ((b.stroke && !b.fill && b.w > p.w * 0.6 && b.h > p.h * 0.6) || (b.w < 3 && b.h > p.h * 0.25))));
   const loose = p.turned.filter((w) => !art.words.has(w) && w.ops).map((w) => {
     const [dx, dy] = [Math.cos(w.turn!) * w.w, Math.sin(w.turn!) * w.w];
     const s = w.size;
@@ -336,7 +341,7 @@ export function takeApart(p: PPage): PageParts {
     const all = [...shown, ...loose, ...behind.map((b) => ({ x: b.x, y: b.top, w: b.x2 - b.x, h: b.bottom - b.top, op: (b.from as PPicture).op }))];
     const x = p.shades.length ? 0 : Math.max(0, Math.min(...all.map((b) => b.x)));
     const top = p.shades.length ? 0 : Math.max(0, Math.min(...all.map((b) => b.y)));
-    const item: PictureItem = { t: "picture", x, top, x2: p.shades.length ? p.w : Math.min(p.w, Math.max(...all.map((b) => b.x + b.w))), bottom: p.shades.length ? p.h : Math.min(p.h, Math.max(...all.map((b) => b.y + b.h))), from: "page", page: p.n, only: new Set([...all.map((b) => b.op), ...loose.flatMap((b) => b.ops), ...p.shades]) };
+    const item: PictureItem = { t: "picture", x, top, x2: p.shades.length ? p.w : Math.min(p.w, Math.max(...all.map((b) => b.x + b.w))), bottom: p.shades.length ? p.h : Math.min(p.h, Math.max(...all.map((b) => b.y + b.h))), from: "page", page: p.n, only: new Set([...all.map((b) => b.op), ...loose.flatMap((b) => b.ops), ...p.shades].map((i) => p.ink[i])) };
     behind.length = 0;
     if (item.x2 - x > 4 && item.bottom - top > 4) behind.push(item);
   }
@@ -464,6 +469,7 @@ function gutter(s: Solid[], width: number): { x: number; from: number; to: numbe
   return best;
 }
 
+const centredIn = (q: Solid, x: number, x2: number) => q.x - x > 12 && Math.abs(q.x - x - x2 + q.x2) < 5;
 /** Whether the parts on both sides of x are columns of their own, and not the cells of a table. */
 function judge(run: Solid[], x: number, width: number): { score: number; skip: number; drop: number } | null {
   let skip = 0;
@@ -474,10 +480,16 @@ function judge(run: Solid[], x: number, width: number): { score: number; skip: n
   if (firstRight < 0) return null;
   const topR = Math.min(...run.filter(isRight).map((q) => q.top));
   const lead = run.slice(0, firstRight).filter((q) => q.bottom < topR + 2);
+  const lefts = run.filter((q) => !isRight(q)).toSorted((a, b) => a.top - b.top);
+  const near = (a: Solid | undefined, b: Solid | undefined) => !!a?.frag && !!b?.frag && b.top - a.bottom < Math.min(a.frag.size, b.frag.size) * 0.75;
   if (lead.length && lead.length <= 3) skip = lead.length;
+  const [lx, lx2] = [Math.min(...lefts.map((q) => q.x)), Math.max(...lefts.map((q) => q.x2))];
+  // Lines that go straight on into the left column belong to it, and so does a name over its middle.
+  while (skip && (near(run[skip - 1], lefts[lefts.indexOf(run[skip - 1]) + 1]) || (centredIn(run[skip - 1], lx, lx2) && skip === lead.length))) skip--;
   const bottomR = Math.max(...run.filter(isRight).map((q) => q.bottom));
   const tail = run.filter((q) => !isRight(q) && q.top > bottomR - 2);
   if (tail.length && tail.length <= 2 && run.length - tail.length > 12 && tail.every((q) => run.indexOf(q) >= run.length - tail.length)) drop = tail.length;
+  while (drop && near(lefts[lefts.indexOf(run[run.length - drop]) - 1], run[run.length - drop])) drop--;
   const mid = run.slice(skip, run.length - drop);
   const L = mid.filter((q) => !isRight(q) && q.frag);
   const R = mid.filter((q) => isRight(q) && q.frag);
@@ -819,7 +831,7 @@ function refine(g: Grid): Grid {
 function gridOf(lines: Line[], cuts: number[], rules: RuleItem[], col: Column): TableItem {
   const x = Math.min(...lines.map((l) => l.x));
   const x2 = Math.max(...lines.map((l) => l.x2));
-  const xs = [Math.min(x, col.x), ...cuts, x2 + 2];
+  const xs = [Math.min(x, col.x), ...cuts, x2 + 7];
   // A row starts where the first cell has text, or where more than one cell has.
   const rows: Line[][] = [];
   const pitch = lines.slice(1).map((l, i) => l.y - lines[i].y).toSorted((a, b) => a - b);
