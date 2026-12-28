@@ -218,7 +218,7 @@ test("home: recent tools are the ones really opened, newest first, and can be cl
 });
 
 test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
-  await page.goto("/tools");
+  await page.goto("/bootstrap");
   const bar = page.getByRole("banner");
   await bar.getByRole("link", { name: "Image", exact: true }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });
@@ -297,20 +297,54 @@ test("phone menu lists the sections", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test("tools page: groups, filters and search", async ({ page }) => {
+test("All tools: every tool is there, the folder list goes to a folder, and the search says what each tool does", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/tools");
-  await expect(page.getByRole("heading", { level: 1, name: "One tool for each job" })).toBeVisible();
-  const grid = page.locator("#tools");
-  await expect(grid.getByRole("heading", { name: /^Make smaller/ })).toBeVisible();
-  await page.getByRole("button", { name: /^Change format \d+$/ }).click();
-  await expect(grid.getByRole("link", { name: /Convert to WebP/ })).toBeVisible();
-  await expect(grid.getByRole("link", { name: /Compress image/ })).toHaveCount(0);
-  await page.getByRole("button", { name: /^All \d+$/ }).click();
-  await page.getByLabel("Search tools", { exact: true }).fill("theme");
-  await expect(grid.getByRole("link", { name: /Theme Builder/ })).toBeVisible();
-  await expect(grid.getByRole("heading", { name: /^For developers/ })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(page.getByRole("heading", { level: 1, name: "All tools" })).toBeVisible();
+  const names = main.locator("li a:not(nav a)");
+  const links = await names.evaluateAll((a) => a.map((x) => x.getAttribute("href")!));
+  expect(new Set(links).size).toBe(Number((await main.getByText(/^\d+ free tools/).textContent())!.match(/^\d+/)![0]));
+  // On a wide screen the names stand in columns beside their folder.
+  const lefts = await main.locator("section li").evaluateAll((l) => new Set(l.slice(0, 26).map((x) => Math.round(x.getBoundingClientRect().left))).size);
+  expect(lefts).toBeGreaterThan(1);
+  // Only the four AI tools are there twice.
+  expect(links.length).toBe(new Set(links).size + 4);
+
+  await page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: "Media" }).click();
+  await expect(main.getByRole("heading", { name: "Media tools" })).toBeInViewport();
+  await expect(page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: "Media" })).toHaveAttribute("aria-current", "location");
+
+  const field = page.getByLabel("Search tools", { exact: true });
+  await field.fill("heic");
+  await expect(names.filter({ hasText: "HEIC to JPG" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Merge PDF" })).toHaveCount(0);
+  // The words can be in any order, and a tool is found once.
+  await field.fill("background remove");
+  await expect(names.filter({ hasText: "Remove background" })).toHaveCount(1);
+  await field.fill("zzzz");
+  await expect(main.getByRole("heading", { name: "No tool matches “zzzz”" })).toBeVisible();
+  await expect(main.getByRole("status")).toHaveText("0 tools");
+  await main.getByRole("button", { name: "Clear the search" }).click();
+  await expect(field).toBeFocused();
+  await expect(names).toHaveCount(links.length);
   expect(errors).toEqual([]);
+});
+
+test("page not found: at any address, with one bar and one footer, and ways back", async ({ page }) => {
+  for (const path of ["/no-such-page", "/image-tools/no-such-page", "/components/no-such-page", "/guides/no-such-page"]) {
+    const wrong: string[] = [];
+    page.on("pageerror", (e) => wrong.push(e.message));
+    const res = await page.goto(path);
+    expect(res!.status(), path).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+    for (const part of ["header", "main", "footer", "h1"]) await expect(page.locator(part), `${path} ${part}`).toHaveCount(1);
+    expect(wrong, path).toEqual([]);
+  }
+  await expect(page).toHaveTitle(/^Page not found/);
+  await page.getByRole("main").getByRole("link", { name: "See all tools" }).click();
+  await expect(page).toHaveURL(/\/tools$/);
+  await expect(page.getByRole("heading", { level: 1, name: "All tools" })).toBeVisible();
 });
 
 test("Ctrl+K searches tools, components and icons", async ({ page }) => {
@@ -366,8 +400,8 @@ test("no links to the source code or open-source claims", async ({ page }) => {
 
 test("planned tools are not on the tools page and don't open", async ({ page }) => {
   await page.goto("/tools");
-  await expect(page.locator("#tools").getByText("Soon", { exact: true })).toHaveCount(0);
-  await expect(page.locator("#tools").getByText("Automatic captions")).toHaveCount(0);
+  await expect(page.getByRole("main").getByText("Soon", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("main").getByText("Automatic captions")).toHaveCount(0);
   const res = await page.request.get("/automatic-captions");
   expect(res.status()).toBe(404);
 });

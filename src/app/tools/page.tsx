@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { ToolLibrary } from "@/components/home/ToolLibrary";
+import { AllTools } from "@/components/all-tools/AllTools";
+import { HomeBar } from "@/components/home/HomeBar";
+import { HomeFooter } from "@/components/home/HomeFooter";
 
 export const metadata: Metadata = {
   title: "All tools",
@@ -8,5 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function ToolsPage() {
-  return <ToolLibrary />;
+  return (
+    <>
+      <HomeBar />
+      <AllTools />
+      <HomeFooter />
+    </>
+  );
 }

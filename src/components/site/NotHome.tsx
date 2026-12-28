@@ -1,21 +1,23 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { GUIDES_HREF } from "@/guides/list";
-import { FOLDER_TOOLS } from "@/components/tool/page/folder-tools";
+import { useSelectedLayoutSegment } from "next/navigation";
 
-/** Pages with the homepage's bar and footer. They bring their own, and mark their main part between the two. */
-const OWN = ["/", ...["image", "pdf", "design", "creator", "ai", "data", "text", "file", "media", "research"].map((id) => `/${id}-tools`), ...FOLDER_TOOLS.map((slug) => `/${slug}`), GUIDES_HREF, "/about", "/contact", "/privacy", "/terms"];
-const own = (path: string) => OWN.includes(path) || path.startsWith(`${GUIDES_HREF}/`);
+/**
+ * The parts of the site that still have the usual bar and footer. Every other page brings its own, and marks its main part
+ * between the two. This goes by the page that is shown and not by the address: "page not found" and "you're offline" show at
+ * any address.
+ */
+const USUAL = ["bootstrap", "theme-builder", "components", "icons", "offline"];
+const useOwn = () => !USUAL.includes(useSelectedLayoutSegment() ?? "");
 
-/** The usual top bar and footer, on every other page. */
+/** The usual top bar and footer. */
 export function NotHome({ children }: { children: React.ReactNode }) {
-  return own(usePathname()) ? null : children;
+  return useOwn() ? null : children;
 }
 
 /** The main part of a page. */
 export function PageMain({ children }: { children: React.ReactNode }) {
-  if (own(usePathname())) return children;
+  if (useOwn()) return children;
   return (
     <main id="main" className="relative flex-1">
       {children}

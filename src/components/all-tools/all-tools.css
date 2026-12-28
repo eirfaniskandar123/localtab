@@ -1,0 +1,230 @@
+/* All tools (AllTools.tsx). On top of folder-page.css and tool-help.css, with at- for its own parts. */
+.at-top {
+  padding: calc(68px + clamp(14px, 4svh, 44px)) var(--pad) clamp(36px, 4vw, 60px);
+}
+.at-top h1 {
+  font-size: clamp(42px, min(6vw, 10svh), 92px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.at-top p {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+}
+.at-top .at-error {
+  color: var(--destructive);
+}
+.at-find {
+  position: relative;
+  max-width: 460px;
+  margin-top: 22px;
+}
+.at-find > svg {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.at-find input {
+  width: 100%;
+  height: 52px;
+  padding: 0 52px 0 47px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 45%, transparent);
+  border-radius: 12px;
+  background: var(--card);
+  /* Under 16px, an iPhone zooms in on the field. */
+  font-size: 17px;
+}
+.at-find input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.at-find input:is(:hover, :focus) {
+  border-color: var(--foreground);
+}
+.at-find input:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.at-find button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.at-find button:hover {
+  color: var(--foreground);
+}
+.at-find button svg {
+  width: 19px;
+}
+/* Its line stays there while it is empty, so the list doesn't move when someone types. */
+.at-top .at-count {
+  min-height: 24px;
+  margin: 10px 0 -20px;
+  font-size: 15px;
+}
+
+/* The folders, one below the other, with their tools at the right */
+.at-page {
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 13vw, 210px);
+  padding-top: clamp(8px, 1vw, 20px);
+}
+.at-list {
+  display: grid;
+  gap: clamp(36px, 4vw, 64px);
+  /* A search that finds little doesn't bring the footer up to the field. */
+  align-content: start;
+  min-height: 50svh;
+}
+.at-list > section {
+  display: grid;
+  grid-template-columns: clamp(170px, 16vw, 250px) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 56px);
+  align-items: start;
+}
+.at-list > section > h2 {
+  position: sticky;
+  top: 24px;
+  display: block;
+  margin: 0;
+  scroll-margin-top: 28px;
+}
+.at-list > section > h2 a {
+  height: clamp(112px, 10vw, 150px);
+}
+.at-list ul {
+  column-width: clamp(200px, 14vw, 280px);
+  column-gap: 12px;
+  margin-top: 8px;
+}
+.at-list li {
+  break-inside: avoid;
+}
+.at-list li a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: clamp(18px, 1.15vw, 23px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  transition: background-color 0.16s, color 0.16s;
+}
+.at-list li a:is(:active, :focus-visible) {
+  background: var(--front);
+  color: var(--on);
+}
+/* Phones keep :hover after a tap. */
+@media (hover: hover) {
+  .at-list li a:hover {
+    background: var(--front);
+    color: var(--on);
+  }
+}
+.at-list small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  transition: color 0.16s;
+}
+.at-list li a:is(:active, :focus-visible) small {
+  color: inherit;
+}
+@media (hover: hover) {
+  .at-list li a:hover small {
+    color: inherit;
+  }
+}
+/* While searching, each name has a line below it. */
+.at-list[data-found] ul {
+  column-width: 300px;
+}
+.at-none {
+  min-height: 50svh;
+  padding: clamp(24px, 3vw, 48px) var(--pad) 0;
+}
+.at-none h2 {
+  font-size: clamp(24px, 2.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.at-none p {
+  max-width: 56ch;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 999.98px) {
+  .at-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-top: 0;
+  }
+  /* The folders to go to stay at the top. */
+  .at-page .tf-toc {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+  .at-list > section > h2 {
+    scroll-margin-top: 78px;
+  }
+}
+@media (max-width: 759.98px) {
+  .at-list {
+    gap: 34px;
+  }
+  .at-list > section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  /* The folder becomes a low one across the screen, with its tools below. */
+  .at-list > section > h2 {
+    position: static;
+    margin-inline: -8px;
+  }
+  .at-list > section > h2 a {
+    height: 70px;
+  }
+  .at-list .fp-next-sheet {
+    display: none;
+  }
+  .at-list .fp-next-front {
+    inset: 10px 0 0;
+    transform: none !important;
+  }
+  .at-list .fp-next-back::before {
+    width: 34%;
+  }
+  .at-list > section > h2 b {
+    bottom: 17px;
+    left: 14px;
+    font-size: 21px;
+  }
+  .at-list ul {
+    margin: 0 -8px;
+  }
+  .at-list li a {
+    padding: 10px 14px;
+    font-size: 20px;
+  }
+}
