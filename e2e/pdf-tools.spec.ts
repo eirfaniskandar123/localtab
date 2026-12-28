@@ -145,6 +145,50 @@ test("Organise pages: move, turn and delete, then save", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Organise pages: a page opens large enough to read, and can be turned or deleted there", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/organize-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("scan.pdf", 3)]);
+  await page.getByRole("button", { name: "Read page 2" }).click();
+  const view = page.getByRole("dialog", { name: "Page 2 of 3" });
+  const picture = view.getByRole("img", { name: "Page 2", exact: true });
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  const size = await picture.evaluate((i: HTMLImageElement) => ({ drawn: i.naturalWidth, shown: i.clientWidth, wide: i.naturalWidth > i.naturalHeight }));
+  expect(size.shown).toBeGreaterThan(600);
+  expect(size.drawn).toBeGreaterThan(1200);
+  expect(size.wide).toBe(false);
+  // Zoom, for small print.
+  await view.getByRole("button", { name: "Zoom in" }).click();
+  expect(await picture.evaluate((i) => i.clientWidth)).toBeGreaterThan(size.shown * 1.8);
+  await view.getByRole("button", { name: "Zoom out" }).click();
+  // Turned, as it will be saved.
+  await view.getByRole("button", { name: "Turn right" }).click();
+  await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth > i.naturalHeight)).toBe(true);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("dialog", { name: "Page 3 of 3" }).getByRole("img", { name: "Page 3", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await page.getByRole("button", { name: "Delete this page" }).click();
+  await expect(page.getByRole("dialog", { name: "Page 2 of 2" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Read page 2" })).toBeFocused();
+  await expect(page.getByText("2 of 3 pages")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("PDF pages show in a browser without the newest features", async ({ page }) => {
+  // What PDF.js's usual build needs, and browsers from before 2026 don't have. Taken away on the page and in its worker.
+  const older = "for (const C of [Map, WeakMap]) { delete C.prototype.getOrInsertComputed; delete C.prototype.getOrInsert; } delete Math.sumPrecise; delete Uint8Array.prototype.toHex;";
+  await page.addInitScript(older);
+  await page.route(/pdf\.worker.*\.mjs/, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: older + (await res.text()) });
+  });
+  await page.goto("/organize-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("scan.pdf", 2)]);
+  await expect(page.getByRole("button", { name: "Read page 2" }).locator("img")).toBeVisible({ timeout: 20_000 });
+});
+
 /** The text on each page, read back with PDF.js. */
 async function pageTexts(bytes: Uint8Array) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -251,7 +295,7 @@ test("Sign PDF: draw a signature and place it on page 2", async ({ page }) => {
   const sig = page.getByRole("button", { name: /^Signature\. Drag to move it/ });
   await expect(sig).toBeVisible();
   await page.getByRole("button", { name: "Next page" }).click();
-  await expect(page.getByRole("img", { name: "Page 2" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("img", { name: "Page 2", exact: true })).toBeVisible({ timeout: 20_000 });
   await sig.focus();
   await page.keyboard.press("ArrowUp");
   await page.getByRole("button", { name: "Sign page 2" }).click();

@@ -589,9 +589,9 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Organise PDF pages online, free: reorder, rotate and delete",
     description: "Move pages into a new order, turn sideways scans the right way up and delete pages you don't need. Nothing is uploaded.",
-    howTo: ["Drop a PDF.", "Move, turn or delete pages with the buttons under each page.", "Save the PDF and download it."],
+    howTo: ["Drop a PDF.", "Click or tap a page to read it.", "Move, turn or delete pages with the buttons under each page.", "Save the PDF and download it."],
     details: [
-      "Scanners and phone apps often save pages out of order or sideways. Here you see every page, so you can put them in order, turn them the right way up and drop blank or extra pages.",
+      "Scanners and phone apps often save pages out of order or sideways. Here you see every page and can open each one to read it. Then put them in order, turn them the right way up and drop blank or extra pages.",
       "Pages are copied as they are, so text stays selectable and nothing is redrawn. Turning a page changes how it is shown, without losing any quality.",
     ],
     faq: [

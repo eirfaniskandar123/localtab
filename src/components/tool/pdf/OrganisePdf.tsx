@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Download, LayoutGrid, LoaderCircle, RotateCcw, RotateCw, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, LayoutGrid, LoaderCircle, RotateCcw, RotateCw, Trash2, Undo2, ZoomIn } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/image/process";
@@ -9,6 +9,7 @@ import { organisePages, type PagePlan } from "@/lib/pdf/pages";
 import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
+import { PageView } from "./PageView";
 import { Done, LocalNote, Notes, PdfThumb, usePdfFile } from "./parts";
 
 const MAX_PAGES = 300;
@@ -24,6 +25,8 @@ export function OrganisePdf() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ blob: Blob; name: string; count: number } | null>(null);
   const [error, setError] = useState("");
+  // The page that is open to read, by its place in the plan.
+  const [view, setView] = useState<number | null>(null);
 
   useEffect(() => {
     setPlan(Array.from({ length: Math.min(pages, MAX_PAGES) }, (_, i) => ({ from: i, turn: 0 })));
@@ -101,7 +104,7 @@ export function OrganisePdf() {
                 {file.name}
               </p>
               <p className="text-sm text-muted-foreground">
-                {plan.length} of {pages} {pages === 1 ? "page" : "pages"}. Turn, move or delete pages, then save.
+                {plan.length} of {pages} {pages === 1 ? "page" : "pages"}. Open a page to read it. Move, turn or delete pages, then save.
               </p>
             </div>
             <div className="flex flex-wrap gap-1">
@@ -116,16 +119,25 @@ export function OrganisePdf() {
               </Button>
             </div>
           </div>
-          <ol className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]">
             {plan.map((p, i) => (
               <li key={`${p.from}-${i}`} className="overflow-hidden rounded-xl border border-border bg-background">
-                <div className="relative">
-                  <PdfThumb file={file} page={p.from + 1} turn={p.turn} />
+                <button
+                  type="button"
+                  data-page={i}
+                  aria-label={`Read page ${i + 1}`}
+                  onClick={() => setView(i)}
+                  className="group relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                >
+                  <PdfThumb file={file} page={p.from + 1} turn={p.turn} width={480} />
                   <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
                     {i + 1}
                     {p.from !== i && <span className="font-normal opacity-75"> · was {p.from + 1}</span>}
                   </span>
-                </div>
+                  <span className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-lg bg-zinc-900/85 text-white transition-transform group-hover:scale-110">
+                    <ZoomIn aria-hidden="true" className="size-4" />
+                  </span>
+                </button>
                 <div className="border-t border-border px-1 py-1.5">
                   <span className="flex justify-between">
                     <button type="button" className={iconBtn} aria-label={`Move page ${i + 1} earlier`} disabled={busy || i === 0} onClick={() => move(i, -1)}>
@@ -155,6 +167,9 @@ export function OrganisePdf() {
               Save PDF
             </Button>
           </div>
+          {view !== null && plan.length > 0 && (
+            <PageView file={file} plan={plan} at={Math.min(view, plan.length - 1)} onGo={setView} onTurn={turn} onRemove={remove} onClose={() => setView(null)} />
+          )}
         </section>
       )}
     </div>

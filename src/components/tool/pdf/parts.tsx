@@ -65,7 +65,21 @@ export function LocalNote() {
 }
 
 /** A drawn page of a PDF, with a spinner while it draws. */
-export function PdfThumb({ file, page = 1, className, turn = 0 }: { file: File; page?: number; className?: string; /** Extra turn shown, in degrees. */ turn?: number }) {
+export function PdfThumb({
+  file,
+  page = 1,
+  className,
+  turn = 0,
+  width,
+}: {
+  file: File;
+  page?: number;
+  className?: string;
+  /** Extra turn shown, in degrees. */
+  turn?: number;
+  /** Dots across the page. */
+  width?: number;
+}) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -82,7 +96,7 @@ export function PdfThumb({ file, page = 1, className, turn = 0 }: { file: File; 
     if (!seen) return;
     let live = true;
     let made = "";
-    thumbnail(file, page)
+    thumbnail(file, page, width)
       .then((u) => {
         made = u;
         if (live) setUrl(u);
@@ -93,7 +107,7 @@ export function PdfThumb({ file, page = 1, className, turn = 0 }: { file: File; 
       live = false;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [file, page, seen]);
+  }, [file, page, seen, width]);
   return (
     <div ref={box} className={cn("grid aspect-[3/4] place-items-center bg-white p-2", className)}>
       {url ? (

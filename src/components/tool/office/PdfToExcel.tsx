@@ -20,7 +20,7 @@ import { downloadBlob } from "@/lib/image/process";
 import { sheetNames, xlsxBlob } from "@/lib/office/out";
 import { asExcel, copyTables, doubts, findTables, type Fix, type Found, goesOn, type Joined, joinPieces, kindsOf, linesFrom, type Piece, readRuling, readWords, recut, scanWords, styleOf, type TableRow, tablesFile, withFixes, type Word } from "@/lib/office/pdf-tables";
 import { baseName, isPdf, MAX_PDF_BYTES } from "@/lib/pdf/open";
-import { openForRender, renderError, renderPage } from "@/lib/pdf/render";
+import { openForRender, pdfjs, renderError, renderPage } from "@/lib/pdf/render";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn, formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
@@ -105,7 +105,7 @@ export function PdfToExcel() {
     setBusy({ name: file.name, done: 0, total: 0 });
     try {
       const pdf = await openForRender(file);
-      const { OPS } = await import("pdfjs-dist");
+      const { OPS } = await pdfjs();
       const count = Math.min(pdf.numPages, MAX_PAGES);
       const pages: Page[] = [];
       const tables: Table[] = [];
