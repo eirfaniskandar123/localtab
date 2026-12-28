@@ -1036,6 +1036,8 @@ class Layout {
       let end = 0;
       for (;;) {
         if (end >= queue.length && !more()) { end = queue.length; break; }
+        // What starts a new page can't stay with the text before it.
+        if (end > 0 && queue[end]?.fresh) break;
         if (end < queue.length && !queue[end].glue) { end++; break; }
         end++;
         if (end > 400) break;

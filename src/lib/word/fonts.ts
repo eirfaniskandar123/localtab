@@ -236,6 +236,13 @@ export class Fonts {
     return picture ? this.pieces(text, l, size).reduce((a, p) => a + p.w, 0) : (w * size) / 1000;
   }
 
+  /** The width by the tables of Word's own fonts. It needs no font files. */
+  known(text: string, l: Look, size: number): number {
+    let w = 0;
+    for (const ch of text) w += this.letter(ch.codePointAt(0)!, l).w;
+    return (w * size) / 1000;
+  }
+
   lineSize(l: Look): LineSize {
     const signs = SIGNS[l.font.toLowerCase()];
     if (signs) return { up: signs.up / 2048, down: signs.down / 2048, gap: 0 };
