@@ -38,8 +38,12 @@ test("home: pointing at a folder opens it, and its tools lead on", async ({ page
   await expect(openFolder(page)).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(openFolder(page)).toHaveCount(0);
-  await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
-  await openFolder(page).getByRole("link", { name: "Combine Excel files" }).click();
+  // On a slow computer the folder can still be opening. A click then scrolls the page, and the folder closes because the mouse left it.
+  await expect(async () => {
+    await page.getByRole("heading", { level: 1 }).hover();
+    await page.locator(".home-folder").nth(6).hover({ position: { x: 30, y: 150 } });
+    await openFolder(page).getByRole("link", { name: "Combine Excel files" }).click({ timeout: 3000 });
+  }).toPass();
   await expect(page).toHaveURL(/\/combine-excel$/);
   await expect(page.getByRole("heading", { level: 1, name: "Combine Excel files" })).toBeVisible();
   expect(errors).toEqual([]);

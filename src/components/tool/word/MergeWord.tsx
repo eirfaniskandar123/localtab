@@ -30,6 +30,7 @@ async function check(bytes: Uint8Array): Promise<{ words: number }> {
 interface Made {
   file: File;
   contents: boolean;
+  locked: boolean;
   /** The pages as this site draws them. Without them, the file is still good. */
   view?: { pdf: File; pages: number };
 }
@@ -58,7 +59,7 @@ export function MergeWord() {
     const t = setTimeout(async () => {
       const { mergeWord, failedAt } = await import("@/lib/word/merge");
       try {
-        const { bytes, contents } = await mergeWord(await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer()))), { look, start });
+        const { bytes, contents, locked } = await mergeWord(await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer()))), { look, start });
         const file = new File([bytes as BlobPart], `${baseName(files[0].name)}-merged.docx`, { type: DOCX });
         if (!live) return;
         let view: Made["view"];
@@ -70,7 +71,7 @@ export function MergeWord() {
         } catch (e) {
           console.error(e);
         }
-        if (live) setMade({ file, contents, view });
+        if (live) setMade({ file, contents, locked, view });
       } catch (e) {
         console.error(e);
         if (live) setError(`${files[failedAt(e) ?? 0].name}: ${wordProblem(e)}.`);
@@ -103,7 +104,7 @@ export function MergeWord() {
         {made.contents && (
           <div className="flex basis-full justify-center">
             <div className="max-w-xl text-left">
-              <Note>The table of contents still has its old page numbers. In Word, select it and press F9 to update it.</Note>
+              <Note>The table of contents still has its old page numbers. In Word, select it and press F9. It then lists the headings of all your files.</Note>
             </div>
           </div>
         )}
@@ -167,6 +168,7 @@ export function MergeWord() {
               >
                 {working ? <LoaderCircle className="animate-spin" /> : <Download />} {working ? "Merging…" : "Download Word file"}
               </Button>
+              {made?.locked && <Note tone="warn">{items[0]?.file.name} is locked for editing, so the merged file is too. To unlock it, open it in Word and go to Review, then Restrict Editing.</Note>}
               {items.length < 2 && <p className="text-xs text-muted-foreground">Add one more file to merge.</p>}
               <LocalNote />
             </Section>

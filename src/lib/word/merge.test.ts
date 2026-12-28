@@ -144,6 +144,44 @@ describe("merging Word files", () => {
     expect(all[0]).toContain('<w:sz w:val="26"/>');
   });
 
+  it("gives new names again when a merged file is merged once more", async () => {
+    const make = (font: string) =>
+      docx(`<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:bookmarkStart w:id="0" w:name="_Toc1"/><w:r><w:t>${font}</w:t></w:r><w:bookmarkEnd w:id="0"/></w:p><w:p><w:hyperlink w:anchor="_Toc1"><w:r><w:t>Go</w:t></w:r></w:hyperlink></w:p>`, { extra: { "word/styles.xml": styles(font, 22) } });
+    for (const o of [OWN, FIRST]) {
+      const ab = (await mergeWord([await make("Arial"), await make("Georgia")], o)).bytes;
+      for (const files of [[ab, await make("Verdana")], [await make("Verdana"), ab], [ab, ab]]) {
+        const { body, read } = await open((await mergeWord(files, o)).bytes);
+        const look = await read("word/styles.xml");
+        const all = (re: RegExp, s: string) => [...s.matchAll(re)].map((m) => m[1].toLowerCase());
+        for (const list of [all(/w:styleId="([^"]+)"/g, look), all(/<w:name w:val="([^"]+)"/g, look), all(/bookmarkStart[^>]*w:name="([^"]+)"/g, body)]) expect(new Set(list).size).toBe(list.length);
+        expect(all(/w:anchor="([^"]+)"/g, body)).toEqual(all(/bookmarkStart[^>]*w:name="([^"]+)"/g, body));
+        const ids = new Set(all(/w:styleId="([^"]+)"/g, look));
+        expect(all(/<w:pStyle w:val="([^"]+)"/g, body).every((s) => ids.has(s))).toBe(true);
+      }
+    }
+  });
+
+  it("points fields to the new names, and lets a contents list find all headings", async () => {
+    const field = (code: string) => `<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve">${code}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>`;
+    const make = (font: string) => docx(head("A") + field(' TOC \\o "1-3" \\t "heading 1,1" ') + field(' STYLEREF "Heading 1" \\n ') + field(" STYLEREF 1 "), { extra: { "word/styles.xml": styles(font, 22) } });
+    const files = [await make("Arial"), await make("Georgia")];
+    const codes = async (o: typeof OWN | typeof FIRST) => [...(await open((await mergeWord(files, o)).bytes)).body.matchAll(/<w:instrText[^>]*>([^<]*)/g)].map((m) => m[1].replace(/&quot;/g, '"').trim());
+    const [toc, named, level] = ['TOC \\o "1-3" \\t "heading 1,1"', 'STYLEREF "Heading 1" \\n', "STYLEREF 1"];
+    expect(await codes(OWN)).toEqual(['TOC \\u \\o "1-3" \\t "heading 1,1"', named, level, 'TOC \\u \\o "1-3" \\t "heading 1 (2),1"', 'STYLEREF "heading 1 (2)" \\n', 'STYLEREF "heading 1 (2)"']);
+    expect(await codes(FIRST)).toEqual([toc, named, level, toc, named, level]);
+  });
+
+  it("says when the first file is locked, as the merged file then is too", async () => {
+    const locked = await docx(para("A"), {
+      extra: { "word/settings.xml": part("settings", '<w:documentProtection w:edit="forms" w:enforcement="1"/>') },
+      rels: { rId5: ["settings", "settings.xml"] },
+      types: `<Override PartName="/word/settings.xml" ContentType="${TYPE}settings+xml"/>`,
+    });
+    const open = await docx(para("B"));
+    expect((await mergeWord([locked, open], OWN)).locked).toBe(true);
+    expect((await mergeWord([open, locked], OWN)).locked).toBe(false);
+  });
+
   it("says which file can’t be joined, and when there’s a table of contents", async () => {
     const good = await docx(para("A"));
     const bad = await mergeWord([good, new Uint8Array([1, 2, 3])], OWN).catch((e: unknown) => e);

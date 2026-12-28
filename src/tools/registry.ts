@@ -849,10 +849,10 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     faq: [
       { q: "Do the pages look the same as before?", a: "Nearly always. Word keeps a few settings once per file, such as hyphenation and the space around tables. Those come from the first file, so a line in a later file can move a little." },
-      { q: "Does the table of contents update itself?", a: "No. It’s kept as it was, with the old page numbers. In Word, select it and press F9. The tool reminds you when a file has one." },
+      { q: "Does the table of contents update itself?", a: "No. It’s kept as it was, with the old page numbers. In Word, select it and press F9. It then lists the headings of all the files. If more than one file had a list, keep the first and delete the others." },
       { q: "What happens to page numbers?", a: "They go on counting from file to file, unless a file says at which number it starts." },
       { q: "Are comments and tracked changes kept?", a: "Yes, both. To take them out, use Clean a Word file on the merged file." },
-      { q: "What is left out?", a: "Macros. The merged file is a normal .docx, which can’t hold them. Details such as the author come from the first file." },
+      { q: "What is left out?", a: "Macros. The merged file is a normal .docx, which can’t hold them. Details such as the author come from the first file. If that file is locked for editing, the merged file is too." },
       { q: "Can I merge a Word file with a PDF?", a: "Not directly. Turn the PDF into a Word file first, or turn the Word files into PDFs and use Merge PDF." },
       { q: "Can I open old .doc files?", a: "No. Open the file in Word or Google Docs and save it as .docx first." },
       { q: "Are my files uploaded?", a: "No. The files are read and joined on your device and never sent anywhere." },

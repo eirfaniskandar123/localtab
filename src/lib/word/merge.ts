@@ -16,6 +16,8 @@ export interface Merged {
   bytes: Uint8Array;
   /** It has a table of contents, whose page numbers are now old. */
   contents: boolean;
+  /** The first file only lets people read it, comment or fill in a form, and so does this one. */
+  locked: boolean;
 }
 
 const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -122,8 +124,18 @@ export async function mergeWord(files: Uint8Array[], o: MergeOptions): Promise<M
   base.f.unlink((l) => /\/(digital-signature\/origin|vbaProject|keyMapCustomizations|attachedToolbars)$/i.test(l.type));
   base.f.sweep();
   let contents = false;
-  each([base.body], (t) => (contents ||= /instrText$/.test(t.name) && /^\s*TOC\b/.test(words(t))));
-  return { bytes: await base.f.zip(), contents };
+  each([base.body], (t) => {
+    const simple = t.name === "w:fldSimple";
+    const says = simple ? (attr(t, "w:instr") ?? "") : /instrText$/.test(t.name) ? words(t) : "";
+    if (!/^\s*TOC\b/i.test(says)) return;
+    contents = true;
+    // Headings that got a name of their own are only found by their level, which this switch asks for.
+    if (o.look !== "own" || !/\\o\b/i.test(says) || /\\u\b/i.test(says)) return;
+    if (simple) setAttr(t, "w:instr", `${says.trimEnd()} \\u `);
+    else t.kids = t.kids.map((n) => (isTag(n) ? n : n.replace(/\bTOC\b/i, "TOC \\u")));
+  });
+  const lock = child(base.part("settings"), "w:documentProtection");
+  return { bytes: await base.f.zip(), contents, locked: !!lock && /^(1|true|on)$/.test(attr(lock, "w:enforcement") ?? "") && attr(lock, "w:edit") !== "none" };
 }
 
 class Join {
@@ -232,7 +244,26 @@ class Join {
     }
     const [olds, news] = [tags(at, "w:style"), tags(bt, "w:style")];
     const oldId = new Map(olds.map((s) => [id(s), s]));
-    const oldNames = new Set(olds.map(name));
+    // Names in the merged file, with those it gets here. The first file can be a merged one itself, and then "heading 1 (2)" is taken.
+    const taken = new Set(olds.map(name));
+    const ids = new Set(oldId.keys());
+    const freshId = (from: string) => {
+      let to = `${from}_${k}`;
+      while (ids.has(to)) to += "x";
+      ids.add(to);
+      return to;
+    };
+    const renamed = new Map<string, string>();
+    const rename = (s: Tag) => {
+      const label = need(s, "w:name", true);
+      const was = attr(label, "w:val") ?? id(s);
+      let to = was;
+      for (let n = k; taken.has(to.toLowerCase()); n++) to = `${was.replace(/ \(\d+\)$/, "")} (${n})`;
+      taken.add(to.toLowerCase());
+      if (to === was) return;
+      setAttr(label, "w:val", to);
+      renamed.set(was.toLowerCase(), to);
+    };
     const flat = (t: Tag | undefined) => (t ? writeRaw([t]).replace(/\s[\w.-]+:rsid\w*="[^"]*"|<w:rsid [^>]*>/g, "").replace(/>\s+</g, "><") : "");
     const defaults = (t: Tag, which: "r" | "p") => child(child(child(t, "w:docDefaults"), `w:${which}PrDefault`), `w:${which}Pr`);
     const map = new Map<string, string>();
@@ -250,18 +281,15 @@ class Join {
       }
       for (const s of news) {
         if (same.has(id(s))) continue;
-        let fresh = `${id(s)}_${k}`;
-        while (oldId.has(fresh)) fresh += "x";
-        map.set(id(s), fresh);
-        const label = child(s, "w:name");
-        if (label && oldNames.has(name(s))) setAttr(label, "w:val", `${attr(label, "w:val")} (${k})`);
+        map.set(id(s), freshId(id(s)));
+        rename(s);
         add.push(s);
       }
       // These styles took the general look of their own file. Now it's written in them.
       if (!alike) {
         this.tables(news, base);
-        const ids = new Set(news.map(id));
-        for (const s of add) if (type(s) === "paragraph" && !ids.has(ref(s, "basedOn") ?? "")) for (const w of ["r", "p"] as const) this.fold(s, w, defaults(bt, w), defaults(at, w));
+        const all = new Set(news.map(id));
+        for (const s of add) if (type(s) === "paragraph" && !all.has(ref(s, "basedOn") ?? "")) for (const w of ["r", "p"] as const) this.fold(s, w, defaults(bt, w), defaults(at, w));
       }
     } else {
       const byName = new Map(olds.map((s) => [`${type(s)} ${name(s)}`, id(s)]));
@@ -270,14 +298,15 @@ class Join {
         const to = s === base && first ? id(first) : byName.get(`${type(s)} ${name(s)}`);
         if (to !== undefined) map.set(id(s), to);
         else {
-          let fresh = id(s);
-          while (oldId.has(fresh)) fresh += `_${k}`;
-          map.set(id(s), fresh);
-          if (oldNames.has(name(s))) setAttr(need(s, "w:name", true), "w:val", `${name(s)} (${k})`);
+          const free = !ids.has(id(s));
+          if (free) ids.add(id(s));
+          map.set(id(s), free ? id(s) : freshId(id(s)));
+          rename(s);
           add.push(s);
         }
       }
     }
+    if (renamed.size) this.fields(renamed);
     const plain = map.get(id(base));
     this.each((t) => {
       if (/^w:(pStyle|rStyle|tblStyle|basedOn|next|link|styleLink|numStyleLink)$/.test(t.name)) {
@@ -303,6 +332,24 @@ class Join {
       });
     this.names(at, bt);
     push(at, ...add);
+  }
+
+  /** Fields that name a style, such as the chapter title in a header, get its new name. */
+  private fields(renamed: Map<string, string>) {
+    const swap = (s: string) => {
+      const ref = /^(\s*STYLEREF\s+)("[^"]*"|\S+)/i.exec(s);
+      if (ref) {
+        const was = ref[2].replace(/"/g, "");
+        const to = renamed.get((/^[1-9]$/.test(was) ? `heading ${was}` : was).toLowerCase());
+        return to ? `${ref[1]}"${to}"${s.slice(ref[0].length)}` : s;
+      }
+      if (!/^\s*TOC\b/i.test(s)) return s;
+      return s.replace(/(\\t\s+")([^"]*)"/gi, (_, head, list: string) => `${head}${list.replace(/[^,;]+/g, (n) => renamed.get(n.trim().toLowerCase()) ?? n)}"`);
+    };
+    this.each((t) => {
+      if (t.name === "w:instrText") t.kids = t.kids.map((n) => (isTag(n) ? n : escapeXml(swap(words(n)))));
+      if (t.name === "w:fldSimple") setAttr(t, "w:instr", swap(attr(t, "w:instr") ?? ""));
+    });
   }
 
   /** Goes through the text itself: the body, headers, notes and comments. */
@@ -446,12 +493,16 @@ class Join {
         if (t.name === "w:bookmarkStart") used.add((attr(t, "w:name") ?? "").toLowerCase());
       });
     const names = new Map<string, string>();
+    const mine = new Set<string>();
+    this.each((t) => void (t.name === "w:bookmarkStart" && mine.add((attr(t, "w:name") ?? "").toLowerCase())));
     this.each((t) => {
       if (!/^w:bookmark(Start|End)$/.test(t.name)) return;
       setAttr(t, "w:id", String((num(t, "w:id") || 0) + next + 1));
       const n = attr(t, "w:name");
       if (t.name === "w:bookmarkStart" && n && used.has(n.toLowerCase())) {
-        const to = `${n.slice(0, 34)}_m${this.k}`;
+        let to = "";
+        for (let q = this.k; !to || used.has(to.toLowerCase()) || mine.has(to.toLowerCase()); q++) to = `${n.replace(/_m\d+$/, "").slice(0, 34)}_m${q}`;
+        used.add(to.toLowerCase());
         names.set(n, to);
         setAttr(t, "w:name", to);
       }
