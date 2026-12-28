@@ -119,6 +119,39 @@ describe("cleaning a Word file", () => {
     expect(c).toContain("Too much?");
   });
 
+  it("finds text that a style hides", async () => {
+    const styles = `${HEAD}<w:styles ${NS}><w:style w:styleId="Base"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:styleId="Notes"><w:basedOn w:val="Base"/></w:style></w:styles>`;
+    const by = (style: string, s: string, own = "") => `<w:r><w:rPr><w:rStyle w:val="${style}"/>${own}</w:rPr><w:t>${s}</w:t></w:r>`;
+    const b = await file(
+      p(t("Shown ") + by("Notes", "by letters") + by("Notes", "shown again", '<w:vanish w:val="0"/>')) + `<w:p><w:pPr><w:pStyle w:val="Notes"/></w:pPr>${t("by line")}</w:p>` + p(t("End")),
+      { "word/styles.xml": styles },
+      `<Relationship Id="s1" Type="${REL}/styles" Target="styles.xml"/>`,
+    );
+    expect((await wordFacts(b)).hidden).toEqual(["by letters", "by line"]);
+    expect(lines(await doc((await cleanWord(b, { ...NONE, hidden: true })).bytes))).toEqual(["Shown shown again", "End"]);
+  });
+
+  it("takes out folders, but leaves web links alone", async () => {
+    const pic = (d: string) => `<w:r><w:drawing><docPr id="1" name="Picture 1" descr="${d}"/></w:drawing></w:r>`;
+    const link = (id: string, to: string) => `<Relationship Id="${id}" Type="${REL}/hyperlink" Target="${to}" TargetMode="External"/>`;
+    const b = await file(p(pic("Description: C:\\Users\\mtan\\Desktop\\logo.png") + pic("/Users/mira/logo2.png") + pic("Our shop: open till 9") + pic("https://x.com/home/a.png")), {}, link("a", "file:///\\\\srv1\\Sales\\price.xlsx") + link("b", "https://x.com/home/mira/page.html"));
+    expect((await wordFacts(b)).details.filter((d) => d.label === "Folder").map((d) => d.value).sort()).toEqual(["/Users/mira/", "C:\\Users\\mtan\\Desktop\\", "\\\\srv1\\Sales\\"]);
+    const zip = await JSZip.loadAsync((await cleanWord(b, ALL)).bytes);
+    expect([...(await zip.file("word/document.xml")!.async("string")).matchAll(/descr="([^"]*)"/g)].map((m) => m[1])).toEqual(["Description: logo.png", "logo2.png", "Our shop: open till 9", "https://x.com/home/a.png"]);
+    expect([...(await zip.file("word/_rels/document.xml.rels")!.async("string")).matchAll(/ Target="([^"]*)"/g)].map((m) => m[1])).toEqual(["price.xlsx", "https://x.com/home/mira/page.html"]);
+  });
+
+  it("keeps the words of a field that shows a detail, and leaves other fields", async () => {
+    const mark = (k: string) => `<w:r><w:fldChar w:fldCharType="${k}"/></w:r>`;
+    const field = (code: string, s: string) => mark("begin") + `<w:r><w:instrText xml:space="preserve"> ${code} </w:instrText></w:r>` + mark("separate") + t(s) + mark("end");
+    const b = await file(p(t("By ") + field("DOCPROPERTY Client", "Kedai Kopi") + t(", page ") + field("PAGE", "3")) + p(`<w:fldSimple w:instr=" AUTHOR ">${t("The team")}</w:fldSimple>`));
+    const xml = await doc((await cleanWord(b, { ...NONE, details: true })).bytes);
+    expect(lines(xml)).toEqual(["By Kedai Kopi, page 3", "The team"]);
+    expect(xml).not.toMatch(/DOCPROPERTY|fldSimple/);
+    expect(xml.match(/fldChar /g)).toHaveLength(3);
+    expect(xml).toContain(" PAGE ");
+  });
+
   it("changes nothing that wasn't asked for", async () => {
     const b = await file(p(ins("new") + del("old")));
     expect(await doc((await cleanWord(b, NONE)).bytes)).toBe(await doc(b));

@@ -9,6 +9,8 @@ export interface Line {
   place: Place;
   /** 1 to 9 for a heading. */
   level?: number;
+  /** A line of a table of contents. The page number at its end isn't part of the text. */
+  toc?: boolean;
 }
 export type Change = "same" | "changed" | "new" | "gone" | "from" | "to";
 export interface CompareRow {
@@ -37,6 +39,8 @@ function textOf(items: Inline[]): string {
   return s.replace(/[\u00ad\u200b\u2060\ufeff]/g, "").replace(/\u00a0/g, " ").trim();
 }
 
+const isToc = (p: Para) => /^toc ?\d/i.test(p.props.style ?? "") || p.items.some((i) => "link" in i && i.link?.startsWith("#_Toc"));
+
 export function wordLines(doc: Doc, edges: boolean): Line[] {
   const out: Line[] = [];
   const add = (blocks: Block[], place: Place) => {
@@ -50,7 +54,7 @@ export function wordLines(doc: Doc, edges: boolean): Line[] {
         continue;
       }
       const text = textOf(b.items);
-      if (text) out.push({ text, place, level: b.props.outline });
+      if (text) out.push({ text, place, level: b.props.outline, ...(isToc(b) && { toc: true }) });
       add(boxes(b), place);
     }
   };
@@ -126,9 +130,8 @@ function pair(a: Line[], b: Line[]): [number, number][] {
 }
 
 export function compareLines(a: Line[], b: Line[], caps: boolean): CompareRow[] {
-  // The page number at the end of a line in a table of contents isn't a change in the text.
   const key = (l: Line) => {
-    const s = l.text.replace(/\t+\d+$/, "").replace(/\s+/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    const s = (l.toc ? l.text.replace(/\t+[\divxlc]+$/i, "") : l.text).replace(/\s+/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     return `${l.place} ${caps ? s : s.toLowerCase()}`;
   };
   const ops = diffTokens(a.map(key), b.map(key));

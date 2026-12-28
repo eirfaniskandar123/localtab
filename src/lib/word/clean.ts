@@ -20,7 +20,7 @@ export interface WordFacts {
   hidden: string[];
   photos: { count: number; places: number; cameras: string[] };
   /** Things that stay, and that people should know about. */
-  stays: { macros: boolean; sheets: number; locked: boolean };
+  stays: { macros: boolean; /** Excel files, and other files or objects, put inside it. */ sheets: number; objects: number; locked: boolean };
   /** Signed with a digital signature, which can't survive a change. */
   signed: boolean;
 }
@@ -28,6 +28,8 @@ export interface Cleaned {
   bytes: Uint8Array;
   /** Names that were taken out, but that also stand in the words of the file. */
   names: string[];
+  /** The same, but only in the description of a picture. */
+  alt: string[];
 }
 
 const W = ["http://schemas.openxmlformats.org/wordprocessingml/2006/main", "http://purl.oclc.org/ooxml/wordprocessingml/main"];
@@ -71,6 +73,22 @@ class File {
   top(path: string) {
     const p = this.parts.get(path);
     return p && root(p.nodes);
+  }
+  looks(): Looks {
+    const list = new Map<string, { base?: string; hides?: boolean }>();
+    for (const p of this.word) {
+      const top = root(p.nodes)!;
+      if (top.name === `${p.w}styles`)
+        for (const s of tags(top, `${p.w}style`)) {
+          const vanish = child(child(s, `${p.w}rPr`), `${p.w}vanish`);
+          const base = child(s, `${p.w}basedOn`);
+          list.set(attr(s, `${p.w}styleId`) ?? "", { base: base && attr(base, `${p.w}val`), hides: vanish && on(vanish, p.w) });
+        }
+    }
+    return (id) => {
+      for (let n = 0, s = id === undefined ? undefined : list.get(id); s && n < 20; n++, s = s.base === undefined ? undefined : list.get(s.base)) if (s.hides !== undefined) return s.hides;
+      return false;
+    };
   }
   /** Every link between parts: where it's written, and where it goes. */
   links(): { from: string; rels: Tag; link: Tag; to: string; type: string }[] {
@@ -117,7 +135,7 @@ class File {
     const zip = new Zip();
     // The same date as Word writes, so the file doesn't say when it was cleaned.
     const date = new Date(1980, 0, 1);
-    for (const [path, b] of [...this.bytes].toSorted((a, z) => Number(z[0] === "[Content_Types].xml") - Number(a[0] === "[Content_Types].xml"))) {
+    for (const [path, b] of [...this.bytes].sort((a, z) => Number(z[0] === "[Content_Types].xml") - Number(a[0] === "[Content_Types].xml"))) {
       const p = this.parts.get(path);
       const now = p && writeRaw(p.nodes);
       zip.file(path, p && now !== p.was ? new TextEncoder().encode(now!.replace(/^(<\?xml[^>]*?encoding=["'])[^"']*/, "$1UTF-8")) : b, { date, createFolders: false });
@@ -178,13 +196,16 @@ export async function wordFacts(bytes: Uint8Array): Promise<WordFacts> {
     } catch {}
     details.push({ label: "Template", value: path.replace(/^file:\/+/, "") });
   }
+  for (const path of localPaths(f)) details.push({ label: "Folder", value: path });
   const makers: string[] = [];
   const talkers: string[] = [];
   let [comments, changes] = [0, 0];
   const hidden: string[] = [];
   let locked = false;
+  const looks = f.looks();
   for (const p of f.word) {
     const top = root(p.nodes)!;
+    const covered = hiddenIn(top, p.w, looks);
     if (top.name === `${p.w}comments`) {
       for (const c of tags(top, `${p.w}comment`)) {
         comments++;
@@ -198,16 +219,17 @@ export async function wordFacts(bytes: Uint8Array): Promise<WordFacts> {
       if (CHANGE.test(n)) {
         changes++;
         makers.push(attr(t, `${p.w}author`) ?? "");
-      } else if (n === "r" && isHidden(t, p.w)) {
+      } else if (n === "r" && covered.runs.has(t)) {
         const s = t.kids.filter((k) => isTag(k) && k.name === `${p.w}t`).map(words).join("");
         if (s.trim()) hidden.push(s.trim());
       } else if (n === "documentProtection") locked = on(t, p.w) && attr(t, `${p.w}enforcement`) !== "0";
     });
   }
   const photos = { count: 0, places: 0, cameras: [] as string[] };
-  let sheets = 0;
+  let [sheets, objects] = [0, 0];
   for (const [path, b] of f.bytes) {
     if (/\/embeddings\/.*\.(xlsx|xlsm|xls|xlsb)$/i.test(path)) sheets++;
+    else if (/\/(embeddings|activeX|afchunk)[^/]*\/[^/]+$/i.test(path) && !/\.(xml|rels)$/i.test(path)) objects++;
     const i = /\.(jpe?g|png)$/i.test(path) && /\/media\//.test(path) ? photoInfo(b) : null;
     if (!i) continue;
     photos.count++;
@@ -221,14 +243,42 @@ export async function wordFacts(bytes: Uint8Array): Promise<WordFacts> {
     hidden,
     photos: { ...photos, cameras: unique(photos.cameras) },
     signed: links.some((l) => SIGNED.test(l.type)),
-    stays: { macros: [...f.bytes.keys()].some((k) => /vbaProject\.bin$/i.test(k)), sheets, locked },
+    stays: { macros: [...f.bytes.keys()].some((k) => /vbaProject\.bin$/i.test(k)), sheets, objects, locked },
   };
 }
 
-/** Hidden words. Fields keep hidden parts for themselves, and those stay. */
-function isHidden(run: Tag, w: string): boolean {
-  const pr = child(run, `${w}rPr`);
-  return on(child(pr, `${w}vanish`), w) && !child(pr, `${w}specVanish`) && !tags(run).some((k) => k.name === `${w}fldChar` || k.name === `${w}instrText`);
+/** Which styles hide their text. */
+type Looks = (id: string | undefined) => boolean;
+
+/**
+ * Hidden words, by their own look or by their style. Fields keep hidden parts for themselves, and those stay.
+ * Also the paragraphs whose end is hidden, which close up when their words are.
+ */
+function hiddenIn(top: Tag, w: string, looks: Looks): { runs: Set<Tag>; ends: Set<Tag> } {
+  const out = { runs: new Set<Tag>(), ends: new Set<Tag>() };
+  const covered = (pr: Tag | undefined, line: boolean) => {
+    const own = child(pr, `${w}vanish`);
+    if (child(pr, `${w}specVanish`)) return false;
+    const style = child(pr, `${w}rStyle`);
+    // A style that hides on top of another one that hides shows the text again.
+    return own ? on(own, w) : line !== looks(style && attr(style, `${w}val`));
+  };
+  const walk = (t: Tag, line: boolean) => {
+    for (const k of tags(t)) {
+      if (k.name === `${w}p`) {
+        const pr = child(k, `${w}pPr`);
+        const style = child(pr, `${w}pStyle`);
+        const mine = looks(style && attr(style, `${w}val`));
+        if (covered(child(pr, `${w}rPr`), mine)) out.ends.add(k);
+        walk(k, mine);
+        continue;
+      }
+      if (k.name === `${w}r` && covered(child(k, `${w}rPr`), line) && !tags(k).some((q) => q.name === `${w}fldChar` || q.name === `${w}instrText`)) out.runs.add(k);
+      walk(k, line);
+    }
+  };
+  walk(top, false);
+  return out;
 }
 
 export async function cleanWord(bytes: Uint8Array, o: CleanOptions): Promise<Cleaned> {
@@ -240,6 +290,7 @@ export async function cleanWord(bytes: Uint8Array, o: CleanOptions): Promise<Cle
   };
   if (o.details) for (const l of f.links()) if (l.from === "" && isInfo(l.type)) for (const t of tags(f.top(l.to))) if (/(^|:)(creator|lastModifiedBy|Company|Manager)$/.test(t.name)) person(words(t));
 
+  const looks = f.looks();
   for (const p of f.word) {
     const { w } = p;
     const top = root(p.nodes)!;
@@ -247,26 +298,37 @@ export async function cleanWord(bytes: Uint8Array, o: CleanOptions): Promise<Cle
       const by = attr(t, `${w}author`);
       if (by && (o.details || (top.name === `${w}comments` ? o.comments : o.changes))) person(by);
     });
+    // Before the changes, while every run still stands in its own paragraph.
+    const covered = o.hidden ? hiddenIn(top, w, looks) : null;
     if (o.changes) {
       accept(top, w);
       if (top.name === `${w}settings`) top.kids = top.kids.filter((k) => !isTag(k) || k.name !== `${w}trackRevisions`);
     }
     if (o.comments) uncomment(top, w);
-    if (o.hidden) unhide(top, w);
-    if (o.details) undetail(top, w);
+    if (covered) unhide(top, w, covered);
+    if (o.details) {
+      undetail(top, w);
+      unfield(top, w);
+    }
   }
-  if (o.comments) f.unlink((l) => /\/(comments|commentsExtended|commentsIds|commentsExtensible|people)$/.test(l.type));
+  if (o.comments) f.unlink((l) => /\/(comments|commentsExtended|commentsIds|commentsExtensible|people|documenttasks)$/i.test(l.type));
   if (o.details) {
-    f.unlink((l) => (l.from === "" && isInfo(l.type)) || /\/(attachedTemplate|mailMerge\w*|recipientData|printerSettings|people|commentsIds|commentsExtensible)$/.test(l.type));
+    f.unlink((l) => (l.from === "" && isInfo(l.type)) || /\/(attachedTemplate|mailMerge\w*|recipientData|printerSettings|people|commentsIds|commentsExtensible|documenttasks)$/i.test(l.type));
     unbind(f);
+    unpath(f);
   }
   // A signature stops being good as soon as anything changes, and it names the person.
   f.unlink((l) => SIGNED.test(l.type));
   f.sweep();
   if (o.photos) for (const [path, b] of f.bytes) if (/\/media\/.*\.(jpe?g|png)$/i.test(path)) f.bytes.set(path, withoutInfo(b));
 
-  const text = [...f.parts.values()].map((p) => p.nodes.map(words).join("").replace(/\s+/g, " ")).join("\n").toLowerCase();
-  return { bytes: await f.zip(), names: [...people].filter((n) => text.includes(n.toLowerCase().replace(/\s+/g, " "))) };
+  const flat = (s: string) => s.replace(/\s+/g, " ").toLowerCase();
+  const text = flat([...f.parts.values()].map((p) => p.nodes.map(words).join("")).join("\n"));
+  const said: string[] = [];
+  for (const p of f.parts.values()) if (!p.path.endsWith(".rels")) each(p.nodes, (t) => /\s(descr|title|alt|[\w.-]+:alias|[\w.-]+:title)\s*=/.test(t.open) && said.push(t.open));
+  const about = flat(said.join("\n").replace(/&amp;/g, "&"));
+  const names = [...people].filter((n) => text.includes(flat(n)));
+  return { bytes: await f.zip(), names, alt: [...people].filter((n) => !names.includes(n) && about.includes(flat(n))) };
 }
 
 /** Accepts all changes under a tag: new text stays, old text goes. */
@@ -334,19 +396,18 @@ function uncomment(t: Tag, w: string) {
   });
 }
 
-function unhide(t: Tag, w: string) {
+function unhide(t: Tag, w: string, { runs, ends }: { runs: Set<Tag>; ends: Set<Tag> }) {
   const walk = (box: Tag) => {
     const list = tags(box);
     box.kids = box.kids.filter((k) => {
       if (!isTag(k)) return true;
-      if (k.name === `${w}r` && isHidden(k, w)) return false;
+      if (runs.has(k)) return false;
       if (k.name !== `${w}p`) return walk(k), true;
       const had = inside(k, w).some(isTag);
       walk(k);
       // A line that was hidden as a whole goes with its words.
       const pr = child(k, `${w}pPr`);
-      const mark = child(pr, `${w}rPr`);
-      return !(had && !inside(k, w).some(isTag) && on(child(mark, `${w}vanish`), w) && !child(pr, `${w}sectPr`) && list.at(-1) !== k);
+      return !(had && !inside(k, w).some(isTag) && ends.has(k) && !child(pr, `${w}sectPr`) && list.at(-1) !== k);
     });
   };
   walk(t);
@@ -389,3 +450,84 @@ function unbind(f: File) {
   }
   f.unlink((l) => spare.has(l.to));
 }
+
+/** Fields that show what's kept about the file, or about the person at the keyboard. */
+const TELLS = /^\s*(DOCPROPERTY|DOCVARIABLE|AUTHOR|TITLE|SUBJECT|KEYWORDS|COMMENTS|LASTSAVEDBY|INFO|TEMPLATE|USERNAME|USERINITIALS|USERADDRESS|CREATEDATE|SAVEDATE|PRINTDATE|EDITTIME|REVNUM)\b/i;
+/** A field that takes something from a folder on this computer. */
+const tells = (code: string) => TELLS.test(code) || (/^\s*(INCLUDE\w*|LINK|HYPERLINK|RD)\b/i.test(code) && !!folderIn(code));
+
+/** Turns those fields into plain text, as they show now. Otherwise Word would write an error there once the details are gone. */
+function unfield(top: Tag, w: string) {
+  const plain = (t: Tag) => {
+    t.kids = t.kids.flatMap((k) => (isTag(k) && k.name === `${w}fldSimple` && tells(attr(k, `${w}instr`) ?? "") ? k.kids.filter((q) => !isTag(q) || q.name !== `${w}fldData`) : [k]));
+    for (const k of tags(t)) plain(k);
+  };
+  plain(top);
+  const list: Tag[] = [];
+  const open: { from: number; code: string; to?: number }[] = [];
+  const gone = new Set<Node>();
+  each([top], (r) => {
+    if (r.name !== `${w}r`) return;
+    for (const k of tags(r)) {
+      if (k.name === `${w}rPr`) continue;
+      const at = list.push(k) - 1;
+      const f = open.at(-1);
+      if (k.name === `${w}instrText` && f && f.to === undefined) f.code += words(k);
+      if (k.name !== `${w}fldChar`) continue;
+      const kind = attr(k, `${w}fldCharType`);
+      if (kind === "begin") open.push({ from: at, code: "" });
+      else if (kind === "separate" && f) f.to = at;
+      else if (kind === "end" && f) {
+        open.pop();
+        if (!tells(f.code)) continue;
+        for (let i = f.from; i <= (f.to ?? at); i++) gone.add(list[i]);
+        gone.add(k);
+      }
+    }
+  });
+  if (!gone.size) return;
+  prune(top, (k) => {
+    if (gone.has(k)) return true;
+    if (k.name !== `${w}r` || !k.kids.some((q) => gone.has(q))) return false;
+    return !tags(k).some((q) => q.name !== `${w}rPr` && !gone.has(q));
+  });
+}
+
+/** A folder on someone's computer or server, up to the name of the file. */
+const LOCAL = /(?:file:\/+|\b[A-Za-z]:[\\/]|\\\\[\w.-]+\\)(?:[^"<>|?*]*[\\/])?/;
+const MAC = /^\/(?:Users|home)\/(?:.*\/)?/;
+const SPOTS = /\s(?:descr|title|alt|name|[\w.-]+:title|[\w.-]+:href)\s*=\s*("[^"]*"|'[^']*')/g;
+/** The folder in this text, if it names one. Web addresses don't count. */
+const folderIn = (s: string) => (MAC.exec(s) ?? LOCAL.exec(s))?.[0];
+
+/** Where the file names such a folder: in the description of a picture, or in a link. */
+function paths(f: File): { folder: string; drop: () => void }[] {
+  const out: { folder: string; drop: () => void }[] = [];
+  for (const p of f.parts.values())
+    each(p.nodes, (t) => {
+      if (p.path.endsWith(".rels")) {
+        const to = attr(t, "Target") ?? "";
+        const folder = attr(t, "TargetMode") === "External" ? folderIn(to) : undefined;
+        if (folder) out.push({ folder, drop: () => setAttr(t, "Target", to.replace(folder, "") || "file") });
+        return;
+      }
+      for (const m of t.open.matchAll(SPOTS)) {
+        const folder = folderIn(m[1].slice(1, -1));
+        if (folder) out.push({ folder, drop: () => (t.open = t.open.replace(m[0], () => m[0].replace(folder, ""))) });
+      }
+    });
+  return out;
+}
+const localPaths = (f: File) =>
+  unique(
+    paths(f).map(({ folder }) => {
+      let s = folder;
+      try {
+        s = decodeURIComponent(folder);
+      } catch {}
+      return s.replace(/^file:\/+/, "").replace(/&amp;/g, "&");
+    }),
+  );
+const unpath = (f: File) => {
+  for (const p of paths(f)) p.drop();
+};

@@ -16,7 +16,7 @@ test("Clean a Word file: shows what it found and takes out what you pick", async
   await page.goto("/clean-word");
   await page.locator('input[type="file"]').first().setInputFiles([await wordFile("Offer.docx", EDITED + HIDDEN)]);
   const found = page.getByRole("region", { name: "What the file says" });
-  await expect(found.getByText("2 tracked changes")).toBeVisible({ timeout: 20_000 });
+  await expect(found.getByText("Tracked changes")).toBeVisible({ timeout: 20_000 });
   await expect(found.getByText(/By Mira Tan/)).toBeVisible();
   await expect(found.getByText("Lowest price is RM 600")).toBeVisible();
 

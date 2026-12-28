@@ -33,7 +33,7 @@ export function CleanWord() {
   const [take, setTake] = useState<CleanOptions>({ details: true, comments: true, changes: true, hidden: false, photos: true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ blob: Blob; name: string; line: string; left: { file: string; names: string[] }[] } | null>(null);
+  const [result, setResult] = useState<{ blob: Blob; name: string; line: string; left: { file: string; names: string[]; alt: string[] }[] } | null>(null);
 
   const ready = items.filter((i): i is Item<WordFacts> & { made: WordFacts } => !!i.made);
   const reading = items.length - ready.length;
@@ -50,13 +50,13 @@ export function CleanWord() {
     try {
       const { cleanWord } = await import("@/lib/word/clean");
       const out: { name: string; blob: Blob }[] = [];
-      const left: { file: string; names: string[] }[] = [];
+      const left: { file: string; names: string[]; alt: string[] }[] = [];
       for (const { file } of ready) {
         at = file.name;
-        const { bytes, names } = await cleanWord(new Uint8Array(await file.arrayBuffer()), take);
+        const { bytes, names, alt } = await cleanWord(new Uint8Array(await file.arrayBuffer()), take);
         const ext = file.name.split(".").pop()!.toLowerCase();
         out.push({ name: `${baseName(file.name)}-clean.${ext}`, blob: new Blob([bytes as BlobPart], { type: TYPES[ext] ?? TYPES.docx }) });
-        if (names.length) left.push({ file: file.name, names });
+        if (names.length || alt.length) left.push({ file: file.name, names, alt });
       }
       const one = out.length === 1;
       const blob = one ? out[0].blob : await zipFiles(out);
@@ -85,7 +85,8 @@ export function CleanWord() {
             {result.left.map((l) => (
               <Note key={l.file} tone="warn">
                 {ready.length > 1 && <b className="font-medium">{l.file}: </b>}
-                {people(l.names)} {l.names.length === 1 ? "is" : "are"} still in the text itself. Search for {l.names.length === 1 ? "the name" : "the names"} in Word if you want {l.names.length === 1 ? "it" : "them"} gone.
+                {l.names.length > 0 && `${people(l.names)} ${l.names.length === 1 ? "is" : "are"} still in the text itself. Search for ${l.names.length === 1 ? "the name" : "the names"} in Word if you want ${l.names.length === 1 ? "it" : "them"} gone. `}
+                {l.alt.length > 0 && `${people(l.alt)} ${l.alt.length === 1 ? "is" : "are"} in the description of a picture. Right-click the picture in Word and select View Alt Text to change it.`}
               </Note>
             ))}
           </div>
@@ -161,7 +162,7 @@ export function CleanWord() {
                 {n.changes > 0 && (
                   <Found
                     k="changes"
-                    label={plural(n.changes, "tracked change")}
+                    label="Tracked changes"
                     hint={`${facts.changes.by.length ? `By ${people(facts.changes.by)}. ` : ""}All are accepted: new text stays, and deleted text goes for good.`}
                     on={take.changes}
                     set={flip("changes")}
@@ -181,7 +182,7 @@ export function CleanWord() {
                     set={flip("photos")}
                   />
                 )}
-                {(none.length > 0 || facts.stays.macros || facts.stays.sheets > 0 || facts.stays.locked) && (
+                {(none.length > 0 || facts.stays.macros || facts.stays.sheets > 0 || facts.stays.objects > 0 || facts.stays.locked) && (
                   <div className="flex flex-col gap-2 border-t border-border p-5">
                     {none.length > 0 && (
                       <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -191,6 +192,11 @@ export function CleanWord() {
                     {facts.stays.sheets > 0 && (
                       <Note tone="warn">
                         {facts.stays.sheets === 1 ? "An Excel file sits" : `${facts.stays.sheets} Excel files sit`} inside this one, often behind a chart. {facts.stays.sheets === 1 ? "It keeps its" : "They keep their"} own numbers and author. Paste the chart as a picture in Word to be rid of that.
+                      </Note>
+                    )}
+                    {facts.stays.objects > 0 && (
+                      <Note tone="warn">
+                        {facts.stays.objects === 1 ? "Another file or object sits inside this one. It stays, and it" : `${facts.stays.objects} other files or objects sit inside this one. They stay, and they`} can hold names. Delete {facts.stays.objects === 1 ? "it" : "them"} in Word if you don’t need {facts.stays.objects === 1 ? "it" : "them"}.
                       </Note>
                     )}
                     {facts.stays.macros && <Note tone="warn">This file has macros, which are small programs. They stay, and they can hold names too.</Note>}

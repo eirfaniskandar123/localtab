@@ -24,7 +24,10 @@ describe("comparing two Word files", () => {
     expect(countChanges(rows)).toEqual({ changed: 0, new: 0, gone: 0, moved: 1, all: 1 });
   });
   it("leaves out page numbers in a contents list, quote marks and extra spaces", () => {
-    expect(seen(text("Scope\t4", "The “buyer”  pays"), text("Scope\t7", 'The "buyer" pays'))).toEqual(["same: Scope\t7", 'same: The "buyer" pays']);
+    const toc = (t: string): Line => ({ text: t, place: "text", toc: true });
+    expect(seen([toc("Scope\t4"), ...text("The “buyer”  pays")], [toc("Scope\t7"), ...text('The "buyer" pays')])).toEqual(["same: Scope\t7", 'same: The "buyer" pays']);
+    // Anywhere else, a number after a tab counts.
+    expect(seen(text("Total\t1800"), text("Total\t1950"))).toEqual(["changed: Total\t-1800-+1950+"]);
     expect(seen(text("SCOPE of work"), text("Scope of work"), false)).toEqual(["same: Scope of work"]);
     expect(seen(text("SCOPE of work"), text("Scope of work"))[0]).toMatch(/^changed/);
   });
