@@ -46,6 +46,8 @@ export interface FPara {
   label?: Label & { look: Look; hang: number };
   list?: { num: number; level: number };
   newPage?: boolean;
+  /** The page of the PDF it starts, from 0. */
+  onPage?: number;
   newColumn?: boolean;
   keepNext?: boolean;
   noWidow?: boolean;
@@ -85,6 +87,8 @@ export interface FTable {
   top: number;
   bottom: number;
   newPage?: boolean;
+  /** The page of the PDF it starts, from 0. */
+  onPage?: number;
   ruled: boolean;
 }
 export type FBlock = FPara | FTable;
@@ -156,7 +160,7 @@ export const spaceOf = (l: Line, env: Env) => {
 /** Whether the first word of the next line had room at the end of this one. */
 export function hadRoom(l: Line, next: Line, x0: number, x1: number, env: Env): boolean {
   const width = x1 - x0;
-  const room = width - (l.x2 - Math.max(x0, l.x)) - Math.max(0, l.x - x0) * (centred(l, x0, x1) ? 0 : 1);
+  const room = width - (l.x2 - Math.max(x0, l.x)) - Math.max(0, l.x - x0) * (centred(l, x0, x1) || endsWith(l, next, x0, x1) ? 0 : 1);
   const more = room - spaceOf(l, env) - firstWord(next);
   if (more <= 0.5) return false;
   const end = wordsOf(l).at(-1)!.s;
@@ -165,6 +169,8 @@ export function hadRoom(l: Line, next: Line, x0: number, x1: number, env: Env): 
   if (/^[\p{Ll}(]/u.test(wordsOf(next)[0].s) && !labelOf(wordsOf(next))) return more > width * 0.3;
   return more > width * 0.03;
 }
+/** Two lines set against one edge at the right, each with a start of its own. */
+const endsWith = (a: Line, b: Line, x0: number, x1: number) => Math.abs(a.x2 - b.x2) < 1.3 && Math.abs(a.x - b.x) > 6 && Math.min(a.x, b.x) - x0 > (x1 - x0) * 0.25;
 export const centred = (l: { x: number; x2: number }, x0: number, x1: number) => l.x - x0 > 8 && x1 - l.x2 > 8 && Math.abs((l.x + l.x2) / 2 - (x0 + x1) / 2) < 3;
 
 /** Lines whose spaces were made wider to fill the line. */
@@ -242,6 +248,7 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
   let align: FPara["align"] = "left";
   if (!label && mids && (lines.length === 1 || lines.some((l) => Math.abs(l.x - lines[0].x) > 2))) align = "center";
   else if (!label && rights) align = "right";
+  else if (!label && lines.length > 1 && lines.slice(1).every((l, i) => endsWith(lines[i], l, x0, x1))) align = "right";
   else if (rest.length && lines.slice(0, -1).every((l) => Math.abs(l.x2 - lines[0].x2) < 1.3) && stretched(lines.slice(0, -1), env) && (lines.length > 2 || env.justified) && x1 - lines[0].x2 < 200) align = "justify";
   else if (!rest.length && env.justified) align = "left";
   const flat = align === "center" || align === "right";
@@ -256,7 +263,11 @@ export function paraOf(lines: Line[], label: Label | null, x0: number, x1: numbe
     if (Math.abs(first) < 1.2) first = 0;
   }
   const wide = Math.max(...lines.map((l) => l.x2));
-  const right = align === "justify" && x1 - wide > 4 ? x1 - wide : 0;
+  let right = align === "justify" && x1 - wide > 4 ? x1 - wide : 0;
+  // One line that nearly fills the width may be a little wider in Word. It gets room to stay one line.
+  const own = lines[0].x2 - lines[0].x;
+  if (align === "right" && x1 - wide > 2.5) right = x1 - wide;
+  if (!flat && !rest.length && own > 60 && x1 - wide < own * 0.04) right = -Math.min(18, own * 0.05);
   // The words, with tabs where the gaps are wide.
   const push = (text: string, look: Look) => {
     const p = items.at(-1);

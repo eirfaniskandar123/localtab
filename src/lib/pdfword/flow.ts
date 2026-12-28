@@ -7,6 +7,8 @@ import type { PPage, PWord } from "./page";
 import { type Env, type FBlock, type FCell, type FItem, type FPara, type FTable, firstWord, hadRoom, lineParts, type Look, parasOf, pitchKey, spaceOf, textOfLine, wordsOf } from "./paras";
 
 export interface FSection {
+  /** The page of the PDF it starts on, from 0. */
+  from: number;
   w: number;
   h: number;
   margin: [number, number, number, number];
@@ -277,6 +279,9 @@ function pictureRow(list: PictureItem[], x0: number, x1: number, env: Env): FPar
 let bodyLook: Look = { font: { family: "Calibri", bold: false, italic: false, raw: "" }, size: 11, color: "000000" };
 const env0 = (_: Env) => bodyLook;
 
+/** Room under the last line of a full page. Word's lines stand a little differently, and a line that doesn't fit moves on. */
+const SPARE = 6;
+
 // ---------------------------------------------------------------- the whole document
 
 /** How wide Word sets a line that isn't stretched. */
@@ -339,7 +344,7 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
     const x1 = Math.min(p.w - 8, rightEdge(mine.flatMap((i) => bands[i].map((b) => b.cols.at(-1)!)), env, Math.max(p.w - x0, ...items.filter((q) => q.last && q.it.t === "table").map((q) => q.it.x2 - 5.4))));
     const tops = mine.flatMap((i) => { const a = bands[i].flatMap((b) => b.cols.flatMap((c) => c.items)); return a.length ? [Math.min(...a.map((q) => (q.t === "line" ? q.y - 0.95 * q.size : q.top)))] : []; });
     const ends = mine.flatMap((i) => { const a = bands[i].flatMap((b) => b.cols.flatMap((c) => c.items)); return a.length ? [Math.max(...a.map((q) => (q.t === "line" ? q.y + 0.25 * q.size : q.bottom)))] : []; });
-    areas.set(key, { x0, x1, top: Math.max(0, Math.min(...tops, p.h * 0.4)), bottom: Math.min(p.h, Math.max(...ends, p.h * 0.6)) });
+    areas.set(key, { x0, x1, top: Math.max(0, Math.min(...tops, p.h * 0.4)), bottom: Math.min(p.h, Math.max(...ends, p.h * 0.6) + SPARE) });
   }
 
   const { notes, floor, ...noting } = notesOf(bands, pages, env);
@@ -387,7 +392,7 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
           const prev = bands[n - 1].flatMap((q) => q.cols.at(-1)!.items);
           const end = prev.length ? Math.max(...prev.map((i) => i.bottom)) : 0;
           const need = f.t === "p" ? (f.lines.length ? Math.min(3, f.lines.length + (f.lines.length < 3 ? 1 : 0)) * f.size * 1.3 : 30) : (f.rows[0]?.h ?? 20);
-          if (Math.min(area.bottom, floor[n - 1] ?? 1e9) - end > need + 3) f.newPage = true;
+          if (Math.min(area.bottom, floor[n - 1] ?? 1e9) - end > need + 3) { f.newPage = true; f.onPage = n; }
           else if (f.t === "p") lastGap(s!.blocks, f);
         } else if (place === "column" && f.t === "p") {
           // Text that fills the column flows on by itself.
@@ -395,7 +400,7 @@ export function flowOf(parts: PageParts[], fonts: Fonts, o: { hints?: boolean } 
           const end = prev.length ? Math.max(...prev.map((i) => i.bottom)) : 0;
           const low = Math.max(...b.cols.flatMap((q) => q.items.map((i) => i.bottom)), b === list.at(-1) ? Math.min(area.bottom, floor[n] ?? 1e9) : 0);
           const need = f.lines.length ? Math.min(3, f.lines.length + (f.lines.length < 3 ? 1 : 0)) * f.size * 1.3 : Math.min(200, bottomOf(f)! - (f.items.find((i) => i.t === "picture") as { pic: PictureItem }).pic.top);
-          if (low - end > need + 3) f.newColumn = true;
+          if (!even || low - end > need + 3) f.newColumn = true;
           else lastGap(s!.blocks, f);
         }
         starts[n] ??= firstPara(blocks);
@@ -551,6 +556,7 @@ function runsOn(a: FPara, last: Line, b: FPara, env: Env): boolean {
 }
 
 function merge(a: FPara, b: FPara, env: Env) {
+  a.right = Math.max(0, a.right);
   // The last line's end: a space, or two halves of a word.
   const items: FItem[] = a.items;
   const p = items.at(-1);

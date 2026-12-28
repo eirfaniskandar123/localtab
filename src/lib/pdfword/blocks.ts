@@ -38,6 +38,8 @@ export interface PictureItem {
   from: PPicture | "page";
   /** Only these drawing orders, without the text. */
   only?: ReadonlySet<number>;
+  /** The drawing orders it's made of. */
+  ops?: number[];
   page: number;
   /** Its words, for people who can't see it. */
   alt?: string;
@@ -158,14 +160,41 @@ export function linesOf(frags: Frag[]): Line[] {
 const textOf = (f: Frag) => f.words.map((w) => w.s).join(" ");
 
 /** Curves, slanted lines and what belongs to them, as pictures cut from the page. */
+/** The bars of a chart: they stand on one line, are equally thick and differ in length, with no words in them. */
+function barsOf(boxes: PBox[], frags: Frag[]): Set<PBox> {
+  const out = new Set<PBox>();
+  const full = boxes.filter((b) => b.fill && !isLight(b.fill) && b.w > 3 && b.h > 3);
+  if (full.length < 3) return out;
+  const empty = full.filter((b) => !frags.some((f) => f.x < b.x + b.w - 1 && f.x2 > b.x + 1 && f.y - f.size * 0.3 > b.y && f.y - f.size * 0.3 < b.y + b.h && f.words.length > 1));
+  const look = (foot: (b: PBox) => number, thick: (b: PBox) => number, long: (b: PBox) => number) => {
+    const rows = new Map<number, PBox[]>();
+    for (const b of empty) {
+      const k = Math.round(foot(b) / 1.5);
+      rows.set(k, [...(rows.get(k) ?? []), b]);
+    }
+    for (const [k, row] of rows) {
+      const near = [...row, ...(rows.get(k + 1) ?? [])];
+      for (const a of row) {
+        const same = near.filter((b) => Math.abs(thick(b) - thick(a)) < 1);
+        if (same.length >= 3 && new Set(same.map((b) => Math.round(long(b) / 2))).size >= 3) for (const b of same) out.add(b);
+      }
+    }
+  };
+  look((b) => b.y + b.h, (b) => b.w, (b) => b.h);
+  look((b) => b.x, (b) => b.h, (b) => b.w);
+  return out;
+}
+
 /** A line round most of the page, or right across it. */
 const isFrame = (p: PPage, b: PBox) => !p.art.includes(b) && ((!b.fill && b.w * b.h > p.w * p.h * 0.35) || (b.h < 3 && b.w > p.w * 0.8) || (b.w < 3 && b.h > p.h * 0.5));
 
 function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[]; used: Set<PBox>; words: Set<PWord> } {
   const used = new Set<PBox>();
   const words = new Set<PWord>();
-  if (!p.art.length) return { areas: [], used, words };
-  const parts = [...p.art, ...boxes].filter((b) => !(b.w > p.w * 0.9 && b.h > p.h * 0.5) && !isFrame(p, b)).map((b) => ({ x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h, n: 1, art: p.art.includes(b) ? 1 : 0, src: [b] }));
+  const bars = barsOf(boxes, frags);
+  if (!p.art.length && !bars.size) return { areas: [], used, words };
+  const arts = new Set(p.art);
+  const parts = [...p.art, ...boxes].filter((b) => !(b.w > p.w * 0.9 && b.h > p.h * 0.5) && !isFrame(p, b)).map((b) => ({ x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h, n: 1, art: arts.has(b) || bars.has(b) ? 1 : 0, src: [b] }));
   if (parts.length > 6000) return { areas: [], used, words };
   // Parts that touch or nearly touch grow into one.
   let again = true;
@@ -189,17 +218,43 @@ function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[
     }
     list = next;
   }
+  const small = boxes.filter((b) => b.w > 8 && b.h > 5 && b.w < p.w * 0.4 && b.h < p.h * 0.12);
+  const alone = small.length > 400 ? [] : small.filter((b) => !small.some((o) => o !== b && (Math.abs(o.x - b.x) > 1 || Math.abs(o.y - b.y) > 1) && o.x < b.x + b.w + 1 && o.x + o.w > b.x - 1 && o.y < b.y + b.h + 1 && o.y + o.h > b.y - 1));
+  const inBox = new Set(frags.filter((f) => alone.some((b) => b.x < f.x + 1 && b.x + b.w > f.x2 - 1 && b.y < f.y - f.size * 0.4 && b.y + b.h > f.y - 1)));
+  const isPlan = (a: (typeof parts)[number]) => {
+    const inside = frags.filter((f) => f.x2 > a.x && f.x < a.x2 && f.y - f.size * 0.3 > a.y && f.y - f.size * 0.3 < a.y2);
+    return inside.length > 4 && inside.filter((f) => inBox.has(f)).length > inside.length * 0.6;
+  };
+  // Strands of one diagram that stand side by side, and the pieces between them.
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if (!a.src.length || !isPlan(a)) continue;
+    for (let k = 0; k < list.length; k++) {
+      const b = list[k];
+      if (b === a || !b.src.length || b.x > a.x2 + 40 || b.x2 < a.x - 40 || b.y > a.y2 + 12 || b.y2 < a.y - 12 || (b.y2 - b.y > 30 && !isPlan(b))) continue;
+      // Text of the page between them keeps them apart.
+      const [x, x2, y, y2] = [Math.min(a.x, b.x), Math.max(a.x2, b.x2), Math.min(a.y, b.y), Math.max(a.y2, b.y2)];
+      if (frags.some((f) => f.words.length > 6 && f.x2 > x && f.x < x2 && f.y > y && f.y - f.size * 0.6 < y2)) continue;
+      Object.assign(a, { x, x2, y, y2, n: a.n + b.n, art: a.art + b.art });
+      a.src.push(...b.src);
+      b.src = [];
+      k = -1;
+    }
+  }
   const areas: PictureItem[] = [];
   for (const a of list) {
+    if (!a.src.length) continue;
     if (!a.art || (a.x2 - a.x < 9 && a.y2 - a.y < 9)) continue;
     const inside = frags.filter((f) => f.x2 > a.x && f.x < a.x2 && f.y - f.size * 0.3 > a.y && f.y - f.size * 0.3 < a.y2);
     const letters = inside.reduce((s, f) => s + textOf(f).length, 0);
     const long = inside.filter((f) => f.words.length > 7).length;
+    // Words in small boxes that stand apart from each other: a diagram, however many words it has.
+    const plan = isPlan(a);
     // A frame with rounded corners round ordinary text isn't a drawing.
-    if (a.art <= 4 && (long > 1 || letters > 160)) continue;
-    if (long > 3 && letters > a.art * 12) continue;
+    if (!plan && (a.art <= 4 && (long > 1 || letters > 160))) continue;
+    if (!plan && long > 3 && letters > a.art * 12) continue;
     const each = inside.map((f) => f.words.length).toSorted((x, y) => x - y)[inside.length >> 1] ?? 0;
-    if (letters > 250 && (each >= 3 || (a.y2 - a.y) * (a.x2 - a.x) > p.w * p.h * 0.6)) continue;
+    if (!plan && letters > 250 && (each >= 3 || (a.y2 - a.y) * (a.x2 - a.x) > p.w * p.h * 0.6)) continue;
     if (a.art <= 2 && letters > 0 && a.n <= 3 && inside.every((f) => f.x > a.x - 1 && f.x2 < a.x2 + 1) && letters > 24) continue;
     // Names beside the axes belong to it.
     if (a.art > 2 || a.n > 8)
@@ -207,7 +262,7 @@ function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[
         again2 = false;
         for (const f of frags) {
           if (inside.includes(f) || f.words.length > 5 || f.x2 - f.x > Math.max(90, (a.x2 - a.x) * 0.5)) continue;
-          if (f.x2 > a.x - 9 && f.x < a.x2 + 9 && f.y > a.y - 4 && f.y - f.size * 0.7 < a.y2 + 5 && f.size < 10.5) {
+          if (f.x2 > a.x - 9 && f.x < a.x2 + 9 && f.y > a.y - 4 && f.y - f.size * 0.7 < a.y2 + 5 && f.size < 10.5 || (plan && f.y > a.y - 14 && f.y < a.y + 2 && f.x > a.x - 9 && f.x2 < a.x2 + 9 && f.words.length < 6)) {
             inside.push(f);
             a.x = Math.min(a.x, f.x);
             a.x2 = Math.max(a.x2, f.x2);
@@ -224,7 +279,7 @@ function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[
       a.x2 = Math.max(a.x2, f.x2);
     }
     for (const b of a.src) used.add(b);
-    areas.push({ t: "picture", x: Math.max(0, a.x - 1.5), x2: Math.min(p.w, a.x2 + 1.5), top: Math.max(0, a.y - 1.5), bottom: Math.min(p.h, a.y2 + 1.5), from: "page", page: p.n });
+    areas.push({ t: "picture", x: Math.max(0, a.x - 1.5), x2: Math.min(p.w, a.x2 + 1.5), top: Math.max(0, a.y - 1.5), bottom: Math.min(p.h, a.y2 + 1.5), from: "page", page: p.n, ops: a.src.map((b) => b.op) });
   }
   return { areas, used, words };
 }
@@ -237,6 +292,13 @@ export interface PageParts {
   /** A picture behind everything. */
   behind: PictureItem[];
   rules: RuleItem[];
+  /** Tall lines between columns: where they stand, from top to bottom. */
+  walls: Wall[];
+}
+interface Wall {
+  x: number;
+  top: number;
+  bottom: number;
 }
 
 /** Small empty squares are boxes to tick. They become signs in the text. */
@@ -308,7 +370,12 @@ export function takeApart(p: PPage): PageParts {
   const boxes = squares.filter((b) => !art.used.has(b));
   let left = words.filter((w) => !art.words.has(w));
   const used = new Set<PBox>();
-  const grids = ruledTables(p, boxes, left, used).map(refine);
+  const grids = ruledTables(p, boxes, left, used).map(refine).filter((g) => {
+    // A tall frame beside other text is a column of its own, not a table.
+    const [x, x2, y, y2] = [g.xs[0], g.xs.at(-1)!, g.ys[0], g.ys.at(-1)!];
+    if (g.cells.length > 1 || y2 - y < p.h * 0.35 || x2 - x > p.w * 0.5) return true;
+    return new Set(left.filter((w) => (w.x > x2 || w.x + w.w < x) && w.y > y && w.y < y2).map((w) => Math.round(w.y))).size < 6;
+  });
   turnCells(p, grids, art.words);
   const taken = new Set(grids.flatMap((g) => g.cells.flatMap((c) => c.words)));
   const tables = grids.map((grid): TableItem => ({ t: "table", grid, x: grid.xs[0], x2: grid.xs.at(-1)!, top: grid.ys[0], bottom: grid.ys.at(-1)! }));
@@ -318,12 +385,20 @@ export function takeApart(p: PPage): PageParts {
   const rules = rest.h.filter((s) => s.b - s.a > 24 && s.w < 8 && !/^F[EF]F[EF]F[EF]$/.test(s.color)).map((s): RuleItem => ({ t: "rule", x: s.a, x2: s.b, top: s.at - s.w / 2, bottom: s.at + s.w / 2, w: s.w, color: s.color }));
   const pictures: PictureItem[] = [...art.areas];
   const behind: PictureItem[] = [];
+  const walled: PictureItem[] = [];
+  const walls: Wall[] = boxes.filter((b) => !used.has(b) && b.w < 3 && b.h > p.h * 0.25).map((b) => ({ x: b.x + b.w / 2, top: b.y, bottom: b.y + b.h }));
   for (const q of p.pictures) {
     const item: PictureItem = { t: "picture", x: Math.max(0, q.x), x2: Math.min(p.w, q.x + q.w), top: Math.max(0, q.y), bottom: Math.min(p.h, q.y + q.h), from: q, page: p.n };
     if (item.x2 - item.x < 3 || item.bottom - item.top < 3) continue;
+
     const covered = left.filter((w) => w.x + w.w / 2 > item.x && w.x + w.w / 2 < item.x2 && w.y - w.size / 3 > item.top && w.y - w.size / 3 < item.bottom).length;
     if (covered > 3 || (item.x2 - item.x) * (item.bottom - item.top) > p.w * p.h * 0.85) behind.push(item);
     else pictures.push(item);
+  }
+  for (const item of pictures.filter((q) => q.x2 - q.x < 12 && q.bottom - q.top > p.h * 0.3)) {
+    walls.push({ x: (item.x + item.x2) / 2, top: item.top, bottom: item.bottom });
+    pictures.splice(pictures.indexOf(item), 1);
+    walled.push(item);
   }
   panels(p, boxes, left, used);
   // Large coloured shapes under the text become one picture behind it, with text that stands at an angle.
@@ -337,6 +412,10 @@ export function takeApart(p: PPage): PageParts {
     const s = w.size;
     return { x: Math.min(w.x, w.x + dx) - s, y: Math.min(w.y, w.y + dy) - s, w: Math.abs(dx) + 2 * s, h: Math.abs(dy) + 2 * s, op: w.ops![0], ops: w.ops! };
   });
+  for (const q of walled) {
+    const ops = q.ops ?? [(q.from as PPicture).op];
+    loose.push({ x: q.x, y: q.top, w: q.x2 - q.x, h: q.bottom - q.top, op: ops[0], ops });
+  }
   if (shown.length || behind.length || p.shades.length || loose.length) {
     const all = [...shown, ...loose, ...behind.map((b) => ({ x: b.x, y: b.top, w: b.x2 - b.x, h: b.bottom - b.top, op: (b.from as PPicture).op }))];
     const x = p.shades.length ? 0 : Math.max(0, Math.min(...all.map((b) => b.x)));
@@ -345,7 +424,7 @@ export function takeApart(p: PPage): PageParts {
     behind.length = 0;
     if (item.x2 - x > 4 && item.bottom - top > 4) behind.push(item);
   }
-  return { page: p, frags: fragsOf(left), tables, pictures: joinPictures(pictures), behind, rules };
+  return { page: p, frags: fragsOf(left), tables, pictures: joinPictures(pictures), behind, rules, walls };
 }
 
 /** Coloured panels under whole lines of text, such as a title bar or a block of code. */
@@ -415,18 +494,18 @@ interface Solid {
 }
 
 /** Cuts a page, or a part of one, into strips and columns. */
-export function bandsOf(parts: Pick<PageParts, "frags" | "tables" | "pictures" | "rules">, width: number): Band[] {
+export function bandsOf(parts: Pick<PageParts, "frags" | "tables" | "pictures" | "rules"> & { walls?: Wall[] }, width: number): Band[] {
   const solids: Solid[] = [
     ...parts.frags.map((f) => ({ x: f.x, x2: f.x2, top: f.y - upOf(f.size), bottom: f.y + downOf(f.size), frag: f })),
     ...[...parts.tables, ...parts.pictures, ...parts.rules].map((t) => ({ x: t.x, x2: t.x2, top: t.top, bottom: t.bottom, item: t as Item })),
   ];
-  return cut(solids, width, 0);
+  return cut(solids, width, 0, parts.walls ?? []);
 }
 
-function cut(solids: Solid[], width: number, depth: number): Band[] {
+function cut(solids: Solid[], width: number, depth: number, walls: Wall[]): Band[] {
   if (!solids.length) return [];
   const s = solids.toSorted((a, b) => a.top + a.bottom - b.top - b.bottom);
-  const g = depth < 4 ? gutter(s, width) : null;
+  const g = depth < 4 ? gutter(s, width, walls) : null;
   if (!g) {
     const x = Math.min(...s.map((q) => q.x));
     const x2 = Math.max(...s.map((q) => q.x2));
@@ -437,14 +516,14 @@ function cut(solids: Solid[], width: number, depth: number): Band[] {
   const above = s.slice(0, g.from);
   const run = s.slice(g.from, g.to);
   const below = s.slice(g.to);
-  const L = cut(run.filter((q) => q.x < g.x - 1), width, depth + 1);
-  const R = cut(run.filter((q) => q.x >= g.x - 1), width, depth + 1);
+  const L = cut(run.filter((q) => q.x < g.x - 1), width, depth + 1, walls);
+  const R = cut(run.filter((q) => q.x >= g.x - 1), width, depth + 1, walls);
   const flat = (b: Band[]): Column[] => (b.length === 1 ? b[0].cols : [{ x: Math.min(...b.flatMap((q) => q.cols.map((c) => c.x))), x2: Math.max(...b.flatMap((q) => q.cols.map((c) => c.x2))), items: b.flatMap((q) => q.cols.flatMap((c) => c.items)) }]);
-  return [...cut(above, width, depth), { cols: [...flat(L), ...flat(R)] }, ...cut(below, width, depth)];
+  return [...cut(above, width, depth, walls), { cols: [...flat(L), ...flat(R)] }, ...cut(below, width, depth, walls)];
 }
 
 /** The empty strip between two columns: where the right one starts, and which parts stand beside it. */
-function gutter(s: Solid[], width: number): { x: number; from: number; to: number } | null {
+function gutter(s: Solid[], width: number, walls: Wall[]): { x: number; from: number; to: number } | null {
   const frags = s.filter((q) => q.frag);
   if (frags.length < 6) return null;
   const min = Math.min(...frags.map((q) => q.x));
@@ -461,7 +540,7 @@ function gutter(s: Solid[], width: number): { x: number; from: number; to: numbe
       const q = s[i];
       if (q && !(q.x < x - 1 && q.x2 > x - 5)) continue;
       const run = s.slice(from, i);
-      const r = judge(run, x, width);
+      const r = judge(run, x, width, walls);
       if (r && (!best || r.score > best.score)) best = { x, from: from + r.skip, to: i - r.drop, score: r.score };
       from = i + 1;
     }
@@ -471,7 +550,7 @@ function gutter(s: Solid[], width: number): { x: number; from: number; to: numbe
 
 const centredIn = (q: Solid, x: number, x2: number) => q.x - x > 12 && Math.abs(q.x - x - x2 + q.x2) < 5;
 /** Whether the parts on both sides of x are columns of their own, and not the cells of a table. */
-function judge(run: Solid[], x: number, width: number): { score: number; skip: number; drop: number } | null {
+function judge(run: Solid[], x: number, width: number, walls: Wall[]): { score: number; skip: number; drop: number } | null {
   let skip = 0;
   let drop = 0;
   const isRight = (q: Solid) => q.x >= x - 1;
@@ -508,7 +587,10 @@ function judge(run: Solid[], x: number, width: number): { score: number; skip: n
   const met = few.filter((q) => many.some((o) => Math.abs(o.frag!.y - q.frag!.y) < 1.2)).length / few.length;
   // Lines that don't stand at the same height belong to texts of their own.
   const own = few.length >= 4 && met < 0.5 && mates(L) < 0.35 && Math.max(long(L, leftW), long(R, rightW)) > 0.3 && Math.min(leftW, rightW) > width * 0.12;
-  if (!prose && !own) return null;
+  // A tall line between them says it plainly.
+  const [t, e] = [Math.min(...mid.map((q) => q.top)), Math.max(...mid.map((q) => q.bottom))];
+  const wall = few.length >= 3 && met < 0.8 && mates(L) < 0.35 && walls.some((w) => w.x < x && w.x > Math.max(...L.map((q) => q.x2)) - 2 && Math.min(w.bottom, e) - Math.max(w.top, t) > (e - t) * 0.6);
+  if (!prose && !own && !wall) return null;
   return { score: Math.min(L.length, R.length) * (prose ? 2 : 1), skip, drop };
 }
 

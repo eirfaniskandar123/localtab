@@ -70,7 +70,7 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
     return `rId${i + 100}`;
   };
 
-  async function pictureXml(i: Extract<FItem, { t: "picture" }>, part: Part): Promise<string> {
+  async function pictureXml(i: Extract<FItem, { t: "picture" }>, part: Part, small = ""): Promise<string> {
     const p = await draw(i.pic);
     if (!p) return "";
     const name = `image${media.length + 1}.${p.ext}`;
@@ -80,7 +80,7 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
     const [cx, cy] = [Math.max(1, emu(i.w)), Math.max(1, emu(i.h))];
     const graphic = `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>`;
     const doc = `<wp:docPr id="${id}" name="Picture ${id}"${i.pic.alt ? ` descr="${esc(i.pic.alt.slice(0, 400))}"` : ""}/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`;
-    if (!i.at) return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>${doc}${graphic}</wp:inline></w:drawing></w:r>`;
+    if (!i.at) return `<w:r>${small}<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>${doc}${graphic}</wp:inline></w:drawing></w:r>`;
     return `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="${i.at.behind ? 0 : 114300}" distR="${i.at.behind ? 0 : 114300}" simplePos="0" relativeHeight="${id}" behindDoc="${i.at.behind ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${emu(i.at.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${emu(i.at.y)}</wp:posOffset></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>${i.at.behind ? "<wp:wrapNone/>" : '<wp:wrapSquare wrapText="bothSides"/>'}${doc}${graphic}</wp:anchor></w:drawing></w:r>`;
   }
 
@@ -113,11 +113,13 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
       ind.push(`w:left="${tw(p.left)}"`);
       ind.push(first < 0 ? `w:hanging="${tw(-first)}"` : `w:firstLine="${tw(first)}"`);
     }
-    if (p.right > 1) ind.push(`w:right="${tw(p.right)}"`);
+    if (Math.abs(p.right) > 1) ind.push(`w:right="${tw(p.right)}"`);
     if (ind.length) pr.push(`<w:ind ${ind.join(" ")}/>`);
     const align = rtl && p.align === "right" ? "left" : p.align;
     if (align !== st.align) pr.push(`<w:jc w:val="${align === "justify" ? "both" : align}"/>`);
-    const mark = p.items.length ? "" : runProps(p.look, st.look, "");
+    // A picture on a line of its own takes its own height, without room for letters under it.
+    const small = p.items.some((i) => i.t === "picture" && !i.at) && p.items.every((i) => i.t === "picture" || i.t === "tab") ? '<w:rPr><w:sz w:val="2"/></w:rPr>' : "";
+    const mark = small || (p.items.length ? "" : runProps(p.look, st.look, ""));
     let out = `<w:p>${pr.length || mark || sect ? `<w:pPr>${pr.join("")}${mark}${sect}</w:pPr>` : ""}`;
     if (p.newColumn) {
       if (p.list) out = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="column"/></w:r></w:p>${out}`;
@@ -132,11 +134,11 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
         link = to;
       }
       if (i.t === "text") out += i.text ? run(words(i.text), i.look, st.look, i.text) : "";
-      else if (i.t === "tab") out += run("<w:tab/>", i.look, st.look);
+      else if (i.t === "tab") out += small ? `<w:r>${small}<w:tab/></w:r>` : run("<w:tab/>", i.look, st.look);
       else if (i.t === "break") out += run("<w:br/>", i.look, st.look);
       else if (i.t === "page" || i.t === "pages") out += `<w:fldSimple w:instr=" ${i.t === "page" ? "PAGE" : "NUMPAGES"} ">${run("<w:t>1</w:t>", i.look, st.look)}</w:fldSimple>`;
       else if (i.t === "note") out += `${noteMark(i.id, i.look, st.look, "Reference")}`;
-      else if (i.t === "picture") out += await pictureXml(i, part);
+      else if (i.t === "picture") out += await pictureXml(i, part, small);
     }
     if (link) out += "</w:hyperlink>";
     return out + "</w:p>";
@@ -178,7 +180,9 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
           c++;
         }
       }
-      out += `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(r.h)}" w:hRule="${r.exact ? "exact" : "atLeast"}"/>${r.header ? "<w:tblHeader/>" : ""}</w:trPr>${cells.join("")}</w:tr>`;
+      // Word adds a thick line to the height of its row.
+      const thick = Math.max(0, ...r.cells.map((q) => (q.top?.w ?? 0) - 1));
+      out += `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(Math.max(2, r.h - thick))}" w:hRule="${r.exact ? "exact" : "atLeast"}"/>${r.header ? "<w:tblHeader/>" : ""}</w:trPr>${cells.join("")}</w:tr>`;
     }
     return out + "</w:tbl>";
   }
@@ -253,7 +257,7 @@ export async function writeDocx(d: FDoc, draw: (p: PictureItem) => Promise<Drawn
     if (part.rels.length || name === "document") zip.file(`word/_rels/${name}.xml.rels`, `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${part.rels.map((r, i) => `<Relationship Id="rId${i + 100}" Type="${REL}/${r.type}" Target="${esc(r.target)}"${r.ext ? ' TargetMode="External"' : ""}/>`).join("")}</Relationships>`);
   for (const m of media) zip.file(`word/media/${m.name}`, m.bytes);
 
-  const styleXml = (s: Style, base: Look, extra: string) => `<w:style w:type="paragraph"${s.id === "Normal" ? ' w:default="1"' : ""} w:styleId="${s.id}"><w:name w:val="${s.name}"/>${s.id === "Normal" ? "" : '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>'}<w:qFormat/><w:pPr>${s.id === "Normal" ? "" : "<w:keepNext/>"}<w:spacing w:before="${tw(s.before)}" w:after="${tw(s.after)}" ${lineAttr(s.line)}/>${s.align !== "left" ? `<w:jc w:val="${s.align === "justify" ? "both" : s.align}"/>` : ""}${extra}</w:pPr>${s.id === "Normal" ? "" : runProps(s.look, base, "")}</w:style>`;
+  const styleXml = (s: Style, base: Look, extra: string) => `<w:style w:type="paragraph"${s.id === "Normal" ? ' w:default="1"' : ""} w:styleId="${s.id}"><w:name w:val="${s.name}"/>${s.id === "Normal" ? "" : '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>'}<w:qFormat/><w:pPr>${s.id === "Normal" ? "" : "<w:keepNext/><w:suppressAutoHyphens/>"}<w:spacing w:before="${tw(s.before)}" w:after="${tw(s.after)}" ${lineAttr(s.line)}/>${s.align !== "left" ? `<w:jc w:val="${s.align === "justify" ? "both" : s.align}"/>` : ""}${extra}</w:pPr>${s.id === "Normal" ? "" : runProps(s.look, base, "")}</w:style>`;
   const b = normal.look;
   zip.file(
     "word/styles.xml",

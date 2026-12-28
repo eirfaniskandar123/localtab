@@ -81,6 +81,8 @@ const sameEdges = (a?: Edges, b?: Edges) => a === b || JSON.stringify(a ?? {}) =
 
 export interface LayoutResult {
   pages: Page[];
+  /** The pages that start with a break of the file's own, in order. The first page is one of them. */
+  forced: number[];
 }
 
 export function layoutWord(doc: Doc, fonts: Fonts): LayoutResult {
@@ -95,7 +97,7 @@ export function layoutWord(doc: Doc, fonts: Fonts): LayoutResult {
     if (same) break;
   }
   l.finish();
-  return { pages: l.pages };
+  return { pages: l.pages, forced: l.forced };
 }
 
 interface PageState extends Page {
@@ -116,6 +118,7 @@ interface PageState extends Page {
 
 class Layout {
   pages: PageState[] = [];
+  forced: number[] = [];
   wantsPages = false;
   sectionPages: number[] = [];
   /** Holes that belong to text above, by page. */
@@ -874,6 +877,7 @@ class Layout {
           const odd = (g.s.numbers.start ?? this.number + 1) % 2 === 1;
           if (si && ((start === "oddPage" && !odd) || (start === "evenPage" && odd))) this.newPage(g.s, si, false);
           this.newPage(g.s, si, true);
+          this.forced.push(this.pages.length - 1);
         }
       } else {
         // The next part starts below the lowest column.
@@ -959,6 +963,7 @@ class Layout {
         this.lowest = Math.max(this.lowest, this.y);
         this.newPage(s, si, false);
       }
+      if (head.fresh) this.forced.push(this.pages.length - 1);
       if (head.fresh) head = queue[0] = { ...head, fresh: false, before: head.before };
       // Columns of one length, when more text follows below them.
       if (balance && s.columns.length > 1 && this.fresh && this.column === 0 && !balanced.done) {
