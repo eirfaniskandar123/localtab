@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, LoaderCircle, RotateCcw, Scissors } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
@@ -12,7 +12,8 @@ import { cn, formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
-import { Done, LocalNote, Notes, PdfThumb, Progress, usePdfFile } from "./parts";
+import { PageView } from "./PageView";
+import { Done, LocalNote, Notes, PdfThumb, Progress, ReadChip, usePdfFile } from "./parts";
 
 type Mode = "ranges" | "every" | "each";
 
@@ -27,6 +28,9 @@ export function SplitPdf() {
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<{ blob: Blob; name: string; count: number } | null>(null);
   const [error, setError] = useState("");
+  // The page that is open to read, counted from 0.
+  const [view, setView] = useState<number | null>(null);
+  const shown = useMemo(() => Array.from({ length: Math.min(pages, MAX_THUMBS) }, (_, i) => ({ from: i, turn: 0 })), [pages]);
 
   const plan: { parts: number[][] } | { error: string } =
     mode === "each" ? { parts: everyN(pages, 1) } : mode === "every" ? (Number(n) >= 1 ? { parts: everyN(pages, Number(n)) } : { error: "Type a number of pages, like 2" }) : parseRanges(ranges, pages);
@@ -88,19 +92,30 @@ export function SplitPdf() {
                   {file.name}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {pages} {pages === 1 ? "page" : "pages"}. The tag on each page shows the file it goes into.
+                  {pages} {pages === 1 ? "page" : "pages"}. Open a page to read it. The tag on each page shows the file it goes into.
                 </p>
               </div>
               <Button variant="ghost" size="sm" disabled={!!busy} onClick={reset}>
                 Other PDF
               </Button>
             </div>
-            <ol className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-3">
-              {Array.from({ length: Math.min(pages, MAX_THUMBS) }, (_, i) => i + 1).map((pg) => {
+            <ol className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
+              {shown.map(({ from }) => {
+                const pg = from + 1;
                 const part = partOf.get(pg);
                 return (
-                  <li key={pg} className={cn("overflow-hidden rounded-xl border-2 bg-background", part === undefined ? "border-border opacity-45" : "border-foreground")}>
-                    <PdfThumb file={file} page={pg} />
+                  <li key={pg} className={cn("overflow-hidden rounded-xl border-2 bg-background", part === undefined ? "border-border" : "border-foreground")}>
+                    <button
+                      type="button"
+                      data-page={from}
+                      aria-label={`Read page ${pg}`}
+                      onClick={() => setView(from)}
+                      className="group relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {/* Once pages are picked, the others step back. */}
+                      <PdfThumb file={file} page={pg} width={480} className={cn(parts.length > 0 && part === undefined && "opacity-45")} />
+                      <ReadChip />
+                    </button>
                     <span className="flex items-center justify-between px-2 py-1.5 text-xs">
                       Page {pg}
                       {part !== undefined && <span className="rounded bg-foreground px-1.5 font-mono text-[10px] text-background">File {part + 1}</span>}
@@ -109,6 +124,7 @@ export function SplitPdf() {
                 );
               })}
             </ol>
+            {view !== null && <PageView file={file} plan={shown} at={Math.min(view, shown.length - 1)} onGo={setView} onClose={() => setView(null)} />}
           </section>
 
           <aside aria-label="Split settings" className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">

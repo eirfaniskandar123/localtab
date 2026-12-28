@@ -565,7 +565,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Split PDF online, free: extract pages or cut into files",
     description: "Pull pages out of a PDF, or cut it into several files by page ranges or every few pages. Nothing is uploaded.",
-    howTo: ["Add a PDF.", "Type the pages you want, like 1-3, 5, or split every few pages.", "Split and download the new PDFs."],
+    howTo: ["Add a PDF. Open a page to read it.", "Type the pages you want, like 1-3, 5, or split every few pages.", "Split and download the new PDFs."],
     details: [
       "Splitting is handy when you need one chapter of a report, one statement from a bank file, or the signed page of a contract. Type the pages you want and each part becomes its own PDF.",
       "You can also cut a long PDF into equal parts, for example every 2 pages for double-sided forms, or save every page as its own file. Several files come in one ZIP.",
@@ -734,7 +734,7 @@ const ALL_TOOLS: ToolDef[] = [
     accept: PDF,
     title: "Convert PDF to JPG or PNG online, free",
     description: "Save every page of a PDF, or just the ones you pick, as JPG or PNG images. Choose screen or print size. Nothing is uploaded.",
-    howTo: ["Add a PDF.", "Pick the pages, the format and the size.", "Convert and download the images."],
+    howTo: ["Add a PDF. The magnifier on a page opens it large enough to read.", "Pick the pages, the format and the size.", "Convert and download the images."],
     details: [
       "Images are easier to post, paste into slides or send in a chat app than a PDF. Each page becomes one picture, named with its page number so they stay in order.",
       "Pick JPG for small files or PNG for sharp text and lines. Screen size suits phones and websites. Print size gives 300 pixels per inch, enough to print the page again.",

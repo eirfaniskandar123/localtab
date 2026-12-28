@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, LoaderCircle, ShieldCheck, X } from "lucide-react";
+import { FileText, LoaderCircle, ShieldCheck, X, ZoomIn } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { isPdf, MAX_PDF_BYTES, openPdf, PdfOpenError } from "@/lib/pdf/open";
 import { extractParts } from "@/lib/pdf/pages";
@@ -124,6 +124,15 @@ export function PdfThumb({
         <LoaderCircle aria-label={`Drawing page ${page}`} className="size-5 animate-spin text-zinc-500" />
       )}
     </div>
+  );
+}
+
+/** The mark on a page that opens large. Its button is a "group". */
+export function ReadChip() {
+  return (
+    <span className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-lg bg-zinc-900/85 text-white transition-transform group-hover:scale-110">
+      <ZoomIn aria-hidden="true" className="size-4" />
+    </span>
   );
 }
 

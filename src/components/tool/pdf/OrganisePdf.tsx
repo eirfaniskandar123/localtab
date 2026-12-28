@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Download, LayoutGrid, LoaderCircle, RotateCcw, RotateCw, Trash2, Undo2, ZoomIn } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, LayoutGrid, LoaderCircle, RotateCcw, RotateCw, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/image/process";
@@ -10,7 +10,7 @@ import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
 import { PageView } from "./PageView";
-import { Done, LocalNote, Notes, PdfThumb, usePdfFile } from "./parts";
+import { Done, LocalNote, Notes, PdfThumb, ReadChip, usePdfFile } from "./parts";
 
 const MAX_PAGES = 300;
 
@@ -134,9 +134,7 @@ export function OrganisePdf() {
                     {i + 1}
                     {p.from !== i && <span className="font-normal opacity-75"> · was {p.from + 1}</span>}
                   </span>
-                  <span className="absolute right-2 bottom-2 grid size-8 place-items-center rounded-lg bg-zinc-900/85 text-white transition-transform group-hover:scale-110">
-                    <ZoomIn aria-hidden="true" className="size-4" />
-                  </span>
+                  <ReadChip />
                 </button>
                 <div className="border-t border-border px-1 py-1.5">
                   <span className="flex justify-between">

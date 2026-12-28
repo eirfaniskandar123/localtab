@@ -176,6 +176,31 @@ test("Organise pages: a page opens large enough to read, and can be turned or de
   expect(errors).toEqual([]);
 });
 
+test("Split PDF and PDF to JPG: a page opens large enough to read, and nothing changes", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const path of ["/split-pdf", "/pdf-to-jpg"]) {
+    await page.goto(path);
+    await page.locator('input[type="file"]').first().setInputFiles([await numberedPdf("book.pdf", 3)]);
+    if (path === "/pdf-to-jpg") await page.getByRole("button", { name: "Page 3", exact: true }).click();
+    await page.getByRole("button", { name: "Read page 2" }).click();
+    const picture = page.getByRole("dialog", { name: "Page 2 of 3" }).getByRole("img", { name: "Page 2", exact: true });
+    await expect(picture).toBeVisible({ timeout: 20_000 });
+    expect(await picture.evaluate((i: HTMLImageElement) => Math.min(i.clientWidth / 600, i.naturalWidth / 1200))).toBeGreaterThan(1);
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page.getByRole("dialog", { name: "Page 3 of 3" }).getByRole("img", { name: "Page 3", exact: true })).toBeVisible();
+    // These tools don't change pages.
+    for (const name of ["Turn left", "Turn right", "Delete this page"]) await expect(page.getByRole("button", { name })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Read page 3" })).toBeFocused();
+    if (path === "/pdf-to-jpg") {
+      await expect(page.getByText("2 of 3 pages picked")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Page 3", exact: true })).toHaveAttribute("aria-pressed", "false");
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 test("PDF pages show in a browser without the newest features", async ({ page }) => {
   // What PDF.js's usual build needs, and browsers from before 2026 don't have. Taken away on the page and in its worker.
   const older = "for (const C of [Map, WeakMap]) { delete C.prototype.getOrInsertComputed; delete C.prototype.getOrInsert; } delete Math.sumPrecise; delete Uint8Array.prototype.toHex;";

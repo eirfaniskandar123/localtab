@@ -8,7 +8,7 @@ import type { PagePlan } from "@/lib/pdf/pages";
 import { thumbnail } from "@/lib/pdf/render";
 import { cn } from "@/lib/utils";
 
-/** One page, large enough to read, with the buttons to turn it, delete it or go to the next. */
+/** One page, large enough to read, with the buttons to go to the next one. A tool that changes pages can also turn and delete them here. */
 export function PageView({
   file,
   plan,
@@ -23,8 +23,8 @@ export function PageView({
   /** The open page, by its place in the plan. */
   at: number;
   onGo: (i: number) => void;
-  onTurn: (i: number, deg: number) => void;
-  onRemove: (i: number) => void;
+  onTurn?: (i: number, deg: number) => void;
+  onRemove?: (i: number) => void;
   onClose: () => void;
 }) {
   const { from, turn } = plan[at];
@@ -102,7 +102,7 @@ export function PageView({
               />
             ) : (
               <p role="alert" className="grid h-full place-items-center px-4 text-center">
-                This page can’t be shown here. It stays in your PDF, and you can still move or turn it.
+                This page can’t be shown here. {onTurn && "It stays in your PDF, and you can still move or turn it."}
               </p>
             )}
           </div>
@@ -119,26 +119,32 @@ export function PageView({
               <Button variant="ghost" size="icon" className="size-11" aria-label={zoom ? "Zoom out" : "Zoom in"} onClick={() => setZoom(!zoom)}>
                 {zoom ? <ZoomOut /> : <ZoomIn />}
               </Button>
-              <Button variant="ghost" size="icon" className="size-11" aria-label="Turn left" onClick={() => onTurn(at, -90)}>
-                <RotateCcw />
-              </Button>
-              <Button variant="ghost" size="icon" className="size-11" aria-label="Turn right" onClick={() => onTurn(at, 90)}>
-                <RotateCw />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-11"
-                aria-label="Delete this page"
-                disabled={plan.length === 1}
-                onClick={() => {
-                  onRemove(at);
-                  // The next page takes its place. After the last one, the one before it shows.
-                  onGo(Math.min(at, plan.length - 2));
-                }}
-              >
-                <Trash2 />
-              </Button>
+              {onTurn && (
+                <>
+                  <Button variant="ghost" size="icon" className="size-11" aria-label="Turn left" onClick={() => onTurn(at, -90)}>
+                    <RotateCcw />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="size-11" aria-label="Turn right" onClick={() => onTurn(at, 90)}>
+                    <RotateCw />
+                  </Button>
+                </>
+              )}
+              {onRemove && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-11"
+                  aria-label="Delete this page"
+                  disabled={plan.length === 1}
+                  onClick={() => {
+                    onRemove(at);
+                    // The next page takes its place. After the last one, the one before it shows.
+                    onGo(Math.min(at, plan.length - 2));
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              )}
             </div>
           </div>
         </Dialog.Content>

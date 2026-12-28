@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Download, Images, LoaderCircle, RotateCcw } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { downloadBlob, zipFiles } from "@/lib/image/process";
@@ -12,7 +12,8 @@ import { cn, formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
 import { Dropzone } from "../Dropzone";
-import { Done, LocalNote, Notes, PdfThumb, Progress, sortFiles } from "./parts";
+import { PageView } from "./PageView";
+import { Done, LocalNote, Notes, PdfThumb, Progress, ReadChip, sortFiles } from "./parts";
 
 type Format = "jpg" | "png";
 type Size = "screen" | "standard" | "print";
@@ -35,6 +36,9 @@ export function PdfToImage() {
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<{ blob: Blob; name: string; count: number } | null>(null);
   const [error, setError] = useState("");
+  // The page that is open to read, counted from 0.
+  const [view, setView] = useState<number | null>(null);
+  const plan = useMemo(() => Array.from({ length: pages }, (_, i) => ({ from: i, turn: 0 })), [pages]);
 
   const addFiles = useCallback((files: File[]) => {
     const { ok, bad } = sortFiles(files);
@@ -128,7 +132,7 @@ export function PdfToImage() {
                   {file.name}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {picked.size} of {pages} {pages === 1 ? "page" : "pages"} picked. Click a page to leave it out.
+                  {picked.size} of {pages} {pages === 1 ? "page" : "pages"} picked. Click a page to leave it out, or its magnifier to read it.
                 </p>
               </div>
               <div className="flex gap-1">
@@ -143,11 +147,11 @@ export function PdfToImage() {
                 </Button>
               </div>
             </div>
-            <ol className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
+            <ol className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => {
                 const on = picked.has(n);
                 return (
-                  <li key={n}>
+                  <li key={n} className="relative">
                     <button
                       type="button"
                       aria-pressed={on}
@@ -159,7 +163,7 @@ export function PdfToImage() {
                         on ? "border-foreground" : "border-border opacity-50 hover:opacity-80",
                       )}
                     >
-                      <PdfThumb file={file} page={n} />
+                      <PdfThumb file={file} page={n} width={480} />
                       <span className="flex items-center justify-between px-2 py-1.5 text-xs">
                         Page {n}
                         <span className={cn("grid size-4 place-items-center rounded-sm border", on ? "border-foreground bg-foreground text-background" : "border-input")}>
@@ -167,10 +171,23 @@ export function PdfToImage() {
                         </span>
                       </span>
                     </button>
+                    {/* Beside the page's own button, over the bottom right corner of its picture. */}
+                    <div className="pointer-events-none absolute inset-x-0.5 top-0.5 aspect-[3/4]">
+                      <button
+                        type="button"
+                        data-page={n - 1}
+                        aria-label={`Read page ${n}`}
+                        onClick={() => setView(n - 1)}
+                        className="group pointer-events-auto absolute right-0 bottom-0 size-12 cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <ReadChip />
+                      </button>
+                    </div>
                   </li>
                 );
               })}
             </ol>
+            {view !== null && <PageView file={file} plan={plan} at={Math.min(view, pages - 1)} onGo={setView} onClose={() => setView(null)} />}
           </section>
 
           <aside aria-label="Image settings" className="motion-enter flex min-w-0 flex-[1_1_320px] flex-col overflow-hidden rounded-2xl border border-border bg-card">
