@@ -12,7 +12,7 @@ export default function Terms() {
   return (
     <TextPage
       title="Terms of Use"
-      updated="12 December 2026"
+      updated="28 December 2026"
       line="These terms apply to your use of LocalTab (“the Service”), a free set of tools for your files and resources for developers. By using the Service you agree to these terms. If you do not agree, do not use it."
       parts={[
         {
@@ -91,22 +91,8 @@ export default function Terms() {
           ),
         },
         {
-          id: "advertising",
-          name: "6. Advertising",
-          short: "Advertising",
-          body: (
-            <>
-              <p>
-                The Service is free and is supported by advertising provided by Google AdSense and its partners. Ads are shown
-                in labelled spaces and are the responsibility of the advertiser. We do not endorse advertised products or
-                services. How ad data is handled is described in the <Link href="/privacy">Privacy Policy</Link>.
-              </p>
-            </>
-          ),
-        },
-        {
           id: "warranty",
-          name: "7. No warranty",
+          name: "6. No warranty",
           short: "No warranty",
           body: (
             <>
@@ -121,7 +107,7 @@ export default function Terms() {
         },
         {
           id: "liability",
-          name: "8. Limitation of liability",
+          name: "7. Limitation of liability",
           short: "Liability",
           body: (
             <>
@@ -135,7 +121,7 @@ export default function Terms() {
         },
         {
           id: "changes",
-          name: "9. Changes",
+          name: "8. Changes",
           short: "Changes",
           body: (
             <>
@@ -148,7 +134,7 @@ export default function Terms() {
         },
         {
           id: "contact",
-          name: "10. Contact",
+          name: "9. Contact",
           short: "Contact",
           body: (
             <>

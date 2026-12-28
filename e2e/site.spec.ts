@@ -343,10 +343,14 @@ test("security headers and AdSense tags are present", async ({ page }) => {
   expect(await ads.text()).toContain("pub-8626316840788846");
 });
 
-test("legal pages mention analytics and advertising", async ({ page }) => {
+test("legal pages: visitor counts and Google's cookies are explained, and only there", async ({ page }) => {
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: /Cloudflare Web Analytics/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Google AdSense/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4. Cookies from Google" })).toBeVisible();
+  for (const path of ["/privacy", "/terms", "/about"]) {
+    await page.goto(path);
+    await expect(page.getByText(/AdSense|advertis/i)).toHaveCount(0);
+  }
   await page.goto("/terms");
   await expect(page.getByText(/use of LocalTab/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "4. Code you copy" })).toBeVisible();

@@ -8,7 +8,7 @@ import { TOOLS } from "@/tools/registry";
 
 export const metadata: Metadata = {
   title: "About LocalTab",
-  description: "LocalTab is a free set of tools for images, PDFs, video, data and text that run in your browser. Here is how it works and why it is free.",
+  description: "LocalTab is a free set of tools for images, PDFs, video, data and text that run in your browser. Here is how it works and what it costs.",
   alternates: { canonical: "/about" },
   openGraph: { images: [ogImage("home", "LocalTab")] },
 };
@@ -66,13 +66,12 @@ export default function About() {
         },
         {
           id: "free",
-          name: "How LocalTab is free",
+          name: "What it costs",
           body: (
             <>
               <p>
-                LocalTab has no accounts, no paid plan, no watermarks and no daily limits. Hosting is paid for by a small number of clearly
-                labelled ads from Google AdSense. Ads never see your files. The <Link href="/privacy">Privacy Policy</Link> explains exactly what
-                data the website and the ads use.
+                LocalTab is free. It has no accounts, no paid plan, no watermarks and no daily limits. The{" "}
+                <Link href="/privacy">Privacy Policy</Link> explains exactly what data the website uses.
               </p>
             </>
           ),

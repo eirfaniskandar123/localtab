@@ -14,11 +14,11 @@ export default function Privacy() {
   return (
     <TextPage
       title="Privacy Policy"
-      updated="23 December 2026"
+      updated="28 December 2026"
       line={
         <>
-          LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small amount of data involved in hosting the website,
-          measuring visits and showing the advertising that keeps LocalTab free.
+          LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small amount of data involved in hosting the website
+          and measuring visits.
         </>
       }
       parts={[
@@ -33,8 +33,7 @@ export default function Privacy() {
                   Every tool processes files <strong>entirely inside your browser</strong> using standard web APIs (Canvas and Web Workers).
                 </li>
                 <li>
-                  Your files are <strong>not uploaded</strong> to any server and are <strong>never shared</strong> with us, advertisers or anyone
-                  else.
+                  Your files are <strong>not uploaded</strong> to any server and are <strong>never shared</strong> with us or anyone else.
                 </li>
                 <li>
                   Results are created on your device and saved directly to it. Files passed between tools (&quot;Continue with&quot;) stay in
@@ -147,45 +146,29 @@ export default function Privacy() {
           ),
         },
         {
-          id: "advertising",
-          name: "4. Advertising (Google AdSense)",
-          short: "Advertising",
+          id: "google-cookies",
+          name: "4. Cookies from Google",
+          short: "Cookies from Google",
           body: (
             <>
               <p>
-                LocalTab shows ads from <strong>Google AdSense</strong> to fund the free service. Ads appear only in clearly labelled
-                &quot;Advertisement&quot; spaces.
+                LocalTab uses a Google service that can show ads. Google and its partners may use cookies, your IP address and similar
+                technologies to choose ads based on your visits to this and other websites, and to measure them. They never receive your files or
+                anything you make here.
               </p>
               <ul>
                 <li>
-                  Google and its partners use cookies and similar technologies to serve ads based on your visits to this and other websites,
-                  to limit how often you see an ad, and to measure ad performance and prevent fraud.
-                </li>
-                <li>Ads may be personalised based on your interests, or non-personalised depending on your choices and location.</li>
-                <li>
-                  Learn how Google uses information from sites that use its services:{" "}
-                  <a href="https://policies.google.com/technologies/partner-sites" {...ext}>
-                    policies.google.com/technologies/partner-sites
-                  </a>
-                  .
+                  Read <a href="https://policies.google.com/technologies/partner-sites" {...ext}>how Google uses this information</a>.
                 </li>
                 <li>
-                  You can turn off personalised ads in{" "}
-                  <a href="https://adssettings.google.com" {...ext}>
-                    Google Ad Settings
-                  </a>
-                  , or opt out of third-party vendors&apos; cookies at{" "}
-                  <a href="https://www.aboutads.info/choices" {...ext}>
-                    aboutads.info
-                  </a>
-                  .
+                  You can turn off personalised ads in <a href="https://adssettings.google.com" {...ext}>Google&apos;s settings</a>, or for other
+                  companies at <a href="https://www.aboutads.info/choices" {...ext}>aboutads.info</a>.
                 </li>
                 <li>
-                  Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent through Google&apos;s
-                  certified consent message before personalised ads or ad cookies are used, and can change their choice at any time.
+                  In the European Economic Area, the United Kingdom and Switzerland, Google asks for your consent first. You can change your
+                  choice at any time.
                 </li>
               </ul>
-              <p>Ad providers never receive your files or anything you make with LocalTab.</p>
             </>
           ),
         },
