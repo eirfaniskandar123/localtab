@@ -1,4 +1,4 @@
-/* For the preview only: three ways to go through All tools. */
+/* For the preview only: All tools in three looks. */
 .ai-switch {
   position: fixed;
   inset: auto 8px 10px;
@@ -18,7 +18,7 @@
   display: grid;
   place-items: center;
   height: 40px;
-  padding: 0 14px;
+  padding: 0 13px;
   border-radius: 8px;
   font-size: 15px;
   font-weight: 500;
@@ -73,428 +73,420 @@ body:has(.ai) .home-bar[data-at="page"] .home-find + * {
 .ai > .ai-top ~ * {
   position: relative;
 }
-.ai-found {
-  padding: 8px var(--pad) 0;
-}
-
-/* A name */
-.ai :is(.ai-index, .ai-open, .ai-side) li {
-  break-inside: avoid;
-}
-.ai :is(.ai-index, .ai-in, .ai-side) li a {
-  display: block;
-  border-radius: 9px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  transition: background-color 0.16s, color 0.16s;
-}
-.ai-page {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  font-weight: 500;
-}
-.ai-page svg {
-  width: 18px;
-}
-.ai-page:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* 1 Index */
-.ai-index {
-  column-width: 250px;
-  column-gap: clamp(16px, 2vw, 36px);
-  padding: 0 var(--pad);
-}
-.ai-index section {
-  padding-top: 10px;
-  margin-bottom: 26px;
-  break-inside: avoid;
-}
-.ai-index h2 {
-  scroll-margin-top: 24px;
-}
-.ai-index h2 a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 52px;
-  padding: 0 14px;
-  border-radius: 0 10px 10px;
-  background: var(--front);
-  color: var(--on);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  transition: background-color 0.16s;
-}
-/* Its tab */
-.ai-index h2 a::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: 0;
-  width: 38%;
-  height: 10px;
-  border-radius: 8px 8px 0 0;
-  background: var(--back);
-}
-.ai-index h2 span {
-  font-size: 15px;
-}
-.ai-index ul {
-  margin-top: 6px;
-}
-.ai-index li a {
-  padding: 6px 14px;
-  font-size: 17px;
-}
-
-/* 2 Open */
-.ai-open {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  /* The names stand in the row below their folder, and the folders after it fill the row before. */
-  grid-auto-flow: row dense;
-  gap: clamp(18px, 1.8vw, 28px) clamp(10px, 1.6vw, 24px);
-  padding: 0 var(--pad);
-}
-.ai-open > h2 {
-  position: relative;
-  display: block;
-  margin: 0;
-  scroll-margin-top: 24px;
-}
-.ai-open button {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: clamp(118px, min(11.5vw, 21svh), 190px);
-  color: var(--on);
-  text-align: left;
-  cursor: pointer;
-}
-.ai-open button > * {
-  position: absolute;
-}
-.ai-open button b {
-  bottom: 11px;
-  left: 14px;
-  right: 40px;
-  font-size: clamp(18px, 1.7vw, 27px);
-}
-.ai-open button em {
-  top: auto;
-  bottom: 13px;
-  right: 14px;
-  font-size: 16px;
-}
-.ai-open button:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
-}
-@media (hover: hover) {
-  .ai-open button:hover .fp-next-front {
-    transform: perspective(600px) rotateX(-24deg);
-  }
-  .ai-open button:hover .fp-next-sheet {
-    transform: translateY(-14%) rotate(-7deg);
-  }
-  .ai-open button:hover .fp-next-sheet + .fp-next-sheet {
-    transform: translateY(-18%) rotate(8deg);
-  }
-}
-/* The front of an open folder runs down into its names. */
-.ai-open [data-open] .fp-next-front {
-  /* 12px further, over the round corner of the names at the edge of the page. */
-  bottom: calc(-12px - clamp(18px, 1.8vw, 28px));
-  border-radius: 5px 10px 0 0;
-  pointer-events: none;
-  transform: none !important;
-}
-.ai-in {
-  grid-column: 1 / -1;
-  padding: 16px clamp(6px, 1vw, 18px) 12px;
-  border-radius: 12px;
-  background: var(--front);
-  color: var(--on);
-  animation: ai-in 0.22s var(--motion-ease-out);
-}
-@keyframes ai-in {
-  from {
-    clip-path: inset(0 0 100%);
-  }
-}
-/* Only here: the build turns `columns: 2` into a count, which leaves this width. */
-@media (min-width: 760px) {
-  .ai-in ul {
-    column-width: 230px;
-    column-gap: 8px;
-  }
-}
-.ai-in li a {
-  padding: 8px 12px;
-  font-size: clamp(18px, 1.25vw, 22px);
-}
-.ai-in li a:is(:active, :focus-visible) {
-  background: var(--on);
-  color: #fff;
-}
-.ai-in .ai-page {
-  margin: 6px 12px 0;
-}
-.ai-in a:focus-visible {
-  outline-color: var(--on) !important;
-}
-
-/* 3 Side */
-.ai-side {
-  display: grid;
-  grid-template-columns: clamp(200px, 17vw, 270px) minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 72px);
-  align-items: start;
+.ai-body {
   min-height: 70svh;
   padding: 0 var(--pad);
-  scroll-margin-top: 16px;
 }
-.ai-rail {
+
+/* The folders to pick from. They stay in view. */
+.ai-bar {
   position: sticky;
-  top: 16px;
-  display: grid;
+  top: 0;
+  z-index: 3;
+  margin-inline: calc(var(--pad) * -1);
+  padding: 8px var(--pad);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+.ai-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   margin-left: -10px;
 }
-.ai-rail button {
+.ai-row button {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 12px;
-  height: clamp(40px, 5.6svh, 48px);
-  padding: 0 14px 0 10px;
+  gap: 8px;
+  height: 40px;
+  padding: 0 clamp(9px, 0.8vw, 15px);
   border-radius: 9px;
-  font-size: 18px;
+  font-size: clamp(15px, 1.12vw, 17px);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  text-align: left;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
 }
-.ai-rail button span {
-  margin-left: auto;
-  color: var(--muted-foreground);
-  font-size: 15px;
+.ai-row button[aria-pressed="true"] {
+  background: var(--front);
+  color: var(--on);
+}
+.ai-row button:first-child[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.ai-row button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
 }
 /* A small folder */
-.ai-rail i {
+.ai-dir {
   position: relative;
   flex: none;
-  width: 26px;
-  height: 18px;
-  margin-top: 4px;
-  border-radius: 0 4px 4px;
+  width: 17px;
+  height: 11px;
+  margin-top: 3px;
+  border-radius: 0 2.5px 2.5px;
   background: var(--front);
 }
-.ai-rail i::before {
+.ai-dir::before {
   content: "";
   position: absolute;
   bottom: calc(100% - 1px);
   left: 0;
-  width: 46%;
-  height: 5px;
-  border-radius: 3px 3px 0 0;
-  background: var(--back);
+  width: 48%;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: inherit;
 }
-.ai-rail button[aria-pressed="true"] {
-  background: var(--front);
-  color: var(--on);
-}
-.ai-rail button[aria-pressed="true"] span {
-  color: inherit;
-}
-.ai-rail button[aria-pressed="true"] :is(i, i::before) {
+.ai-row button[aria-pressed="true"] .ai-dir {
   background: var(--on);
 }
-.ai-rail button[aria-pressed="true"] i::before {
-  background: var(--on);
+
+/* A folder's tools, or a letter's */
+.ai-group {
+  padding-top: clamp(28px, 3vw, 46px);
 }
-.ai-rail button:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: -2px;
-}
-.ai-side-head {
+.ai-group h2 {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 24px;
-  padding-inline: 12px;
-}
-.ai-side h2 {
-  font-size: clamp(26px, 2.5vw, 40px);
+  align-items: baseline;
+  gap: 10px;
+  font-size: clamp(25px, 2.2vw, 36px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
-.ai-side ul {
-  column-width: 270px;
-  column-gap: 12px;
-  margin-top: 8px;
+.ai-group h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
-.ai-side li a {
-  padding: 8px 12px;
-  font-size: clamp(18px, 1.3vw, 22px);
-}
-.ai-side small {
-  display: block;
-  margin-top: 1px;
+.ai-group h2 span {
   color: var(--muted-foreground);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.4;
+  font-size: 17px;
+  font-weight: 500;
   letter-spacing: 0;
 }
-.ai-side section:not([hidden]) {
-  animation: ai-show 0.18s;
+.ai-group ul {
+  display: grid;
+  margin-top: 16px;
 }
-@keyframes ai-show {
-  from {
-    opacity: 0;
-  }
+.ai-group li {
+  min-width: 0;
 }
-.ai :is(.ai-index, .ai-side) li a:is(:active, :focus-visible) {
+.ai-group li a {
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+}
+.ai-group b {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ai-group small {
+  color: var(--muted-foreground);
+  transition: color 0.16s;
+}
+.ai-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--front);
+  color: var(--on);
+  transition: background-color 0.16s;
+}
+.ai-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+.ai-none {
+  padding-top: 40px;
+}
+.ai-none h2 {
+  font-size: clamp(24px, 2.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.ai-none p {
+  max-width: 56ch;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+}
+
+/* 1 Pictures */
+.ai-pictures ul {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 18px clamp(12px, 1.2vw, 20px);
+}
+.ai-pictures li a {
+  display: block;
+}
+.ai-pic {
+  display: block;
+  padding: 9px 9px 0;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--front);
+  transition: background-color 0.16s;
+}
+.ai-pic .fp-art {
+  display: block;
+  border-radius: 5px 5px 0 0;
+  transition: transform 0.2s var(--motion-ease-out);
+}
+.ai-pictures b {
+  display: block;
+  margin-top: 8px;
+  font-size: 16.5px;
+  line-height: 1.25;
+}
+
+/* 2 Cards */
+.ai-cards ul {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 10px;
+}
+.ai-cards li a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 13px;
+  align-content: center;
+  height: 100%;
+  min-height: 86px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+}
+.ai-cards .ai-icon {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.ai-cards b {
+  align-self: end;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.ai-cards small {
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+/* 3 List */
+.ai-list {
+  display: flow-root;
+}
+.ai-sort {
+  width: 210px;
+  margin-top: 16px;
+}
+.ai-sort button {
+  height: 38px;
+  font-size: 15px;
+}
+.ai-list .ai-group {
+  display: grid;
+  grid-template-columns: clamp(170px, 17vw, 280px) minmax(0, 1fr);
+  gap: 0 clamp(20px, 2.5vw, 48px);
+}
+.ai-list .ai-group h2 {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+}
+.ai-list .ai-group ul {
+  margin-top: 0;
+}
+.ai-list li {
+  border-bottom: 1px solid var(--border);
+}
+.ai-list li:first-child {
+  border-top: 1px solid var(--border);
+}
+.ai-list li a {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 0.62fr) minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 12px 6px 8px;
+}
+.ai-list[data-by="name"] li a {
+  grid-template-columns: auto minmax(180px, 0.62fr) minmax(0, 1fr) 132px;
+}
+.ai-list[data-by="name"] .ai-group {
+  grid-template-columns: clamp(56px, 6vw, 110px) minmax(0, 1fr);
+}
+.ai-list .ai-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.ai-list b {
+  font-size: clamp(18px, 1.35vw, 22px);
+  line-height: 1.25;
+}
+.ai-list small {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.ai-list em {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* The one that is pointed at */
+.ai-group li a:focus-visible {
+  outline-offset: 2px;
+}
+.ai :is(.ai-cards, .ai-list) li a:active {
   background: var(--front);
   color: var(--on);
 }
-.ai-side li a:is(:active, :focus-visible) small {
-  color: inherit;
-}
 /* Phones keep :hover after a tap. */
 @media (hover: hover) {
-  .ai-index h2 a:hover {
-    background: var(--lit);
+  .ai-pictures li a:hover .ai-pic {
+    background: var(--back);
   }
-  .ai :is(.ai-index, .ai-side) li a:hover {
+  .ai-pictures li a:hover .fp-art {
+    transform: translateY(-3px);
+  }
+  .ai-pictures li a:hover .fp-an {
+    animation: var(--fp-do) 0.75s var(--motion-ease-out) backwards;
+  }
+  .ai :is(.ai-cards, .ai-list) li a:hover {
+    border-color: transparent;
     background: var(--front);
     color: var(--on);
   }
-  .ai-side li a:hover small {
+  .ai :is(.ai-cards, .ai-list) li a:hover small {
     color: inherit;
   }
-  .ai-in li a:hover {
+  .ai :is(.ai-cards, .ai-list) li a:hover .ai-icon {
     background: var(--on);
     color: #fff;
   }
-  .ai-rail button:not([aria-pressed="true"]):hover {
-    background: color-mix(in oklab, var(--front) 22%, transparent);
+  .ai-list li a:hover .ai-dir {
+    background: var(--on);
+  }
+  .ai-row button:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklab, var(--front) 24%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ai-in,
-  .ai-side section:not([hidden]) {
+  .ai-pictures li a:hover .fp-an {
     animation: none;
   }
 }
 
 @media (max-width: 999.98px) {
-  .ai-open {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .ai-list :is(li a, .ai-group),
+  .ai-list[data-by="name"] :is(li a, .ai-group) {
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  .ai-side {
+  .ai-list .ai-group,
+  .ai-list[data-by="name"] .ai-group {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    scroll-margin-top: 0;
+    gap: 12px;
   }
-  .ai-rail {
-    top: 0;
-    z-index: 3;
-    display: flex;
-    gap: 4px;
-    margin-inline: calc(var(--pad) * -1);
-    padding: 7px 8px;
-    overflow-x: auto;
-    border-block: 1px solid var(--border);
-    background: var(--background);
-    scrollbar-width: none;
+  .ai-list .ai-group h2 {
+    position: static;
   }
-  .ai-rail button {
-    flex: none;
-    gap: 9px;
-    height: 44px;
-    padding: 0 12px 0 10px;
-    font-size: 16px;
+  .ai-list li a {
+    padding-block: 9px;
   }
-  .ai-rail button span {
+  .ai-list .ai-icon {
+    grid-row: 1 / 3;
+  }
+  .ai-list em {
     display: none;
-  }
-  .ai-rail i {
-    width: 22px;
-    height: 15px;
   }
 }
 @media (max-width: 759.98px) {
   .ai-top {
-    padding-bottom: 24px;
+    padding-bottom: 20px;
   }
   .ai-top .at-find {
     flex-basis: 100%;
     max-width: none;
   }
-  .ai-index {
-    padding: 0 8px;
+  .ai-bar {
+    padding: 0;
+    border-top: 1px solid var(--border);
   }
-  .ai-index section {
-    margin-bottom: 20px;
+  .ai-row {
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 6px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .ai-index ul {
-    columns: 2;
-    column-gap: 4px;
-  }
-  .ai-index li a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 4px 6px 4px 14px;
+  .ai-row button {
+    height: 44px;
+    padding: 0 12px;
     font-size: 16px;
+  }
+  .ai-group ul {
+    margin-top: 12px;
+  }
+  .ai-pictures ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .ai-pic {
+    padding: 6px 6px 0;
+    border-radius: 9px;
+  }
+  .ai-pictures b {
+    margin-top: 6px;
+    font-size: 14.5px;
     line-height: 1.2;
   }
-  .ai-open {
+  .ai-cards ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 10px;
+    gap: 8px;
   }
-  .ai-open [data-open] .fp-next-front {
-    bottom: -28px;
-  }
-  .ai-open button b {
-    left: 12px;
-    font-size: 18px;
-  }
-  .ai-in ul {
-    columns: 2;
-    column-gap: 2px;
-  }
-  .ai-in li a {
+  .ai-cards li a {
     display: flex;
-    align-items: center;
-    min-height: 46px;
-    padding: 4px 8px;
-    font-size: 16.5px;
-    line-height: 1.2;
+    flex-direction: column;
+    gap: 9px;
+    align-items: start;
+    justify-content: start;
+    padding: 11px 12px 12px;
   }
-  .ai-in .ai-page {
-    margin-left: 8px;
+  .ai-cards .ai-icon {
+    align-self: start;
+    width: 36px;
+    height: 36px;
   }
-  .ai-side-head {
-    padding-inline: 0;
+  .ai-cards b {
+    align-self: start;
+    font-size: 16px;
   }
-  .ai-side ul {
-    margin-inline: -8px;
+  .ai-cards small {
+    display: none;
   }
-  .ai-side li a {
-    padding: 9px 8px;
-    font-size: 19px;
+  .ai-list small {
+    font-size: 15px;
+  }
+}
+.ai-pic .fp-art > .fp-icon {
+  padding: 19%;
+}
+@media (max-width: 759.98px) {
+  /* One line for each, so the list isn't twice as long. The tool's page has the rest. */
+  .ai-list small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
