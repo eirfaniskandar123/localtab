@@ -1,5 +1,5 @@
 /**
- * Tools with the new page (ToolFolder.tsx), with the homepage's bar and footer. The others (Match data, Icon Refactor and Bootstrap+) still have the sidebar.
+ * Tools with the folder page (ToolFolder.tsx), with the homepage's bar and footer: all but Bootstrap+, which has its own pages.
  * Kept small and apart, because every page loads it (NotHome.tsx).
  */
 
@@ -21,4 +21,7 @@ export const WORK_TOOLS =
     " ",
   );
 
-export const FOLDER_TOOLS = [...FILE_TOOLS, ...TYPING_TOOLS, ...WORK_TOOLS];
+/** Several steps, one after another. The title is on top and the steps are at the left (tool-steps.css). */
+export const STEP_TOOLS = ["match-data", "icon-refactor"];
+
+export const FOLDER_TOOLS = [...FILE_TOOLS, ...TYPING_TOOLS, ...WORK_TOOLS, ...STEP_TOOLS];

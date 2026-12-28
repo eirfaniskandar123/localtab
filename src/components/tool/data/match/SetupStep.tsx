@@ -97,8 +97,8 @@ export function PasteBox({ onUse, onCancel }: { onUse: (data: string, list: stri
 
 export function StartCard({ onFiles, onPaste, onSample }: { onFiles: (f: File[]) => void; onPaste: () => void; onSample: () => void }) {
   return (
-    <div className="flex flex-col gap-4">
-      <Dropzone accept={ACCEPT} onFiles={onFiles} title="Drop your Excel file" noun={["a file", "files"]} hint="One file with your data and your list on two sheets, or two separate files. XLSX or CSV, up to 50 MB each." />
+    <Panel label="Your file" className="gap-4">
+      <Dropzone inside main accept={ACCEPT} onFiles={onFiles} title="Drop your Excel file" noun={["a file", "files"]} hint="One file with your data and your list on two sheets, or two separate files. XLSX or CSV, up to 50 MB each." />
       <div className="flex flex-wrap justify-center gap-2.5">
         <Button variant="outline" onClick={onPaste}>
           <ClipboardPaste aria-hidden="true" /> Paste from Excel
@@ -107,7 +107,7 @@ export function StartCard({ onFiles, onPaste, onSample }: { onFiles: (f: File[])
           Try a sample
         </Button>
       </div>
-    </div>
+    </Panel>
   );
 }
 

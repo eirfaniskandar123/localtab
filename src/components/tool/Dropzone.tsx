@@ -39,6 +39,7 @@ export function Dropzone({
   onFiles,
   compact,
   inside,
+  main,
   card,
   art,
   multiple = true,
@@ -51,6 +52,8 @@ export function Dropzone({
   compact?: boolean;
   /** A part of a tool that is already open, such as its settings. The page keeps its layout then. */
   inside?: boolean;
+  /** Inside a tool, and still the first thing to do: its button is the orange one. */
+  main?: boolean;
   /** The small bordered card used on the home page (styles come from home.css). Pass a drawing as `art`. */
   card?: boolean;
   art?: React.ReactNode;
@@ -167,7 +170,7 @@ export function Dropzone({
             {line.replace(paste, "")}
             {line.endsWith(paste) && <span className="dz-paste">{paste}</span>}
           </p>
-          <Button variant={inside ? "outline" : undefined} className="mt-2" onClick={() => input.current?.click()}>
+          <Button variant={inside && !main ? "outline" : undefined} className="mt-2" onClick={() => input.current?.click()}>
             <span className="dz-pick">Choose {multiple ? noun[1] : noun[0]}</span>
             {/* In a tool page's folder, the whole folder is this button (page/tool-folder.css). */}
             <span className="dz-click hidden">or click to choose {multiple ? noun[1] : noun[0]}</span>

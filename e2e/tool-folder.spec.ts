@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { png, watchErrors } from "./helpers";
-import { FILE_TOOLS, TYPING_TOOLS, WORK_TOOLS } from "../src/components/tool/page/folder-tools";
+import { FILE_TOOLS, STEP_TOOLS, TYPING_TOOLS, WORK_TOOLS } from "../src/components/tool/page/folder-tools";
 
 /** The page of a tool (src/components/tool/page). This one starts with a file. */
 const PAGE = "/compress-image";
@@ -162,6 +162,59 @@ for (const [width, height] of [[1366, 768], [402, 740]]) {
     }
   });
 }
+
+for (const [width, height] of [[1366, 768], [402, 740]]) {
+  test(`a tool with steps has them ${width > 1000 ? "at the left" : "on top"} and no folder, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const tool of STEP_TOOLS) {
+      await page.goto(`/${tool}`);
+      await expect(page.locator(".tr-rail [aria-current=page]"), tool).toBeInViewport();
+      await expect(page.locator(".tf-head h1"), tool).toHaveCount(1);
+      await expect(page.locator(".tf-stage, [data-start]"), tool).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), tool).toBeLessThanOrEqual(width);
+      const steps = page.locator('[aria-label="Steps"]');
+      await expect(steps.getByRole("button"), tool).toHaveCount(4);
+      const drop = page.locator(".ts-tool .dropzone, .ts-own main [class*=border-dashed]").first();
+      const [title, logo, list, box] = await Promise.all([page.locator(".tf-head h1"), page.locator("header a").first(), steps, drop].map((e) => e.boundingBox()));
+      expect(list!.y, tool).toBeGreaterThan(title!.y + title!.height);
+      if (width > 1000) {
+        expect(Math.abs(title!.x - logo!.x), tool).toBeLessThan(6);
+        expect(box!.x, tool).toBeGreaterThan(list!.x + list!.width);
+      } else expect(box!.y, tool).toBeGreaterThan(list!.y + list!.height);
+    }
+  });
+}
+
+test("Match data takes a file dropped beside its box once, and its steps stay in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/match-data");
+  const rows = Array.from({ length: 40 }, (_, i) => `Shop ${i},${i}`).join("\n");
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.items.add(new File([text], "shops.csv", { type: "text/csv" }));
+    const on = document.querySelector(".tf-head")!;
+    for (const kind of ["dragover", "drop"]) on.dispatchEvent(new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data }));
+  }, `Shop,Amount\n${rows}`);
+  await expect(page.locator(".ts-tool").getByText("shops.csv", { exact: true })).toHaveCount(1);
+  await page.evaluate(() => scrollBy(0, 250));
+  await expect(page.locator('[aria-label="Steps"]')).toBeInViewport({ ratio: 1 });
+});
+
+test("Icon Refactor's help covers the page, and closes", async ({ page }) => {
+  for (const width of [1366, 402]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/icon-refactor");
+    const help = page.getByRole("heading", { name: "How it works" });
+    await expect(async () => {
+      await page.getByRole("button", { name: "Help" }).click({ timeout: 1000 });
+      await expect(help).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    // Nothing of the page lies over it: not the list of tools, not the bar.
+    expect(await page.evaluate(() => [[5, 300], [innerWidth - 20, 20], [innerWidth - 20, 90]].every(([x, y]) => !!document.elementFromPoint(x, y)!.closest(".fixed.inset-0")))).toBe(true);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(help).toHaveCount(0);
+  }
+});
 
 test("a work area fits the window with its settings beside it, and stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });

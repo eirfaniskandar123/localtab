@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/lib/site";
 import { CATEGORIES, getTool, toolsIn, type ToolDef } from "@/tools/registry";
 import { GuideLinks } from "@/components/guides/GuideLinks";
-import { SectionLayout } from "@/components/site/SectionLayout";
 import { hasPage, sectionOfHref } from "@/tools/sections";
 import { FOLDER_TOOLS } from "./page/folder-tools";
 import { ToolFolder } from "./page/ToolFolder";
@@ -60,7 +59,7 @@ function jsonLd(tool: ToolDef) {
   }).replace(/</g, "\\u003c");
 }
 
-/** How-to steps, the About text, the longer guide (when there is one) and the FAQ for a tool. Also used under Icon Refactor, which has its own layout. */
+/** How-to steps, the About text, the longer guide (when there is one) and the FAQ for a tool. */
 export function ToolInfo({ slug }: { slug: string }) {
   const tool = getTool(slug)!;
   return (
@@ -148,7 +147,7 @@ export function ToolInfo({ slug }: { slug: string }) {
   );
 }
 
-/** Shared layout for every tool page: breadcrumb, heading, the tool itself, then how-to, About, FAQ and related tools. */
+/** Every tool page. The tools in the ten sections have ToolFolder. Bootstrap+ has a breadcrumb, a heading, the tool itself, then how-to, About, FAQ and related tools. */
 export function ToolPage({
   slug,
   children,
@@ -181,13 +180,11 @@ export function ToolPage({
         .slice(0, 3);
 
   const section = sectionOfHref(`/${slug}`);
-  // Tools in a section get its sidebar. Bootstrap+ tools keep their own wide layouts for now.
-  const docs = !compact && !!section && section.id !== "bootstrap";
-  const page = (
+  return (
     <div className="relative">
       <div aria-hidden="true" className="glow-top opacity-60" />
       <div
-        className={`relative mx-auto flex flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 ${docs ? "max-w-5xl" : wide ? "max-w-7xl" : "max-w-6xl"}`}
+        className={`relative mx-auto flex flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 ${wide ? "max-w-7xl" : "max-w-6xl"}`}
       >
         {!compact && (
           <>
@@ -252,12 +249,5 @@ export function ToolPage({
       </div>
       <RecentTracker slug={slug} />
     </div>
-  );
-  return docs ? (
-    <SectionLayout section={section.id} current={`/${slug}`}>
-      {page}
-    </SectionLayout>
-  ) : (
-    page
   );
 }

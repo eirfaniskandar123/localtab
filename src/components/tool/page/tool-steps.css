@@ -1,0 +1,232 @@
+/*
+ * The page of a tool with several steps (ToolFolder.tsx): the title on top, the steps at the left and the open step in plain cards,
+ * the same before and after there is a file. On phones, tablets and small laptops the steps are a row on top.
+ * Match data has its own marks. Icon Refactor brings its own header with the steps in it, so that is placed from here.
+ */
+.ts [aria-label="Steps"] {
+  --dot: 28px;
+}
+.ts ol[aria-label="Steps"] {
+  gap: 4px;
+}
+.ts [aria-label="Steps"] button {
+  align-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--foreground);
+}
+.ts [aria-label="Steps"] button:disabled {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+/* The number */
+.ts [aria-label="Steps"] button > span:first-child {
+  width: var(--dot);
+  height: var(--dot);
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 34%, transparent);
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ts [aria-label="Steps"] button[aria-current] > span:first-child {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.ts [aria-label="Steps"] button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* A row: the names under the numbers */
+@media (max-width: 1179.98px) {
+  .ts [aria-label="Steps"] button {
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 2px;
+    text-align: center;
+  }
+  .ts ol[aria-label="Steps"] button > span:last-child > span {
+    display: none;
+  }
+  .ts [aria-label="Steps"] :is(b, button > span:last-child) {
+    font-size: clamp(12px, 3.3vw, 15px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (min-width: 1180px) {
+  .ts-tool > div {
+    display: grid;
+    grid-template-columns: clamp(196px, 16vw, 290px) minmax(0, 1fr);
+    gap: 20px clamp(20px, 2vw, 36px);
+    align-items: start;
+  }
+  .ts-tool > div > * {
+    grid-column: 2;
+  }
+  .ts-tool > div > :is(ol, div:first-child) {
+    position: sticky;
+    top: 46px;
+    grid-row: 1 / 3;
+    grid-column: 1;
+  }
+  .ts [aria-label="Steps"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    /* The numbers are in line with the title. */
+    margin-left: -12px;
+  }
+  .ts [aria-label="Steps"] button {
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .ts [aria-label="Steps"] :is(b, nav > * button > span:last-child, button > span:last-child:not(:has(b))) {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ts [aria-label="Steps"] button:not([aria-current], :disabled):hover {
+    background: color-mix(in oklab, var(--front) 26%, transparent);
+  }
+  .ts [aria-label="Steps"] button[aria-current] {
+    background: var(--front);
+    color: var(--on);
+  }
+  .ts [aria-label="Steps"] button[aria-current] > span:last-child > span {
+    color: inherit;
+  }
+  .ts [aria-label="Steps"] button[aria-current] > span:first-child {
+    border-color: var(--on);
+    background: var(--on);
+    color: #fff;
+  }
+}
+
+/* Icon Refactor: its name and its frame are the page's already. */
+.ts-own .min-h-screen {
+  min-height: 0;
+}
+.ts-own .min-h-screen > div:first-child:not(.fixed) {
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+.ts-own .min-h-screen > div:first-child > div {
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+.ts-own .min-h-screen > div:first-child > div > div:first-child,
+.ts-own nav[aria-label="Steps"] span[class~="h-px"] {
+  display: none;
+}
+.ts-own nav[aria-label="Steps"] {
+  width: 100%;
+}
+.ts-own nav[aria-label="Steps"] > div {
+  flex: 1;
+  min-width: 0;
+}
+.ts-own nav[aria-label="Steps"] button > span:last-child {
+  display: inline;
+}
+.ts-own main {
+  container: step / inline-size;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.ts-own main h1 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+/* The main button of each step */
+.ts-own main button[class~="bg-primary"]:is([class~="px-8"], [class~="px-6"]):not(:disabled) {
+  background: var(--cta);
+  color: var(--cta-foreground);
+  box-shadow: none;
+}
+.ts-own main button[class~="bg-primary"]:is([class~="px-8"], [class~="px-6"]):not(:disabled):hover {
+  background: var(--cta-hover);
+}
+/* A tint alone can't be read on the pixels. */
+.ts-own main :is([class~="bg-emerald-500/10"], [class~="bg-red-500/10"], [class~="bg-red-500/15"]):is([class~="rounded-xl"]) {
+  background: var(--card);
+  color: var(--foreground);
+}
+/* Its columns follow the window. Beside the list of tools and the steps there is less room. */
+@container step (max-width: 1100px) {
+  .ts-own main [class*="xl:grid-cols-[290px"] {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .ts-own main [class*="xl:grid-cols-[290px"] > :first-child {
+    grid-row: 1 / 3;
+  }
+  .ts-own main [class~="xl:grid-cols-3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ts-own main [class*="xl:grid-cols-[1fr_420px]"] {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+}
+@container step (max-width: 760px) {
+  .ts-own main [class*="xl:grid-cols-[290px"],
+  .ts-own main [class*="xl:grid-cols-[1fr_420px]"],
+  .ts-own main [class*="lg:grid-cols-[1fr_360px]"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ts-own main [class*="xl:grid-cols-[290px"] > :first-child {
+    grid-row: auto;
+  }
+}
+@container step (max-width: 560px) {
+  .ts-own main [class~="xl:grid-cols-3"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1179.98px) {
+  .ts-own .min-h-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  /* Help is at the right of the page's top line, not on a line of its own. */
+  .ts {
+    position: relative;
+  }
+  .ts-own nav[aria-label="Steps"] + button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-height: 36px;
+  }
+  .ts-own nav[aria-label="Steps"] + button > span {
+    display: inline;
+  }
+}
+/* Its open Help lies over the whole page, the bar and the list of tools too. */
+.fp-top:has(.ts-own .fixed.inset-0) {
+  z-index: 50;
+}
+/* Its warnings are in pale colours, made for dark mode. In light mode they are the same colours, dark enough to read. */
+html:not(.dark) .ts-own main [class~="text-amber-200"] {
+  color: #7a4300;
+}
+html:not(.dark) .ts-own main :is([class~="text-emerald-300"], [class~="text-emerald-400"]) {
+  color: #04603f;
+}
+html:not(.dark) .ts-own main :is([class~="text-red-200"], [class~="text-red-400"]) {
+  color: #a11212;
+}
