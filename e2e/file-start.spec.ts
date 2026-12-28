@@ -61,9 +61,9 @@ for (const [what, from, make] of CASES) {
         .poll(
           () =>
             page.evaluate((file) => {
-              // Icon Refactor keeps its drop zone and shows the picture beside it. Compare two sheets asks for the second file.
-              if (["/icon-refactor", "/compare-sheets"].includes(location.pathname)) return document.querySelector("main")!.textContent!.includes(file);
-              const empty = !!document.querySelector("main .dropzone.min-h-72") || (location.pathname === "/match-data" && !document.querySelector("[data-foot]"));
+              // Icon Refactor keeps its drop zone and shows the picture beside it. Compare two sheets and Match data ask for the second file.
+              if (["/icon-refactor", "/compare-sheets", "/match-data"].includes(location.pathname)) return document.querySelector("main")!.textContent!.includes(file);
+              const empty = !!document.querySelector("main .dropzone.min-h-72");
               const boxes = [...document.querySelectorAll<HTMLTextAreaElement>("main textarea:not([readonly])")];
               return !empty && (boxes.length === 0 || boxes.some((b) => b.value.trim()));
             }, files[0].name),
