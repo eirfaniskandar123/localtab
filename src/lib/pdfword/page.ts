@@ -82,7 +82,7 @@ export interface PPage {
   pictures: PPicture[];
   links: PLink[];
   /** Letters the file gives no meaning for. */
-  unread: number;
+  unread: { x: number; y: number }[];
   /** Drawing orders for colours that run into each other. */
   shades: number[];
   /** The name of each drawing order's first thing, see ink.ts. */
@@ -150,7 +150,7 @@ const hex = (a: unknown): string => (typeof a === "string" && /^#[0-9a-f]{6}/i.t
 export async function readPage(page: PDFPageProxy, OPS: Record<string, number>): Promise<PPage> {
   const list = await page.getOperatorList();
   const view = page.getViewport({ scale: 1 });
-  const out: PPage = { n: page.pageNumber, w: view.width, h: view.height, words: [], turned: [], boxes: [], art: [], pictures: [], links: [], shades: [], ink: [], unread: 0, scanned: false };
+  const out: PPage = { n: page.pageNumber, w: view.width, h: view.height, words: [], turned: [], boxes: [], art: [], pictures: [], links: [], shades: [], ink: [], unread: [], scanned: false };
   let st: State = { m: view.transform, fill: "000000", stroke: "000000", lw: 1, font: "", size: 10, char: 0, word: 0, scale: 1, rise: 0, leading: 0, mode: 0, clip: [-1e6, -1e6, 1e6, 1e6], odd: false, blend: false };
   const stack: State[] = [];
   let tm: M = [1, 0, 0, 1, 0, 0];
@@ -207,7 +207,7 @@ export async function readPage(page: PDFPageProxy, OPS: Record<string, number>):
       const math = g.unicode.length === 2 && g.unicode >= "\u{1d434}" && g.unicode <= "\u{1d7ff}" && /[a-zα-ω]/i.test(s);
       // Some files keep a comma where others keep the space, so only the letter's meaning counts.
       const blank = g.isSpace && !s.trim();
-      if (!s && !blank) out.unread++;
+      if (!s && !blank) out.unread.push({ x: px, y: py });
       const [cx, cy] = [px + (Math.cos(turn) * long) / 2, py + (Math.sin(turn) * long) / 2];
       const out2 = cx < st.clip[0] - 1.5 || cx > st.clip[2] + 1.5 || cy < st.clip[1] - 1.5 || cy > st.clip[3] + size;
       if ((s || blank) && see > 0.02 && !out2) letters.push({ op, ...(f.type3 && { drawn: st.font }), s: blank ? " " : s, x: px, y: py, w: long, size, font: math ? slanted(f.look) : f.look, color: st.fill === "pattern" ? "000000" : st.fill, turn, hidden: st.mode === 3 || st.mode === 7, extra, mark: mark?.id });

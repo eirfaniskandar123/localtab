@@ -48,6 +48,11 @@ describe("laying out a Word file", () => {
     expect(lines(long.pages[1].ops)[0]).toBe("Line 32");
   });
 
+  it("keeps a heading on its new page when it asks for a page break, away from the text before it", async () => {
+    const { pages } = await plan(`${head("Part one")}${para("Text")}${head("End of part one")}<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:pageBreakBefore/></w:pPr>${run("Part two")}</w:p>${para("More")}`);
+    expect(pages.map((p) => lines(p.ops))).toEqual([["Part one", "Text", "End of part one"], ["Part two", "More"]]);
+  });
+
   it("draws the line between two rows once", async () => {
     const { pages } = await plan(table([["a", "b"], ["c", "d"]]));
     const across = pages[0].ops.filter((o) => o.k === "line" && Math.abs(o.dy) < 0.01);

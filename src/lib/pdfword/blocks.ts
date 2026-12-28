@@ -190,14 +190,15 @@ function barsOf(boxes: PBox[], frags: Frag[]): Set<PBox> {
 /** A line round most of the page, or right across it. */
 const isFrame = (p: PPage, b: PBox) => !p.art.includes(b) && ((!b.fill && b.w * b.h > p.w * p.h * 0.35) || (b.h < 3 && b.w > p.w * 0.8) || (b.w < 3 && b.h > p.h * 0.5));
 
-function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[]; used: Set<PBox>; words: Set<PWord> } {
+function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[]; used: Set<PBox>; words: Set<PWord>; back: PBox[] } {
   const used = new Set<PBox>();
   const words = new Set<PWord>();
   const bars = barsOf(boxes, frags);
-  if (!p.art.length && !bars.size) return { areas: [], used, words };
+  const back: PBox[] = [];
+  if (!p.art.length && !bars.size) return { areas: [], used, words, back };
   const arts = new Set(p.art);
   const parts = [...p.art, ...boxes].filter((b) => !(b.w > p.w * 0.9 && b.h > p.h * 0.5) && !isFrame(p, b)).map((b) => ({ x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h, n: 1, art: arts.has(b) || bars.has(b) ? 1 : 0, src: [b] }));
-  if (parts.length > 6000) return { areas: [], used, words };
+  if (parts.length > 6000) return { areas: [], used, words, back };
   // Parts that touch or nearly touch grow into one.
   let again = true;
   let list = parts;
@@ -252,6 +253,11 @@ function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[
     const long = inside.filter((f) => f.words.length > 7).length;
     // Words in small boxes that stand apart from each other: a diagram, however many words it has.
     const plan = isPlan(a);
+    // A coloured band from edge to edge, like the top of a cover: its text stays text.
+    if (!plan && inside.length && inside.length < 12 && a.src.some((b) => b.fill && !isLight(b.fill) && b.w > p.w * 0.95 && b.h > 40)) {
+      back.push(...a.src);
+      continue;
+    }
     // A frame with rounded corners round ordinary text isn't a drawing.
     if (!plan && (a.art <= 4 && (long > 1 || letters > 160))) continue;
     if (!plan && long > 3 && letters > a.art * 12) continue;
@@ -283,7 +289,7 @@ function drawings(p: PPage, boxes: PBox[], frags: Frag[]): { areas: PictureItem[
     for (const b of a.src) used.add(b);
     areas.push({ t: "picture", x: Math.max(0, a.x - 1.5), x2: Math.min(p.w, a.x2 + 1.5), top: Math.max(0, a.y - 1.5), bottom: Math.min(p.h, a.y2 + 1.5), from: "page", page: p.n, ops: a.src.map((b) => b.op) });
   }
-  return { areas, used, words };
+  return { areas, used, words, back };
 }
 
 export interface PageParts {
@@ -369,7 +375,7 @@ export function takeApart(p: PPage): PageParts {
   setLevels(words);
   const squares = p.boxes.filter((b) => !ticks.has(b));
   const art = drawings(ticks.size ? { ...p, art: p.art.filter((a) => ![...ticks].some((b) => a.x > b.x - 2 && a.x + a.w < b.x + b.w + 2 && a.y > b.y - 2 && a.y + a.h < b.y + b.h + 2)) } : p, squares, fragsOf(words));
-  const boxes = squares.filter((b) => !art.used.has(b));
+  const boxes = squares.filter((b) => !art.used.has(b) && !art.back.includes(b));
   let left = words.filter((w) => !art.words.has(w));
   const used = new Set<PBox>();
   const grids = ruledTables(p, boxes, left, used).map(refine).filter((g) => {
@@ -408,6 +414,7 @@ export function takeApart(p: PPage): PageParts {
   const seen = under.filter((b) => !isLight(b.fill!) && (b.w * b.h > p.w * p.h * 0.004 || under.length > 60));
   const shown = under.filter((b) => seen.includes(b) || (isLight(b.fill!) && seen.some((s) => s.op < b.op && s.x < b.x + b.w && s.x + s.w > b.x && s.y < b.y + b.h && s.y + s.h > b.y)));
   // A line round the page, and a line between its columns.
+  shown.push(...art.back.filter((b) => !shown.includes(b)));
   shown.push(...boxes.filter((b) => !used.has(b) && !shown.includes(b) && ((b.stroke && !b.fill && b.w > p.w * 0.6 && b.h > p.h * 0.6) || (b.w < 3 && b.h > p.h * 0.25))));
   const loose = p.turned.filter((w) => !art.words.has(w) && w.ops).map((w) => {
     const [dx, dy] = [Math.cos(w.turn!) * w.w, Math.sin(w.turn!) * w.w];

@@ -59,7 +59,7 @@ function Editor({ file, pages, skipped, onClose }: { file: File; pages: number; 
   const [saved, setSaved] = useState(false);
   const [line, setLine] = useState({ page: 0, of: 0, line: 0, lines: 0 });
   const { wait, run, cancel } = useAi(["find", "read"]);
-  const turn = useRef(0);
+  const turn = useRef({ n: 0 }).current;
 
   const picked = some ? parseRanges(typed, pages) : null;
   const problem = picked && "error" in picked ? picked.error : "";
@@ -68,8 +68,8 @@ function Editor({ file, pages, skipped, onClose }: { file: File; pages: number; 
 
   useEffect(() => {
     if (!key) return;
-    const mine = ++turn.current;
-    const live = () => turn.current === mine;
+    const mine = ++turn.n;
+    const live = () => turn.n === mine;
     const list = key.split(",").map(Number);
     setWorking(true);
     setError("");
@@ -99,9 +99,9 @@ function Editor({ file, pages, skipped, onClose }: { file: File; pages: number; 
     );
     return () => {
       clearTimeout(t);
-      turn.current++;
+      turn.n++;
     };
-  }, [file, key, some, reads]);
+  }, [file, key, some, reads, turn]);
   useEffect(() => setLarge(null), [made, view]);
 
   const word = made?.word;
@@ -307,7 +307,7 @@ function Editor({ file, pages, skipped, onClose }: { file: File; pages: number; 
 
 /** What to look at in the new file, in plain words. Nothing shows when all is well. */
 function About({ word, read }: { word: MadeWord; read: boolean }) {
-  const lost = word.pages.filter((p) => p.unread > 0).map((p) => p.n);
+  const { lost } = word;
   return (
     <>
       {read && <Note tone="warn">Some words were read from a scan. Check names and numbers. Pictures on those pages are left out.</Note>}

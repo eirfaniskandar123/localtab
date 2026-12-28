@@ -76,6 +76,8 @@ export interface MadeWord extends Omit<PdfWordResult, "bytes"> {
   view: File;
   /** Equations that became pictures. */
   equations: number;
+  /** Pages with letters nobody can name, outside the pictures. */
+  lost: number[];
 }
 
 export type Reads = NonNullable<PdfWordOptions["read"]>;
@@ -90,9 +92,11 @@ export async function makeWord(
   try {
     const { pdfToWord } = await import("./convert");
     let equations = 0;
+    const cuts: PictureItem[] = [];
     const cut = cutter(pdf, OPS);
     const draw = (p: PictureItem) => {
       if (p.alt) equations++;
+      if (!p.only) cuts.push(p);
       return cut(p);
     };
     const { bytes, ...rest } = await pdfToWord(pdf, OPS, draw, {
@@ -106,10 +110,11 @@ export async function makeWord(
       },
     });
     if (!o.live()) return null;
+    const lost = rest.pages.filter((p) => p.unread.some((u) => !cuts.some((c) => c.page === p.n && u.x > c.x - 2 && u.x < c.x2 + 2 && u.y > c.top - 2 && u.y < c.bottom + 2))).map((p) => p.n);
     const job = await planWord(bytes, o.measure);
     const view = await drawJob(job, o.draw);
     const part = (b: Uint8Array) => b as Uint8Array<ArrayBuffer>;
-    return { ...rest, equations, job, file: new File([part(bytes)], `${name}.docx`, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), view: new File([part(view)], `${name}.pdf`, { type: "application/pdf" }) };
+    return { ...rest, equations, lost, job, file: new File([part(bytes)], `${name}.docx`, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), view: new File([part(view)], `${name}.pdf`, { type: "application/pdf" }) };
   } catch (e) {
     if (e instanceof Left) return null;
     throw e;
