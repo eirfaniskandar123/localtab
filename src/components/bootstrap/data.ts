@@ -1,6 +1,6 @@
 /**
  * What the Bootstrap+ page shows, worked out while the site is built. Only the finished strings go to the browser, so the
- * page doesn't carry the whole component library. The live examples load theirs later (Frame.tsx).
+ * page doesn't carry the whole component library. The examples that react load their script later (frame-script.ts).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

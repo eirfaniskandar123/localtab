@@ -1,15 +1,15 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { FrameProps } from "./Frame";
+import { useEffect, useRef, useState } from "react";
+import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { useLook } from "./look";
 
-const Frame = dynamic(() => import("./Frame"), { ssr: false });
+const cssOf = (look: string) => `/bootstrap-looks/${look}.css?v=${UI_RELEASE}`;
 
 interface Props {
   title: string;
-  html: FrameProps["html"];
+  /** The page's HTML. Without it, the working data table. */
+  html?: string;
   /** Its own light or dark; without it, the frame follows the site. */
   dark?: boolean;
   /** The page's own background, for an example that isn't made of cards. */
@@ -18,41 +18,125 @@ interface Props {
   /** false: as tall as `minHeight`, with the page in the middle. */
   fit?: boolean;
   minHeight: number;
+  /** It moves or reacts, so it needs ui.js. */
+  script?: boolean;
+  /** On the first screen: part of the served page, so it draws without waiting for the page's code. */
+  first?: boolean;
+  /** Each time the page is put in, before it shows. */
   onDraw?: (d: Document) => void;
 }
 
-/** A live example. Its code loads when it comes near the screen, and it fades in once it is drawn. */
-export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minHeight, onDraw }: Props) {
+/**
+ * A live example: a real Bootstrap page with a look's ui.css.
+ *
+ * The component library's own frame (BootstrapFrame) is sandboxed, because it can show a stranger's template. In Safari a
+ * sandboxed frame without scripts doesn't run listeners from the page around it either, so nothing in it would react. This
+ * one only ever gets the fixed examples of data.ts, so it has no sandbox.
+ */
+export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minHeight, script, first, onDraw }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const { look, dark: site } = useLook();
-  const [near, setNear] = useState(false);
+  const mode = (dark ?? site) ? "dark" : "light";
+  const [near, setNear] = useState(!!first);
+  const [page, setPage] = useState<Document | null>(null);
   const [drawn, setDrawn] = useState(false);
+  const [height, setHeight] = useState(minHeight);
+  const latest = useRef(onDraw);
+  latest.current = onDraw;
+
   useEffect(() => {
-    const see = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "500px 0px" });
+    const see = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
     see.observe(box.current!);
     return () => see.disconnect();
   }, []);
-  const latest = useRef(onDraw);
-  latest.current = onDraw;
-  const draw = useCallback((d: Document) => {
-    latest.current?.(d);
-    // The look's CSS goes in right after the page, so the first picture is already the finished one.
-    requestAnimationFrame(() => setDrawn(true));
-  }, []);
+
+  // The document stays the same one: the look, the mode and the HTML change inside it.
+  const [doc] = useState(() => (at: string) =>
+    `<!doctype html><html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts/fonts.css"><link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css"><link rel="stylesheet" id="look" href="${cssOf(at)}"><style>body{padding:${fit ? "clamp(16px,4vw,28px)" : "16px"};background:var(--ui-${plain ? "bg" : "surface"})}${fit ? "" : "body{display:grid;place-items:center;min-height:100vh}"}${css}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body>${html ?? ""}</body></html>`,
+  );
+  const started = useRef<string | null>(null);
+  if (near) started.current ??= doc(look.id);
+
+  // The served page can finish the frame before React listens for "load".
+  const loaded = () => {
+    const d = frame.current?.contentDocument;
+    if (d?.readyState === "complete" && d.getElementById("look")) setPage(d);
+  };
+  useEffect(loaded, [near]);
+
+  useEffect(() => {
+    if (!page) return;
+    // Nothing in an example goes anywhere.
+    const stop = (e: Event) => e.preventDefault();
+    const onClick = (e: Event) => (e.target as Element).closest?.("a,button,input[type=submit]") && e.preventDefault();
+    page.addEventListener("click", onClick);
+    page.addEventListener("submit", stop);
+    return () => {
+      page.removeEventListener("click", onClick);
+      page.removeEventListener("submit", stop);
+    };
+  }, [page]);
+
+  const shown = useRef(html);
+  useEffect(() => {
+    if (!page) return;
+    let live = true;
+    if (html !== undefined && shown.current !== html) page.body.innerHTML = html;
+    shown.current = html;
+    const show = () => {
+      latest.current?.(page);
+      setDrawn(true);
+    };
+    if (script)
+      import("./frame-script").then(
+        (s) => {
+          if (!live) return;
+          s.start(page, html === undefined);
+          show();
+        },
+        // Without its script the example still shows.
+        () => live && show(),
+      );
+    else show();
+    return () => {
+      live = false;
+    };
+  }, [page, html, script]);
+
+  useEffect(() => page?.documentElement.setAttribute("data-bs-theme", mode), [page, mode]);
+
+  // The new look's file loads first, then takes the place of the old one, so the example is never without its CSS.
+  useEffect(() => {
+    const old = page?.getElementById("look");
+    if (!page || !old || old.getAttribute("href") === cssOf(look.id)) return;
+    const next = page.createElement("link");
+    Object.assign(next, { rel: "stylesheet", href: cssOf(look.id) });
+    next.onload = () => {
+      next.id = "look";
+      old.remove();
+    };
+    next.onerror = () => next.remove();
+    old.after(next);
+    return () => {
+      // Another look was chosen before this one was there.
+      if (next.id !== "look") {
+        next.onload = null;
+        next.remove();
+      }
+    };
+  }, [page, look.id]);
+
+  useEffect(() => {
+    if (!page || !fit) return;
+    const size = new ResizeObserver(() => setHeight(Math.max(minHeight, Math.ceil(page.body.getBoundingClientRect().height))));
+    size.observe(page.body);
+    return () => size.disconnect();
+  }, [page, fit, minHeight]);
+
   return (
-    <div ref={box} className="bp-frame" data-plain={plain || undefined} data-drawn={drawn || undefined} style={{ minHeight }}>
-      {near && (
-        <Frame
-          title={title}
-          html={html}
-          look={look.id}
-          dark={dark ?? site}
-          css={`body{padding:${fit ? "clamp(16px,4vw,28px)" : "16px"};background:var(--ui-${plain ? "bg" : "surface"})}${fit ? "" : "body{display:grid;place-items:center;min-height:100vh}"}${css}@media (prefers-reduced-motion:reduce){*{transition:none!important}}`}
-          fit={fit}
-          minHeight={minHeight}
-          onDraw={draw}
-        />
-      )}
+    <div ref={box} className="bp-frame" data-fill={!fit || undefined} data-plain={plain || undefined} data-drawn={drawn || undefined} style={{ minHeight }}>
+      {started.current && <iframe ref={frame} title={title} srcDoc={started.current} onLoad={loaded} style={fit ? { height } : undefined} />}
     </div>
   );
 }

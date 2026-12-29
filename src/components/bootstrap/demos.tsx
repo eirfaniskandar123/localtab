@@ -113,7 +113,7 @@ export function DarkDemo({ html }: { html: string }) {
 
 export const FormDemo = ({ html }: { html: string }) => (
   <>
-    <LiveFrame title="A form with a date, a status and a price" html={html} minHeight={496} />
+    <LiveFrame title="A form with a date, a status and a price" html={html} minHeight={496} script />
     <Line>{'<input type="date" class="ui-input" data-ui-date>'}</Line>
   </>
 );
@@ -134,7 +134,7 @@ export function ChartDemo({ html }: { html: string }) {
           ]}
         />
       </div>
-      <LiveFrame title="Orders by day" html={chart ? html : html.replace(' data-ui-chart="column"', "")} minHeight={420} plain />
+      <LiveFrame title="Orders by day" html={chart ? html : html.replace(' data-ui-chart="column"', "")} minHeight={420} plain script />
       <Line>{chart ? '<table class="ui-table" data-ui-chart="column">' : '<table class="ui-table">'}</Line>
     </>
   );
@@ -147,4 +147,4 @@ export const LangDemo = ({ html, blade }: { html: string; blade: string }) => (
   </>
 );
 
-export const TableDemo = () => <LiveFrame title="A table of orders with search, filters and pages" html={{ table: "columns" }} minHeight={480} plain />;
+export const TableDemo = () => <LiveFrame title="A table of orders with search, filters and pages" minHeight={480} plain script />;

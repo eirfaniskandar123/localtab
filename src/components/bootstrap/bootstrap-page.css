@@ -158,10 +158,6 @@
   border-radius: 14px;
   background: var(--card);
 }
-.bp-result .bp-frame,
-.bp-result .bp-frame iframe {
-  height: 100% !important;
-}
 .bp-result-pick {
   display: flex;
   flex-wrap: wrap;
@@ -178,6 +174,7 @@
 
 /* A live example, which fades in once it is drawn */
 .bp-frame {
+  position: relative;
   /* The grounds of the default ui.css, for the moment before the page is drawn. */
   background: #f4f4f5;
 }
@@ -191,8 +188,17 @@
   background: #18181b;
 }
 .bp-frame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
   opacity: 0;
   transition: opacity 0.25s;
+}
+/* As large as its box, for an example that stands in the middle of it */
+.bp-frame[data-fill] iframe {
+  position: absolute;
+  inset: 0;
+  height: 100%;
 }
 .bp-frame[data-drawn] iframe {
   opacity: 1;

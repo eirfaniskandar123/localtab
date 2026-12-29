@@ -147,6 +147,7 @@ export function Opening() {
         <LiveFrame
           title="The card this code makes"
           html={`<div id="card" style="width:min(100%,22rem)">${HTML}</div>`}
+          first
           fit={false}
           minHeight={300}
           css="#card *{transition:color .3s,background-color .3s,border-color .3s,border-radius .3s,box-shadow .3s,padding .3s,font-size .3s,height .3s}#card h3,#card p{margin-bottom:0}"
