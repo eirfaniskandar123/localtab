@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomeHeader } from "@/components/home/HomeHeader";
+import { HomeText } from "@/components/home/HomeText";
 
 /** The home page keeps the layout's title and description, and names its own address for search engines. */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/** The homepage: one full screen with a folder for each section, and a footer. */
+/** The homepage: one full screen with a folder for each section, a little text with the guides, and a footer. */
 export default function Home() {
   return (
     <>
       <HomeBar />
-      <HomeHeader />
+      <main id="main">
+        <HomeHeader />
+        <HomeText />
+      </main>
       <HomeFooter />
     </>
   );

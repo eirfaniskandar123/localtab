@@ -115,7 +115,7 @@ export function HomeHeader() {
     <div className="home-top">
       {/* The page takes on the colour of the open folder, in squares that spread from it, and shows its sign. */}
       <Behind open={open} />
-      <main id="main" className="home-main">
+      <div className="home-main">
         <div className="home-say">
           <h1>Free tools that work right here in this tab</h1>
           <p>Compress, convert and edit images, PDFs, spreadsheets and video. Your files never leave your device.</p>
@@ -147,7 +147,7 @@ export function HomeHeader() {
         </div>
         <DropVeil over={over} text={aim >= 0 ? `Let go to open ${FOLDERS[aim].title}` : undefined} />
         <FileDialog files={asking} onClose={() => setAsking([])} onReturn={() => list.current?.querySelector<HTMLElement>(".is-open .home-hit, .home-hit")?.focus({ preventScroll: true })} />
-      </main>
+      </div>
     </div>
   );
 }

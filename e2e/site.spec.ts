@@ -369,6 +369,21 @@ test("All tools: a folder in the address is picked", async ({ page }) => {
   }
 });
 
+test("homepage: how it works, and a link to every guide", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main).toHaveCount(1);
+  await expect(main.getByRole("heading", { name: "How it works" })).toBeVisible();
+  const guides = main.locator('a[href^="/guides/"]');
+  await expect(guides).toHaveCount(8);
+  for (const width of [360, 820, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 850 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+  }
+  await main.getByRole("link", { name: /^Get a PDF under an upload limit/ }).click();
+  await expect(page).toHaveURL(/\/guides\/pdf-upload-limit$/);
+});
+
 test("page not found: at any address, with one bar and one footer, and ways back", async ({ page }) => {
   for (const path of ["/no-such-page", "/image-tools/no-such-page", "/components/no-such-page", "/guides/no-such-page"]) {
     const wrong: string[] = [];
