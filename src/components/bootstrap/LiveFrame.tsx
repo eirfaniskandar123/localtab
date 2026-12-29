@@ -46,7 +46,8 @@ export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minH
   latest.current = onDraw;
 
   useEffect(() => {
-    const see = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
+    // On a busy phone one call can carry several entries, the first of them "not there yet".
+    const see = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "600px 0px" });
     see.observe(box.current!);
     return () => see.disconnect();
   }, []);

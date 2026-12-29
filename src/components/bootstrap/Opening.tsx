@@ -69,8 +69,8 @@ export function Opening() {
     }
     let timer = 0;
     const see = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
         see.disconnect();
         timer = window.setInterval(() => setStep((s) => Math.min(s + 1, LAST)), 520);
       },
