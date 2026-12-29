@@ -78,12 +78,18 @@ test("Bootstrap+: icons change weight, size and colour, copy their code, and sea
   await page.goto("/bootstrap");
   const part = page.getByRole("region", { name: "Icons that belong with it" });
   await part.getByRole("button", { name: "truck" }).click();
+  // The HTML and Blade code draw nothing without the icon file, so the page says so and leads to it.
+  const make = part.getByRole("link", { name: "Make your icon file" });
+  await expect(make).toHaveAttribute("href", "/icons?add=truck");
   await part.getByRole("group", { name: "Weight" }).getByRole("button", { name: "Bold" }).click();
   await part.getByRole("group", { name: "Colour" }).getByRole("button", { name: "Danger" }).click();
   await part.getByRole("slider", { name: "Size" }).press("ArrowRight");
   await part.getByRole("group", { name: "Code for the icon" }).getByRole("button", { name: "Blade" }).click();
+  await expect(make).toHaveAttribute("href", "/icons#truck-bold");
   await part.getByRole("button", { name: "Copy the icon's code" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<x-pt.icon name="truck-bold" size="26" color="danger" />');
+  await part.getByRole("group", { name: "Code for the icon" }).getByRole("button", { name: "SVG" }).click();
+  await expect(make).toHaveCount(0);
   await part.getByRole("searchbox").fill("invoice");
   await part.getByRole("searchbox").press("Enter");
   await expect(page).toHaveURL(/\/icons#/);

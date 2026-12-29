@@ -1,12 +1,14 @@
 "use client";
 
 import { ArrowRight, Search } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { Slider } from "@/components/ui/slider";
 import { iconCode, type IconColor, type IconFormat } from "@/lib/icons/library";
 import { phosphorName, WEIGHT_LABELS } from "@/lib/icons/phosphor";
 import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
+import { SPRITE_FILE } from "@/lib/icons/sprite";
 import { CodeWindow } from "./CodeWindow";
 import type { WallIcon } from "./data";
 import { useLook } from "./look";
@@ -71,6 +73,17 @@ export function Icons({ icons }: { icons: WallIcon[] }) {
         </div>
         <Segmented label="Code for the icon" value={format} onChange={setFormat} options={FORMATS} />
         <CodeWindow file={format === "svg" ? `${name}.svg` : format === "blade" ? "page.blade.php" : "page.html"} code={code} copy="Copy the icon's code" />
+        <p className="bp-needs">
+          {format === "svg" ? (
+            "This one is the whole drawing. It needs no other file."
+          ) : (
+            <>
+              It draws from {SPRITE_FILE}, the file with the icons you use.{" "}
+              {/* The Icons page puts a regular icon in the file at once. The other weights open there. */}
+              <Link href={weight === "regular" ? `/icons?add=${name}` : `/icons#${name}`}>Make your icon file</Link>
+            </>
+          )}
+        </p>
         <form
           className="bp-find"
           role="search"
