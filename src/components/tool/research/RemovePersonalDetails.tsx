@@ -21,6 +21,7 @@ import { downloadBlob } from "@/lib/image/process";
 import { type Book, fromTables, readBook, saveBook, type SheetTable, XLSX_MIME } from "@/lib/match/table";
 import { type Act, ACTS, actLabel, type ByHand, changeList, type Column, type DateOrder, DIRECT, findLeaks, groupPeople, guessWho, ideas, type Kind, KINDS, keyTable, makeFinder, maker, makeTable, mixCols, type People, type Plan, riskOf, splitWords, spot, standOut, startPlan, textAt, wordKey } from "@/lib/research/personal";
 import { SheetError } from "@/lib/sheet/xlsx";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
@@ -63,7 +64,7 @@ export function RemovePersonalDetails() {
       setSheetId(b.sheets[0].id);
       if (more) setError("This tool takes one file at a time, so only the first one is open.");
     } catch (e) {
-      setError(`${file.name} can’t be opened: ${e instanceof SheetError ? e.message : "it doesn’t open as a spreadsheet"}.`);
+      setError(`${file.name} can’t be opened: ${e instanceof SheetError ? e.message : (notLoaded(e) ?? "it doesn’t open as a spreadsheet")}.`);
     } finally {
       setBusy("");
     }

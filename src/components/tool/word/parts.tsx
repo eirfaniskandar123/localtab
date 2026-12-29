@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, FileText, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { notLoaded } from "@/lib/stale-build";
 import { isWordFile, MAX_WORD_BYTES, WordError } from "@/lib/word/package";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn, formatBytes } from "@/lib/utils";
@@ -23,7 +24,7 @@ export function sortWordFiles(files: File[]): { ok: File[]; bad: string[] } {
 }
 
 export const wordProblem = (e: unknown) =>
-  e instanceof WordError ? e.message : e instanceof TypeError && /fetch|network|load/i.test(e.message) ? "couldn’t download a font it needs. Check your connection and try again" : "couldn’t read this file";
+  e instanceof WordError ? e.message : notLoaded(e) ? notLoaded(e) : e instanceof TypeError && /fetch|network|load/i.test(e.message) ? "couldn’t download a font it needs. Check your connection and try again" : "couldn’t read this file";
 
 export interface Item<T> {
   id: number;

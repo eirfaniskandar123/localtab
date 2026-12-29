@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { downloadBlob } from "@/lib/image/process";
 import { baseName, pdfBlob } from "@/lib/pdf/open";
 import { type LockState, lockState, protectPdf, unlockPdf, WrongPassword } from "@/lib/pdf/qpdf";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
@@ -52,7 +53,7 @@ export function ProtectPdf() {
         setPassword("");
         setAgain("");
       })
-      .catch((e) => setSkipped((s) => [...s, `${f.name}: ${e instanceof Error ? e.message : "couldn't read this file"}`]))
+      .catch((e) => setSkipped((s) => [...s, `${f.name}: ${notLoaded(e) ?? (e instanceof Error ? e.message : "couldn't read this file")}`]))
       .finally(() => setChecking(false));
   }, []);
   useHandoff(add);

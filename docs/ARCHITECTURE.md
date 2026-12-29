@@ -109,6 +109,8 @@ LocalTab needs a connection to open a page. A tab that is already open keeps wor
 
 `src/app/error.tsx` shows in place of a page that crashed, and `src/app/global-error.tsx` when the layout itself crashed. Both use `useCrash`: without internet they say so and load the page again when the connection is back, and after a release they load it again once (`src/lib/stale-build.ts`).
 
+When a tool that is already open can't load more of its code, `src/components/site/MissingCode.tsx` shows one notice for every tool: no internet, or a release. The tool's own line uses `notLoaded`, so it doesn't blame the file.
+
 Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
 
 ## Theme Builder

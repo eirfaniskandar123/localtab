@@ -11,6 +11,7 @@ import { fileType, inspect, isHeic } from "@/lib/image/decode";
 import { downloadBlob, processFile, zipFiles, type Processed } from "@/lib/image/process";
 import { clearHandoff, readHandoff, setHandoff } from "@/lib/store/handoff";
 import { scrollToTop, stagger } from "@/lib/motion";
+import { notLoaded } from "@/lib/stale-build";
 import { cn, formatBytes } from "@/lib/utils";
 import { IMAGE_TOOLS } from "@/tools/image-tools";
 import { getTool } from "@/tools/registry";
@@ -113,11 +114,17 @@ export function ToolShell({ slug }: { slug: string }) {
       for (const it of next) {
         inspect(it.file)
           .then(({ preview, ...d }) => setItems((all) => all.map((x) => (x.id === it.id ? { ...x, ...d, url: preview ?? x.url } : x))))
-          .catch(() => {
-            setRejected((r) => [...r, `${it.file.name}: couldn't read this image`]);
+          .catch((e) => {
+            setRejected((r) => [...r, `${it.file.name}: ${notLoaded(e) ?? "couldn't read this image"}`]);
             setItems((all) => all.filter((x) => x.id !== it.id));
           });
-        if (cfg.scanMetadata) scanMetadata(it.file).then((meta) => setItems((all) => all.map((x) => (x.id === it.id ? { ...x, meta } : x))));
+        if (cfg.scanMetadata)
+          scanMetadata(it.file)
+            .then((meta) => setItems((all) => all.map((x) => (x.id === it.id ? { ...x, meta } : x))))
+            .catch((e) => {
+              setRejected((r) => [...r, `${it.file.name}: ${notLoaded(e) ?? "couldn't read this image"}`]);
+              setItems((all) => all.filter((x) => x.id !== it.id));
+            });
       }
     },
     [accept, cfg.scanMetadata],

@@ -98,6 +98,7 @@ function parseFace(face: Face, bytes: Uint8Array) {
   let p = parsedFaces.get(face);
   if (!p) {
     p = import("@pdf-lib/fontkit").then((m) => (m as unknown as { default: { create: (b: Uint8Array) => { glyphForCodePoint: (cp: number) => { id: number } } } }).default.create(bytes));
+    p.catch(() => parsedFaces.delete(face));
     parsedFaces.set(face, p);
   }
   return p;

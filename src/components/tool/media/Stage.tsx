@@ -41,7 +41,12 @@ export function useFrames(file: File) {
   );
   return useCallback(
     <T,>(ask: (f: Frames) => Promise<T>): Promise<T> => {
-      const answer = tail.current.then(async () => ask(await (open.current ??= loadEdit().then((e) => e.openFrames(file)))));
+      const answer = tail.current.then(async () => {
+        const frames = (open.current ??= loadEdit().then((e) => e.openFrames(file)));
+        // After a dropped connection, the next question opens the video again.
+        frames.catch(() => open.current === frames && (open.current = null));
+        return ask(await frames);
+      });
       tail.current = answer.catch(() => {});
       return answer;
     },

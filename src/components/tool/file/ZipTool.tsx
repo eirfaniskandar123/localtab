@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { downloadBlob } from "@/lib/image/process";
 import { makeZip, openZip, ZIP_MAX, type ZipEntry, ZipError } from "@/lib/file/zip";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 
@@ -40,7 +41,7 @@ export function ZipTool() {
       try {
         setOpened({ name: z.name, size: z.size, entries: await openZip(z) });
       } catch (e) {
-        setError(e instanceof ZipError ? e.message : `${z.name} couldn't be read.`);
+        setError(e instanceof ZipError ? e.message : `${z.name}: ${notLoaded(e) ?? "couldn't read this file"}.`);
       }
       return;
     }

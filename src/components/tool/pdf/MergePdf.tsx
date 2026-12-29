@@ -7,6 +7,7 @@ import { downloadBlob } from "@/lib/image/process";
 import { stagger } from "@/lib/motion";
 import { mergePdfs } from "@/lib/pdf/merge";
 import { openPdf, pdfBlob, PdfOpenError } from "@/lib/pdf/open";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { formatBytes } from "@/lib/utils";
 import { getTool } from "@/tools/registry";
@@ -49,7 +50,7 @@ export function MergePdf() {
         .then((buf) => openPdf(new Uint8Array(buf)))
         .then((doc) => setItems((all) => all.map((x) => (x.id === it.id ? { ...x, pages: doc.getPageCount() } : x))))
         .catch((e) => {
-          setSkipped((s) => [...s, `${it.file.name}: ${e instanceof PdfOpenError ? e.message : "couldn't read this file"}`]);
+          setSkipped((s) => [...s, `${it.file.name}: ${e instanceof PdfOpenError ? e.message : (notLoaded(e) ?? "couldn't read this file")}`]);
           setItems((all) => all.filter((x) => x.id !== it.id));
         });
     }

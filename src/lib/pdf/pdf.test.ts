@@ -40,6 +40,8 @@ describe("PDF tools", () => {
 
   it("explains a file that isn't a PDF", async () => {
     await expect(openPdf(new TextEncoder().encode("not a pdf"))).rejects.toBeInstanceOf(PdfOpenError);
+    // Cut short, as a stopped download is.
+    await expect(openPdf(new TextEncoder().encode("%PDF-1.4"))).rejects.toBeInstanceOf(PdfOpenError);
   });
 
   it("undoes PNG row filters", () => {

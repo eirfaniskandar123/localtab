@@ -12,6 +12,7 @@ import { SelectMenu } from "@/components/ui/select-menu";
 import { type Book, readBook, type SheetTable, shown, withHeadRow } from "@/lib/match/table";
 import { typeTable, unmerge } from "@/lib/office/values";
 import { SheetError } from "@/lib/sheet/xlsx";
+import { notLoaded } from "@/lib/stale-build";
 import { cn } from "@/lib/utils";
 
 export const ACCEPT = [".xlsx", ".xlsm", ".csv", ".tsv"];
@@ -29,7 +30,7 @@ export async function openBook(file: File, typed = true): Promise<Book> {
 }
 export const cantOpen = (name: string, e: unknown) => {
   if (!(e instanceof SheetError)) console.error(e);
-  return `${name} can’t be opened: ${e instanceof SheetError ? e.message : "it doesn’t open as a spreadsheet"}.`;
+  return `${name} can’t be opened: ${e instanceof SheetError ? e.message : (notLoaded(e) ?? "it doesn’t open as a spreadsheet")}.`;
 };
 /** The first sheet people can see in Excel. */
 export const firstSheet = (b: Book) => b.sheets.find((s) => !s.hidden) ?? b.sheets[0];

@@ -31,6 +31,16 @@ export const CRASH_TEXT = {
   broken: { title: "This page didn't load", text: "Something went wrong while loading this page. Reload it to try again.", button: "Reload page" },
 };
 
+/**
+ * Why a tool couldn't open a file when the file isn't to blame: part of the tool is missing. Shown after the file's name.
+ * Null for every other error. MissingCode.tsx says what to do about it.
+ */
+export function notLoaded(error: unknown, online = typeof navigator === "undefined" || navigator.onLine !== false): string | null {
+  const message = error instanceof Error ? error.message : "";
+  if (!isStaleBuildError(error) && (online || !/failed to fetch|load failed|network|fetching of the wasm/i.test(message))) return null;
+  return online ? "part of the tool didn't load" : "the tool needs the internet for this";
+}
+
 const KEY = "pt-stale-reload";
 /** A second error this soon after a reload means reloading doesn't help. */
 const WINDOW_MS = 30_000;

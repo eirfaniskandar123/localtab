@@ -12,7 +12,10 @@ export class PdfOpenError extends Error {}
 export async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
   const { PDFDocument, EncryptedPDFError } = await import("pdf-lib");
   try {
-    return await PDFDocument.load(bytes, { updateMetadata: false });
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    // pdf-lib opens a file that was cut short, and only fails when someone asks for its pages.
+    if (!doc.getPageCount()) throw new Error("no pages");
+    return doc;
   } catch (e) {
     if (e instanceof EncryptedPDFError) throw new PdfOpenError("it's locked with a password. Unlock it first with Protect & unlock PDF");
     throw new PdfOpenError("it doesn't open as a PDF");

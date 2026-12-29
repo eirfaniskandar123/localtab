@@ -15,6 +15,7 @@ import { downloadBlob } from "@/lib/image/process";
 import { assign, canUseFormulas, changes, copyColumns, guessData, guessPairs, type LinkJob, makeLink, makeMap, type MapJob, type Memory, nameOf, type Pair, partnerOf, type Place, plan, remember, rowsAt, type SaveOptions, settle } from "@/lib/match/model";
 import { type Book, colName, fromTables, readBook, saveBook, type SheetTable, textRows, withHeadRow, XLSX_MIME } from "@/lib/match/table";
 import { SheetError } from "@/lib/sheet/xlsx";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { BringStep, SaveStep } from "./LaterSteps";
@@ -190,7 +191,7 @@ export function MatchData() {
         try {
           list.push(await readBook(f, navigator.language));
         } catch (e) {
-          say(`${f.name} can’t be opened: ${e instanceof SheetError ? e.message : "it doesn’t open as a spreadsheet"}.`);
+          say(`${f.name} can’t be opened: ${e instanceof SheetError ? e.message : (notLoaded(e) ?? "it doesn’t open as a spreadsheet")}.`);
         }
       }
       setPasting(false);

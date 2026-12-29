@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { crashOf, isStaleBuildError, reloadOnce } from "./stale-build";
+import { crashOf, isStaleBuildError, notLoaded, reloadOnce } from "./stale-build";
 
 function memory(): Pick<Storage, "getItem" | "setItem"> {
   const m = new Map<string, string>();
@@ -30,6 +30,18 @@ describe("crashOf", () => {
     expect(crashOf(missing, false)).toBe("offline");
     expect(crashOf(missing, true)).toBe("stale");
     expect(crashOf(new Error("Cannot read properties of undefined"), false)).toBe("broken");
+  });
+});
+
+describe("notLoaded", () => {
+  it("clears the file only when part of the tool is missing", () => {
+    const missing = Object.assign(new Error("x"), { name: "ChunkLoadError" });
+    expect(notLoaded(missing, false)).toBe("the tool needs the internet for this");
+    expect(notLoaded(missing, true)).toBe("part of the tool didn't load");
+    expect(notLoaded(new TypeError("Failed to fetch"), false)).toBe("the tool needs the internet for this");
+    expect(notLoaded(new TypeError("Failed to fetch"), true)).toBeNull();
+    expect(notLoaded(new Error("Invalid PDF structure"), false)).toBeNull();
+    expect(notLoaded("x")).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { isPdf, MAX_PDF_BYTES, openPdf, PdfOpenError } from "@/lib/pdf/open";
 import { extractParts } from "@/lib/pdf/pages";
 import { thumbnail } from "@/lib/pdf/render";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 
@@ -179,7 +180,7 @@ export function usePdfFile() {
         setFile(f);
         setPages(doc.getPageCount());
       })
-      .catch((e) => setSkipped((s) => [...s, `${f.name}: ${e instanceof PdfOpenError ? e.message : "couldn't read this file"}`]));
+      .catch((e) => setSkipped((s) => [...s, `${f.name}: ${e instanceof PdfOpenError ? e.message : (notLoaded(e) ?? "couldn't read this file")}`]));
   }, []);
   useHandoff(add);
   const reset = useCallback(() => {

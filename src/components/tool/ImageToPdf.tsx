@@ -9,6 +9,7 @@ import { downloadBlob } from "@/lib/image/process";
 import { stagger } from "@/lib/motion";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { layoutPage, type Margin, type Orientation, type PageSize } from "@/lib/pdf/layout";
+import { notLoaded } from "@/lib/stale-build";
 import { clearHandoff, readHandoff } from "@/lib/store/handoff";
 import { formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
@@ -84,8 +85,8 @@ export function ImageToPdf() {
       for (const it of next) {
         inspect(it.file)
           .then(({ preview, ...d }) => setItems((all) => all.map((x) => (x.id === it.id ? { ...x, ...d, url: preview ?? x.url } : x))))
-          .catch(() => {
-            setRejected((r) => [...r, `${it.file.name}: couldn't read this image`]);
+          .catch((e) => {
+            setRejected((r) => [...r, `${it.file.name}: ${notLoaded(e) ?? "couldn't read this image"}`]);
             setItems((all) => all.filter((x) => x.id !== it.id));
           });
       }

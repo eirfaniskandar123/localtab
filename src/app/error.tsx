@@ -37,7 +37,7 @@ export default function PageError({ error }: { error: Error & { digest?: string 
 
   const { title, text, button } = CRASH_TEXT[why];
   const screen = (
-    <div className={cn("fp-top nf-top", !own && "nf-inside")}>
+    <div className={cn("fp-top nf-top", !own && "nf-inside")} data-crash>
       <Ground id="image" />
       <div className="nf-text" role="alert">
         <h1>{title}</h1>

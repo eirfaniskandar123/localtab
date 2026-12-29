@@ -13,6 +13,7 @@ import { FACE_BYTES, facesNeeded, splitRuns } from "@/lib/sheet/fonts";
 import { describeSetup, type PagePlan, type PrintOptions, type ScaleMode, TooManyPages } from "@/lib/sheet/layout";
 import type { Font, Sheet, Workbook } from "@/lib/sheet/types";
 import { SheetError } from "@/lib/sheet/xlsx";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn, formatBytes } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
@@ -93,7 +94,7 @@ function useSheetFile() {
         const rowHs = await measureRows(book, sheets, { measurePicture });
         setLoaded({ file: f, book, rowHs });
       } catch (e) {
-        setSkipped((s) => [...s, `${f.name}: ${e instanceof SheetError ? e.message : e instanceof TypeError ? "couldn’t download a font it needs. Check your connection and try again" : "couldn’t read this file"}`]);
+        setSkipped((s) => [...s, `${f.name}: ${e instanceof SheetError ? e.message : notLoaded(e) ? notLoaded(e) : e instanceof TypeError ? "couldn’t download a font it needs. Check your connection and try again" : "couldn’t read this file"}`]);
       } finally {
         setLoading("");
       }

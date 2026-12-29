@@ -19,6 +19,7 @@ import { siteFont, siteFontReady } from "@/lib/design/samples";
 import { makeZip } from "@/lib/file/zip";
 import { canvasToBlob, fileToCanvas } from "@/lib/image/decode";
 import { downloadBlob } from "@/lib/image/process";
+import { notLoaded } from "@/lib/stale-build";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
@@ -204,8 +205,8 @@ export function FeedPlanner() {
         try {
           // Straight to a small copy, so sixty large photos don't fill the memory.
           made.push(await picFrom(await fileToCanvas(f, SMALL), f, f.name));
-        } catch {
-          bad.push(`${f.name}: couldn't read this image`);
+        } catch (e) {
+          bad.push(`${f.name}: ${notLoaded(e) ?? "couldn't read this image"}`);
         }
       }
       setNotes(bad);

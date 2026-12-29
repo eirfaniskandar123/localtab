@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { notLoaded } from "@/lib/stale-build";
 import { PDFJS_ASSETS } from "./pdfjs-assets";
 
 let lib: Promise<typeof import("pdfjs-dist")> | null = null;
@@ -8,10 +9,17 @@ let lib: Promise<typeof import("pdfjs-dist")> | null = null;
  * the usual one needs features that only came in 2025 and 2026 (Map.getOrInsertComputed), and draws nothing without them.
  */
 export function pdfjs() {
-  lib ??= import("pdfjs-dist/legacy/build/pdf.mjs").then((m) => {
-    m.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
-    return m;
-  });
+  lib ??= import("pdfjs-dist/legacy/build/pdf.mjs").then(
+    (m) => {
+      m.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
+      return m;
+    },
+    (e) => {
+      // The connection dropped. The next file asks again.
+      lib = null;
+      throw e;
+    },
+  );
   return lib;
 }
 
@@ -19,7 +27,7 @@ export function pdfjs() {
 export function renderError(e: unknown): string {
   const name = (e as { name?: string })?.name;
   if (name === "PasswordException") return "it's locked with a password";
-  return "it doesn't open as a PDF";
+  return notLoaded(e) ?? "it doesn't open as a PDF";
 }
 
 const docs = new WeakMap<File, Promise<PDFDocumentProxy>>();
@@ -29,6 +37,7 @@ export function openForRender(file: File): Promise<PDFDocumentProxy> {
   let p = docs.get(file);
   if (!p) {
     p = file.arrayBuffer().then(async (buf) => (await pdfjs()).getDocument({ data: new Uint8Array(buf), standardFontDataUrl: `${PDFJS_ASSETS}/standard_fonts/`, wasmUrl: `${PDFJS_ASSETS}/wasm/` }).promise);
+    p.catch((e) => notLoaded(e) && docs.delete(file));
     docs.set(file, p);
   }
   return p;

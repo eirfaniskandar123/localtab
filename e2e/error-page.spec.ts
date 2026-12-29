@@ -72,3 +72,46 @@ test("the old service worker removes itself and its copies, and nothing else", a
   expect(await page.evaluate(() => localStorage.getItem("keep"))).toBe("yes");
   expect(loads).toBe(0);
 });
+
+test.describe("the internet drops while a tool is open", () => {
+  const cases: [string, { name: string; mimeType: string; buffer: Buffer }][] = [
+    ["merge-pdf", { name: "letter.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") }],
+    ["pdf-to-jpg", { name: "letter.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") }],
+    ["clean-word", { name: "letter.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from("PK") }],
+    ["combine-excel", { name: "sales.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from("PK") }],
+  ];
+  for (const [slug, file] of cases) {
+    test(`${slug} says so, doesn't blame the file, and works again afterwards`, async ({ page, context }) => {
+      const res = await page.goto(`/${slug}`);
+      expect(res!.status()).toBe(200);
+      await page.waitForLoadState("networkidle");
+      await context.setOffline(true);
+      const input = page.locator("main input[type=file]").first();
+      await input.setInputFiles(file);
+      const notice = page.getByRole("alert").filter({ hasText: "You're offline. Connect to the internet, then try again." });
+      await expect(notice).toBeVisible();
+      await expect(page.getByRole("main").getByText(/the tool needs the internet for this/).first()).toBeVisible();
+      await page.setViewportSize({ width: 360, height: 740 });
+      const box = (await notice.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.width).toBeLessThanOrEqual(352);
+
+      // Back online the notice goes, and the same page now judges the file itself: this one really is broken.
+      await context.setOffline(false);
+      await expect(notice).toHaveCount(0);
+      await page.locator("main input[type=file]").first().setInputFiles(file);
+      await expect(page.getByRole("main").getByText(/doesn(’|')t open as/).first()).toBeVisible();
+    });
+  }
+
+  test("after a release, an open tab offers to reload", async ({ page }) => {
+    await page.goto("/clean-word");
+    await page.waitForLoadState("networkidle");
+    await page.route("**/_next/static/chunks/*.js", (r) => r.fulfill({ status: 404, body: "" }));
+    await page.locator("main input[type=file]").first().setInputFiles(cases[2][1]);
+    const notice = page.getByRole("alert").filter({ hasText: "LocalTab was updated. Reload the page" });
+    await expect(notice.getByRole("button", { name: "Reload page" })).toBeVisible();
+    await notice.getByRole("button", { name: "Close this message" }).click();
+    await expect(notice).toHaveCount(0);
+  });
+});
