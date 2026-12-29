@@ -113,7 +113,7 @@ export function DarkDemo({ html }: { html: string }) {
 
 export const FormDemo = ({ html }: { html: string }) => (
   <>
-    <LiveFrame title="A form with a date, a status and a price" html={html} minHeight={496} script />
+    <LiveFrame title="A form with a date, a status and a price" html={html} minHeight={496} plain script />
     <Line>{'<input type="date" class="ui-input" data-ui-date>'}</Line>
   </>
 );

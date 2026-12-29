@@ -135,7 +135,7 @@ export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minH
   }, [page, fit, minHeight]);
 
   return (
-    <div ref={box} className="bp-frame" data-fill={!fit || undefined} data-plain={plain || undefined} data-drawn={drawn || undefined} style={{ minHeight }}>
+    <div ref={box} className="bp-frame" data-first={first || undefined} data-fill={!fit || undefined} data-plain={plain || undefined} data-drawn={drawn || undefined} style={{ minHeight }}>
       {started.current && <iframe ref={frame} title={title} srcDoc={started.current} onLoad={loaded} style={fit ? { height } : undefined} />}
     </div>
   );

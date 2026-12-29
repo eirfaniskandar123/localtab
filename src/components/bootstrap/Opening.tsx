@@ -32,7 +32,10 @@ const LAST = 9;
 const at = (l: Line, step: number) => l.cls.filter(([s]) => s <= step).map(([, c]) => c);
 const isOpen = (l: (typeof LINES)[number]): l is Line => "tag" in l;
 
-const HTML = LINES.map((l) => (isOpen(l) ? `${"  ".repeat(l.in)}<${l.tag} class="${at(l, LAST).join(" ")}">${l.text ?? ""}${l.open ? "" : `</${l.tag}>`}` : `${"  ".repeat(l.in)}</${l.close}>`)).join("\n");
+/** The card's HTML with the classes of the steps so far. */
+const htmlAt = (step: number) =>
+  LINES.map((l) => (isOpen(l) ? `${"  ".repeat(l.in)}<${l.tag} class="${at(l, step).join(" ")}">${l.text ?? ""}${l.open ? "" : `</${l.tag}>`}` : `${"  ".repeat(l.in)}</${l.close}>`)).join("\n");
+const HTML = htmlAt(LAST);
 const TAGGED = LINES.filter(isOpen);
 
 /** The code beside the card it makes. The classes go in one at a time, once, and the card changes with each. */
@@ -146,7 +149,7 @@ export function Opening() {
       <div className="bp-result">
         <LiveFrame
           title="The card this code makes"
-          html={`<div id="card" style="width:min(100%,22rem)">${HTML}</div>`}
+          html={`<div id="card" style="width:min(100%,22rem)">${htmlAt(0)}</div>`}
           first
           fit={false}
           minHeight={300}

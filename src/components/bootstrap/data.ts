@@ -84,7 +84,7 @@ export const FORM_HTML = `<div class="d-grid gap-3" style="max-width: 26rem; mar
     <label for="price" class="ui-label">Price</label>
     <div class="ui-input-group">
       <span class="ui-input-addon">RM</span>
-      <input type="number" id="price" name="price" value="128.00" class="ui-input">
+      <input type="text" inputmode="decimal" id="price" name="price" value="128.00" class="ui-input">
     </div>
   </div>
   <div class="ui-field">

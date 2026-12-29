@@ -200,6 +200,8 @@
   inset: 0;
   height: 100%;
 }
+/* The first card is right as it is served, so it shows at once. Its page starts out light, so in dark it waits. */
+html:not(.dark) .bp-frame[data-first] iframe,
 .bp-frame[data-drawn] iframe {
   opacity: 1;
 }
