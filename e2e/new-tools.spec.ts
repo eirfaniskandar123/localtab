@@ -394,7 +394,7 @@ test("Social media sizes: make the common sizes as a ZIP", async ({ page }) => {
   expect(dl.suggestedFilename()).toBe("poster-social-sizes.zip");
 });
 
-test("About, Contact, offline support and share images", async ({ page }) => {
+test("About, Contact and share images", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { name: "About LocalTab" })).toBeVisible();
   await expect(page.locator("main").getByRole("link", { name: "Image tools, 26 tools" })).toHaveAttribute("href", "/image-tools");
@@ -402,13 +402,9 @@ test("About, Contact, offline support and share images", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "About" })).toBeVisible();
 
-  // Nothing offers to install the site as an app, and it still works offline.
+  // Nothing offers to install the site as an app.
   await expect(page.locator(`link[rel="manifest"]`)).toHaveCount(0);
   await expect(page.getByText(/install/i)).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => !!r))).toBe(true);
-  const sw = await page.request.get("/sw.js");
-  expect(sw.status()).toBe(200);
-  expect(sw.headers()["cache-control"]).toContain("no-cache");
   const og = await page.request.get("/og/remove-background.png");
   expect(og.headers()["content-type"]).toContain("image/png");
   await page.goto("/remove-background");

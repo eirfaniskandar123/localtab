@@ -15,6 +15,22 @@ export function isStaleBuildError(error: unknown): boolean {
   );
 }
 
+/**
+ * Why a page crashed. "offline": a code file is missing because there is no internet, so loading the page again can't help
+ * yet. "stale": a code file is missing for another reason, most often a release. "broken": anything else.
+ */
+export function crashOf(error: unknown, online = typeof navigator === "undefined" || navigator.onLine !== false): "offline" | "stale" | "broken" {
+  if (!isStaleBuildError(error)) return "broken";
+  return online ? "stale" : "offline";
+}
+
+/** What the error screens say. A "stale" page has already loaded itself again by then, so it may also be the connection. */
+export const CRASH_TEXT = {
+  offline: { title: "You're offline", text: "This page needs the internet to load. It opens by itself when you're back online.", button: "Try again" },
+  stale: { title: "This page didn't load", text: "Part of the page is missing. Check your connection, then reload the page.", button: "Reload page" },
+  broken: { title: "This page didn't load", text: "Something went wrong while loading this page. Reload it to try again.", button: "Reload page" },
+};
+
 const KEY = "pt-stale-reload";
 /** A second error this soon after a reload means reloading doesn't help. */
 const WINDOW_MS = 30_000;

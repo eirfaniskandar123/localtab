@@ -14,7 +14,7 @@ export default function Privacy() {
   return (
     <TextPage
       title="Privacy Policy"
-      updated="28 December 2026"
+      updated="29 December 2026"
       line={
         <>
           LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small amount of data involved in hosting the website
@@ -105,10 +105,6 @@ export default function Privacy() {
                 <li>
                   The <strong>Feed planner</strong> keeps your plan in this browser: the photos you add, your captions and your posting days. Nothing is
                   uploaded. <strong>Delete this plan</strong> on its page takes all of it out.
-                </li>
-                <li>
-                  For <strong>offline use</strong>, your browser keeps a copy of LocalTab&apos;s own pages, code and
-                  icons. Your images are never part of this copy.
                 </li>
               </ul>
               <p>

@@ -203,7 +203,7 @@ const MEDIA_BROWSER_FAQ: Faq = {
 
 const AI_FAQ: Faq = {
   q: "Why does the first time take longer?",
-  a: "The AI is a download, and it comes from this site once. Your browser keeps it, so the next time it starts at once, even without a connection.",
+  a: "The AI is a download, and it comes from this site once. Your browser keeps it, so the next time it starts sooner.",
 };
 
 const FILE_PRIVACY_FAQ: Faq = {

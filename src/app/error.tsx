@@ -1,57 +1,86 @@
 "use client";
 
-import { RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import { DotFolder } from "@/components/folder/DotFolder";
+import { Ground } from "@/components/folder/Ground";
+import { HomeBar } from "@/components/home/HomeBar";
+import { HomeFooter } from "@/components/home/HomeFooter";
+import { shadesOf } from "@/components/home/shades";
+import { useOwn } from "@/components/site/NotHome";
+import { useCrash } from "@/components/site/useCrash";
 import { Button } from "@/components/ui/button";
-import { isStaleBuildError, reloadOnce } from "@/lib/stale-build";
+import { CRASH_TEXT } from "@/lib/stale-build";
+import { cn } from "@/lib/utils";
+import "@/components/folder/folder-page.css";
+import "./not-found.css";
+
+/** Wi-Fi waves with a small cross, and an exclamation mark. */
+const NO_WIFI = ["..#######.....", ".#.......#....", "#..#####..#...", "..#.....#.....", "....###....#.#", "............#.", ".....#.....#.#"];
+const OOPS = ["......##......", "......##......", "......##......", "......##......", "..............", "......##......", "......##......"];
 
 /**
- * Shown in place of a page that crashed, inside the navbar and footer. When the crash comes from a tab that was opened
- * before a release, the page loads itself again once to get the new version.
+ * Shown in place of a page that crashed, in the style of "page not found". It has to work without internet, so it uses no
+ * picture files. On a page with the usual bar and footer (NotHome.tsx), it leaves those to the layout.
  */
 export default function PageError({ error }: { error: Error & { digest?: string } }) {
-  const stale = isStaleBuildError(error);
-  const [reloading, setReloading] = useState(false);
-
-  useEffect(() => {
-    if (stale && reloadOnce()) setReloading(true);
-    else console.error(error);
-  }, [error, stale]);
+  const { why, reloading } = useCrash(error);
+  const own = useOwn();
 
   if (reloading) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center text-muted-foreground" role="status">
-        Loading the latest version…
+        Loading the page…
       </div>
     );
   }
 
-  return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center" role="alert">
-      <span className="grid size-16 place-items-center rounded-full bg-accent text-accent-foreground">
-        {stale ? <RefreshCw aria-hidden="true" className="size-7" /> : <TriangleAlert aria-hidden="true" className="size-7" />}
-      </span>
-      <h1 className="text-3xl font-semibold tracking-tight">{stale ? "LocalTab was just updated" : "This page didn't load"}</h1>
-      <p className="text-muted-foreground">
-        {stale
-          ? "This tab was opened before the update. Reload the page to get the new version."
-          : "Something went wrong while loading this page. Reload it to try again."}
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <Button onClick={() => location.reload()}>Reload page</Button>
-        <Link href="/" className="font-medium text-primary hover:underline">
-          Go to all tools
-        </Link>
+  const { title, text, button } = CRASH_TEXT[why];
+  const screen = (
+    <div className={cn("fp-top nf-top", !own && "nf-inside")}>
+      <Ground id="image" />
+      <div className="nf-text" role="alert">
+        <h1>{title}</h1>
+        <p>{text}</p>
+        <div className="nf-go">
+          <Button size="lg" onClick={() => location.reload()}>
+            {button}
+          </Button>
+          {why !== "offline" && (
+            <Button asChild size="lg" variant="outline">
+              <Link href="/">Go to the homepage</Link>
+            </Button>
+          )}
+        </div>
+        {/* So a screenshot of this screen says what went wrong. */}
+        {why !== "offline" && (
+          <details className="nf-more">
+            <summary>Details</summary>
+            <code>
+              {error.name}: {error.message}
+              {error.digest ? ` (${error.digest})` : ""}
+            </code>
+          </details>
+        )}
       </div>
-      {/* So a screenshot of this screen says what went wrong. */}
-      <details className="mt-4 max-w-full text-left text-xs text-muted-foreground">
-        <summary className="cursor-pointer text-center">Details</summary>
-        <p className="mt-2 break-words font-mono">
-          {error.name}: {error.message}
-          {error.digest ? ` (${error.digest})` : ""}
-        </p>
-      </details>
+      <DotFolder dots={why === "offline" ? NO_WIFI : OOPS} label={why === "offline" ? "No internet" : "Didn't open"} />
     </div>
+  );
+  const colours = shadesOf("image") as CSSProperties;
+  if (!own) {
+    return (
+      <div className="fp" style={colours}>
+        {screen}
+      </div>
+    );
+  }
+  return (
+    <>
+      <HomeBar />
+      <main id="main" className="fp" style={colours}>
+        {screen}
+      </main>
+      <HomeFooter />
+    </>
   );
 }

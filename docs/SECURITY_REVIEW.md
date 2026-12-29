@@ -100,10 +100,10 @@ The app became PurpleTab: 12 live tools, a shared image pipeline, Theme Studio, 
 | Dependencies | `npm audit`: 0 vulnerabilities. New: pdf-lib (MIT) and heic-to (LGPL-3.0, loaded as a separate file only for HEIC photos; see `THIRD_PARTY_NOTICES.md`) |
 | Server surface | Still none. All pages, share images and the manifest are prerendered at build time |
 | CSP | Unchanged. heic-to uses its `csp` build (no `eval`, no WebAssembly) and a `blob:` worker, already allowed by `worker-src blob:`. A browser test loads the decoder and checks there are no CSP violations |
-| Service worker | Same-origin GET only; skips other origins and `/_vercel/`. Pages network-first, build files cache-first, redirected responses never cached. Served with `no-cache`. User images are never fetched, so never cached |
+| Service worker | Same-origin GET only; skips other origins and `/_vercel/`. Pages network-first, build files cache-first, redirected responses never cached. Served with `no-cache`. User images are never fetched, so never cached. (Removed on 29 December 2026: `public/sw.js` now only deletes the old copies and itself) |
 | Untrusted input | New tools read images only through canvas. Pixel drafts from localStorage are validated (`isValidGrid`: size and `#rrggbb` colours) before use. Hand-offs between tools stay in memory |
 | Output | Blur & pixelate replaces pixels, so hidden areas can't be recovered from the saved file. Remove background, palette and PDF output contain no metadata from the source |
-| Privacy | The Privacy Policy covers the pixel draft, the recently used list and the offline copy of the site's own files |
+| Privacy | The Privacy Policy covers the pixel draft, the recently used list and the offline copy of the site's own files (the copy is gone since 29 December 2026) |
 | Security review | Commit 711716d reviewed before merge (service worker, OG route, storage and hand-off data flows, HEIC decoder, downloads): no findings |
 
 ## Update: 30 November 2026 (Theme Studio kit)

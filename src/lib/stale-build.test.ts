@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { isStaleBuildError, reloadOnce } from "./stale-build";
+import { crashOf, isStaleBuildError, reloadOnce } from "./stale-build";
 
 function memory(): Pick<Storage, "getItem" | "setItem"> {
   const m = new Map<string, string>();
@@ -21,6 +21,15 @@ describe("isStaleBuildError", () => {
     expect(isStaleBuildError(new Error("Cannot read properties of undefined (reading 'pages')"))).toBe(false);
     expect(isStaleBuildError(null)).toBe(false);
     expect(isStaleBuildError("Loading chunk 1 failed")).toBe(false);
+  });
+});
+
+describe("crashOf", () => {
+  const missing = Object.assign(new Error("x"), { name: "ChunkLoadError" });
+  it("blames the connection only when a code file is missing and there is no internet", () => {
+    expect(crashOf(missing, false)).toBe("offline");
+    expect(crashOf(missing, true)).toBe("stale");
+    expect(crashOf(new Error("Cannot read properties of undefined"), false)).toBe("broken");
   });
 });
 

@@ -52,7 +52,7 @@ export function useAi(names: ModelName[]) {
         show({ kind: "work", done: 0, left: "" }, true);
         const files = await getModels(models.current, (got, total) => show({ kind: "get", got, total }, got === 0), c.signal).catch((e) => {
           if (c.signal.aborted) throw new Stopped();
-          throw new AiError(navigator.onLine === false ? "You’re offline. Connect once to load this tool, and it’s kept for later." : `The tool couldn’t finish loading. Check your connection and try again. (${(e as Error).message})`);
+          throw new AiError(navigator.onLine === false ? "You’re offline. Connect to the internet and try again." : `The tool couldn’t finish loading. Check your connection and try again. (${(e as Error).message})`);
         });
         if (c.signal.aborted) throw new Stopped();
         show({ kind: "work", done: 0, left: "" }, true);

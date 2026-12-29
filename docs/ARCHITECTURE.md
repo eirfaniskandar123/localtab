@@ -13,7 +13,6 @@ LocalTab is a statically built Next.js app. There is no server code: every tool 
 | `/components`, `/components/[id]` | Component library: 63 components, charts and the data table with its parts included (Blade `<x-pt.*>` and HTML), plus `/components/utilities` (an overview, then one page per group at `/components/utilities/[slug]`, listed in `src/lib/ui-theme/utility-pages.ts`; old `#section` links forward there), `/components/datatables` (DataTables in the theme) and `/components/whats-new`, on the `ui-` layer, with live previews, code and options (static pages). `/ui.css` is the default theme file and `/ui.js` its script. See [UI_CSS.md](UI_CSS.md) |
 | `/about`, `/contact`, `/privacy`, `/terms` | About, contact and legal pages |
 | `/sitemap.xml`, `/robots.txt`, `/og/[slug]` | Search, and 1200 × 630 share images (one per tool, built at deploy time with `next/og`) |
-| `/offline` | Shown by the service worker when a page that was never opened can't load offline |
 
 `src/app/layout.tsx` adds the navbar, footer, Onest and JetBrains Mono fonts (self-hosted via `next/font`) and the AdSense tag. It sets light or dark mode before the page paints. Cloudflare adds its Web Analytics beacon itself.
 
@@ -104,9 +103,13 @@ The screens are in `src/components/tool/media/`. The work is done by `src/lib/me
 
 Test files are in `e2e/fixtures`. The browser tests read the results back with Mediabunny to check their length, size and codecs.
 
-## Offline
+## Offline and the error screens
 
-`public/sw.js` (registered by `OfflineSupport` in the layout, production only) caches LocalTab's own pages network-first and `/_next/static` files cache-first. It ignores other origins (ads, analytics) and never sees user images, which are never fetched. `/sw.js` is served with `no-cache` (see `src/lib/site-headers.mjs`) so updates arrive straight away. Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
+LocalTab needs a connection to open a page. A tab that is already open keeps working with what it has loaded. Until 29 December 2026 a service worker kept copies of pages, but most tools load more code when a file arrives, so many of them opened offline and then failed. `public/sw.js` now deletes those copies and removes itself from browsers that still have it. Don't delete the file, and keep its `no-cache` rule in `src/lib/site-headers.mjs`.
+
+`src/app/error.tsx` shows in place of a page that crashed, and `src/app/global-error.tsx` when the layout itself crashed. Both use `useCrash`: without internet they say so and load the page again when the connection is back, and after a release they load it again once (`src/lib/stale-build.ts`).
+
+Recently used tools are kept in localStorage (`src/lib/store/recent.ts`).
 
 ## Theme Builder
 

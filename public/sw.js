@@ -1,57 +1,19 @@
 /*
- * LocalTab service worker: lets the site open offline.
- * - Only same-origin GET requests are handled. Ads, analytics and other sites are never touched.
- * - Pages: network first, so visitors always get the latest version; the cached copy is used offline.
- * - Build files (/_next/static): cache first. Their names change with every release.
- * - /vendor (Bootstrap and fonts for the Theme Studio preview): cache first. Bump VERSION when they change.
- * - /ai (the AI tools' engine and models, 4 to 11 MB each): cache first, so each downloads once. Its file names change with each version.
- * - Your images are never fetched over the network, so they are never cached here.
+ * LocalTab no longer works offline. Until 29 December 2026 this file was a service worker that kept copies of the site's
+ * pages and code. Browsers that still have it look for a new version when they open a page, and get this one: it deletes
+ * those copies and removes itself.
+ * - Don't delete this file. Without it, a browser that visited before keeps the old one. Keep it until 2028 at least.
+ * - It never reloads a tab, since there may be unsaved work in it.
+ * - It leaves localStorage and IndexedDB alone: the Docs builder, the Feed planner and the settings live there.
  */
-const VERSION = "v3";
-const STATIC = `pt-static-${VERSION}`;
-const PAGES = `pt-pages-${VERSION}`;
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(PAGES).then((c) => c.addAll(["/", "/offline"])));
-  self.skipWaiting();
-});
+self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k.startsWith("pt-") && k !== STATIC && k !== PAGES).map((k) => caches.delete(k)));
-      await self.clients.claim();
+      await Promise.all(keys.filter((k) => k.startsWith("pt-")).map((k) => caches.delete(k)));
+      await self.registration.unregister();
     })(),
   );
-});
-
-async function cacheFirst(request) {
-  const hit = await caches.match(request);
-  if (hit) return hit;
-  const res = await fetch(request);
-  if (res.ok) (await caches.open(STATIC)).put(request, res.clone());
-  return res;
-}
-
-async function networkFirst(request) {
-  try {
-    const res = await fetch(request);
-    if (res.ok && res.type === "basic" && !res.redirected) (await caches.open(PAGES)).put(request, res.clone());
-    return res;
-  } catch {
-    return (await caches.match(request, { ignoreSearch: true })) || (await caches.match("/offline")) || Response.error();
-  }
-}
-
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/cdn-cgi/")) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/vendor/") || url.pathname.startsWith("/ai/") || /\.(?:png|ico|svg|woff2)$/.test(url.pathname)) {
-    event.respondWith(cacheFirst(request));
-  } else if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request));
-  }
 });
