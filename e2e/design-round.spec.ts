@@ -106,6 +106,7 @@ test("Color blindness check: your picture, the download, and fixing two colours"
 test("Link preview image: the words reach the picture's name and the tags, safely", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/link-preview-image");
+  await expect(page.getByRole("button", { name: "Download PNG" })).toBeEnabled();
   await page.getByLabel("Title", { exact: true }).fill('Tea & "toast"');
   await page.getByLabel("Your site").fill("tea.example");
   const tags = code(page, "Tags for your page's head");

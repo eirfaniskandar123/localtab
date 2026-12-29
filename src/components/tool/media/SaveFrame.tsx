@@ -48,7 +48,7 @@ function Editor({ media, onClose }: { media: OpenVideo; onClose: () => void }) {
   const film = useFilmstrip(file);
   const stage = useStage(media, { exact: true });
   const job = useJob();
-  const { frames, shot, seek, pause, time } = stage;
+  const { frames, seek, pause, time, here } = stage;
   const [kept, setKept] = useState<Kept[]>([]);
   const [many, setMany] = useState(6);
   const [type, setType] = useState<"png" | "jpg">("png");
@@ -73,7 +73,6 @@ function Editor({ media, onClose }: { media: OpenVideo; onClose: () => void }) {
   const size = sizes.find((s) => s.value === long) ?? sizes[0];
   const small = fitSide(width, height, 180);
   const cell = fitSide(width, height, 270);
-  const here = shot?.time ?? time;
   const same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
 
   /** Adds frames in order and leaves out the ones already there. Says how many were new. */

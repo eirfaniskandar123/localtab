@@ -83,10 +83,18 @@ test("Save a frame: exact steps, kept frames, a ZIP and a sheet", async ({ page 
   await expect(page.getByRole("region", { name: "Your video" })).toContainText("0:04.0 · 320 × 180");
   const time = page.getByRole("textbox", { name: "Time" });
   await time.fill("1.5");
-  await time.press("Enter");
 
-  // One frame, at the video's own size, and the same picture the browser shows there.
-  const one = await saved(page, "Download this frame");
+  // One frame, at the video's own size, and the same picture the browser shows there. The click comes as soon
+  // as the page can take it, before the new picture is on screen.
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    time.evaluate(async (el) => {
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await new Promise((next) => setTimeout(next));
+      [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Download this frame"))!.click();
+    }),
+  ]);
+  const one = { name: download.suggestedFilename(), data: readFileSync(await download.path()) };
   expect(one.name).toMatch(/^clip-0-01-(50|4\d)\.png$/);
   const picture = readPng(one.data);
   expect([picture.width, picture.height]).toEqual([320, 180]);

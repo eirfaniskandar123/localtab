@@ -76,6 +76,8 @@ export function useStage({ file, info }: OpenVideo, { rate = 1, keepPitch = true
   const [time, setTime] = useState(0);
   const [broken, setBroken] = useState(false);
   const [shot, setShot] = useState<Shot | null>(null);
+  /** The spot `shot` was read for. The old picture stays on screen until the next one is ready. */
+  const [shotFor, setShotFor] = useState(0);
   /** Goes up when the video element has a new picture while standing still. */
   const [fresh, setFresh] = useState(0);
   const end = useRef(onEnd);
@@ -124,7 +126,10 @@ export function useStage({ file, info }: OpenVideo, { rate = 1, keepPitch = true
       while (wanted.current !== null && alive.current) {
         const t: number = wanted.current;
         const s = await frames((f) => f.at(t)).catch(() => null);
-        if (alive.current && s && wanted.current !== null) setShot(s);
+        if (alive.current && s && wanted.current !== null) {
+          setShot(s);
+          setShotFor(t);
+        }
         if (wanted.current === t) wanted.current = null;
       }
     })();
@@ -147,6 +152,8 @@ export function useStage({ file, info }: OpenVideo, { rate = 1, keepPitch = true
     [duration],
   );
   const showing = still ? shot : null;
+  /** Where the video stands: the exact time of its frame, once that frame is read. */
+  const here = showing && shotFor === time ? showing.time : time;
   /** The picture on screen, ready to draw somewhere else. */
   const frame = useCallback((): Frame | null => {
     if (showing) {
@@ -182,7 +189,7 @@ export function useStage({ file, info }: OpenVideo, { rate = 1, keepPitch = true
     }),
     [url, duration, update],
   );
-  return { ref, props, frames, frame, shot: showing, fresh, playing, time, broken, duration, play, pause, toggle, seek, size: { w: info.video.width, h: info.video.height } };
+  return { ref, props, frames, frame, shot: showing, fresh, playing, time, here, broken, duration, play, pause, toggle, seek, size: { w: info.video.width, h: info.video.height } };
 }
 export type StageState = ReturnType<typeof useStage>;
 
