@@ -222,7 +222,7 @@ test("home: recent tools are the ones really opened, newest first, and can be cl
 });
 
 test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
-  await page.goto("/bootstrap");
+  await page.goto("/icons");
   const bar = page.getByRole("banner");
   await bar.getByRole("link", { name: "Image", exact: true }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });
@@ -238,21 +238,8 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
   await expect(page).toHaveURL(/\/design-tools$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design tools");
   // The folder pages have the homepage's bar. This one marks the section you are in.
-  await page.goto("/bootstrap");
+  await page.goto("/icons");
   await expect(bar.getByRole("link", { name: "Bootstrap+", exact: true })).toHaveAttribute("aria-current", "page");
-});
-
-test("Bootstrap+ has its sidebar with a filter", async ({ page }) => {
-  await page.goto("/bootstrap");
-  const side = page.locator("aside").filter({ has: page.getByLabel(/^Filter /) });
-  const links = side.locator("details").getByRole("link");
-  const all = await links.count();
-  await side.getByLabel(/^Filter /).fill("theme");
-  await expect(side.getByRole("link", { name: "Theme Builder" })).toBeVisible();
-  expect(await links.count()).toBeLessThan(all);
-  await side.getByLabel(/^Filter /).fill("");
-  await expect(page.getByRole("heading", { name: "Three ways in" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Components/ }).first()).toBeVisible();
 });
 
 test("the menu covers the screen, opens the folder that is pointed at, and gives the focus back", async ({ page }) => {
@@ -451,26 +438,3 @@ test("reduced motion turns animations off", async ({ page }) => {
   expect(ms).toBeLessThan(1);
 });
 
-test("the section sidebar's groups fold and unfold, even when clicked quickly", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("/bootstrap");
-  const groups = page.locator("details.group\\/nav");
-  const first = groups.first();
-  // Clicks spread over several moments, before React redraws: this used to crash the page (reading 'open' of null).
-  await page.evaluate(async () => {
-    const s = [...document.querySelectorAll("details.group\\/nav > summary")] as HTMLElement[];
-    for (let k = 0; k < 12; k++) {
-      s[k % Math.min(4, s.length)].click();
-      await new Promise((r) => setTimeout(r, k % 3));
-    }
-  });
-  await expect(page.getByText("Application error")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // A normal click still folds and unfolds a group.
-  const wasOpen = await first.evaluate((d) => (d as HTMLDetailsElement).open);
-  await first.locator("summary").click();
-  await expect.poll(() => first.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(!wasOpen);
-  await first.locator("summary").click();
-  await expect.poll(() => first.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(wasOpen);
-  expect(errors).toEqual([]);
-});

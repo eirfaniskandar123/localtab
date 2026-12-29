@@ -1,0 +1,93 @@
+"use client";
+
+import { ArrowRight, Search } from "lucide-react";
+import { useState } from "react";
+import { Segmented } from "@/components/ui/segmented";
+import { Slider } from "@/components/ui/slider";
+import { iconCode, type IconColor, type IconFormat } from "@/lib/icons/library";
+import { phosphorName, WEIGHT_LABELS } from "@/lib/icons/phosphor";
+import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
+import { CodeWindow } from "./CodeWindow";
+import type { WallIcon } from "./data";
+import { useLook } from "./look";
+
+const FORMATS: { value: IconFormat; label: string }[] = [
+  { value: "html", label: "HTML" },
+  { value: "blade", label: "Blade" },
+  { value: "svg", label: "SVG" },
+];
+const COLOURS: [IconColor, string][] = [
+  ["text", "Text"],
+  ["primary", "Primary"],
+  ["success", "Success"],
+  ["danger", "Danger"],
+];
+
+const Draw = ({ inner, size }: { inner: string; size?: number }) => <svg viewBox="0 0 256 256" width={size} height={size} fill="currentColor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: inner }} />;
+
+/** A wall of icons. The weight, size and colour change all of them, and the picked one shows its code. */
+export function Icons({ icons }: { icons: WallIcon[] }) {
+  const { look } = useLook();
+  const [weight, setWeight] = useState<PhosphorWeight>("regular");
+  const [size, setSize] = useState(24);
+  const [colour, setColour] = useState<IconColor>("text");
+  const [picked, setPicked] = useState(icons[0]);
+  const [format, setFormat] = useState<IconFormat>("html");
+  const name = phosphorName(picked.name, weight);
+  const code = iconCode({ name, base: picked.name, inner: picked.inner[weight], tags: [], categories: [], aliases: [] }, format, { size, color: colour }).trim();
+  return (
+    <div className="bp-icons">
+      <div className="bp-icons-set">
+        <Segmented className="bp-weights" label="Weight" value={weight} onChange={setWeight} options={PHOSPHOR_WEIGHTS.map((w) => ({ value: w, label: WEIGHT_LABELS[w] }))} />
+        <div className="bp-size">
+          <span>Size</span>
+          <Slider aria-label="Size" min={16} max={40} step={2} value={[size]} onValueChange={([n]) => setSize(n)} />
+          <output>{size} px</output>
+        </div>
+        <div role="group" aria-label="Colour" className="bp-looks">
+          {COLOURS.map(([c, label]) => (
+            <button key={c} type="button" aria-pressed={c === colour} onClick={() => setColour(c)}>
+              <i style={{ background: look.colors[c] ?? "var(--foreground)" }} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ul className="bp-wall" style={{ color: look.colors[colour] }}>
+        {icons.map((i) => (
+          <li key={i.name}>
+            <button type="button" aria-pressed={i === picked} aria-label={i.name.replace(/-/g, " ")} onClick={() => setPicked(i)}>
+              <Draw inner={i.inner[weight]} size={size} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="bp-picked">
+        <div className="bp-picked-top">
+          <span style={{ color: look.colors[colour] }}>
+            <Draw inner={picked.inner[weight]} />
+          </span>
+          <b>{name}</b>
+        </div>
+        <Segmented label="Code for the icon" value={format} onChange={setFormat} options={FORMATS} />
+        <CodeWindow file={format === "svg" ? `${name}.svg` : format === "blade" ? "page.blade.php" : "page.html"} code={code} copy="Copy the icon's code" />
+        <form
+          className="bp-find"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+            // The Icons page reads the search from the address, so this opens it as a new page.
+            location.assign(q ? `/icons#search=${encodeURIComponent(q)}` : "/icons");
+          }}
+        >
+          <Search aria-hidden="true" />
+          <input type="search" name="q" aria-label="Search all icons" placeholder="Search all 1,500+ icons" maxLength={60} />
+          <button type="submit" aria-label="Search">
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

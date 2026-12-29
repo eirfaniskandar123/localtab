@@ -43,7 +43,7 @@ test("Sample size calculator: the usual survey numbers, and an A/B test", async 
 
 test("Research: sits under More until it has its own page, with the list of its tools on each one", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
-  await page.goto("/bootstrap");
+  await page.goto("/icons");
   const bar = page.getByRole("navigation").first();
   await bar.getByRole("button", { name: "More" }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });
