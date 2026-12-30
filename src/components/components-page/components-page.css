@@ -37,16 +37,14 @@
     --line: color-mix(in oklab, var(--front) 60%, transparent);
   }
 }
-.cp-start :is(a, button) {
+.cp-start a {
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 3px 12px;
-  width: 100%;
   height: 100%;
   align-content: start;
   padding: 18px var(--in) 20px;
-  text-align: left;
 }
 .cp-start svg {
   grid-row: span 2;
@@ -373,12 +371,12 @@
 }
 @media (max-width: 760px) {
   /* Only the names, so the components start on the first screen. */
-  .cp-start :is(a, button) {
+  .cp-start a {
     gap: 0 10px;
     align-content: center;
     padding: 13px 8px 13px 14px;
   }
-  .cp-start li:nth-child(odd) :is(a, button) {
+  .cp-start li:nth-child(odd) a {
     padding-left: var(--in);
   }
   .cp-start svg {

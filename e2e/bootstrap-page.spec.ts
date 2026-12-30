@@ -93,7 +93,7 @@ test("Bootstrap+: icons change weight, size and colour, copy their code, and sea
   await part.getByRole("searchbox").fill("invoice");
   await part.getByRole("searchbox").press("Enter");
   await expect(page).toHaveURL(/\/icons#/);
-  await expect(page.getByLabel("Search icons")).toHaveValue("invoice");
+  await expect(page.getByPlaceholder(/^Search/).last()).toHaveValue("invoice");
 });
 
 test("Bootstrap+: each part shows itself at work once, and a press ends the show", async ({ page }) => {

@@ -2,15 +2,12 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { watchErrors } from "./helpers";
 
-test("Creator: its own navbar item and page, and tools listed there keep their own section", async ({ page }) => {
+test("Creator: in the menu, with its own page, and tools listed there keep their own section", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errors = watchErrors(page);
   await page.goto("/icons");
-  const bar = page.getByRole("navigation", { name: "Sections" });
-  await bar.getByRole("link", { name: "Creator", exact: true }).hover();
-  const preview = page.getByRole("region", { name: "Section preview" });
-  await expect(preview.getByText("Creator tools", { exact: true })).toBeVisible();
-  await bar.getByRole("link", { name: "Creator", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Creator/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Creator tools" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Links/ })).toBeVisible();
   await expect(page.getByText("Can you shorten my links?")).toBeVisible();

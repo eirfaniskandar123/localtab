@@ -41,13 +41,11 @@ test("Sample size calculator: the usual survey numbers, and an A/B test", async 
   expect(errors).toEqual([]);
 });
 
-test("Research: sits under More until it has its own page, with the list of its tools on each one", async ({ page }) => {
+test("Research: in the menu, with the list of its tools on each one", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto("/icons");
-  const bar = page.getByRole("navigation").first();
-  await bar.getByRole("button", { name: "More" }).hover();
-  const preview = page.getByRole("region", { name: "Section preview" });
-  await expect(preview.getByText("Research", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Research/ }).first()).toBeVisible();
   await page.goto("/sample-size-calculator");
   const side = page.getByRole("navigation", { name: "Research tools", exact: true });
   await expect(side.getByRole("link", { name: "Random groups" })).toBeVisible();

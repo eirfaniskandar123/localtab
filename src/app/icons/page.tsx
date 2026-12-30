@@ -1,17 +1,24 @@
-import { IconsHome } from "@/components/icons/IconsHome";
-import { RecentTracker } from "@/components/tool/RecentTracker";
-import { JsonLd } from "@/components/tool/ToolPage";
+import type { CSSProperties } from "react";
+import { HomeBar } from "@/components/home/HomeBar";
+import { HomeFooter } from "@/components/home/HomeFooter";
+import { shadesOf } from "@/components/home/shades";
+import { IconsApp } from "@/components/icons/IconsApp";
+import { ToolPage } from "@/components/tool/ToolPage";
 import { toolMetadata } from "@/lib/seo";
-import { getTool } from "@/tools/registry";
+import { builtInIcons } from "@/lib/ui-theme/component-files";
 
 export const metadata = toolMetadata("icons");
 
 export default function Page() {
   return (
     <>
-      <IconsHome />
-      <JsonLd tool={getTool("icons")!} />
-      <RecentTracker slug="icons" />
+      <HomeBar plus />
+      <main id="main" className="relative flex-1 pt-[calc(60px+var(--bar-more,0px))]" style={shadesOf("bootstrap") as CSSProperties}>
+        <ToolPage slug="icons" wide>
+          <IconsApp builtIn={builtInIcons()} />
+        </ToolPage>
+      </main>
+      <HomeFooter />
     </>
   );
 }

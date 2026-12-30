@@ -253,15 +253,11 @@ test("Markdown editor: opens a file and carries on in the Docs builder", async (
   expect(errors).toEqual([]);
 });
 
-test("AI tools: in the bar from a laptop up, under More below that, and a page with links to each tool", async ({ page }) => {
+test("AI tools: in the menu, and a page with links to each tool", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/icons");
-  const bar = page.locator("header");
-  await bar.getByRole("link", { name: "AI tools" }).hover();
-  const card = page.getByRole("region", { name: "Section preview" });
-  await expect(card.getByText("4 tools · runs in your browser")).toBeVisible();
-  await expect(card.getByRole("link", { name: "Voice cleanup" })).toHaveAttribute("href", "/voice-cleanup");
-  await bar.getByRole("link", { name: "AI tools", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^AI/ }).first().click();
   await expect(page).toHaveURL(/\/ai-tools/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI tools");
   const main = page.getByRole("main");
@@ -272,12 +268,6 @@ test("AI tools: in the bar from a laptop up, under More below that, and a page w
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/ai-tools</loc>");
 
-  await page.setViewportSize({ width: 820, height: 900 });
-  await page.goto("/icons");
-  await expect(bar.getByRole("link", { name: "AI tools" })).toBeHidden();
-  await bar.getByRole("button", { name: "More" }).click();
-  await page.getByRole("link", { name: /^AI tools/ }).last().click();
-  await expect(page).toHaveURL(/\/ai-tools/);
   expect(errors).toEqual([]);
 });
 
