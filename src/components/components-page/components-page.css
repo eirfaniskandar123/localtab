@@ -19,18 +19,32 @@
   margin-inline: calc(var(--in) * -1);
 }
 .cp-start li {
+  position: relative;
   border-right: 1px solid var(--border);
 }
+/* Slanted hairlines, softer behind the words */
+.cp-start li::before {
+  --line: color-mix(in oklab, var(--foreground) 15%, transparent);
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(315deg, var(--line) 0 1px, transparent 0 50%) 0 0 / 10px 10px;
+  mask-image: linear-gradient(100deg, rgb(0 0 0 / 0.25) 45%, #000);
+  content: "";
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .cp-start li:hover::before {
+    --line: color-mix(in oklab, var(--front) 60%, transparent);
+  }
+}
 .cp-start a {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 3px 12px;
   height: 100%;
   align-content: start;
   padding: 18px var(--in) 20px;
-}
-.cp-start a:hover {
-  background: var(--accent);
 }
 .cp-start svg {
   grid-row: span 2;
@@ -111,7 +125,7 @@
 .cp-bar form button svg {
   width: 16px;
 }
-.cp-bar nav {
+.cp-groups {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
@@ -124,24 +138,25 @@
   height: 100%;
   padding-inline: 8px;
 }
-.cp-bar a {
+.cp-groups button {
   display: flex;
   gap: 6px;
   align-items: center;
   height: 100%;
-  padding-inline: clamp(8px, 0.85vw, 16px);
+  padding-inline: clamp(8px, 0.7vw, 16px);
   color: var(--muted-foreground);
   font-size: 15px;
   white-space: nowrap;
+  cursor: pointer;
 }
-.cp-bar a:hover,
-.cp-bar a[aria-current] {
+.cp-groups button:hover,
+.cp-groups button[aria-pressed="true"] {
   color: var(--foreground);
 }
-.cp-bar a[aria-current] {
+.cp-groups button[aria-pressed="true"] {
   box-shadow: inset 0 -2px var(--foreground);
 }
-.cp-bar a span {
+.cp-groups button span {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
@@ -234,7 +249,7 @@
 .cp-words:hover {
   background: var(--accent);
 }
-:is(.cp-cell, .cp-start a, .cp-bar a):focus-visible {
+:is(.cp-cell, .cp-start a, .cp-groups button):focus-visible {
   position: relative;
   outline: 2px solid var(--foreground);
   outline-offset: -2px;
@@ -345,7 +360,7 @@
     height: var(--high);
     border-bottom-width: 1px;
   }
-  .cp-bar nav {
+  .cp-groups {
     flex: none;
     height: var(--high);
     border-left: 1px solid var(--border);
@@ -374,7 +389,7 @@
     display: none;
   }
   .cp-start li:nth-child(2n),
-  .cp-bar :is(form, nav) {
+  .cp-bar :is(form, .cp-groups) {
     border-inline: 0;
   }
   /* The line of the last column falls just outside the screen. A search can put any cell in any column. */

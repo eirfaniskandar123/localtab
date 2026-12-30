@@ -14,8 +14,8 @@ test("Components: the field narrows the list, and the names of the groups follow
   const main = page.getByRole("main");
   const field = main.getByRole("textbox", { name: "Find a component" });
   const cells = main.locator(".cp-grid li:visible");
-  const groups = main.getByRole("navigation", { name: "Groups" }).getByRole("link");
-  await expect(groups).toHaveCount(9);
+  const groups = main.getByRole("group", { name: "Groups" }).getByRole("button");
+  await expect(groups).toHaveCount(10);
   await expect(cells).toHaveCount(73);
 
   await field.fill("time picker");
@@ -23,7 +23,7 @@ test("Components: the field narrows the list, and the names of the groups follow
   await expect(main.locator("[data-draws='later']")).toHaveCount(0);
   await expect(cells).toHaveCount(1);
   await expect(cells.getByRole("link", { name: /^Time picker/ })).toBeVisible();
-  await expect(groups).toHaveText(["Form inputs 1"]);
+  await expect(groups).toHaveText(["All", "Form inputs 1"]);
   // Every letter of a word has to be there, and signs don't matter.
   await field.fill("Pop-up");
   await expect(main.getByRole("link", { name: /^Pop-up/ }).first()).toBeVisible();
@@ -41,19 +41,38 @@ test("Components: the field narrows the list, and the names of the groups follow
   expect(errors).toEqual([]);
 });
 
-test("Components: the bar stays on top, a group's name goes to it, and drawings are all there at the end", async ({ page }) => {
+test("Components: a group's name shows only that group, and All shows everything again", async ({ page }) => {
   await page.goto("/components");
-  const groups = page.getByRole("navigation", { name: "Groups" });
-  await groups.getByRole("link", { name: /^Charts/ }).click();
-  await expect(groups.getByRole("link", { name: /^Charts/ })).toHaveAttribute("aria-current", "location");
+  const groups = page.getByRole("group", { name: "Groups" });
+  const picked = groups.locator("[aria-pressed='true']");
+  const heads = page.locator(".cp-part h2:visible");
+  await expect(picked).toHaveText("All");
+  await expect(heads).toHaveCount(9);
+  // Scrolling on doesn't pick another one.
+  await page.getByRole("heading", { name: /^Layout/ }).scrollIntoViewIfNeeded();
+  await expect(picked).toHaveText("All");
+  await groups.getByRole("button", { name: /^Charts/ }).click();
+  await expect(picked).toHaveText("Charts 7");
+  await expect(heads).toHaveText(["Charts 7"]);
+  await expect(page.locator(".cp-grid li:visible")).toHaveCount(7);
   await expect(page.getByRole("heading", { name: /^Charts/ })).toBeInViewport();
   expect(await groups.evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(3);
-  // A search from far down starts at the top of what it finds.
+  // It's still picked after going to a component and back.
+  await page.getByRole("link", { name: /^Pie chart/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pie chart" })).toBeVisible();
+  await page.goBack();
+  await expect(heads).toHaveText(["Charts 7"]);
+  // A search looks through all of them, and starts at the top of what it finds.
   await page.getByRole("textbox", { name: "Find a component" }).fill("button");
+  await expect(picked).toHaveText("All");
   await expect(page.getByRole("link", { name: /^Button group/ })).toBeInViewport();
   await page.getByRole("textbox", { name: "Find a component" }).press("Escape");
+  await expect(heads).toHaveCount(9);
+});
+
+test("Components: every drawing is there after reading down the page", async ({ page }) => {
+  await page.goto("/components");
   // Down the page a screen at a time, as someone reads it.
-  await page.evaluate(() => scrollTo(0, 0));
   await expect
     .poll(() => page.evaluate(() => (scrollBy({ top: innerHeight * 0.8, behavior: "instant" }), document.querySelectorAll("[data-draws='later']").length)), { intervals: [150], timeout: 20_000 })
     .toBe(0);
@@ -81,7 +100,7 @@ test("Components: with less motion, every drawing is there from the start", asyn
 test("Components: the site's bar at the footer doesn't cover the field after a search from far down", async ({ page }) => {
   await page.goto("/components");
   const field = page.getByRole("textbox", { name: "Find a component" });
-  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: /^Layout/ }).click();
+  await page.getByRole("heading", { name: /^Layout/ }).scrollIntoViewIfNeeded();
   await field.fill("sparkline");
   await expect(page.getByRole("link", { name: /^Sparkline/ })).toBeInViewport();
   await page.waitForTimeout(600);

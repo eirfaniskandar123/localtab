@@ -13,20 +13,23 @@ export interface Group {
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ");
 
 /**
- * The bar that stays on top of the list, with a field that narrows it down and the names of the groups, around the list itself.
+ * The bar that stays on top of the list, with a field that narrows it down and the groups to pick from, around the list itself.
  * The list is made on the server. This only hides parts of it, so none of its text and drawings are in the script.
  */
 export function Finder({ groups, children }: { groups: Group[]; children: ReactNode }) {
   const all = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const [find, setFind] = useState("");
   const [found, setFound] = useState<Record<string, number> | null>(null);
-  const [on, setOn] = useState(groups[0].id);
+  /** The group that is shown, or nothing for all of them. */
+  const [only, setOnly] = useState<string | null>(null);
 
-  const narrow = (text: string) => {
+  /** Shows the parts of the list that have these words, in one group or in all of them. */
+  const show = (text: string, group: string | null) => {
     setFind(text);
-    // Someone who searches wants to see what is there, so nothing waits any more.
-    for (const c of all.current!.querySelectorAll<HTMLElement>("[data-draws='later']")) c.dataset.draws = "";
+    setOnly(group);
+    // The address keeps the group, so going back to this page or sharing it shows the same.
+    if (group !== only) history.replaceState(history.state, "", group ? `#${group}` : location.pathname);
     const words = plain(text).split(" ").filter(Boolean);
     const now: Record<string, number> = {};
     let first = true;
@@ -35,46 +38,38 @@ export function Finder({ groups, children }: { groups: Group[]; children: ReactN
       const cells = [...part.querySelectorAll<HTMLElement>("[data-find]")];
       for (const c of cells) c.hidden = !words.every((w) => c.dataset.find!.includes(w));
       now[id] = cells.filter((c) => !c.hidden).length;
-      part.hidden = !now[id];
+      part.hidden = !now[id] || (!!group && group !== id);
       part.querySelector("[data-count]")!.textContent = String(now[id]);
-      part.toggleAttribute("data-first", first && !!now[id]);
-      first &&= !now[id];
+      part.toggleAttribute("data-first", first && !part.hidden);
+      first &&= part.hidden;
     }
     setFound(words.length ? now : null);
     // The list gets shorter, so show it from its start and not from where it was left.
     const top = all.current!.getBoundingClientRect().top;
     if (top < 0) scrollBy({ top, behavior: "instant" });
   };
+  /** New words look through every group again. */
+  const narrow = (text: string) => {
+    // Someone who searches wants to see what is there, so nothing waits any more.
+    for (const c of all.current!.querySelectorAll<HTMLElement>("[data-draws='later']")) c.dataset.draws = "";
+    show(text, null);
+  };
 
-  // The name of the group that is being looked at.
+  // An address like /components#charts opens that group.
   useEffect(() => {
-    let frame = 0;
-    const look = () => {
-      frame = 0;
-      const parts = groups.map((g) => document.getElementById(g.id)!).filter((p) => !p.hidden);
-      if (!parts.length) return;
-      const line = parseFloat(getComputedStyle(parts[0]).scrollMarginTop) + 24;
-      setOn((parts.findLast((p) => p.getBoundingClientRect().top <= line) ?? parts[0]).id);
-    };
-    const ask = () => {
-      frame ||= requestAnimationFrame(look);
-    };
-    ask();
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", ask);
-      removeEventListener("resize", ask);
-    };
-  }, [groups, found]);
+    const id = location.hash.slice(1);
+    if (!groups.some((g) => g.id === id)) return;
+    show("", id);
+    all.current!.scrollIntoView({ behavior: "instant" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // On a narrow screen the names are a row that moves along.
   useEffect(() => {
     const row = strip.current!;
-    const a = row.querySelector<HTMLElement>(`[href="#${on}"]`);
+    const a = row.querySelector<HTMLElement>("[aria-pressed='true']");
     if (a && row.scrollWidth > row.clientWidth) row.scrollTo({ left: a.offsetLeft - 20, behavior: calm() ? "instant" : "smooth" });
-  }, [on]);
+  }, [only]);
 
   // A drawing draws itself the first time it comes on the screen. Those on the first screen are there already.
   useEffect(() => {
@@ -121,17 +116,22 @@ export function Finder({ groups, children }: { groups: Group[]; children: ReactN
             </button>
           )}
         </form>
-        <nav ref={strip} aria-label="Groups">
+        <div ref={strip} className="cp-groups" role="group" aria-label="Groups">
           <ul>
+            <li>
+              <button type="button" aria-pressed={!only} onClick={() => show(find, null)}>
+                All
+              </button>
+            </li>
             {groups.map((g) => (
               <li key={g.id} hidden={!!found && !found[g.id]}>
-                <a href={`#${g.id}`} aria-current={on === g.id ? "location" : undefined}>
+                <button type="button" aria-pressed={only === g.id} onClick={() => show(find, g.id)}>
                   {g.label} <span>{found ? found[g.id] : g.count}</span>
-                </a>
+                </button>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
       </div>
       <p className="sr-only" role="status">
         {found && (total === 1 ? "1 match" : `${total} matches`)}
