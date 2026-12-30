@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { useLook } from "./look";
+import { calm } from "./motion";
 
 const cssOf = (look: string) => `/bootstrap-looks/${look}.css?v=${UI_RELEASE}`;
+
+const SWEEP =
+  "::view-transition-old(root){animation:none}::view-transition-new(root){animation:sweep .75s cubic-bezier(.65,0,.35,1)}@keyframes sweep{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}";
 
 interface Props {
   title: string;
@@ -22,6 +26,8 @@ interface Props {
   script?: boolean;
   /** On the first screen: part of the served page, so it draws without waiting for the page's code. */
   first?: boolean;
+  /** Light and dark spread over the page from its middle. */
+  sweep?: boolean;
   /** Each time the page is put in, before it shows. */
   onDraw?: (d: Document) => void;
 }
@@ -33,7 +39,7 @@ interface Props {
  * sandboxed frame without scripts doesn't run listeners from the page around it either, so nothing in it would react. This
  * one only ever gets the fixed examples of data.ts, so it has no sandbox.
  */
-export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minHeight, script, first, onDraw }: Props) {
+export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minHeight, script, first, sweep, onDraw }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const { look, dark: site } = useLook();
@@ -54,7 +60,7 @@ export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minH
 
   // The document stays the same one: the look, the mode and the HTML change inside it.
   const [doc] = useState(() => (at: string) =>
-    `<!doctype html><html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts/fonts.css"><link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css"><link rel="stylesheet" id="look" href="${cssOf(at)}"><style>body{padding:${fit ? "clamp(16px,4vw,28px)" : "16px"};background:var(--ui-${plain ? "bg" : "surface"})}${fit ? "" : "body{display:grid;place-items:center;min-height:100vh}"}${css}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head><body>${html ?? ""}</body></html>`,
+    `<!doctype html><html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/vendor/fonts/fonts.css"><link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css"><link rel="stylesheet" id="look" href="${cssOf(at)}"><style>body{padding:${fit ? "clamp(16px,4vw,28px)" : "16px"};background:var(--ui-${plain ? "bg" : "surface"})}${fit ? "" : "body{display:grid;place-items:center;min-height:100vh}"}[data-new-look] body{transition:background-color .35s}${sweep ? SWEEP : ""}${css}@media (prefers-reduced-motion:reduce){*,::view-transition-new(root){transition:none!important;animation:none!important}}</style></head><body>${html ?? ""}</body></html>`,
   );
   const started = useRef<string | null>(null);
   if (near) started.current ??= doc(look.id);
@@ -105,7 +111,17 @@ export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minH
     };
   }, [page, html, script]);
 
-  useEffect(() => page?.documentElement.setAttribute("data-bs-theme", mode), [page, mode]);
+  const dressed = useRef(false);
+  useEffect(() => {
+    if (!page) return;
+    const set = () => page.documentElement.setAttribute("data-bs-theme", mode);
+    if (sweep && dressed.current && !calm() && "startViewTransition" in page) {
+      const move = page.startViewTransition(set);
+      // A quick second click ends the first move early, which is fine.
+      for (const p of [move.ready, move.finished]) p.catch(() => {});
+    } else set();
+    dressed.current = true;
+  }, [page, mode, sweep]);
 
   // The new look's file loads first, then takes the place of the old one, so the example is never without its CSS.
   useEffect(() => {
@@ -118,6 +134,7 @@ export function LiveFrame({ title, html, dark, plain, css = "", fit = true, minH
       old.remove();
     };
     next.onerror = () => next.remove();
+    page.documentElement.setAttribute("data-new-look", "");
     old.after(next);
     return () => {
       // Another look was chosen before this one was there.

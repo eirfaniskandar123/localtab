@@ -1,10 +1,11 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CodeWindow } from "./CodeWindow";
 import { LiveFrame } from "./LiveFrame";
 import { LookPicker, useLook } from "./look";
+import { calm } from "./motion";
 
 /** One line of the code: its depth, its tag, its classes with the step that adds each, and its text. */
 interface Line {
@@ -40,10 +41,11 @@ const TAGGED = LINES.filter(isOpen);
 
 /** The code beside the card it makes. The classes go in one at a time, once, and the card changes with each. */
 export function Opening() {
-  const { look } = useLook();
+  const { look, looks, show, picked } = useLook();
   const [step, setStep] = useState(0);
   const [drawn, setDrawn] = useState(false);
   const [round, setRound] = useState(0);
+  const [done, setDone] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const page = useRef<Document | null>(null);
   const now = useRef(0);
@@ -63,8 +65,9 @@ export function Opening() {
   // It starts when the card is there and on the screen.
   useEffect(() => {
     if (!drawn) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (calm()) {
       setStep(LAST);
+      setDone(true);
       return;
     }
     let timer = 0;
@@ -83,6 +86,26 @@ export function Opening() {
     };
   }, [drawn, round]);
 
+  // Then the finished card tries on two more looks and goes back to the first, unless someone has picked one.
+  useEffect(() => {
+    if (step < LAST || done) return;
+    const home = looks[0].id;
+    const end = () => {
+      if (!picked.current) show(home);
+      setDone(true);
+    };
+    if (picked.current) return end();
+    const wear = (id: string) => () => !picked.current && show(id);
+    const timers = [window.setTimeout(wear("starter-purple"), 900), window.setTimeout(wear("starter-sunset"), 2100), window.setTimeout(end, 3400)];
+    // Someone who scrolls on finds the other examples in the first look.
+    const see = new IntersectionObserver((es) => es.at(-1)!.isIntersecting || end(), { threshold: 0.2 });
+    see.observe(box.current!);
+    return () => {
+      see.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, [step, done, looks, show, picked]);
+
   return (
     <div ref={box} className="bp-open">
       <CodeWindow
@@ -93,14 +116,20 @@ export function Opening() {
           <button
             type="button"
             className="bp-again"
-            data-off={step < LAST || undefined}
-            disabled={step < LAST}
+            data-off={!drawn || undefined}
+            disabled={!drawn}
             onClick={() => {
-              setStep(0);
+              if (done) setStep(0);
+              else {
+                setStep(LAST);
+                if (!picked.current) show(looks[0].id);
+              }
+              setDone(!done);
               setRound((r) => r + 1);
             }}
           >
-            <RotateCcw aria-hidden="true" /> Play again
+            {done ? <RotateCcw aria-hidden="true" /> : <SkipForward aria-hidden="true" />}
+            {done ? "Play again" : "Skip"}
           </button>
         }
       >

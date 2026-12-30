@@ -2,7 +2,7 @@
 
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { Slider } from "@/components/ui/slider";
 import { iconCode, type IconColor, type IconFormat } from "@/lib/icons/library";
@@ -12,6 +12,7 @@ import { SPRITE_FILE } from "@/lib/icons/sprite";
 import { CodeWindow } from "./CodeWindow";
 import type { WallIcon } from "./data";
 import { useLook } from "./look";
+import { useShow } from "./motion";
 
 const FORMATS: { value: IconFormat; label: string }[] = [
   { value: "html", label: "HTML" },
@@ -31,6 +32,18 @@ const Draw = ({ inner, size }: { inner: string; size?: number }) => <svg viewBox
 export function Icons({ icons }: { icons: WallIcon[] }) {
   const { look } = useLook();
   const [weight, setWeight] = useState<PhosphorWeight>("regular");
+  // Each new weight goes over the wall as a wave.
+  const [wave, setWave] = useState(0);
+  const wear = (w: PhosphorWeight) => {
+    setWeight(w);
+    setWave((n) => n + 1);
+  };
+  const box = useRef<HTMLDivElement>(null);
+  useShow(box, [
+    [350, () => wear("bold")],
+    [1350, () => wear("fill")],
+    [2350, () => wear("regular")],
+  ]);
   const [size, setSize] = useState(24);
   const [colour, setColour] = useState<IconColor>("text");
   const [picked, setPicked] = useState(icons[0]);
@@ -38,9 +51,9 @@ export function Icons({ icons }: { icons: WallIcon[] }) {
   const name = phosphorName(picked.name, weight);
   const code = iconCode({ name, base: picked.name, inner: picked.inner[weight], tags: [], categories: [], aliases: [] }, format, { size, color: colour }).trim();
   return (
-    <div className="bp-icons">
+    <div ref={box} className="bp-icons">
       <div className="bp-icons-set">
-        <Segmented className="bp-weights" label="Weight" value={weight} onChange={setWeight} options={PHOSPHOR_WEIGHTS.map((w) => ({ value: w, label: WEIGHT_LABELS[w] }))} />
+        <Segmented className="bp-weights" label="Weight" value={weight} onChange={wear} options={PHOSPHOR_WEIGHTS.map((w) => ({ value: w, label: WEIGHT_LABELS[w] }))} />
         <div className="bp-size">
           <span>Size</span>
           <Slider aria-label="Size" min={16} max={40} step={2} value={[size]} onValueChange={([n]) => setSize(n)} />
@@ -55,9 +68,9 @@ export function Icons({ icons }: { icons: WallIcon[] }) {
           ))}
         </div>
       </div>
-      <ul className="bp-wall" style={{ color: look.colors[colour] }}>
-        {icons.map((i) => (
-          <li key={i.name}>
+      <ul className="bp-wall" data-wave={wave ? (wave % 2 ? "odd" : "even") : undefined} style={{ color: look.colors[colour] }}>
+        {icons.map((i, n) => (
+          <li key={i.name} style={{ "--wide": (n % 10) + Math.floor(n / 10), "--slim": (n % 5) + Math.floor(n / 5) } as CSSProperties}>
             <button type="button" aria-pressed={i === picked} aria-label={i.name.replace(/-/g, " ")} onClick={() => setPicked(i)}>
               <Draw inner={i.inner[weight]} size={size} />
             </button>
@@ -67,7 +80,7 @@ export function Icons({ icons }: { icons: WallIcon[] }) {
       <div className="bp-picked">
         <div className="bp-picked-top">
           <span style={{ color: look.colors[colour] }}>
-            <Draw inner={picked.inner[weight]} />
+            <Draw key={name} inner={picked.inner[weight]} />
           </span>
           <b>{name}</b>
         </div>

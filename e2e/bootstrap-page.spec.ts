@@ -96,6 +96,48 @@ test("Bootstrap+: icons change weight, size and colour, copy their code, and sea
   await expect(page.getByPlaceholder(/^Search/).last()).toHaveValue("invoice");
 });
 
+test("Bootstrap+: each part shows itself at work once, and a press ends the show", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/bootstrap");
+  const looks = page.getByRole("group", { name: /^Look of the examples/ });
+  // Skip goes straight to the finished card, in the first look.
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(code(page)).toContainText('class="ui-btn ui-btn-outline"');
+  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
+  await page.getByRole("button", { name: "Play again" }).click();
+  // The finished card tries on two looks and goes back to the first.
+  await expect(looks.getByRole("button", { name: "Purple" })).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 });
+  await expect(looks.getByRole("button", { name: "Default" })).toHaveAttribute("aria-pressed", "true", { timeout: 10_000 });
+  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
+
+  const mode = page.getByRole("group", { name: "Light or dark" });
+  await expect(mode.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+  await mode.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 400);
+  await expect(mode.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.frameLocator('iframe[title="A report card in light or dark"]').locator("html")).toHaveAttribute("data-bs-theme", "dark");
+
+  const weight = page.getByRole("group", { name: "Weight" });
+  await page.getByRole("heading", { name: "Icons that belong with it" }).evaluate((h) => h.scrollIntoView({ block: "start" }));
+  await expect(weight.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  await weight.getByRole("button", { name: "Light" }).click();
+  await page.waitForTimeout(2500);
+  await expect(weight.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("Bootstrap+: with less motion, everything is in its final state at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/bootstrap");
+  await expect(page.getByRole("button", { name: "Play again" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Light or dark" }).getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("heading", { name: "Charts from a table" }).scrollIntoViewIfNeeded();
+  const bar = page.frameLocator('iframe[title="Orders by day"]').locator(".ui-chart-plot path").first();
+  await expect(bar).toBeVisible({ timeout: 20_000 });
+  expect(await bar.evaluate((b) => [getComputedStyle(b).opacity, b.getAnimations().length])).toEqual(["1", 0]);
+  await expect(page.locator(".bp-shades[data-wave], .bp-wall[data-wave]")).toHaveCount(0);
+});
+
 test("Bootstrap+: every component is one click away, and nothing is wider than the screen", async ({ page }) => {
   await page.goto("/bootstrap");
   await expect(page.getByRole("region", { name: "All 66 components" }).getByRole("listitem")).toHaveCount(66);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 
 export interface Look {
   /** The theme's id in lib/ui-theme/library.ts. */
@@ -14,12 +14,18 @@ export interface Look {
   vars: [string, string][];
 }
 
-const Ctx = createContext<{ looks: Look[]; look: Look; pick: (id: string) => void; dark: boolean } | null>(null);
+const Ctx = createContext<{ looks: Look[]; look: Look; pick: (id: string) => void; show: (id: string) => void; picked: RefObject<boolean>; dark: boolean } | null>(null);
 /** The look that every live example on the page has, and whether the site is dark. */
 export const useLook = () => useContext(Ctx)!;
 
 export function LookProvider({ looks, children }: { looks: Look[]; children: ReactNode }) {
-  const [id, pick] = useState(looks[0].id);
+  const [id, show] = useState(looks[0].id);
+  // The opening shows a few looks by itself, until someone picks one.
+  const picked = useRef(false);
+  const pick = (to: string) => {
+    picked.current = true;
+    show(to);
+  };
   const [dark, setDark] = useState(false);
   useEffect(() => {
     const html = document.documentElement;
@@ -29,7 +35,7 @@ export function LookProvider({ looks, children }: { looks: Look[]; children: Rea
     see.observe(html, { attributeFilter: ["class"] });
     return () => see.disconnect();
   }, []);
-  return <Ctx.Provider value={{ looks, look: looks.find((l) => l.id === id)!, pick, dark }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ looks, look: looks.find((l) => l.id === id)!, pick, show, picked, dark }}>{children}</Ctx.Provider>;
 }
 
 export function LookPicker({ label }: { label: string }) {

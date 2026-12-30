@@ -321,7 +321,8 @@ html:not(.dark) .bp-frame[data-first] iframe,
   flex-direction: column;
   border-top: 1px solid var(--border);
 }
-.bp-card-live > .bp-frame {
+.bp-card-live > .bp-frame,
+.bp-show > .bp-frame {
   flex: 1;
 }
 .bp-card-live > .bp-win {
@@ -355,6 +356,18 @@ html:not(.dark) .bp-frame[data-first] iframe,
 .bp-device {
   padding: 4px 14px 18px;
 }
+/* The frame takes its new height slowly, so it cuts off no card on its way. */
+.bp-device[data-moves] iframe {
+  transition:
+    opacity 0.25s,
+    height 0.52s var(--motion-ease-out);
+}
+/* Where the frame fits at its real size, it goes to the new width, and the cards move when they have to. */
+@media (min-width: 1300px) {
+  .bp-device[data-moves] > div > div {
+    transition: width 0.6s var(--motion-ease-in-out);
+  }
+}
 .bp-line-of-code {
   overflow-x: auto;
   padding: 13px 20px;
@@ -362,6 +375,10 @@ html:not(.dark) .bp-frame[data-first] iframe,
   font-family: var(--font-mono);
   font-size: 13.5px;
   white-space: nowrap;
+}
+.bp-line-of-code code {
+  border-radius: 4px;
+  animation: bp-in 0.9s var(--motion-ease-out);
 }
 .bp-shades {
   display: grid;
@@ -388,6 +405,23 @@ html:not(.dark) .bp-frame[data-first] iframe,
 }
 .bp-shades i {
   border-radius: 5px;
+  /* Another look goes along the row, from the lightest shade to the darkest. */
+  transition: background-color 0.35s calc(var(--n) * 35ms);
+}
+.bp-shades[data-wave] i {
+  animation: bp-dip 0.6s var(--motion-ease-out) calc(var(--n) * 45ms);
+}
+@keyframes bp-dip {
+  35% {
+    transform: scale(0.55);
+  }
+}
+
+/* The part of an example that shows itself at work */
+.bp-show {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 /* The icons */
@@ -436,6 +470,31 @@ html:not(.dark) .bp-frame[data-first] iframe,
   height: 100%;
   border-radius: 12px;
   cursor: pointer;
+}
+.bp-wall svg {
+  /* A press belongs to the button: a wave can replace the drawing between the press and the release. */
+  pointer-events: none;
+  transition: color 0.3s;
+}
+/* Two names for one motion: a new name starts it again without making the drawings anew. */
+.bp-wall[data-wave] svg {
+  animation: bp-dip 0.5s var(--motion-ease-out) calc(var(--wide) * 28ms);
+}
+.bp-wall[data-wave="even"] svg {
+  animation-name: bp-dip-again;
+}
+@keyframes bp-dip-again {
+  35% {
+    transform: scale(0.55);
+  }
+}
+.bp-picked-top svg {
+  animation: bp-pop 0.4s var(--motion-ease-out);
+}
+@keyframes bp-pop {
+  from {
+    transform: scale(0.7);
+  }
 }
 .bp-wall button:hover {
   background: var(--muted);
@@ -677,6 +736,9 @@ html:not(.dark) .bp-frame[data-first] iframe,
     grid-auto-rows: 56px;
     gap: 4px;
   }
+  .bp-wall[data-wave] svg {
+    animation-delay: calc(var(--slim) * 28ms);
+  }
   .bp-names {
     columns: 2;
   }
@@ -686,7 +748,13 @@ html:not(.dark) .bp-frame[data-first] iframe,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bp-line em[data-new] {
+  .bp-line em[data-new],
+  .bp-line-of-code code,
+  .bp :is(.bp-shades, .bp-wall, .bp-picked-top) :is(i, svg) {
     animation: none;
+    transition: none;
+  }
+  .bp .bp-device[data-moves] :is(div, iframe) {
+    transition: none;
   }
 }
