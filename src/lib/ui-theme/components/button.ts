@@ -1,5 +1,6 @@
 import { ICON_COMPONENT_SOURCE } from "./icon-source";
 import { svg } from "./icons";
+import { SHADES } from "../settings";
 import { esc, type UiComponent, type UiExample } from "./types";
 
 /** One button in an example, described once and written as both HTML and Blade. */
@@ -146,12 +147,8 @@ export const BUTTON: UiComponent = {
       { label: "Delete", variant: "outline", color: "danger" },
       { label: "Cancel", variant: "ghost", color: "danger" },
     ]),
-    btnExample("shades", "Shades", 'Each colour has shades from 50 to 950. A darker shade makes a stronger button: <code>color="primary-700"</code>.', [
-      { label: "400", color: "primary-400" },
-      { label: "500", color: "primary-500" },
-      { label: "600", color: "primary-600" },
-      { label: "700", color: "primary-700" },
-      { label: "800", color: "primary-800" },
+    btnExample("shades", "Shades", 'Each colour has eleven shades, from 50 to 950. A darker shade makes a stronger button: <code>color="primary-700"</code>.', [
+      ...SHADES.map((s) => ({ label: String(s), color: `primary-${s}` })),
     ]),
     {
       ...btnExample("codes", "Any colour code", 'Put a code in square brackets, and the button takes that colour in every style, with a hover of its own. For a colour you use often, add it to your theme and use its name. This needs ui.js in your layout. It also works on Bootstrap\'s own buttons: <code>class="btn btn-[#0f766e]"</code>.', [

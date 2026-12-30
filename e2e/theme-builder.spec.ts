@@ -39,9 +39,9 @@ test("the preview follows the primary colour, and md: sizes switch at tablet wid
 
   await step(page, "Export");
   const newOrder = preview(page).getByRole("button", { name: "New order" });
-  await page.getByRole("group", { name: "Preview width" }).getByRole("button", { name: "Phone" }).click();
+  await page.getByRole("group", { name: "Screen width" }).getByRole("button", { name: "Phone" }).click();
   await expect.poll(() => newOrder.evaluate((el) => el.getBoundingClientRect().height)).toBe(32);
-  await page.getByRole("group", { name: "Preview width" }).getByRole("button", { name: "Tablet" }).click();
+  await page.getByRole("group", { name: "Screen width" }).getByRole("button", { name: "Tablet" }).click();
   await expect.poll(() => newOrder.evaluate((el) => el.getBoundingClientRect().height)).toBe(46);
   expect(errors).toEqual([]);
 });
@@ -347,7 +347,7 @@ test("on a phone held sideways the preview leaves room for the settings", async 
     const details = (await swatches.boundingBox())!;
     // Beside the settings, or scrolled away above them: never on top of them.
     expect(preview.x >= details.x + details.width || preview.y + preview.height <= details.y + 1, `${width}x${height}`).toBe(true);
-    const dark = (await page.getByRole("group", { name: "Preview mode" }).getByRole("button", { name: "Dark" }).boundingBox())!;
+    const dark = (await page.getByRole("group", { name: "Light or dark examples" }).getByRole("button", { name: "Dark" }).boundingBox())!;
     expect(dark.x + dark.width, `${width}x${height}`).toBeLessThanOrEqual(preview.x + preview.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }

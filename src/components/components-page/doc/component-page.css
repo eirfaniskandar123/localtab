@@ -126,8 +126,18 @@
   flex-wrap: wrap;
   gap: 2px;
   align-items: center;
+  position: relative;
+}
+.cx-pick > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  transition: transform 0.3s var(--motion-ease-out), width 0.3s var(--motion-ease-out);
 }
 .cx-pick button {
+  position: relative;
   height: 34px;
   padding: 0 11px;
   border-radius: 8px;
@@ -142,6 +152,9 @@
   background: var(--accent);
   color: var(--foreground);
   font-weight: 500;
+}
+.cx .cx-pick[data-marked] button {
+  background: none;
 }
 .cx-pick button:focus-visible {
   outline-offset: -2px;
@@ -185,14 +198,28 @@
   background: none;
   color-scheme: inherit;
 }
+/* What is around a screen that is narrower than the sheet */
+.cx :is(.cx-stage, .cx-table) {
+  border-top: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--ground) 94%, var(--ink));
+  background-image: repeating-linear-gradient(315deg, color-mix(in srgb, var(--ink) 13%, transparent) 0 1px, transparent 0 50%);
+  background-size: 10px 10px;
+}
 .cx-stage {
   position: relative;
   height: clamp(208px, 30svh, 380px);
   overflow: hidden;
-  border-top: 1px solid var(--border);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.2px);
-  background-position: center;
-  background-size: 18px 18px;
+}
+.cx-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--ground);
+  box-shadow: 0 0 0 var(--thin) color-mix(in srgb, var(--ink) 26%, transparent);
+  transform-origin: top left;
+}
+.cx-stage[data-moving] .cx-screen {
+  transition: width 0.55s var(--motion-ease-in-out), height 0.55s var(--motion-ease-in-out), transform 0.55s var(--motion-ease-in-out);
 }
 .cx-stage iframe {
   position: absolute;
@@ -202,14 +229,9 @@
 .cx-stage:not([data-drawn]) iframe {
   opacity: 0;
 }
-/* The data table stands in its own room, as wide as the page */
-.cx-table {
-  border-top: 1px solid var(--border);
-}
-.cx-table[data-device] {
-  padding: 20px;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.2px);
-  background-size: 18px 18px;
+.cx-table > div > div {
+  background: var(--ground);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
 }
 .cx-spot {
   position: absolute;
@@ -316,43 +338,9 @@
 .cx-dims [data-size="corner"] {
   transform: translate(calc(var(--x) - 100% - 14px), calc(var(--y) + var(--h) / 2 - 50%));
 }
-/* Squares of 8 px that start at the corner of the button, as large as it is drawn */
-.cx-stage[data-grid] {
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1px);
-  background-position: var(--gx) var(--gy);
-  background-size: var(--square) var(--square);
-}
-.cx .cx-grid {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-  color: var(--ink);
-  font-size: 14.5px;
-  cursor: pointer;
-}
-.cx-grid:hover {
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-.cx .cx-grid[aria-pressed="true"] {
-  background: var(--ink);
-  color: color-mix(in srgb, var(--ink) 0%, Canvas);
-}
-.cx-grid svg {
-  width: 16px;
-}
-.cx-square {
-  position: absolute;
-  bottom: 18px;
-  left: 14px;
-  color: color-mix(in srgb, var(--ink) 78%, transparent);
-  font-size: 14px;
+/* A button as wide as the screen leaves no room beside it. */
+.cx-stage[data-full] :is([data-size="tall"], [data-size="corner"]) {
+  display: none;
 }
 .cx-specs {
   position: absolute;
@@ -385,29 +373,102 @@
   text-underline-offset: 4px;
 }
 
+/* The options: a name and its choices, with a line between each */
 .cx-choices {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
-  padding: 16px var(--in) 18px;
-  border-top: 1px solid var(--border);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 1px;
+  background: var(--border);
+}
+.cx-choices > div {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 10px 14px 10px var(--in);
+  background: var(--card);
+}
+.cx-choices > div[data-wide] {
+  grid-column: 1 / -1;
 }
 .cx-choices dt {
-  margin-bottom: 5px;
+  color: var(--muted-foreground);
   font-size: 15px;
+}
+.cx-choices dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  min-width: 0;
+}
+.cx-choices output {
+  min-width: 68px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+/* Every shade in one strip. The one you pick stands out of it. */
+.cx-shades {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+}
+.cx-shades button {
+  position: relative;
+  height: 40px;
+  background: var(--shade);
+  color: var(--on);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.25s var(--motion-ease-out), border-radius 0.25s, box-shadow 0.25s;
+}
+.cx-shades button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.cx-shades button:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.cx-shades button[data-yours]::after {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: "";
+}
+.cx-shades button:hover {
+  z-index: 1;
+  transform: scaleY(1.12);
+}
+.cx-shades button[aria-pressed="true"] {
+  z-index: 2;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
   font-weight: 600;
 }
-.cx-choices dt span {
-  margin-left: 4px;
-  color: var(--muted-foreground);
-  font-weight: 400;
+/* On a low screen the display stays in view while you go through the options. */
+.cx-tryer {
+  overflow: clip;
 }
-/* The names line up with the word above them. */
-.cx-choices .cx-pick {
-  margin-left: -11px;
+@media (min-height: 560px) {
+  .cx-display {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
 }
-.cx-choices .cx-colours {
-  margin-left: -6px;
+@media (min-height: 560px) and (max-width: 767.98px) {
+  .cx-stage {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
 }
 
 /* Code, on a dark ground in light mode too */
@@ -780,7 +841,7 @@
   padding: 7px 8px 7px calc(var(--in) - 11px);
   border-top: 1px solid var(--border);
 }
-.cx-do button {
+.cx-do > button {
   display: inline-flex;
   gap: 5px;
   align-items: center;
@@ -792,10 +853,10 @@
   font-weight: 500;
   cursor: pointer;
 }
-.cx-do button:hover {
+.cx-do > button:hover {
   background: var(--accent);
 }
-.cx-do svg {
+.cx-do > button svg {
   width: 16px;
 }
 .cx-do > button > svg:last-child {
@@ -804,26 +865,8 @@
 .cx-do > button[aria-expanded="true"] > svg {
   transform: rotate(180deg);
 }
-.cx-do [role="group"] {
-  display: flex;
-  align-items: center;
+.cx-do .cx-screens {
   margin-left: auto;
-  color: var(--muted-foreground);
-}
-.cx-do [role="group"] span {
-  margin-right: 8px;
-  font-size: 14.5px;
-}
-.cx-do [role="group"] button {
-  width: 38px;
-  padding: 0;
-}
-.cx-do [role="group"] button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--foreground);
-}
-.cx-do [role="group"] svg {
-  width: 18px;
 }
 .cx-do + .cx-win {
   animation: cx-open 0.28s var(--motion-ease-out);
@@ -1012,20 +1055,6 @@
     column-gap: clamp(28px, 3.2vw, 56px);
   }
 }
-/* All six choices in two rows */
-@media (min-width: 1280px) {
-  .cx-choices {
-    grid-template-columns: repeat(3, auto);
-    gap: 14px 12px;
-    justify-content: space-between;
-  }
-  .cx-choices .cx-pick:not(.cx-colours) {
-    margin-left: -9px;
-  }
-  .cx-choices .cx-pick:not(.cx-colours) button {
-    padding: 0 9px;
-  }
-}
 @media (min-width: 1280px) {
   .cx-body {
     display: grid;
@@ -1105,14 +1134,34 @@
     height: auto;
     clip-path: none;
   }
-  .cx-choices {
-    gap: 12px;
+  /* Only the button itself stays in view: there is no room for the row above it. */
+  .cx-display {
+    display: contents;
+  }
+  .cx-stage {
+    height: 176px;
   }
   .cx-choices > div {
+    grid-template-columns: minmax(0, 1fr);
     grid-column: 1 / -1;
+    gap: 2px;
+    padding-right: var(--in);
   }
-  .cx-choices dt {
-    margin-bottom: 2px;
+  .cx-choices .cx-pick {
+    margin-left: -11px;
+  }
+  .cx-choices .cx-colours {
+    margin-left: -6px;
+  }
+  .cx-shades {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    flex-basis: 100%;
+  }
+  .cx .cx-shades button {
+    border-radius: 0;
+  }
+  .cx .cx-shades button[aria-pressed="true"] {
+    border-radius: 8px;
   }
   .cx-pick button,
   .cx-colours button {
@@ -1128,11 +1177,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
-  .cx-do button {
+  .cx-do > button {
     height: 42px;
   }
   /* The frame is the phone's own width already. */
-  .cx-do [role="group"] {
+  .cx-do .cx-screens {
     display: none;
   }
   .cx-look {

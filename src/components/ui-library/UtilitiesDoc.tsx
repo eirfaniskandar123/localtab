@@ -12,6 +12,7 @@ import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { cn } from "@/lib/utils";
 import { CodeBox } from "./Code";
 import { BootstrapFrame } from "./BootstrapFrame";
+import { ScreenSwitch } from "@/components/ui/icon-switch";
 import { DEVICE_WIDTHS, DeviceFrame, type Device } from "./DeviceFrame";
 import { LazyFrame, previewBody } from "./LazyFrame";
 import { SearchButton, Sidebar, Toc } from "./Nav";
@@ -91,13 +92,7 @@ function ScreensPreview({ lib, html }: { lib: Library; html: string }) {
   return (
     <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2">
-        <div role="group" aria-label="Screen width" className="inline-flex gap-0.5 rounded-lg border border-border bg-surface p-0.5">
-          {(Object.keys(DEVICE_WIDTHS) as Device[]).map((d) => (
-            <button key={d} type="button" aria-pressed={device === d} onClick={() => setDevice(d)} className={cn("h-7 rounded-md px-2.5 text-xs font-medium capitalize", device === d ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}>
-              {d}
-            </button>
-          ))}
-        </div>
+        <ScreenSwitch value={device} onPick={setDevice} />
         <span className="flex flex-wrap gap-1">
           {BREAKPOINT_NAMES.map((bp) => (
             <span key={bp} className={cn("rounded px-1.5 font-mono text-[11px]", on(bp) ? "bg-primary/25 text-accent-foreground" : "bg-muted text-muted-foreground")}>
@@ -105,7 +100,6 @@ function ScreensPreview({ lib, html }: { lib: Library; html: string }) {
             </span>
           ))}
         </span>
-        <span className="ml-auto font-mono text-xs text-muted-foreground">{width}px wide</span>
       </div>
       <div className="bg-surface p-3">
         <DeviceFrame width={width}>

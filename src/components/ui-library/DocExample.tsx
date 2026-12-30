@@ -1,7 +1,8 @@
 "use client";
 
-import { Link2, Monitor, RotateCw, Smartphone, Tablet } from "lucide-react";
+import { Link2, RotateCw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { ScreenSwitch } from "@/components/ui/icon-switch";
 import type { UiComponent, UiExample } from "@/lib/ui-theme/components";
 import { LOOK, ordersCode, type TableLook } from "@/lib/ui-theme/components/data-table";
 import { TOOLTIP_LOOK, tooltipCode, tooltipPreview, type TooltipLook } from "@/lib/ui-theme/components/tooltip";
@@ -12,18 +13,11 @@ import { cn } from "@/lib/utils";
 import { Choice, tab } from "./Choice";
 import { CopyCode, highlight } from "./Code";
 import { wireDataTable } from "./dataTableDemo";
-import { DEVICE_WIDTHS, DeviceFrame } from "./DeviceFrame";
+import { DEVICE_WIDTHS, type Device, DeviceFrame } from "./DeviceFrame";
 import { useInFolder } from "./folder";
 import { LazyFrame } from "./LazyFrame";
 import { TooltipControls } from "./TooltipControls";
 import type { Library } from "./useLibrary";
-
-type Width = "desktop" | "tablet" | "phone";
-const WIDTHS: [Width, string, typeof Monitor][] = [
-  ["desktop", "Desktop", Monitor],
-  ["tablet", "Tablet", Tablet],
-  ["phone", "Phone", Smartphone],
-];
 
 const iconBtn = (on: boolean) =>
   cn("grid size-8 place-items-center rounded-md border transition", on ? "border-border bg-muted text-foreground" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground");
@@ -35,7 +29,8 @@ const iconBtn = (on: boolean) =>
  */
 export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: Library }) {
   const [view, setView] = useState<"preview" | "code">("preview");
-  const [width, setWidth] = useState<Width>("desktop");
+  const [width, setWidth] = useState<Device>("desktop");
+  const [room, setRoom] = useState<number>();
   const [replay, setReplay] = useState(0);
   const [look, setLook] = useState<TableLook>(LOOK);
   const [show, setShow] = useState<Show>("rows");
@@ -65,14 +60,7 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
         </div>
         {view === "preview" ? (
           <div className="ml-auto flex items-center gap-1">
-            <div role="group" aria-label={`${e.title}: width`} className="hidden items-center gap-1 sm:flex">
-              {WIDTHS.map(([w, label, Icon]) => (
-                <button key={w} type="button" aria-pressed={width === w} aria-label={`${label} width`} title={label} onClick={() => setWidth(w)} className={iconBtn(width === w)}>
-                  <Icon className="size-4" aria-hidden="true" />
-                </button>
-              ))}
-              <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-            </div>
+            <ScreenSwitch label={`${e.title}: width`} value={width} onPick={setWidth} px={width === "desktop" ? room : undefined} className="hidden sm:flex" />
             <button type="button" aria-label={`Reload the preview of ${e.title}`} title="Reload" onClick={() => setReplay((n) => n + 1)} className={iconBtn(false)}>
               <RotateCw className="size-4" aria-hidden="true" />
             </button>
@@ -132,10 +120,9 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
       )}
       {tooltip && <TooltipControls look={tip} onChange={setTip} open={open} onOpen={setOpen} settings={lib.theme.settings} mode={lib.mode} preview={view === "preview"} />}
       <div hidden={view !== "preview"} className={cn(width !== "desktop" && "bg-surface p-3 sm:p-5")}>
-        <DeviceFrame width={width === "desktop" ? undefined : DEVICE_WIDTHS[width]} className={width === "desktop" ? "" : undefined}>
+        <DeviceFrame width={width === "desktop" ? undefined : DEVICE_WIDTHS[width]} className={width === "desktop" ? "" : undefined} onRoom={setRoom}>
           {frame}
         </DeviceFrame>
-        {width !== "desktop" && <p className="mt-2 text-center font-mono text-[11px] text-muted-foreground">{DEVICE_WIDTHS[width]}px wide</p>}
       </div>
       {view === "code" && (
         <pre className="max-h-[460px] overflow-auto whitespace-pre-wrap wrap-anywhere bg-surface p-4 font-mono text-[12.5px] leading-relaxed text-zinc-300">

@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { DEVICE_WIDTHS, type Device, DeviceFrame } from "@/components/ui-library/DeviceFrame";
+import { ScreenSwitch } from "@/components/ui/icon-switch";
 import { Segmented } from "@/components/ui/segmented";
 import { CodeWindow } from "./CodeWindow";
 import { LiveFrame } from "./LiveFrame";
@@ -32,20 +33,13 @@ export function ScreenDemo({ html }: { html: string }) {
   return (
     <>
       <div className="bp-tools">
-        <Segmented
-          label="Screen width"
+        <ScreenSwitch
           value={device}
-          onChange={(d) => {
+          onPick={(d) => {
             setMoves(true);
             setDevice(d);
           }}
-          options={[
-            { value: "phone", label: "Phone" },
-            { value: "tablet", label: "Tablet" },
-            { value: "desktop", label: "Desktop" },
-          ]}
         />
-        <span>{DEVICE_WIDTHS[device]} px wide</span>
       </div>
       <div className="bp-device" data-moves={moves || undefined}>
         <DeviceFrame width={DEVICE_WIDTHS[device]} className="overflow-hidden rounded-xl ring-1 ring-border">

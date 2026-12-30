@@ -1,6 +1,8 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+import { ModeSwitch } from "@/components/ui/icon-switch";
 import { ThemeChoice } from "@/components/ui-library/ThemeBar";
 import { UpdateBanner } from "@/components/ui-library/WhatsNew";
 import { versionName } from "@/lib/ui-theme/versions";
@@ -8,14 +10,15 @@ import { Pick } from "./Pick";
 import { useLib } from "./library";
 
 /** Which look the examples have, and light or dark. It's the same for the whole page. */
-export function LookChoice() {
+export function LookChoice({ children }: { /** More about how the example is shown, like its width. */ children?: ReactNode }) {
   const lib = useLib();
   return (
     <div className="cx-bar" role="group" aria-label="How the examples look">
       <div className="cx-look">
         <ThemeChoice lib={lib} />
       </div>
-      <Pick label="Light or dark examples" value={lib.mode} onPick={lib.setMode} options={[["light", "Light"], ["dark", "Dark"]]} />
+      {children}
+      <ModeSwitch value={lib.mode} onPick={lib.setMode} />
     </div>
   );
 }

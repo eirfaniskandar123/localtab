@@ -57,12 +57,12 @@ test("the component library: index, search, and a component's page", async ({ pa
   await expect(frame).toBeVisible();
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-input").length ?? 0)).toBeGreaterThan(0);
   // Tablet and phone widths, and Reload.
-  await basic.getByRole("button", { name: "Phone width" }).click();
-  await expect(basic.getByText("375px wide")).toBeVisible();
+  await basic.getByRole("button", { name: "Phone", exact: true }).click();
+  await expect(basic.locator("[data-screen-switch]")).toContainText("375 px wide");
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentWindow?.innerWidth)).toBe(375);
   await basic.getByRole("button", { name: /^Reload the preview/ }).click();
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-input").length ?? 0)).toBeGreaterThan(0);
-  await basic.getByRole("button", { name: "Desktop width" }).click();
+  await basic.getByRole("button", { name: "Desktop", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
   await expect(page.getByText("resources/views/components/ui/input.blade.php").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
@@ -136,9 +136,14 @@ test("Button: every choice changes the button, its sizes and its code", async ({
   await expect(btn.locator("svg")).toHaveCount(1);
   await expect(page.locator("#playground")).toContainText("Height 46 px");
   await expect(page.locator("#playground")).toContainText(/Gap \d/);
-  // Squares of 8 px, drawn as large as the button is.
-  await page.getByRole("button", { name: "Show grid" }).click();
-  await expect(page.getByText("Each square is 8 px")).toBeVisible();
+  // All eleven shades are there, and a full-width button fills the screen you picked.
+  await expect(page.getByRole("group", { name: "Shade", exact: true }).getByRole("button")).toHaveText(["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"]);
+  await choose("Width", "Full");
+  await choose("Screen width", "Tablet");
+  await expect(page.locator("#playground [data-screen-switch]")).toContainText("768 px wide");
+  await expect.poll(() => btn.evaluate((el: HTMLElement) => el.offsetWidth)).toBeGreaterThan(600);
+  await expect(code).toContainText("block");
+  await choose("Width", "Fits");
   // The states of the pointer and the keyboard show without either, and stay out of the code.
   await choose("State", "Focus");
   await expect.poll(() => btn.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("0px 0px 0px 4px");
@@ -202,8 +207,8 @@ test("Button's examples: sizes by screen width, and code that opens under it, in
   const btn = wide.frameLocator("iframe").locator(".ui-btn");
   const tall = () => btn.evaluate((el: HTMLElement) => el.offsetHeight, null, { timeout: 5000 });
   await slow.poll(tall).toBe(32);
-  await expect(page.getByText("375px wide")).toBeVisible();
-  await page.getByRole("group", { name: "Size by screen width: width" }).getByRole("button", { name: "Tablet width" }).click();
+  await expect(page.locator(".cx-card").filter({ has: wide }).locator("[data-screen-switch]")).toContainText("375 px wide");
+  await page.getByRole("group", { name: "Size by screen width: width" }).getByRole("button", { name: "Tablet" }).click();
   await expect.poll(tall).toBe(46);
 
   await page.getByRole("button", { name: "Code for Colours", exact: true }).click();

@@ -1,9 +1,9 @@
 "use client";
 
-import { Monitor, Moon, Smartphone, Sun, Tablet } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { ModeSwitch, ScreenSwitch } from "@/components/ui/icon-switch";
 import { BootstrapFrame, type PreviewFont } from "@/components/ui-library/BootstrapFrame";
-import { DeviceFrame } from "@/components/ui-library/DeviceFrame";
+import { DEVICE_WIDTHS, DeviceFrame, type Device } from "@/components/ui-library/DeviceFrame";
 import { statesScreen, themeScreen } from "@/lib/ui-theme/builder";
 import { forcedStatesCss, previewCss } from "@/lib/ui-theme/library";
 import { colorNames, type UiSettings } from "@/lib/ui-theme/settings";
@@ -11,11 +11,6 @@ import { partsOf, pointCss, stateCss } from "./points";
 import { ShadeBoard } from "./ShadeBoard";
 import type { StepName } from "./Stepper";
 import { useSetting } from "./view";
-
-const WIDTHS = { desktop: 1040, tablet: 768, phone: 375 } as const;
-type Device = keyof typeof WIDTHS;
-const DEVICES: [Device, string, typeof Monitor][] = [["desktop", "Desktop", Monitor], ["tablet", "Tablet", Tablet], ["phone", "Phone", Smartphone]];
-const MODES: ["light" | "dark", string, typeof Sun][] = [["light", "Light", Sun], ["dark", "Dark", Moon]];
 
 /** What a step shows first. Every step can show your theme on a page too. */
 type View = "shades" | "states" | "page";
@@ -51,7 +46,7 @@ export function Preview({ step, settings, font }: { step: StepName; settings: Ui
   const s = useDeferredValue(settings);
   const [picked, pickMode] = useMode();
   const [device, setDevice] = useState<Device | null>(null);
-  const [room, setRoom] = useState<number>(WIDTHS.tablet);
+  const [room, setRoom] = useState<number>(DEVICE_WIDTHS.tablet);
   const [chosen, setChosen] = useState<{ step: StepName; view: View } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const darkOff = settings.dark === "off";
@@ -65,8 +60,7 @@ export function Preview({ step, settings, font }: { step: StepName; settings: Ui
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const now = device ?? (room >= WIDTHS.desktop * 0.8 ? "desktop" : room >= WIDTHS.tablet * 0.76 ? "tablet" : "phone");
-  const width = now === "desktop" ? Math.min(Math.max(room, WIDTHS.desktop), 1280) : WIDTHS[now];
+  const now = device ?? (room >= DEVICE_WIDTHS.desktop * 0.7 ? "desktop" : room >= DEVICE_WIDTHS.tablet * 0.76 ? "tablet" : "phone");
 
   // Bring the part a setting changes into view.
   useEffect(() => {
@@ -107,28 +101,14 @@ export function Preview({ step, settings, font }: { step: StepName; settings: Ui
           ))}
         </div>
         {view === "page" && (
-          <div role="group" aria-label="Preview width" className="tb-pick">
-            {DEVICES.map(([d, name, Icon]) => (
-              <button key={d} type="button" aria-pressed={now === d} aria-label={name} title={name} onClick={() => setDevice(d)}>
-                <Icon aria-hidden="true" />
-              </button>
-            ))}
-          </div>
+          <ScreenSwitch value={now} onPick={setDevice} />
         )}
-        {view !== "shades" && (
-          <div role="group" aria-label="Preview mode" className="tb-pick">
-            {MODES.map(([m, name, Icon]) => (
-              <button key={m} type="button" aria-pressed={mode === m} aria-label={name} title={m === "dark" && darkOff ? "Dark mode is off in this theme" : name} disabled={m === "dark" && darkOff} onClick={() => pickMode(m)}>
-                <Icon aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        )}
+        {view !== "shades" && <ModeSwitch value={mode} onPick={pickMode} off={darkOff ? "Dark mode is off in this theme" : undefined} />}
       </div>
       <div className="tb-stage">
         {/* The page is always there, so going back to it is instant. */}
         <div ref={box} className="tb-screen" data-mode={mode} inert={view !== "page"}>
-          <DeviceFrame width={width} className="tb-paper">
+          <DeviceFrame width={DEVICE_WIDTHS[now]} className="tb-paper">
             <BootstrapFrame title="Theme preview" body={page} themeCss={open && view === "page" ? theme + pointCss(open, s) : theme} mode={mode} font={font} fit minHeight={280} />
           </DeviceFrame>
         </div>

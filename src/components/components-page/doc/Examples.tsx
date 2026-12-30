@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
 import { CopyCode } from "@/components/ui-library/Code";
-import { DEVICE_WIDTHS, DeviceFrame } from "@/components/ui-library/DeviceFrame";
+import { DEVICE_WIDTHS, type Device, DeviceFrame } from "@/components/ui-library/DeviceFrame";
+import { ScreenSwitch } from "@/components/ui/icon-switch";
 import { ExampleBox } from "@/components/ui-library/DocExample";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import { type UiComponent, type UiExample, componentById } from "@/lib/ui-theme/components";
@@ -13,13 +14,6 @@ import { Code } from "./Code";
 import { examplesOf } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
-
-type Width = "desktop" | "tablet" | "phone";
-const WIDTHS = [
-  ["desktop", "Desktop", Monitor],
-  ["tablet", "Tablet", Tablet],
-  ["phone", "Phone", Smartphone],
-] as const;
 
 /** Components that are smaller than the page: their examples stand in the middle, and look the same at every width. */
 const SMALL = ["button"];
@@ -32,11 +26,13 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
   const aboutWidth = ON_A_PHONE[c.id] === e.id;
   const small = SMALL.includes(c.id);
   const [open, setOpen] = useState(false);
-  const [width, setWidth] = useState<Width>(aboutWidth ? "phone" : "desktop");
+  const [width, setWidth] = useState<Device>(aboutWidth ? "phone" : "desktop");
   const code = useMemo(() => exampleCode(e, lib.lang), [e, lib.lang]);
   const copy = `Copy ${lib.lang === "blade" ? "Blade" : "HTML"} for ${e.title}`;
   const css = small ? `${lib.exampleCss}\n${MIDDLE}` : lib.exampleCss;
-  const real = width === "desktop" ? undefined : DEVICE_WIDTHS[width];
+  // Shrunk to fit, a wide example is hard to read. On a desktop it fills the column, unless it is about the width.
+  const [room, setRoom] = useState<number>();
+  const real = width === "desktop" && !aboutWidth ? undefined : DEVICE_WIDTHS[width];
   return (
     <section id={e.id} className="cx-ex" aria-labelledby={`${e.id}-h`}>
       <h3 id={`${e.id}-h`}>
@@ -54,7 +50,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
       ) : (
         <div className="cx-card">
           <article aria-label={`${c.name}: ${e.title}`} className="cx-show" data-mode={lib.mode} data-device={real && ""} style={{ "--ground": lib.ground } as CSSProperties}>
-            <DeviceFrame width={real} className="">
+            <DeviceFrame width={real} className="" onRoom={setRoom}>
               {/* The links go nowhere: this isn't your site. */}
               <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={(e.preview ?? e.html).replace(/href="\/[^"]*"/g, 'href="#"')} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} />
             </DeviceFrame>
@@ -66,14 +62,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
             </button>
             {!open && <CopyCode text={code} label={copy} className="cx-plain" />}
             {(!small || aboutWidth) && (
-            <div role="group" aria-label={`${e.title}: width`}>
-              <span>{real ? `${real}px wide` : ""}</span>
-              {WIDTHS.map(([w, name, Icon]) => (
-                <button key={w} type="button" aria-pressed={w === width} aria-label={`${name} width`} title={name} onClick={() => setWidth(w)}>
-                  <Icon aria-hidden="true" />
-                </button>
-              ))}
-            </div>
+              <ScreenSwitch label={`${e.title}: width`} value={width} onPick={setWidth} px={real ?? room} className="cx-screens" />
             )}
           </div>
           {open && <Code id={`${e.id}-code`} name={<CodeChoice label={`${e.title}: HTML or Blade`} />} code={code} copy={copy} />}
