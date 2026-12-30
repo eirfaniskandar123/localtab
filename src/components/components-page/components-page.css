@@ -372,15 +372,18 @@
     display: none;
   }
   .cp-start li:nth-child(2n),
-  .cp-bar :is(form, nav),
-  .cp-grid li:nth-child(2n) {
+  .cp-bar :is(form, nav) {
     border-inline: 0;
   }
-  .cp-text {
-    padding: 12px 14px 16px;
+  /* The line of the last column falls just outside the screen. A search can put any cell in any column. */
+  .cp-part {
+    overflow-x: clip;
   }
-  .cp-grid li:nth-child(odd) .cp-text {
-    padding-left: var(--in);
+  .cp-grid {
+    margin-right: calc(var(--in) * -1 - 1px);
+  }
+  .cp-text {
+    padding: 12px 10px 16px var(--in);
   }
   .cp-text b {
     font-size: 16px;
