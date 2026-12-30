@@ -222,7 +222,7 @@ test("home: recent tools are the ones really opened, newest first, and can be cl
 });
 
 test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
-  await page.goto("/icons");
+  await page.goto("/theme-builder");
   const bar = page.getByRole("banner");
   await bar.getByRole("link", { name: "Image", exact: true }).hover();
   const preview = page.getByRole("region", { name: "Section preview" });
@@ -238,7 +238,7 @@ test("navbar: hovering a section previews it and blurs the page; clicking opens 
   await expect(page).toHaveURL(/\/design-tools$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design tools");
   // The folder pages have the homepage's bar. This one marks the section you are in.
-  await page.goto("/icons");
+  await page.goto("/theme-builder");
   await expect(bar.getByRole("link", { name: "Bootstrap+", exact: true })).toHaveAttribute("aria-current", "page");
 });
 

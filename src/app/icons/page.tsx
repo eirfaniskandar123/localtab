@@ -1,14 +1,17 @@
-import { IconsApp } from "@/components/icons/IconsApp";
-import { ToolPage } from "@/components/tool/ToolPage";
+import { IconsHome } from "@/components/icons/IconsHome";
+import { RecentTracker } from "@/components/tool/RecentTracker";
+import { JsonLd } from "@/components/tool/ToolPage";
 import { toolMetadata } from "@/lib/seo";
-import { builtInIcons } from "@/lib/ui-theme/component-files";
+import { getTool } from "@/tools/registry";
 
 export const metadata = toolMetadata("icons");
 
 export default function Page() {
   return (
-    <ToolPage slug="icons" wide>
-      <IconsApp builtIn={builtInIcons()} />
-    </ToolPage>
+    <>
+      <IconsHome />
+      <JsonLd tool={getTool("icons")!} />
+      <RecentTracker slug="icons" />
+    </>
   );
 }

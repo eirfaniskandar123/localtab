@@ -7,8 +7,7 @@ test("icon library: search, copy in every format, and download", async ({ page, 
   const errors = watchErrors(page);
   await page.goto("/icons");
   await expect(page.getByRole("heading", { name: "Icons", level: 1 })).toBeVisible();
-  // The count above the grid (the facts line says it too).
-  await expect(page.getByText(/^1,512 icons$/).last()).toBeVisible();
+  await expect(page.getByText("1,512 icons", { exact: true })).toBeVisible();
 
   // Everyday words find the icon: "delete" finds the bin.
   await page.getByLabel("Search icons").fill("delete");
@@ -36,7 +35,8 @@ test("icon library: search, copy in every format, and download", async ({ page, 
   await page.reload();
   await expect(page.getByRole("group", { name: "Icon size" }).getByRole("button", { name: "32" })).toHaveAttribute("aria-pressed", "true");
 
-  // The icon in ui.css buttons, previewed in the library's theme.
+  // The icon in ui.css buttons, previewed in the library's theme. It loads when you get to it.
+  await page.getByRole("heading", { name: "In a button" }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("complementary", { name: "Icon: trash" }).frameLocator("iframe").locator(".ui-btn-icon svg")).toBeVisible();
 
   const [svg] = await Promise.all([page.waitForEvent("download"), page.getByRole("complementary").getByRole("button", { name: "SVG", exact: true }).click()]);
@@ -56,6 +56,30 @@ test("categories narrow the grid", async ({ page }) => {
   await page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "Commerce" }).click();
   await expect(page.getByText(/^\d+ of 1,512 icons$/)).toBeVisible();
   await expect(page.locator('button[title="shopping-cart"]')).toBeVisible();
+
+  // On a narrow screen they are in a menu.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("group", { name: "Categories" })).toBeHidden();
+  await page.getByRole("combobox", { name: "Category" }).click();
+  await page.getByRole("option", { name: /^All categories/ }).click();
+  await expect(page.getByText("1,512 icons", { exact: true })).toBeVisible();
+});
+
+test("a weight that still has to load keeps your search, the category and the icon you picked", async ({ page }) => {
+  await page.route("**/phosphor-2.1.1-thin.json", async (route) => {
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/icons");
+  await page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "Commerce" }).click();
+  await page.getByLabel("Search icons").fill("cart");
+  await page.locator('button[title="shopping-cart-simple"]').click();
+  await page.getByRole("group", { name: "Icon weight" }).getByRole("button", { name: "Thin" }).click();
+  await expect(page.locator('button[title="shopping-cart-simple"]')).toBeVisible();
+  await expect(page.locator('button[title="shopping-cart-simple-thin"]')).toBeVisible();
+  await expect(page.getByLabel("Search icons")).toHaveValue("cart");
+  await expect(page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "Commerce" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("complementary", { name: "Icon: shopping-cart-simple-thin" })).toBeVisible();
 });
 
 test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
@@ -128,7 +152,7 @@ test("on a phone: details open in a sheet, with no sideways scroll", async ({ pa
 test("scrolling: the search bar stays at the top, with nothing showing above or through it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/icons");
-  const bar = page.getByLabel("Search icons").locator("xpath=ancestor::div[contains(@class,'sticky')][1]");
+  const bar = page.getByLabel("Search icons").locator("xpath=ancestor::div[contains(@class,'ic-bar')]");
   await expect(page.locator('button[title="acorn"]')).toBeVisible();
   await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
@@ -156,7 +180,6 @@ test("the library opens plain: nothing to tick until you export", async ({ page 
   await expect(ticks).toHaveCount(0);
   await expect(bar).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open my icon file" })).toHaveCount(0);
-  await expect(page.getByRole("group", { name: "Steps" })).toHaveCount(0);
 
   await choose(page);
   await expect(page.getByRole("button", { name: "Tick acorn", exact: true })).toBeVisible();
@@ -182,9 +205,10 @@ test("export: download the whole library", async ({ page }) => {
   expect(text).toContain('id="ui-i-trash-2"');
   await dialog.getByRole("button", { name: "How to use it" }).click();
   await expect(page.getByText("public/ui-icons.min.svg", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^How to use/ })).toHaveAttribute("aria-pressed", "true");
 
   // Escape closes the dialog.
-  await page.getByRole("button", { name: "Back to the library" }).click();
+  await page.getByRole("button", { name: /^All icons/ }).click();
   await page.getByRole("button", { name: "Export icons" }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -337,7 +361,7 @@ test.describe("Phosphor icons", () => {
     await expect(weights.getByRole("button")).toHaveText(["Thin", "Light", "Regular", "Bold", "Fill", "Duotone"]);
     await expect(page.getByRole("group", { name: "Stroke width" })).toHaveCount(0);
     await expect(page.getByRole("group", { name: "Icon set" })).toHaveCount(0);
-    await expect(page.getByText(/^1,512 icons$/).last()).toBeVisible();
+    await expect(page.getByText("1,512 icons", { exact: true })).toBeVisible();
     // Only the names and the one weight were fetched.
     expect(requests.map((u) => u.split("/").pop()).sort()).toEqual(["phosphor-2.1.1-regular.json", "phosphor-2.1.1.json"]);
 
@@ -348,7 +372,6 @@ test.describe("Phosphor icons", () => {
     await expect(panel.locator("pre code").first()).toHaveText('<x-pt.icon name="floppy-disk" />');
     await weights.getByRole("button", { name: "Fill" }).click();
     await expect(page.getByRole("complementary", { name: "Icon: floppy-disk-fill" }).locator("pre code").first()).toHaveText('<x-pt.icon name="floppy-disk-fill" />');
-    await expect(page.getByText("20px · fill weight")).toBeVisible();
 
     // Remembered.
     await page.reload();

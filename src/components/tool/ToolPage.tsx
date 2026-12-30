@@ -13,7 +13,7 @@ import { RecentTracker } from "./RecentTracker";
 import { ToolGuide } from "./ToolGuide";
 
 /** What search engines read about a tool. */
-function JsonLd({ tool }: { tool: ToolDef }) {
+export function JsonLd({ tool }: { tool: ToolDef }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(tool) }} />;
 }
 

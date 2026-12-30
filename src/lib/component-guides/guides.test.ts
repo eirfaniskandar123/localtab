@@ -115,6 +115,6 @@ describe("component guides", () => {
 
   it("stay out of the pages' scripts", () => {
     const users = execSync('git grep -l --untracked "component-guides" -- src', { encoding: "utf8" }).trim().split(/\r?\n/).filter((f) => !f.endsWith(".test.ts"));
-    expect(users.sort()).toEqual(["src/app/components/[id]/page.tsx", "src/app/components/utilities/[slug]/page.tsx", "src/components/site/ComponentGuide.tsx"]);
+    expect(users.sort()).toEqual(["src/app/components/(docs)/[id]/page.tsx", "src/app/components/(docs)/utilities/[slug]/page.tsx", "src/components/site/ComponentGuide.tsx"]);
   });
 });

@@ -85,7 +85,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 1099.98px) {
+@media (max-width: 1279.98px) {
   .home-find kbd {
     display: none;
   }
