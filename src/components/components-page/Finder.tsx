@@ -25,6 +25,8 @@ export function Finder({ groups, children }: { groups: Group[]; children: ReactN
 
   const narrow = (text: string) => {
     setFind(text);
+    // Someone who searches wants to see what is there, so nothing waits any more.
+    for (const c of all.current!.querySelectorAll<HTMLElement>("[data-draws='later']")) c.dataset.draws = "";
     const words = plain(text).split(" ").filter(Boolean);
     const now: Record<string, number> = {};
     let first = true;
@@ -80,11 +82,11 @@ export function Finder({ groups, children }: { groups: Group[]; children: ReactN
     const cells = [...all.current!.querySelectorAll<HTMLElement>("[data-draws]")].filter((c) => c.getBoundingClientRect().top > innerHeight);
     const see = new IntersectionObserver(
       (es) => {
-        const seen = es.filter((e) => e.isIntersecting);
+        const seen = es.filter((e) => e.isIntersecting && (e.target as HTMLElement).dataset.draws === "later");
         seen.forEach((e, i) => {
           const cell = e.target as HTMLElement;
           see.unobserve(cell);
-          cell.style.setProperty("--after", `${Math.min(i, 8) * 60}ms`);
+          cell.style.setProperty("--after", `${Math.min(i, 8) * 30}ms`);
           cell.dataset.draws = "now";
         });
       },

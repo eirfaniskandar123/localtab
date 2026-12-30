@@ -19,6 +19,8 @@ test("Components: the field narrows the list, and the names of the groups follow
   await expect(cells).toHaveCount(73);
 
   await field.fill("time picker");
+  // What is found shows at once, without drawing itself first.
+  await expect(main.locator("[data-draws='later']")).toHaveCount(0);
   await expect(cells).toHaveCount(1);
   await expect(cells.getByRole("link", { name: /^Time picker/ })).toBeVisible();
   await expect(groups).toHaveText(["Form inputs 1"]);

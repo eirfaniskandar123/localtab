@@ -52,3 +52,11 @@
     border-width: 0 1px;
   }
 }
+/* The bar comes in over the top at the footer, where the "Show in" row stays, so the row makes way. */
+.cd main > .sticky {
+  transition: opacity 0.2s;
+}
+.home-bar[data-at="in"] ~ .cd main > .sticky {
+  opacity: 0;
+  pointer-events: none;
+}
