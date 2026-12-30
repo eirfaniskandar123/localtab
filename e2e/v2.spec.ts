@@ -119,7 +119,7 @@ test("an old ui.css: the banner, the sidebar dot, and the updated file with the 
 });
 
 test("What's new: the card on every page, hidden until the next version, and the page itself", async ({ page }) => {
-  await page.goto("/components/button");
+  await page.goto("/components/badge");
   const card = page.getByRole("complementary", { name: "What's new" });
   await expect(card).toContainText(`Version ${versionName(UI_VERSION)}`);
   await expect(card).toContainText("Default look is always up to date");

@@ -1,0 +1,1029 @@
+/*
+ * The page of a component (ComponentPage.tsx). One sheet, held together by hairlines: the list of components at the left, the
+ * part to try it in over the whole width, and below that the text with "On this page" beside it. Everything starts with cx-,
+ * because this stays loaded when someone goes on to another page.
+ */
+.cx {
+  --pad: clamp(16px, 3.2vw, 56px);
+  /* From the hairlines at the sides to the text. */
+  --in: min(22px, calc(var(--pad) / 2));
+  --bar: 56px;
+  --slant: color-mix(in oklab, var(--foreground) 15%, transparent);
+  position: relative;
+  margin-inline: calc(var(--pad) - var(--in));
+  border: solid var(--border);
+  border-width: 0 1px;
+}
+.cx > nav {
+  margin: 0;
+  padding: 22px var(--in) 40px;
+}
+.cx main {
+  min-width: 0;
+}
+.cx code {
+  font-family: var(--font-mono);
+}
+.cx :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.cx :is(section, h2, h3)[id] {
+  scroll-margin-top: 24px;
+}
+/* The button that opens the list on a phone */
+.cx > nav + div {
+  padding: 13px var(--in);
+  border-bottom: 1px solid var(--border);
+}
+
+.cx-top {
+  display: grid;
+  gap: 10px;
+  padding: clamp(22px, 3.6svh, 44px) var(--in) clamp(20px, 3svh, 36px);
+}
+.cx-top p {
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.cx-top a:hover {
+  color: var(--foreground);
+}
+.cx-top h1 {
+  font-size: clamp(38px, 4vw, 64px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.cx-top h1 + p {
+  max-width: 60ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+}
+.cx em {
+  font-style: normal;
+}
+.cx :is(h1, h3) em {
+  margin-left: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--front);
+  color: #0f1115;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+/* How the examples look: it stays at the top */
+.cx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-block: 1px solid var(--border);
+  background: var(--background);
+}
+.cx-look {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--bar);
+  padding: 8px var(--in);
+}
+.cx-bar .cx-pick {
+  align-self: stretch;
+  padding-inline: 10px;
+  border-left: 1px solid var(--border);
+}
+.cx-notes {
+  padding-inline: var(--in);
+}
+.cx-notes > p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 14px;
+  font-size: 15px;
+}
+.cx-notes > p svg {
+  flex: none;
+  width: 17px;
+}
+
+/* A row of choices */
+.cx-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+.cx-pick button {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.cx-pick button:hover {
+  color: var(--foreground);
+}
+.cx-pick button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.cx-pick button:focus-visible {
+  outline-offset: -2px;
+}
+.cx-colours button,
+.cx-colours button[aria-pressed="true"] {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+  background: none;
+}
+.cx-colours i {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  transition: box-shadow 0.15s;
+}
+.cx-colours button:hover i {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--muted-foreground);
+}
+.cx-colours button[aria-pressed="true"] i {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+}
+.cx-colours > span {
+  margin-left: 8px;
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+}
+
+/* The sheet with the button on it */
+.cx [data-mode="light"] {
+  --ink: #15171c;
+  --draw: #7c5cf0;
+  color-scheme: light;
+}
+.cx [data-mode="dark"] {
+  --ink: #e6e8ec;
+  --draw: #a082fe;
+  color-scheme: dark;
+}
+.cx [data-mode] iframe {
+  position: relative;
+  background: none;
+  color-scheme: inherit;
+}
+.cx-stage {
+  position: relative;
+  height: clamp(210px, 30svh, 340px);
+  overflow: hidden;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1.2px);
+  background-position: center;
+  background-size: 16px 16px;
+}
+.cx-stage iframe {
+  transition: opacity 0.25s;
+}
+.cx-stage:not([data-drawn]) iframe {
+  opacity: 0;
+}
+.cx-dims {
+  position: absolute;
+  inset: 0;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cx-dims > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 0.35s var(--motion-ease-out), width 0.35s var(--motion-ease-out);
+}
+.cx-dims i {
+  background: color-mix(in srgb, var(--draw) 55%, transparent);
+  animation: cx-draw 0.9s var(--motion-ease-in-out) backwards;
+}
+.cx-dims :is([data-line="left"], [data-line="right"]) {
+  width: 1px;
+  height: 100%;
+  transform: translateX(calc(var(--x) - 1px));
+}
+.cx-dims [data-line="right"] {
+  transform: translateX(calc(var(--x) + var(--w)));
+}
+.cx-dims :is([data-line="top"], [data-line="bottom"]) {
+  width: 100%;
+  height: 1px;
+  transform: translateY(calc(var(--y) - 1px));
+}
+.cx-dims [data-line="bottom"] {
+  transform: translateY(calc(var(--y) + var(--h)));
+}
+@keyframes cx-draw {
+  from {
+    clip-path: inset(0 100% 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.cx-dims b {
+  --dx: 0px;
+  --dy: 0px;
+  width: 7px;
+  height: 7px;
+  background: var(--draw);
+  transform: translate(calc(var(--x) + var(--dx) - 4px), calc(var(--y) + var(--dy) - 4px));
+  animation: cx-show 0.3s 0.7s backwards;
+}
+.cx-dims b:nth-of-type(2n) {
+  --dx: calc(var(--w) + 1px);
+}
+.cx-dims b:nth-of-type(n + 3) {
+  --dy: calc(var(--h) + 1px);
+}
+.cx-dims span {
+  white-space: nowrap;
+  animation: cx-show 0.4s 0.8s backwards;
+}
+@keyframes cx-show {
+  from {
+    opacity: 0;
+  }
+}
+.cx-dims u {
+  text-decoration: none;
+}
+.cx-dims [data-size="tall"] {
+  transform: translate(calc(var(--x) + var(--w) + 14px), calc(var(--y) + var(--h) / 2 - 50%));
+}
+/* The room beside the words: a strip as wide as it is, above the button */
+.cx-dims [data-size="side"] {
+  width: var(--p);
+  padding-bottom: 22px;
+  text-indent: 7px;
+  transform: translate(var(--x), calc(var(--y) - 100% - 1px));
+}
+.cx-dims [data-size="side"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  border-right: 1px solid color-mix(in srgb, var(--draw) 55%, transparent);
+  background: repeating-linear-gradient(315deg, color-mix(in srgb, var(--draw) 60%, transparent) 0 1px, transparent 0 50%) 0 0 / 7px 7px;
+  content: "";
+}
+.cx-dims [data-size="corner"] {
+  transform: translate(calc(var(--x) + 7px), calc(var(--y) + var(--h) + 11px));
+}
+
+.cx-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+.cx-choices > div {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  min-height: 50px;
+  padding: 7px 8px 7px var(--in);
+  border-bottom: 1px solid var(--border);
+}
+.cx-choices > div:nth-child(odd) {
+  border-right: 1px solid var(--border);
+}
+.cx-choices dt {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Code, on a dark ground in light mode too */
+.cx-win {
+  min-width: 0;
+  background: #15171c;
+  color: #d4d8de;
+}
+.cx-win-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 42px;
+  padding: 0 8px 0 var(--in);
+  border-bottom: 1px solid #2a2e36;
+  color: #a3a9b3;
+  font-size: 14px;
+}
+.cx-win-top > span {
+  flex: 1;
+}
+.cx-win pre {
+  max-height: 460px;
+  overflow: auto;
+  padding: 16px var(--in) 18px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The code's colours are for a dark ground here; globals.css darkens them in light mode. */
+.cx :is(.cx-win, .cx-guide, #files) :is(pre, code) {
+  --color-violet-300: #c4b5fd;
+  --color-sky-300: #7dd3fc;
+  --color-emerald-300: #6ee7b7;
+  --color-pink-300: #f9a8d4;
+  --muted-foreground: #a3a9b3;
+}
+.cx-try .cx-win pre {
+  min-height: 82px;
+}
+.cx-long {
+  display: inline-block;
+  max-width: 16ch;
+  overflow: hidden;
+  text-indent: 0;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.cx-win em {
+  border-radius: 4px;
+  animation: cx-in 1s var(--motion-ease-out);
+}
+@keyframes cx-in {
+  0%,
+  35% {
+    background: #a082fe;
+    box-shadow: 0 0 0 3px #a082fe;
+    color: #0f1115;
+  }
+}
+.cx :is(.cx-copy, .cx-plain) {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+}
+.cx .cx-copy {
+  color: #c3c8d0;
+}
+.cx .cx-copy:hover {
+  background: #2a2e36;
+  color: #fff;
+}
+.cx .cx-copy:focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+.cx .cx-plain:hover {
+  background: var(--accent);
+}
+
+/* The parts of the page */
+.cx-body {
+  position: relative;
+  border-top: 1px solid var(--border);
+}
+.cx-read {
+  min-width: 0;
+}
+.cx-part,
+.cx-guide > section {
+  padding: clamp(30px, 3vw, 46px) var(--in) clamp(30px, 3vw, 46px);
+  border-bottom: 1px solid var(--border);
+}
+/* The line under the last one goes on under "On this page". */
+.cx-read > :last-child {
+  border-bottom: 0;
+}
+/* What goes from line to line ends the part itself. */
+.cx-part:is(#setup, #examples, #accessibility, #files) {
+  padding-bottom: 0;
+}
+:is(.cx-part, .cx-guide > section) > h2 {
+  margin-bottom: 18px;
+  font-size: clamp(23px, 1.9vw, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.cx-lead {
+  max-width: 66ch;
+  margin-bottom: 20px;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cx-read :is(p, li, td) code {
+  color: var(--foreground);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.cx-read :is(.cx-say, td, .cx-facts) a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* How to add it */
+.cx-steps {
+  display: flex;
+  margin-inline: calc(var(--in) * -1);
+  border-top: 1px solid var(--border);
+  counter-reset: step;
+}
+.cx-steps li {
+  position: relative;
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px var(--in) 20px;
+  counter-increment: step;
+}
+.cx-steps li + li {
+  border-left: 1px solid var(--border);
+}
+/* The first one has a line of code. */
+.cx-steps li:first-child {
+  flex: 1.5;
+}
+/* Slanted hairlines behind the number, softer towards the words */
+.cx-steps li::before {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  background: repeating-linear-gradient(315deg, var(--slant) 0 1px, transparent 0 50%) 0 0 / 7px 7px;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 0 3px var(--background), 0 0 3px var(--background), 0 0 3px var(--background);
+  content: counter(step);
+}
+.cx-steps h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cx-steps p {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cx-line {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px 4px 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.cx-line code {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.cx-steps .cx-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+}
+.cx-links a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+  text-underline-offset: 4px;
+}
+.cx-links a:hover {
+  text-decoration-color: currentcolor;
+}
+.cx-links svg {
+  width: 15px;
+}
+
+/* The examples: neighbours share a line */
+.cx-sheet {
+  display: grid;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: calc(var(--in) * -1);
+  overflow: hidden;
+}
+.cx-ex {
+  display: grid;
+  grid-column: 1 / -1;
+  /* Two in a row share the lines between their parts as well. */
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+  border: solid var(--border);
+  border-width: 1px 1px 1px 0;
+}
+.cx-ex[data-small] {
+  grid-column: span 1;
+}
+.cx-show {
+  background-color: var(--ground);
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+/* On a narrower screen, its edges are drawn. */
+.cx-show[data-device] {
+  padding: 18px;
+  background-image: repeating-linear-gradient(315deg, color-mix(in srgb, var(--ink) 13%, transparent) 0 1px, transparent 0 50%);
+  background-size: 10px 10px;
+}
+.cx-show[data-device] > div > div {
+  position: relative;
+  background: var(--ground);
+}
+.cx-show[data-device] > div > div::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.cx-say {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px var(--in) 6px;
+}
+.cx-say h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cx-say p {
+  max-width: 68ch;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.cx-say b {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.cx-do {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 4px calc(var(--in) - 10px) 10px;
+}
+.cx-do > button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cx-do > button:hover {
+  background: var(--accent);
+}
+.cx-do > button > svg {
+  width: 15px;
+  transition: transform 0.2s;
+}
+.cx-do > button[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.cx-do [role="group"] {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.cx-do [role="group"] span {
+  margin-right: 8px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.cx-do [role="group"] button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.cx-do [role="group"] button:hover {
+  color: var(--foreground);
+}
+.cx-do [role="group"] button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.cx-do [role="group"] svg {
+  width: 17px;
+}
+.cx-code {
+  grid-column: 1 / -1;
+  min-width: 0;
+  animation: cx-open 0.28s var(--motion-ease-out);
+}
+@keyframes cx-open {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* When to use it: made by site/ComponentGuide.tsx */
+.cx-guide > section > div {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cx-guide tr {
+  font-size: 15px;
+}
+/* Its code, and the code of the files, on the same dark ground */
+.cx-guide section > div > div:has(> pre) {
+  border: 0;
+  border-radius: 0;
+  background: #15171c;
+}
+.cx-guide div:has(> pre) > div {
+  border-color: #2a2e36;
+}
+.cx-guide div:has(> pre) > div span {
+  color: #a3a9b3;
+}
+.cx-guide div:has(> pre) button {
+  border-color: transparent;
+  background: none;
+  color: #c3c8d0;
+}
+.cx-guide div:has(> pre) button:hover {
+  background: #2a2e36;
+  color: #fff;
+}
+.cx :is(.cx-guide, #files) pre {
+  background: #15171c;
+  color: #d4d8de;
+}
+
+/* The options */
+.cx-options {
+  width: 100%;
+  font-size: 15px;
+  text-align: left;
+}
+.cx-options tr {
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.cx-options tbody tr:last-child {
+  border: 0;
+}
+.cx-options :is(th, td) {
+  padding: 13px 18px 13px 0;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.cx-options thead th {
+  padding-top: 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.cx-options tbody th {
+  width: 25%;
+}
+.cx-options tbody th code {
+  font-size: 14px;
+  font-weight: 500;
+}
+.cx-options td {
+  color: var(--muted-foreground);
+}
+
+/* Good to know */
+.cx-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 calc(var(--in) * -1);
+  overflow: hidden;
+}
+.cx-facts li {
+  margin: 0 -1px -1px 0;
+  padding: 16px var(--in) 18px;
+  border: solid var(--border);
+  border-width: 1px 1px 1px 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.cx-facts b {
+  display: block;
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* The files: the library's own browser, from line to line */
+#files.cx-part > div:last-child {
+  margin-inline: calc(var(--in) * -1);
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+#files.cx-part nav p {
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* On this page */
+.cx .tf-toc {
+  display: none;
+}
+
+/* The components before and after this one */
+.cx-beside {
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cx-beside a {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  align-items: center;
+}
+.cx-beside a + a {
+  border-left: 1px solid var(--border);
+}
+/* The first component has only a next one. */
+.cx-beside a:only-child {
+  grid-column: 2;
+  border-left: 1px solid var(--border);
+}
+.cx-beside a > span:last-child {
+  display: grid;
+  gap: 2px;
+  padding: 16px var(--in);
+}
+.cx-beside .pt-draw {
+  display: grid;
+  place-items: center;
+  height: 118px;
+  border-right: 1px solid var(--border);
+  transition: background-color 0.25s;
+}
+.cx-beside svg {
+  height: 84px;
+}
+.cx-beside small {
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+}
+.cx-beside b {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cx-beside a:focus-visible {
+  outline-offset: -2px;
+}
+.cx-beside a:focus-visible .pt-draw {
+  --primary: var(--front);
+  --primary-foreground: #0f1115;
+}
+@media (hover: hover) {
+  .cx-beside a:hover .pt-draw {
+    --primary: var(--front);
+    --primary-foreground: #0f1115;
+    background-color: color-mix(in oklab, var(--front) 10%, var(--surface));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cx {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .cx main {
+    border-left: 1px solid var(--border);
+  }
+  .cx-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    transition: opacity 0.2s;
+  }
+  /* The site's bar comes in over the top at the footer. */
+  .home-bar[data-at="in"] ~ .cd .cx-bar {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cx :is(section, h2, h3)[id] {
+    scroll-margin-top: calc(var(--bar) + 1px);
+  }
+}
+@media (min-width: 1280px) {
+  .cx-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(208px, 15vw, 260px);
+  }
+  .cx-read {
+    border-right: 1px solid var(--border);
+  }
+  .cx .tf-toc {
+    position: sticky;
+    top: calc(var(--bar) + 1px);
+    display: block;
+    align-self: start;
+    max-height: calc(100svh - var(--bar));
+    overflow-y: auto;
+    padding: 28px var(--in);
+  }
+  .cx .tf-toc > b {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--muted-foreground);
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+  .cx .tf-toc nav {
+    position: relative;
+  }
+  .cx .tf-toc nav > ul {
+    border-left: 1px solid var(--border);
+  }
+  .cx .tf-toc nav > i {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 3px;
+    background: var(--back);
+    opacity: 0;
+    transition: transform 0.25s var(--motion-ease-out), height 0.25s var(--motion-ease-out);
+  }
+  .cx .tf-toc a {
+    display: block;
+    padding: 5px 0 5px 16px;
+    color: var(--muted-foreground);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .cx .tf-toc ul ul a {
+    padding-left: 30px;
+    font-size: 14.5px;
+  }
+  /* The names of the examples show while they are being read. */
+  .cx .tf-toc li:not([data-on]) > ul {
+    display: none;
+  }
+  .cx .tf-toc a:hover {
+    color: var(--foreground);
+  }
+  .cx .tf-toc a[aria-current] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1179.98px) {
+  .cx-choices > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    align-content: start;
+    padding-block: 10px;
+  }
+  .cx-choices .cx-pick {
+    margin-left: -10px;
+  }
+  .cx-choices .cx-colours {
+    margin-left: -6px;
+  }
+}
+@media (max-width: 767.98px) {
+  .cx-look {
+    flex-basis: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+  .cx-bar .cx-pick {
+    flex: 1;
+    min-height: 48px;
+    padding-inline: calc(var(--in) - 4px);
+  }
+  .cx-bar .cx-pick:nth-child(2) {
+    border-left: 0;
+  }
+  .cx-dims u {
+    display: none;
+  }
+  .cx-choices,
+  .cx-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-choices > div,
+  .cx-choices > div:nth-child(odd) {
+    border-right: 0;
+  }
+  .cx-choices > div {
+    grid-template-columns: 54px minmax(0, 1fr);
+    padding-right: 4px;
+  }
+  .cx-pick button {
+    height: 38px;
+    padding: 0 9px;
+  }
+  .cx-colours button {
+    height: 38px;
+  }
+  .cx-steps {
+    display: block;
+  }
+  .cx-steps li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .cx-steps li::before {
+    grid-row: 1 / 9;
+    margin: 0;
+  }
+  .cx-steps li > * {
+    grid-column: 2;
+  }
+  .cx-steps li + li {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+  .cx-ex[data-small] {
+    grid-column: 1 / -1;
+  }
+  .cx :is(.cx-copy, .cx-plain),
+  .cx-do > button {
+    height: 40px;
+  }
+  .cx-do [role="group"] {
+    display: none;
+  }
+  /* The name and what it starts as on one line, and what it does under them */
+  .cx-options thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .cx-options,
+  .cx-options tbody {
+    display: block;
+  }
+  .cx-options tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 13px;
+  }
+  .cx-options tbody :is(th, td) {
+    width: auto;
+    padding: 0;
+  }
+  .cx-options td:last-child {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .cx-beside a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-beside a:only-child {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+  .cx-beside .pt-draw {
+    height: 104px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}

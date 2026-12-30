@@ -111,7 +111,7 @@ test("your own colours: add, name, colour, and they reach ui.css and the library
   await page.getByRole("link", { name: /Open the components/ }).click();
   await page.goto("/components/button");
   await expect(page.getByLabel("Theme for the examples")).toHaveText("Own colours");
-  await pick(page, "Colour", "accent");
+  await page.getByRole("group", { name: "Colour", exact: true }).getByRole("button", { name: "accent" }).click();
   await expect(page.locator("#playground pre code")).toContainText("ui-btn-accent");
   const btn = page.frameLocator('iframe[title="Playground preview"]').locator(".ui-btn");
   await expect.poll(() => btn.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(219, 39, 119)");

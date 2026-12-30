@@ -1,0 +1,201 @@
+"use client";
+
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useShow } from "@/components/bootstrap/motion";
+import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
+import { type Btn, btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
+import { formatHtml } from "@/lib/ui-theme/format-html";
+import { forcedStatesCss } from "@/lib/ui-theme/library";
+import { buildScale } from "@/lib/ui-theme/scale";
+import { UI_COLORS, colorHex, colorNames } from "@/lib/ui-theme/settings";
+import { Code } from "./Code";
+import { useLib } from "./library";
+import { Pick, PickColour } from "./Pick";
+
+const STYLES = [["solid", "Solid"], ["soft", "Soft"], ["outline", "Outline"], ["ghost", "Ghost"], ["link", "Link"]] as const;
+const SIZES = [["sm", "Small"], ["md", "Normal"], ["lg", "Large"]] as const;
+const ICONS = [["none", "None"], ["start", "Before"], ["end", "After"], ["only", "Only"]] as const;
+const STATES = [["normal", "Normal"], ["hover", "Hover"], ["focus", "Focus"], ["pressed", "Pressed"], ["disabled", "Disabled"], ["loading", "Loading"]] as const;
+const FORCED: Partial<Record<(typeof STATES)[number][0], string>> = { hover: "is-hover", focus: "is-focus", pressed: "is-hover is-active" };
+const SHADES = [400, 500, 600, 700, 800] as const;
+
+interface Choice {
+  variant: (typeof STYLES)[number][0];
+  color: string;
+  shade: string;
+  size: (typeof SIZES)[number][0];
+  icon: (typeof ICONS)[number][0];
+  state: (typeof STATES)[number][0];
+}
+const START: Choice = { variant: "solid", color: "primary", shade: "base", size: "md", icon: "none", state: "normal" };
+
+/** The button stands in the middle of the sheet, larger than it is. */
+const STAGE = "body{display:grid;place-items:center;min-height:100vh;overflow:hidden}.cx-b{transform:scale(1.5)}@media(min-width:600px){.cx-b{transform:scale(2.2)}}";
+
+/** Where the button is on the sheet, and its real sizes. */
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  pad: number;
+  tall: number;
+  side: number;
+  corner: number;
+}
+
+/** Try the button: a real one on a sheet, with its sizes drawn around it, and its code. */
+export function ButtonStage() {
+  const lib = useLib();
+  const [p, setP] = useState(START);
+  const [box, setBox] = useState<Box | null>(null);
+  const set = (patch: Partial<Choice>) => setP((was) => ({ ...was, ...patch }));
+  const theme = lib.theme.settings;
+  // A colour this ui.css doesn't have falls back to primary.
+  const color = colorNames(theme).includes(p.color) ? p.color : "primary";
+  const btn: Btn = {
+    label: "Save order",
+    variant: p.variant,
+    color: p.shade === "base" ? color : `${color}-${p.shade}`,
+    size: p.size,
+    icon: p.icon === "none" ? undefined : "check",
+    iconEnd: p.icon === "end",
+    iconOnly: p.icon === "only",
+    disabled: p.state === "disabled",
+    loading: p.state === "loading",
+  };
+  const html = btnHtml(btn);
+  const forced = FORCED[p.state];
+  const drawn = forced ? html.replace('class="ui-btn', `class="${forced} ui-btn`) : html;
+  const css = useMemo(() => `${lib.exampleCss}\n${forcedStatesCss(lib.css)}\n${STAGE}`, [lib.exampleCss, lib.css]);
+
+  const doc = useRef<Document | null>(null);
+  const measure = useCallback(() => {
+    const el = doc.current?.querySelector<HTMLElement>(".cx-b > *");
+    // Before its ui.css is there, it's the browser's own grey button.
+    if (!el?.offsetHeight || !doc.current?.getElementById("pt")?.textContent) return;
+    const at = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const side = parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
+    setBox({ x: at.x, y: at.y, w: at.width, h: at.height, pad: (side * at.height) / el.offsetHeight, tall: el.offsetHeight, side: Math.round(side), corner: Math.round(parseFloat(style.borderTopLeftRadius)) });
+  }, []);
+  /** The same button takes the new classes, so its colours go over into each other. */
+  const draw = useCallback(
+    (to: string) => {
+      const el = doc.current?.querySelector(".cx-b > *");
+      if (!el) return;
+      const t = el.ownerDocument.createElement("div");
+      t.innerHTML = to;
+      const next = t.firstElementChild!;
+      for (const { name } of [...el.attributes]) if (!next.hasAttribute(name)) el.removeAttribute(name);
+      for (const { name, value } of [...next.attributes]) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+      if (el.innerHTML !== next.innerHTML) el.innerHTML = next.innerHTML;
+      measure();
+    },
+    [measure],
+  );
+  const latest = useRef(drawn);
+  latest.current = drawn;
+  const sizes = useRef<ResizeObserver | null>(null);
+  const wire = useCallback(
+    (d: Document) => {
+      doc.current = d;
+      draw(latest.current);
+      sizes.current?.disconnect();
+      sizes.current = new ResizeObserver(measure);
+      sizes.current.observe(d.body);
+      const el = d.querySelector(".cx-b > *");
+      if (el) sizes.current.observe(el);
+    },
+    [draw, measure],
+  );
+  useEffect(() => () => sizes.current?.disconnect(), []);
+  useEffect(() => draw(drawn), [draw, drawn]);
+  // Another ui.css can change the corners alone, which isn't a new size.
+  useEffect(() => {
+    const t = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(t);
+  }, [css, measure]);
+
+  // It shows what it can do once, by itself, and ends where it began.
+  const all = useRef<HTMLElement>(null);
+  useShow(all, [
+    [1500, () => set({ variant: "soft" })],
+    [2500, () => set({ variant: "outline", color: "danger" })],
+    [3500, () => set({ variant: "solid", color: "success", icon: "start" })],
+    [4500, () => set({ size: "lg" })],
+    [5700, () => setP(START)],
+  ]);
+
+  const hex = colorHex(theme, color);
+  const scale = useMemo(() => buildScale(hex).shades, [hex]);
+  const lang = lib.lang === "blade" ? "Blade" : "HTML";
+  return (
+    <section id="playground" ref={all} aria-label="Try the button" className="cx-try">
+      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} style={{ backgroundColor: lib.ground }}>
+        <BootstrapFrame title="Playground preview" body={`<div class="cx-b">${btnHtml({ label: "Save order" })}</div>`} themeCss={css} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
+        {box && (
+          <div className="cx-dims" aria-hidden="true" style={{ "--x": `${box.x}px`, "--y": `${box.y}px`, "--w": `${box.w}px`, "--h": `${box.h}px`, "--p": `${box.pad}px` } as CSSProperties}>
+            <i data-line="left" />
+            <i data-line="right" />
+            <i data-line="top" />
+            <i data-line="bottom" />
+            <b />
+            <b />
+            <b />
+            <b />
+            <span data-size="tall">
+              {box.tall} px <u>tall</u>
+            </span>
+            {/* Without room at the sides, there is only the border. */}
+            {box.side > 2 && (
+              <span data-size="side">
+                {box.side} px <u>inside</u>
+              </span>
+            )}
+            {p.variant !== "link" && <span data-size="corner">{box.corner} px corner</span>}
+          </div>
+        )}
+      </div>
+      <dl className="cx-choices">
+        <div>
+          <dt>Style</dt>
+          <dd>
+            <Pick label="Style" value={p.variant} options={STYLES} onPick={(variant) => set({ variant })} />
+          </dd>
+        </div>
+        <div>
+          <dt>Size</dt>
+          <dd>
+            <Pick label="Size" value={p.size} options={SIZES} onPick={(size) => set({ size })} />
+          </dd>
+        </div>
+        <div>
+          <dt>Colour</dt>
+          <dd>
+            <PickColour label="Colour" value={color} options={[...UI_COLORS, ...theme.extraColors.map((c) => c.name)].map((c) => [c, c, colorHex(theme, c)] as const)} onPick={(c) => set({ color: c })} />
+          </dd>
+        </div>
+        <div>
+          <dt>Icon</dt>
+          <dd>
+            <Pick label="Icon" value={p.icon} options={ICONS} onPick={(icon) => set({ icon })} />
+          </dd>
+        </div>
+        <div>
+          <dt>Shade</dt>
+          <dd>
+            <PickColour label="Shade" value={p.shade} options={[["base", "your colour", hex], ...SHADES.map((s) => [String(s), String(s), scale[s]] as const)]} onPick={(shade) => set({ shade })} />
+          </dd>
+        </div>
+        <div>
+          <dt>State</dt>
+          <dd>
+            <Pick label="State" value={p.state} options={STATES} onPick={(state) => set({ state })} />
+          </dd>
+        </div>
+      </dl>
+      <Code name={lang} code={lib.lang === "blade" ? btnBlade(btn) : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
+    </section>
+  );
+}

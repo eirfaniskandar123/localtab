@@ -1,4 +1,4 @@
-/* Around the page of a component. The bar lies over the top of the page, so there is room for it. */
+/* Around the page of a component. The bar lies over the top of the page, so there is room for it. The pages in the new look (doc/) are .cx, with styles of their own. */
 .cd {
   position: relative;
   padding-top: 69px;
@@ -12,42 +12,42 @@
   content: "";
 }
 /* On a phone, the button that opens the list has a strip of its own. */
-.cd > div > nav + div {
+.cd > div:not(.cx) > nav + div {
   margin-inline: -16px;
   padding: 13px 16px;
   border-bottom: 1px solid var(--border);
 }
 @media (min-width: 640px) {
-  .cd > div > nav + div {
+  .cd > div:not(.cx) > nav + div {
     margin-inline: -24px;
     padding-inline: 24px;
   }
 }
 /* The list, the page and "On this page" stand between hairlines, as on the Components page. */
 @media (min-width: 1024px) {
-  .cd main {
+  .cd > div:not(.cx) > main {
     position: relative;
   }
-  .cd main::before,
-  .cd main::after {
+  .cd > div:not(.cx) > main::before,
+  .cd > div:not(.cx) > main::after {
     position: absolute;
     inset: 0 auto 0 -20px;
     width: 1px;
     background: var(--border);
     content: "";
   }
-  .cd main::after {
+  .cd > div:not(.cx) > main::after {
     inset: 0 -20px 0 auto;
   }
 }
 @media (min-width: 1024px) and (max-width: 1279.98px) {
   /* Without "On this page", the page goes on to the edge. */
-  .cd main::after {
+  .cd > div:not(.cx) > main::after {
     display: none;
   }
 }
 @media (min-width: 1500px) {
-  .cd > div {
+  .cd > div:not(.cx) {
     border: solid var(--border);
     border-width: 0 1px;
   }

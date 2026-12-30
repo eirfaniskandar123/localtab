@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ComponentPage } from "@/components/components-page/doc/ComponentPage";
 import { ComponentGuide, guideToc } from "@/components/site/ComponentGuide";
 import { ComponentDoc } from "@/components/ui-library/ComponentDoc";
 import { COMPONENT_GUIDES } from "@/lib/component-guides";
@@ -26,9 +27,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
+/** The components whose page has the new look. The rest follow one by one. */
+const NEW_LOOK = ["button"];
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!componentById(id)) notFound();
+  const c = componentById(id);
+  if (!c) notFound();
   const parts = COMPONENT_GUIDES[id] ?? [];
+  if (NEW_LOOK.includes(id)) return <ComponentPage c={c} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
   return <ComponentDoc id={id} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
 }

@@ -53,7 +53,7 @@ test("the PDF guide's planner and level pictures answer to the controls", async 
 });
 
 test("guides open from the menu, the footer, a tool page and search", async ({ page }) => {
-  await page.goto("/icons");
+  await page.goto("/theme-builder");
   await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("region", { name: "Section preview" }).getByRole("link", { name: /^Guides/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
@@ -157,7 +157,7 @@ test("code is readable in light and dark", async ({ browser }) => {
   for (const colorScheme of ["light", "dark"] as const) {
     const context = await browser.newContext({ colorScheme });
     const page = await context.newPage();
-    for (const path of ["/components/checkbox", "/icons"]) {
+    for (const path of ["/components/checkbox", "/components/button", "/icons"]) {
       await page.goto(path);
       await page.locator("pre span").first().waitFor();
       const worst = await page.evaluate(() => {
@@ -169,10 +169,15 @@ test("code is readable in light and dark", async ({ browser }) => {
           const [r, g, b] = [...draw.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
           return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
-        const back = light(getComputedStyle(document.documentElement).getPropertyValue("--surface").trim());
+        // The ground it stands on: the first one behind it with a colour.
+        const ground = (e: Element): string => {
+          const colour = getComputedStyle(e).backgroundColor;
+          return /, 0\)$|\/ 0\)$/.test(colour) && e.parentElement ? ground(e.parentElement) : colour;
+        };
         return Math.min(
           ...[...document.querySelectorAll("main pre, main pre span")].map((e) => {
             const text = light(getComputedStyle(e).color);
+            const back = light(ground(e));
             return (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
           }),
         );

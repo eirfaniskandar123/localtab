@@ -115,17 +115,83 @@ test("Use my ui.css shows the examples in that file's theme, in this tab only", 
   await slow.poll(() => previewBg(page, "Button: Colours", ".ui-btn")).toBe("rgb(79, 70, 229)");
 });
 
-test("the button playground: sizes by screen width and forced states", async ({ page }) => {
+test("Button: every choice changes the button, its sizes and its code", async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto("/components/button");
-  const frame = page.frameLocator('iframe[title="Playground preview"]');
-  const btn = frame.locator(".ui-btn");
-  await expect.poll(() => btn.evaluate((el) => el.getBoundingClientRect().height)).toBe(32);
-  await page.getByRole("group", { name: "Preview width" }).getByRole("button", { name: "tablet" }).click();
-  await expect.poll(() => btn.evaluate((el) => el.getBoundingClientRect().height)).toBe(46);
-  await page.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "Blade" }).click();
-  await pick(page, "Show the state", "focus");
+  const btn = page.frameLocator('iframe[title="Playground preview"]').locator(".ui-btn");
+  const code = page.locator("#playground pre code");
+  const choose = (group: string, name: string) => page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
+  await expect(page.locator("#playground")).toContainText("38 px tall");
+  await expect(code).toHaveText('<button type="button" class="ui-btn">Save order</button>');
+  await choose("Style", "Soft");
+  await choose("Colour", "danger");
+  await choose("Shade", "700");
+  await choose("Size", "Large");
+  await choose("Icon", "Before");
+  await choose("Code to show", "Blade");
+  await expect(code).toHaveText('<x-pt.button variant="soft" color="danger-700" size="lg" icon="check">Save order</x-pt.button>');
+  await expect(btn).toHaveClass("ui-btn ui-btn-soft ui-btn-danger-700 ui-btn-lg");
+  await expect(btn.locator("svg")).toHaveCount(1);
+  await expect(page.locator("#playground")).toContainText("46 px tall");
+  // The states of the pointer and the keyboard show without either, and stay out of the code.
+  await choose("State", "Focus");
   await expect.poll(() => btn.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("0px 0px 0px 4px");
-  await expect(page.locator("#playground pre code")).toContainText('<x-pt.button size="sm" size-md="lg" icon="check">Save order</x-pt.button>');
+  await expect(code).not.toContainText("is-focus");
+  await choose("State", "Loading");
+  await expect(btn).toBeDisabled();
+  await expect(code).toContainText("loading");
+  expect(errors).toEqual([]);
+});
+
+test("Button shows what it can do once, ends where it began, and a click ends it at once", async ({ page }) => {
+  await page.goto("/components/button");
+  const style = page.getByRole("group", { name: "Style", exact: true });
+  const on = style.locator('[aria-pressed="true"]');
+  await expect(on).toHaveText("Soft", { timeout: 20_000 });
+  await expect(page.getByRole("group", { name: "Size", exact: true }).locator('[aria-pressed="true"]')).toHaveText("Large");
+  await expect(page.locator("#playground pre code")).toHaveText('<button type="button" class="ui-btn">Save order</button>');
+  await page.reload();
+  await expect(on).toHaveText("Soft", { timeout: 20_000 });
+  await style.getByRole("button", { name: "Ghost" }).click();
+  await page.waitForTimeout(3000);
+  await expect(page.locator("#playground pre code")).toHaveText('<button type="button" class="ui-btn ui-btn-ghost">Save order</button>');
+});
+
+test("Button's examples: sizes by screen width, and code that opens under its row", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/components/button");
+  const wide = page.getByRole("article", { name: "Button: Size by screen width" });
+  await wide.scrollIntoViewIfNeeded();
+  const btn = wide.frameLocator("iframe").locator(".ui-btn");
+  const tall = () => btn.evaluate((el: HTMLElement) => el.offsetHeight, null, { timeout: 5000 });
+  await slow.poll(tall).toBe(32);
+  await expect(page.getByText("375px wide")).toBeVisible();
+  await page.getByRole("group", { name: "Size by screen width: width" }).getByRole("button", { name: "Tablet width" }).click();
+  await expect.poll(tall).toBe(46);
+
+  const place = (id: string) => page.locator(`#${id}`).evaluate((el: HTMLElement) => [el.offsetLeft, el.offsetTop]);
+  const beside = await place("colours-styles");
+  await page.getByRole("button", { name: "Code for Colours", exact: true }).click();
+  await expect(page.locator("#colours-code code")).toContainText('class="ui-btn ui-btn-danger"');
+  // The example beside it stays where it is.
+  expect(await place("colours-styles")).toEqual(beside);
+  // A drawing is cut short on the screen, not in what is copied.
+  await page.getByRole("button", { name: "Copy HTML for With an icon" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/<path d="[^"]{40,}"/);
+  // Its links stay on the page.
+  const link = page.getByRole("article", { name: "Button: As a link" });
+  await link.scrollIntoViewIfNeeded();
+  await expect(link.frameLocator("iframe").getByRole("link", { name: "Back" })).toHaveAttribute("href", "#");
+});
+
+test("the examples on Button follow the site's dark mode until light or dark is picked", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/components/button");
+  const mode = page.getByRole("group", { name: "Light or dark examples" });
+  await expect(mode.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  await mode.getByRole("button", { name: "Light" }).click();
+  await page.reload();
+  await expect(mode.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Bootstrap only: no Tailwind file or switch, and a ui.css from the old Tailwind file still opens", async ({ page, request }) => {
