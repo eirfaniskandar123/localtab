@@ -6,6 +6,7 @@ import { ChartDemo, DarkDemo, FormDemo, LangDemo, LookDemo, ScreenDemo, ShadesDe
 import { Icons } from "@/components/bootstrap/Icons";
 import { LookProvider } from "@/components/bootstrap/look";
 import { Opening } from "@/components/bootstrap/Opening";
+import { Rule } from "@/components/bootstrap/Rule";
 import { Ground } from "@/components/folder/Ground";
 import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
@@ -31,6 +32,7 @@ const QUESTIONS = [
 function Part({ id, title, text, more, children }: { id: string; title: string; text: ReactNode; more?: [string, string]; children: ReactNode }) {
   return (
     <section className="bp-part" aria-labelledby={id}>
+      <Rule />
       <div className="bp-part-head">
         <h2 id={id}>{title}</h2>
         <p>{text}</p>
@@ -172,6 +174,7 @@ export function BootstrapHome() {
         </Part>
 
         <div className="bp-end">
+          <Rule />
           <section aria-labelledby="for-you">
             <h2 id="for-you">Is it for you?</h2>
             <p>

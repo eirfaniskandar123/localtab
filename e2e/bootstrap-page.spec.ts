@@ -126,6 +126,39 @@ test("Bootstrap+: each part shows itself at work once, and a press ends the show
   expect(errors).toEqual([]);
 });
 
+test("Bootstrap+: the card beside plain Bootstrap, with a line to drag or move with the keys", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/bootstrap");
+  const old = page.frameLocator('iframe[title="The same card in plain Bootstrap"]');
+  const line = page.getByRole("slider", { name: "Bootstrap and Bootstrap+" });
+  const at = async () => Number(await line.getAttribute("aria-valuenow"));
+  await expect(line).toHaveCount(0);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect.poll(at, { timeout: 15_000 }).toBeGreaterThan(30);
+  await page.waitForTimeout(1000);
+
+  // The drag starts on the card itself, not on the handle.
+  const box = (await page.locator(".bp-cmp").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  expect(await at()).toBe(80);
+  await line.press("ArrowLeft");
+  expect(await at()).toBe(75);
+  await line.press("Home");
+  expect(await at()).toBe(0);
+
+  // A look belongs to Bootstrap+ only.
+  await page.getByRole("group", { name: /^Look of the examples/ }).getByRole("button", { name: "Forest" }).click();
+  await expect(card(page).locator(".ui-btn").first()).toHaveCSS("background-color", "rgb(21, 128, 61)");
+  await expect(old.locator(".btn-primary")).toHaveCSS("background-color", "rgb(13, 110, 253)");
+
+  await page.getByRole("group", { name: "The card alone, or beside Bootstrap" }).getByRole("button", { name: "Card" }).click();
+  await expect(line).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("Bootstrap+: with less motion, everything is in its final state at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/bootstrap");
