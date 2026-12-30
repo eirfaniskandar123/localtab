@@ -4,7 +4,9 @@ import { expect, test, type Page } from "@playwright/test";
 async function lose(page: Page, from: string, to: string, offline: boolean) {
   let loads = 0;
   page.on("load", () => loads++);
-  await page.route(`**/_next/static/chunks/app${to}/page-*.js`, (r) => r.abort());
+  // The folder in brackets is only for the layout that some pages share, so it isn't in their address.
+  const file = (url: URL) => decodeURIComponent(url.pathname).replace(/\/\([a-z]+\)/, "").includes(`/_next/static/chunks/app${to}/page-`);
+  await page.route(file, (r) => r.abort());
   await page.goto(from);
   await page.waitForLoadState("networkidle");
   // Playwright's own offline switch would also stop the page's data, and then the browser shows its own "no internet" page.
@@ -29,7 +31,7 @@ for (const [from, to] of [
     }
     expect(loads()).toBe(0);
     // It opens by itself when the connection is back.
-    await page.unroute(`**/_next/static/chunks/app${to}/page-*.js`);
+    await page.unrouteAll();
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     await expect.poll(loads).toBe(1);
     await expect(page.getByRole("heading", { name: "You're offline" })).toHaveCount(0);

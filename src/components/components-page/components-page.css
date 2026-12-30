@@ -1,0 +1,396 @@
+/*
+ * The Components page, on top of folder-page.css and bootstrap-page.css. The groups are one sheet: neighbours share a line, the
+ * last line of a group is the first of the next, and the ground of the sheet shows where a row isn't full.
+ */
+.fp-top.cp-top {
+  padding-bottom: clamp(26px, 3.4vw, 48px);
+}
+.cp [hidden] {
+  display: none;
+}
+
+/* What to do first */
+.cp-start {
+  padding-top: 0;
+}
+.cp-start ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: calc(var(--in) * -1);
+}
+.cp-start li {
+  border-right: 1px solid var(--border);
+}
+.cp-start a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+  height: 100%;
+  align-content: start;
+  padding: 18px var(--in) 20px;
+}
+.cp-start a:hover {
+  background: var(--accent);
+}
+.cp-start svg {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+.cp-start b {
+  font-weight: 600;
+}
+.cp-start span {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* So the footer, which brings the site's own bar, isn't on the screen while this one is at the top. */
+.cp-all {
+  min-height: 100svh;
+}
+/* The field and the names of the groups stay on top */
+.cp-bar {
+  --high: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  height: calc(var(--high) + 2px);
+  padding-inline: calc(var(--pad) - var(--in));
+  border-block: 1px solid var(--border);
+  background: var(--background);
+}
+.cp-bar form {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  width: 25%;
+  min-width: 230px;
+  padding: 0 8px 0 var(--in);
+  border: solid var(--border);
+  border-width: 0 1px;
+}
+.cp-bar form > svg {
+  flex: none;
+  width: 18px;
+}
+.cp-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  font-size: 16px;
+  outline: none;
+}
+.cp-bar input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.cp-bar form:focus-within {
+  box-shadow: inset 0 -2px var(--foreground);
+}
+.cp-bar form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.cp-bar form button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.cp-bar form button svg {
+  width: 16px;
+}
+.cp-bar nav {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  border-right: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.cp-bar ul {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  padding-inline: 8px;
+}
+.cp-bar a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 100%;
+  padding-inline: clamp(8px, 0.85vw, 16px);
+  color: var(--muted-foreground);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.cp-bar a:hover,
+.cp-bar a[aria-current] {
+  color: var(--foreground);
+}
+.cp-bar a[aria-current] {
+  box-shadow: inset 0 -2px var(--foreground);
+}
+.cp-bar a span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* A group. The first one starts at the line of the bar. */
+.cp-part[data-first] .bp-rule {
+  display: none;
+}
+.cp-part.bp-part {
+  padding-top: clamp(30px, 3vw, 46px);
+  scroll-margin-top: 57px;
+}
+.cp-part.bp-part h2 {
+  margin-bottom: 16px;
+  font-size: clamp(23px, 1.9vw, 30px);
+  letter-spacing: -0.03em;
+}
+.cp-part h2 span {
+  margin-left: 4px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.cp-grid {
+  --dots: radial-gradient(circle, color-mix(in srgb, var(--muted-foreground) 14%, transparent) 1px, transparent 1.2px) 0 0 / 14px 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 calc(var(--in) * -1) -1px;
+  border-top: 1px solid var(--border);
+  background: var(--dots), var(--surface);
+}
+.cp-grid li {
+  border: solid var(--border);
+  border-width: 0 1px 1px 0;
+}
+.cp-cell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  background: var(--card);
+}
+.cp .pt-draw {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.25s;
+}
+.cp .pt-draw svg {
+  width: min(78%, 200px);
+}
+.cp-text {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 14px var(--in) 18px;
+}
+.cp-text b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cp-text em {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--front);
+  color: var(--on);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.cp-text > span {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.cp-text code {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+.cp-words:hover {
+  background: var(--accent);
+}
+:is(.cp-cell, .cp-start a, .cp-bar a):focus-visible {
+  position: relative;
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+/* The part of the drawing that matters takes the colour of the Bootstrap+ folder. */
+@media (hover: hover) {
+  .cp-cell:hover .pt-draw {
+    --primary: var(--front);
+    --primary-foreground: var(--on);
+    background-color: color-mix(in oklab, var(--front) 10%, var(--surface));
+  }
+}
+.cp-cell:focus-visible .pt-draw {
+  --primary: var(--front);
+  --primary-foreground: var(--on);
+}
+
+/* A drawing draws itself: first its lines, then what is in them. */
+[data-draws="later"] svg {
+  visibility: hidden;
+}
+[data-draws="now"] svg :is(rect, circle, path)[pathLength] {
+  animation: cp-line 0.9s var(--motion-ease-in-out) var(--after) backwards;
+}
+[data-draws="now"] svg :not([pathLength], g) {
+  animation: cp-fill 0.35s linear calc(var(--after) + 0.55s) backwards;
+}
+@keyframes cp-line {
+  from {
+    fill-opacity: 0;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  70% {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cp-fill {
+  from {
+    opacity: 0;
+  }
+}
+
+.cp-none {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 44px var(--pad) 72px;
+  color: var(--muted-foreground);
+  font-size: 17px;
+}
+.cp-none button {
+  height: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cp-none button:hover {
+  background: var(--accent);
+}
+.cp-end {
+  position: relative;
+  padding-inline: var(--pad);
+}
+
+@media (min-width: 1700px) {
+  .cp-bar form {
+    width: 20%;
+  }
+  .cp-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1180px) {
+  .cp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .cp-start ul,
+  .cp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cp-start li:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+  /* The field scrolls away and the names stay. While someone types, both do. */
+  .cp-bar {
+    --high: 49px;
+    top: calc((var(--high) + 1px) * -1);
+    flex-direction: column;
+    height: auto;
+  }
+  .cp-bar:has(input:focus) {
+    top: 0;
+  }
+  .cp-bar form {
+    width: 100%;
+    height: var(--high);
+    border-bottom-width: 1px;
+  }
+  .cp-bar nav {
+    flex: none;
+    height: var(--high);
+    border-left: 1px solid var(--border);
+  }
+  .cp-part.bp-part {
+    scroll-margin-top: 49px;
+  }
+}
+@media (max-width: 760px) {
+  /* Only the names, so the components start on the first screen. */
+  .cp-start a {
+    gap: 0 10px;
+    align-content: center;
+    padding: 13px 8px 13px 14px;
+  }
+  .cp-start li:nth-child(odd) a {
+    padding-left: var(--in);
+  }
+  .cp-start svg {
+    grid-row: auto;
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+  }
+  .cp-start span {
+    display: none;
+  }
+  .cp-start li:nth-child(2n),
+  .cp-bar :is(form, nav),
+  .cp-grid li:nth-child(2n) {
+    border-inline: 0;
+  }
+  .cp-text {
+    padding: 12px 14px 16px;
+  }
+  .cp-grid li:nth-child(odd) .cp-text {
+    padding-left: var(--in);
+  }
+  .cp-text b {
+    font-size: 16px;
+  }
+  .cp-text > span {
+    font-size: 14.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp .pt-draw {
+    transition: none;
+  }
+}

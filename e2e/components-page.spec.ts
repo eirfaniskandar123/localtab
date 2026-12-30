@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test";
+import { watchErrors } from "./helpers";
+
+test("Components: every group and all 66 components are in the page as it is served", async ({ request }) => {
+  const html = await (await request.get("/components")).text();
+  const cells = (html.match(/<a[^>]*>/g) ?? []).filter((a) => a.includes('class="group cp-cell"')).map((a) => a.match(/href="(\/components\/[a-z-]+)"/)?.[1]);
+  expect(new Set(cells).size).toBe(66);
+  for (const id of ["actions", "forms", "display", "tables", "charts", "navigation", "feedback", "layout", "utilities"]) expect(html, id).toContain(`id="${id}"`);
+});
+
+test("Components: the field narrows the list, and the names of the groups follow", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/components");
+  const main = page.getByRole("main");
+  const field = main.getByRole("textbox", { name: "Find a component" });
+  const cells = main.locator(".cp-grid li:visible");
+  const groups = main.getByRole("navigation", { name: "Groups" }).getByRole("link");
+  await expect(groups).toHaveCount(9);
+  await expect(cells).toHaveCount(73);
+
+  await field.fill("time picker");
+  await expect(cells).toHaveCount(1);
+  await expect(cells.getByRole("link", { name: /^Time picker/ })).toBeVisible();
+  await expect(groups).toHaveText(["Form inputs 1"]);
+  // Every letter of a word has to be there, and signs don't matter.
+  await field.fill("Pop-up");
+  await expect(main.getByRole("link", { name: /^Pop-up/ }).first()).toBeVisible();
+  await field.fill("zebra");
+  await expect(cells).toHaveCount(0);
+  await expect(main.getByText("Nothing matches “zebra”.")).toBeVisible();
+  await main.getByRole("button", { name: "Show all components" }).click();
+  await expect(cells).toHaveCount(73);
+  await expect(field).toHaveValue("");
+
+  // Enter opens the first one.
+  await field.fill("pie");
+  await field.press("Enter");
+  await expect(page).toHaveURL(/\/components\/pie-chart$/);
+  expect(errors).toEqual([]);
+});
+
+test("Components: the bar stays on top, a group's name goes to it, and drawings are all there at the end", async ({ page }) => {
+  await page.goto("/components");
+  const groups = page.getByRole("navigation", { name: "Groups" });
+  await groups.getByRole("link", { name: /^Charts/ }).click();
+  await expect(groups.getByRole("link", { name: /^Charts/ })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: /^Charts/ })).toBeInViewport();
+  expect(await groups.evaluate((e) => e.getBoundingClientRect().top)).toBeLessThan(3);
+  // A search from far down starts at the top of what it finds.
+  await page.getByRole("textbox", { name: "Find a component" }).fill("button");
+  await expect(page.getByRole("link", { name: /^Button group/ })).toBeInViewport();
+  await page.getByRole("textbox", { name: "Find a component" }).press("Escape");
+  // Down the page a screen at a time, as someone reads it.
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect
+    .poll(() => page.evaluate(() => (scrollBy({ top: innerHeight * 0.8, behavior: "instant" }), document.querySelectorAll("[data-draws='later']").length)), { intervals: [150], timeout: 20_000 })
+    .toBe(0);
+});
+
+test("Components and the page of a component fit every width, with one bar, main part, title and footer", async ({ page }) => {
+  for (const path of ["/components", "/components/button", "/components/utilities/text", "/components/install", "/components/whats-new", "/components/datatables"]) {
+    await page.goto(path);
+    for (const part of ["header", "main", "footer", "h1", "#main"]) await expect(page.locator(part), `${path} ${part}`).toHaveCount(1);
+    for (const width of [360, 390, 820, 1100, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test("Components: with less motion, every drawing is there from the start", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await page.goto("/components");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("[data-draws='later']")).toHaveCount(0);
+  await page.close();
+});
+
+test("Components: the site's bar at the footer doesn't cover the field after a search from far down", async ({ page }) => {
+  await page.goto("/components");
+  const field = page.getByRole("textbox", { name: "Find a component" });
+  await page.getByRole("navigation", { name: "Groups" }).getByRole("link", { name: /^Layout/ }).click();
+  await field.fill("sparkline");
+  await expect(page.getByRole("link", { name: /^Sparkline/ })).toBeInViewport();
+  await page.waitForTimeout(600);
+  await expect(page.locator(".home-bar")).toHaveAttribute("data-at", "page");
+  await field.click({ trial: true });
+});
