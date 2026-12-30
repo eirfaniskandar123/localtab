@@ -54,8 +54,8 @@ test("the PDF guide's planner and level pictures answer to the controls", async 
 
 test("guides open from the menu, the footer, a tool page and search", async ({ page }) => {
   await page.goto("/theme-builder");
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("region", { name: "Section preview" }).getByRole("link", { name: /^Guides/ }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Guides/ }).click();
   await expect(page).toHaveURL(/\/guides$/);
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
   await page.goto("/clean-up-sheet");

@@ -10,7 +10,7 @@ const INTER = join(__dirname, "..", "public", "vendor", "fonts", "inter.woff2");
 const preview = (page: Page) => page.frameLocator('iframe[title="Theme preview"]');
 const step = (page: Page, name: string) => page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: new RegExp(`${name}$`) }).click();
 const chip = (page: Page, id: string) => page.locator(`#chip-${id}`);
-/** Opens an item of the card (its details slide in). */
+/** Opens a setting (its details open below it). */
 const open = async (page: Page, id: string) => {
   if ((await chip(page, id).getAttribute("aria-expanded")) !== "true") await chip(page, id).click();
 };
@@ -158,7 +158,7 @@ test("a theme made here shows in the component library", async ({ page }) => {
   await expect.poll(() => article.frameLocator("iframe").locator(".ui-btn").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(180, 83, 9)");
 });
 
-test("the card: details open and close with the mouse and the keyboard", async ({ page }) => {
+test("settings: details open below their row, one at a time, with the mouse and the keyboard", async ({ page }) => {
   await page.goto("/theme-builder");
   await step(page, "Colour");
   const primary = chip(page, "primary");
@@ -167,21 +167,71 @@ test("the card: details open and close with the mouse and the keyboard", async (
   await expect(primary).toHaveAttribute("aria-expanded", "true");
   const details = page.getByRole("region", { name: "Primary" });
   await expect(details).toBeVisible();
-  // Focus moves into the details, and Escape closes them and gives focus back.
-  await expect(details.getByRole("heading", { name: "Primary" })).toBeFocused();
+  // The details come after the row, so Tab goes into them. Escape closes them and gives focus back.
+  await expect(primary).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(details.locator(":focus")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(primary).toHaveAttribute("aria-expanded", "false");
   await expect(primary).toBeFocused();
+  await expect(details).toHaveCount(0);
   // Clicking the same item again closes it; another item switches.
   await primary.click();
-  await chip(page, "secondary").click();
+  // Another one opens. What was clicked stays where it was, though the long details above it are gone.
+  const info = chip(page, "info");
+  await info.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const before = (await info.boundingBox())!.y;
+  await info.click();
   await expect(primary).toHaveAttribute("aria-expanded", "false");
-  await expect(chip(page, "secondary")).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: "Close details" }).click();
-  await expect(chip(page, "secondary")).toHaveAttribute("aria-expanded", "false");
+  await expect(info).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("region", { name: "Info" })).toBeVisible();
+  expect(Math.abs((await info.boundingBox())!.y - before)).toBeLessThan(2);
+  await info.click();
+  await expect(info).toHaveAttribute("aria-expanded", "false");
 });
 
-test("on a phone: every step is one card, with no sideways scroll", async ({ page }) => {
+test("the preview stays in view, points at what a setting changes, and shows every state for hover and focus", async ({ page }) => {
+  await page.goto("/theme-builder");
+  const pane = page.getByRole("region", { name: "Preview", exact: true });
+  await step(page, "Colour");
+  await open(page, "warning");
+  const outline = (selector: string) => preview(page).locator(selector).first().evaluate((el) => getComputedStyle(el).outlineStyle);
+  await expect.poll(() => outline(".ui-badge-warning")).toBe("dashed");
+  expect(await outline(".ui-badge-info")).toBe("none");
+  // The gradient has a place on the page while you change it.
+  await open(page, "gradient");
+  await expect(preview(page).getByText("Year-end sale")).toBeVisible();
+  await expect(pane).toBeInViewport({ ratio: 0.9 });
+  await step(page, "Motion");
+  await expect(preview(page).getByText("Year-end sale")).toHaveCount(0);
+  await open(page, "hover");
+  await expect(page.locator('iframe[title="All states"]')).toBeVisible();
+  await open(page, "motion");
+  await expect(page.locator('iframe[title="Theme preview"]')).toBeVisible();
+  // Dark mode off in the theme: nothing dark to look at.
+  await step(page, "Colour");
+  await open(page, "dark");
+  await page.getByRole("group", { name: "Dark mode" }).getByRole("button", { name: /^Off/ }).click();
+  await expect(pane.getByRole("button", { name: "Dark" })).toBeDisabled();
+});
+
+test("each step shows what you have chosen in it, and the page has its help", async ({ page }) => {
+  await page.goto("/theme-builder");
+  await page.getByRole("button", { name: /^Pick a theme/ }).click();
+  await page.getByRole("group", { name: "Starter themes" }).getByRole("button", { name: /^Ocean/ }).click();
+  const steps = page.getByRole("navigation", { name: "Steps" });
+  await expect(steps).toContainText(/\d+px corners/);
+  await page.getByRole("button", { name: "Next: Colour" }).click();
+  await expect(steps.getByRole("button", { name: "Colour" })).toHaveAttribute("aria-current", "step");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(steps.getByRole("button", { name: "Start" })).toHaveAttribute("aria-current", "step");
+  const parts = page.getByRole("navigation", { name: "On this page" });
+  await expect(parts.getByRole("link")).toHaveText(["How to use it", "About Theme Builder", "Questions", "Use your theme"]);
+  await expect(page.locator("#main").getByRole("link", { name: /^Add ui\.css to your project/ })).toHaveAttribute("href", "/components/install");
+});
+
+test("on a phone: one column, the preview stays at the top, and no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/theme-builder");
   await expect(page.getByRole("region", { name: "Start" })).toBeVisible();
@@ -194,6 +244,8 @@ test("on a phone: every step is one card, with no sideways scroll", async ({ pag
   await chip(page, "primary").click();
   await expect(page.getByRole("region", { name: "Primary" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await chip(page, "info").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("region", { name: "Preview", exact: true })).toBeInViewport({ ratio: 0.95 });
 });
 
 test("your own font: upload, preview, kept after a reload, and the ZIP with the files", async ({ page }) => {

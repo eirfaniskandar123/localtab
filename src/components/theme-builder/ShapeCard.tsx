@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Layers2, MonitorSmartphone, Shapes, Square, SquareRoundCorner, UnfoldVertical } from "lucide-react";
+import { useState } from "react";
+import { Slider } from "@/components/ui/slider";
 import { BREAKPOINTS, BREAKPOINT_NAMES, LOOKS, withLook, type Breakpoints, type LookId, type UiSettings } from "@/lib/ui-theme/settings";
 import { Chip } from "./card/Chip";
 import { ChipGroup } from "./card/ChipGroup";
-import { Choice, Lead, Section } from "./card/Parts";
+import { Choice, Section } from "./card/Parts";
 import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { Hint } from "./controls";
 import type { Builder } from "./useBuilder";
@@ -87,8 +89,8 @@ function Breakpoints_({ b }: { b: Builder }) {
   );
 }
 
-/** Step 4. The shape of components as chips; click one and its details slide in. */
-export function ShapeCard({ b, left }: { b: Builder; left: ReactNode }) {
+/** Step 4. The shape of components, one row for each part of it. */
+export function ShapeCard({ b }: { b: Builder }) {
   const s = b.settings;
   const [sel, setSel] = useState<string | null>(null);
   const toggle = (k: string) => setSel(sel === k ? null : k);
@@ -108,7 +110,6 @@ export function ShapeCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Style",
       sub: "Sets corners, borders, shadows and spacing together.",
-      lead: <Lead>◻</Lead>,
       body: (
         <>
           <div role="group" aria-label="Style" className="flex flex-col gap-2">
@@ -125,43 +126,41 @@ export function ShapeCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Corners",
       sub: "How round buttons, inputs and cards are.",
-      lead: <Lead>◜</Lead>,
       body: (
         <>
           <Section title={`${s.radius}px`}>
-            <input type="range" min={0} max={24} value={s.radius} onChange={(e) => b.update({ radius: Number(e.target.value) })} aria-label="Corner size in pixels" className="accent-primary" />
+            <Slider min={0} max={24} value={[s.radius]} onValueChange={([radius]) => b.update({ radius })} aria-label="Corner size in pixels" />
           </Section>
           <div className="flex gap-2.5">
             <span className="bg-primary px-[18px] py-2 text-sm font-semibold text-primary-foreground" style={sample}>
               Button
             </span>
-            <span className="border border-border px-[18px] py-2 text-sm" style={sample}>
+            <span className="border border-border bg-card px-[18px] py-2 text-sm" style={sample}>
               Input
             </span>
           </div>
         </>
       ),
     };
-  } else if (sel === "borders") details = { key: sel, title: "Borders", sub: "The outline of cards, fields and buttons.", lead: <Lead>▢</Lead>, body: list("Borders", s.border, BORDERS, (border) => b.update({ border })) };
-  else if (sel === "shadows") details = { key: sel, title: "Shadows", sub: "How much cards and menus lift off the page.", lead: <Lead>◧</Lead>, body: list("Shadows", s.shadow, SHADOWS, (shadow) => b.update({ shadow })) };
-  else if (sel === "spacing") details = { key: sel, title: "Spacing", sub: "How much room there is inside components.", lead: <Lead>≡</Lead>, body: list("Spacing", s.density, SPACING, (density) => b.update({ density })) };
-  else if (sel === "screens") details = { key: sel, title: "Screen sizes", sub: "The widths where classes like md:ui-btn-lg switch on.", lead: <Lead>▭</Lead>, body: <Breakpoints_ b={b} /> };
+  } else if (sel === "borders") details = { key: sel, title: "Borders", sub: "The outline of cards, fields and buttons.", body: list("Borders", s.border, BORDERS, (border) => b.update({ border })) };
+  else if (sel === "shadows") details = { key: sel, title: "Shadows", sub: "How much cards and menus lift off the page.", body: list("Shadows", s.shadow, SHADOWS, (shadow) => b.update({ shadow })) };
+  else if (sel === "spacing") details = { key: sel, title: "Spacing", sub: "How much room there is inside components.", body: list("Spacing", s.density, SPACING, (density) => b.update({ density })) };
+  else if (sel === "screens") details = { key: sel, title: "Screen sizes", sub: "The widths where classes like md:ui-btn-lg switch on.", body: <Breakpoints_ b={b} /> };
 
   const changed = s.radius !== L.radius || s.border !== L.border || s.shadow !== L.shadow || s.density !== L.density;
   return (
-    <ThemeCard label="Shape" left={left} details={details} onClose={() => setSel(null)}>
-      <p className="text-sm text-muted-foreground">Click an item to change it. The preview updates as you go.</p>
-      <ChipGroup title="Look" note={changed ? `Corners, borders and shadows together · based on ${L.label}, changed` : "Corners, borders and shadows together"}>
-        <Chip id="style" label="Style" value={L.label} lead={<i className="block size-3.5 border-2 border-current" style={{ borderRadius: Math.min(s.radius, 7) }} />} selected={sel === "style"} onClick={() => toggle("style")} />
+    <ThemeCard label="Shape" lead="Pick a style, then change any part of it." details={details} onClose={() => setSel(null)}>
+      <ChipGroup title="Everything at once" note={changed ? `Based on ${L.label}, with your changes.` : undefined}>
+        <Chip id="style" label="Style" value={L.label} lead={<Shapes />} selected={sel === "style"} onClick={() => toggle("style")} />
       </ChipGroup>
-      <ChipGroup title="Details" note="Fine-tune the shape">
-        <Chip id="corners" label="Corners" value={`${s.radius}px`} lead="◜" selected={sel === "corners"} onClick={() => toggle("corners")} />
-        <Chip id="borders" label="Borders" value={BORDERS.find((x) => x[0] === s.border)?.[1]} lead="▢" selected={sel === "borders"} onClick={() => toggle("borders")} />
-        <Chip id="shadows" label="Shadows" value={SHADOWS.find((x) => x[0] === s.shadow)?.[1]} lead="◧" selected={sel === "shadows"} onClick={() => toggle("shadows")} />
-        <Chip id="spacing" label="Spacing" value={SPACING.find((x) => x[0] === s.density)?.[1]} lead="≡" selected={sel === "spacing"} onClick={() => toggle("spacing")} />
+      <ChipGroup title="One by one">
+        <Chip id="corners" label="Corners" value={`${s.radius}px`} lead={<SquareRoundCorner />} selected={sel === "corners"} onClick={() => toggle("corners")} />
+        <Chip id="borders" label="Borders" value={BORDERS.find((x) => x[0] === s.border)?.[1]} lead={<Square />} selected={sel === "borders"} onClick={() => toggle("borders")} />
+        <Chip id="shadows" label="Shadows" value={SHADOWS.find((x) => x[0] === s.shadow)?.[1]} lead={<Layers2 />} selected={sel === "shadows"} onClick={() => toggle("shadows")} />
+        <Chip id="spacing" label="Spacing" value={SPACING.find((x) => x[0] === s.density)?.[1]} lead={<UnfoldVertical />} selected={sel === "spacing"} onClick={() => toggle("spacing")} />
       </ChipGroup>
-      <ChipGroup title="Screen sizes" note="When responsive classes switch on">
-        <Chip id="screens" label="Screen sizes" value={s.breakpointPreset === "custom" ? "Custom" : "Bootstrap's"} lead="▭" selected={sel === "screens"} onClick={() => toggle("screens")} />
+      <ChipGroup title="Screens">
+        <Chip id="screens" label="Screen sizes" value={s.breakpointPreset === "custom" ? "Custom" : "Bootstrap's"} lead={<MonitorSmartphone />} selected={sel === "screens"} onClick={() => toggle("screens")} />
       </ChipGroup>
     </ThemeCard>
   );

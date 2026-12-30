@@ -1,0 +1,846 @@
+/*
+ * Theme Builder (ThemeBuilder.tsx), on top of folder-page.css: the title on the squares of Bootstrap+, the steps at the left, the
+ * settings in a white card, and your theme on a page that stays in view. Everything starts with tb-, because this stays loaded
+ * when someone goes on to another page.
+ */
+.tb {
+  --in: 18px;
+  --round: 14px;
+}
+.fp-top.tb-top {
+  padding-inline: var(--pad);
+}
+.tb :is(a, button, summary, input):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.tb small {
+  font-size: 14.5px;
+}
+
+.tb-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px clamp(24px, 4vw, 64px);
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(10px, 3svh, 36px) 0 clamp(20px, 3.4svh, 36px);
+}
+.tb-head h1 {
+  font-size: clamp(42px, min(5vw, 9.5svh), 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.tb-head h1 + p {
+  max-width: 54ch;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.45;
+}
+
+/* Your theme: its name, the others, and a way to delete it */
+.tb-theme {
+  flex: 0 1 372px;
+  min-width: 0;
+}
+.tb-theme > div {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.tb-theme input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tb-theme input:focus-visible {
+  outline-offset: -2px;
+}
+.tb .tb-themes {
+  flex: none;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+}
+.tb .tb-themes:hover {
+  background: var(--accent);
+}
+.tb-theme > div > button:last-child:not([role]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.tb-theme > div > button:last-child:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.tb-theme svg {
+  width: 17px;
+}
+.tb-theme > p {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+}
+.tb-theme > p svg {
+  width: 15px;
+}
+.tb-theme > .tb-asking {
+  gap: 4px;
+  padding-left: 14px;
+  font-size: 15px;
+}
+.tb-asking span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-theme > .tb-asking button {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--foreground);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tb-theme > .tb-asking button:hover {
+  background: var(--accent);
+}
+.tb-theme > .tb-asking button:first-of-type {
+  color: var(--destructive);
+}
+
+/* The steps, the settings and the preview */
+.tb-cols {
+  display: grid;
+  grid-template-columns: clamp(186px, 14.5vw, 260px) clamp(364px, 29vw, 480px) minmax(0, 1fr);
+  gap: 16px clamp(16px, 1.6vw, 30px);
+  align-items: start;
+}
+.tb-steps {
+  position: sticky;
+  top: 16px;
+  /* The numbers are in line with the title. */
+  margin-left: -12px;
+}
+.tb-steps ol {
+  display: grid;
+  gap: 4px;
+}
+.tb-steps button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.tb-steps button > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 34%, transparent);
+  border-radius: 50%;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+.tb-steps button > span {
+  min-width: 0;
+}
+.tb-steps b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tb-steps small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-steps button:not([aria-current]):hover {
+  background: color-mix(in oklab, var(--front) 26%, transparent);
+}
+.tb-steps button[aria-current] {
+  background: var(--front);
+  color: var(--on);
+}
+.tb-steps button[aria-current] small {
+  color: inherit;
+}
+.tb-steps button[aria-current] > i {
+  border-color: var(--on);
+  background: var(--on);
+  color: #fff;
+}
+.tb-steps button[data-dim] {
+  opacity: 0.5;
+}
+.tb-dots {
+  display: flex;
+  gap: 3px;
+  padding: 5px 0 2px;
+}
+.tb-dots i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+
+.tb-card {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+  background: var(--card);
+}
+.tb-step {
+  animation: tb-in 0.28s var(--motion-ease-out);
+}
+@keyframes tb-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.tb-step-head {
+  padding: 18px var(--in) 16px;
+}
+.tb-step-head h2 {
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.tb-step-head p {
+  margin-top: 5px;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* Some settings under one name */
+.tb-group {
+  padding: 14px 0 6px;
+  border-top: 1px solid var(--border);
+}
+.tb-group > :is(h3, p) {
+  padding-inline: var(--in);
+}
+.tb-group > h3 {
+  font-size: 15px;
+  font-weight: 500;
+}
+.tb-group > :is(h3:only-child, h3),
+.tb-group > p {
+  color: var(--muted-foreground);
+}
+.tb-group > p {
+  margin-top: 2px;
+  font-size: 14.5px;
+}
+.tb-group > div {
+  padding: 4px 6px 0;
+}
+.tb-row > button:first-child,
+.tb-tick > label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.tb-row > button:first-child:hover,
+.tb-tick > label:hover {
+  background: var(--accent);
+}
+.tb .tb-row > button:focus-visible {
+  outline-offset: -2px;
+}
+.tb-row b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-row > button:first-child > small,
+.tb-tick label > small {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-row > button:first-child:has(small) b {
+  flex: 1 0 auto;
+}
+.tb-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tb-mark i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.tb-mark svg {
+  width: 20px;
+}
+.tb-row > [data-add] {
+  color: var(--muted-foreground);
+}
+.tb-row > button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.tb-turn {
+  flex: none;
+  width: 18px;
+  color: var(--muted-foreground);
+  transition: transform 0.22s var(--motion-ease-out);
+}
+[data-open] > button > .tb-turn {
+  transform: rotate(180deg);
+}
+.tb-row[data-open] > button:first-child b {
+  font-weight: 600;
+}
+
+/* The details, folding out below their row */
+.tb-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: tb-open 0.24s var(--motion-ease-out);
+}
+.tb-fold[data-out] {
+  animation: tb-open 0.22s var(--motion-ease-out) reverse forwards;
+}
+.tb-fold > div {
+  min-width: 0;
+  min-height: 0;
+  animation: tb-clip 0.24s;
+}
+@keyframes tb-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes tb-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+.tb-fold[data-out] > div {
+  overflow: hidden;
+}
+.tb-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 6px 12px 22px;
+}
+.tb-details > p:first-child,
+.tb-details > div:first-child + p {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.tb-details h4 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.tb .tb-choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.tb-choice > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.tb-choice b {
+  overflow: visible;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: normal;
+}
+.tb-choice small {
+  color: var(--muted-foreground);
+}
+.tb-choice:hover {
+  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+.tb-choice[aria-pressed="true"],
+.tb-ways > button[aria-pressed="true"],
+.tb-starters button[aria-pressed="true"] {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+
+/* Ticks: what goes in the file */
+.tb-tick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tb-tick > label {
+  flex: 1;
+  width: auto;
+}
+.tb-tick > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tb-tick > button:hover {
+  background: var(--accent);
+}
+.tb-tick[data-off] label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tb input[type="checkbox"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--foreground);
+}
+.tb-each {
+  display: grid;
+  width: 100%;
+  padding: 2px 12px 14px 43px;
+}
+.tb-each label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+}
+.tb-each b {
+  font-size: 15.5px;
+  font-weight: 400;
+}
+
+/* Start */
+.tb-ways {
+  display: grid;
+  gap: 8px;
+  padding: 0 var(--in) 18px;
+}
+.tb-ways > button {
+  display: grid;
+  gap: 1px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.tb-ways > button:hover,
+.tb-starters button:hover {
+  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+.tb-ways > button b {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.tb-ways > button small {
+  color: var(--muted-foreground);
+}
+.tb-way {
+  grid-column: 1 / -1;
+  padding: 4px 0 10px;
+  animation: tb-in 0.25s var(--motion-ease-out);
+}
+.tb-starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tb-starters button {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.tb-starters b {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tb-starters small {
+  color: var(--muted-foreground);
+  line-height: 1.35;
+}
+.tb-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 176px;
+  padding: 16px;
+  border: 1.5px dashed color-mix(in oklab, var(--foreground) 30%, transparent);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.tb-drop:is(:hover, .tb-over) {
+  border-color: var(--back);
+  background: color-mix(in oklab, var(--front) 12%, transparent);
+}
+.tb-good {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in oklab, var(--success) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--success) 9%, transparent);
+}
+.tb-good[data-new] {
+  border-color: color-mix(in oklab, var(--back) 50%, transparent);
+  background: color-mix(in oklab, var(--front) 12%, transparent);
+}
+
+/* Export */
+.tb-do {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+.tb-do > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px var(--in);
+}
+.tb-do > li + li {
+  border-top: 1px solid var(--border);
+}
+.tb-do > li > p:first-child {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.tb-do > li > p:first-child b {
+  font-weight: 600;
+}
+.tb-do p code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.tb-do + p,
+.tb-do + p + p {
+  padding: 0 var(--in) 14px;
+}
+.tb-small {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  cursor: pointer;
+}
+.tb-small > span {
+  display: grid;
+  flex: 1;
+}
+.tb-small b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.tb-small small {
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+.tb-whole {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: start;
+  padding: 16px var(--in);
+  border-top: 1px solid var(--border);
+}
+.tb-whole > div {
+  width: 100%;
+}
+
+.tb-done {
+  padding: 0 var(--in) 18px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.tb-foot {
+  display: flex;
+  gap: 10px;
+  padding: 14px var(--in);
+  border-top: 1px solid var(--border);
+}
+
+/* Your theme on a page */
+.tb-preview {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100svh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--round);
+  background: var(--card);
+}
+.tb-view {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tb-pick {
+  display: flex;
+  gap: 2px;
+}
+.tb-pick + .tb-pick {
+  margin-left: auto;
+}
+.tb-pick + .tb-pick + .tb-pick {
+  margin-left: 0;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
+}
+.tb-pick button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tb-pick button:has(svg) {
+  padding: 0;
+}
+.tb-pick svg {
+  width: 18px;
+}
+.tb-pick button:hover {
+  color: var(--foreground);
+}
+.tb-pick button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.tb-pick button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tb .tb-pick button:focus-visible {
+  outline-offset: -2px;
+}
+.tb-screen {
+  min-height: 0;
+  overflow: auto;
+  /* Beside a narrow screen */
+  background-image: repeating-linear-gradient(315deg, color-mix(in oklab, var(--foreground) 11%, transparent) 0 1px, transparent 0 50%);
+  background-size: 10px 10px;
+}
+.tb-paper {
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Checking a page needs the room of the preview. */
+.tb-cols[data-start="check"] .tb-card {
+  grid-column: 2 / -1;
+}
+.tb-cols[data-start="check"] .tb-preview {
+  display: none;
+}
+@media (min-width: 760px) {
+  .tb-cols[data-start="check"] .tb-ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The steps as a row on top, the names under the numbers */
+@media (max-width: 1179.98px) {
+  .tb-cols {
+    grid-template-columns: clamp(340px, 42vw, 440px) minmax(0, 1fr);
+  }
+  .tb-steps {
+    position: static;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .tb-steps ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tb-steps button {
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 8px 2px;
+    text-align: center;
+  }
+  .tb-steps b {
+    font-size: clamp(12.5px, 3.4vw, 16px);
+  }
+  .tb-steps small {
+    display: none;
+  }
+  .tb-steps button[aria-current],
+  .tb-steps button:not([aria-current]):hover {
+    background: none;
+    color: inherit;
+  }
+  .tb-steps button[aria-current] > i {
+    border-color: var(--front);
+    background: var(--front);
+    color: var(--on);
+  }
+  .tb-cols[data-start="check"] .tb-card {
+    grid-column: 1 / -1;
+  }
+}
+
+/* On a phone the preview is a strip that stays at the top, with the settings below it. */
+@media (max-width: 759.98px) {
+  .tb {
+    --in: 16px;
+  }
+  .tb-theme {
+    flex: 1 1 100%;
+  }
+  .tb-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tb-preview {
+    z-index: 5;
+    top: 6px;
+    order: 1;
+    height: clamp(230px, 38svh, 340px);
+    max-height: none;
+    box-shadow: 0 10px 24px -14px rgb(15 17 21 / 0.4);
+  }
+  .tb-card {
+    order: 2;
+  }
+  .tb-steps {
+    margin-inline: -8px;
+  }
+  .tb-steps ol {
+    gap: 0;
+  }
+  .tb-view {
+    padding: 5px 6px;
+  }
+  .tb-pick button {
+    padding: 0 9px;
+  }
+  .tb-pick button:has(svg) {
+    min-width: 34px;
+  }
+  .tb-screen {
+    flex: 1;
+  }
+  /* These have their own work to show first. */
+  .tb-cols[data-step="start"] .tb-preview {
+    display: none;
+  }
+  .tb-cols[data-start="pick"] .tb-preview {
+    display: flex;
+  }
+  .tb-cols[data-step="export"] .tb-preview {
+    position: static;
+    order: 3;
+    height: auto;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-step,
+  .tb-way,
+  .tb-fold,
+  .tb-fold > div {
+    animation: none;
+  }
+  .tb-fold[data-out] {
+    display: none;
+  }
+  .tb-turn {
+    transition: none;
+  }
+}

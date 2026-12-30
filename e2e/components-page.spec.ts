@@ -115,6 +115,7 @@ test("the parts of Bootstrap+ are in the bar of its own pages, and nowhere else"
     ["/components", "Components"],
     ["/components/badge", "Components"],
     ["/icons", "Icons"],
+    ["/theme-builder", "Theme Builder"],
   ]) {
     await page.goto(path);
     await expect(nav.getByRole("link")).toHaveText(["Bootstrap+", "Components", "Icons", "Theme Builder"]);

@@ -1,11 +1,10 @@
 "use client";
 
-import { Upload } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { UI_FONTS, fontLabel, fontStack, type UiFontId } from "@/lib/ui-theme/settings";
 import { Chip } from "./card/Chip";
 import { ChipGroup } from "./card/ChipGroup";
-import { Choice, Lead, Section } from "./card/Parts";
+import { Choice, Section } from "./card/Parts";
 import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { FontUpload, usePageFont } from "./FontUpload";
 import { Hint } from "./controls";
@@ -33,8 +32,8 @@ const WEIGHTS: [number, string, string][] = [
   [800, "Extra bold", "Very strong headings"],
 ];
 
-/** Step 3. Fonts and sizes as chips; click one and its details slide in. */
-export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
+/** Step 3. Fonts and sizes, one row each. */
+export function TextCard({ b }: { b: Builder }) {
   const s = b.settings;
   const [sel, setSel] = useState<string | null>(null);
   const toggle = (k: string) => setSel(sel === k ? null : k);
@@ -57,7 +56,6 @@ export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Body font",
       sub: "One font for the whole interface.",
-      lead: <Lead><span style={{ fontFamily: stack }}>Aa</span></Lead>,
       body: (
         <>
           <div role="group" aria-label="Body font" className="flex flex-col gap-2">
@@ -89,7 +87,6 @@ export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Your own font",
       sub: "Use a font that isn't in the list.",
-      lead: <Lead><Upload className="size-5" /></Lead>,
       body: <FontUpload b={b} />,
     };
   } else if (sel === "size") {
@@ -98,7 +95,6 @@ export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Base size",
       sub: "Every text size grows from this one.",
-      lead: <Lead>{s.base}</Lead>,
       body: (
         <>
           <div role="group" aria-label="Base size" className="flex flex-col gap-2">
@@ -128,7 +124,6 @@ export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
       key: sel,
       title: "Heading weight",
       sub: "How heavy headings look.",
-      lead: <Lead><span style={{ fontWeight: s.headWeight }}>H</span></Lead>,
       body: (
         <div role="group" aria-label="Heading weight" className="flex flex-col gap-2">
           {WEIGHTS.map(([v, t, d]) => (
@@ -140,13 +135,12 @@ export function TextCard({ b, left }: { b: Builder; left: ReactNode }) {
   }
 
   return (
-    <ThemeCard label="Text" left={left} details={details} onClose={() => setSel(null)}>
-      <p className="text-sm text-muted-foreground">Click an item to change it. The preview updates as you go.</p>
-      <ChipGroup title="Fonts" note="The typeface for your text">
+    <ThemeCard label="Text" lead="The font, its size and the weight of headings." details={details} onClose={() => setSel(null)}>
+      <ChipGroup title="Font">
         <Chip id="font" label="Body font" value={fontLabel(s)} lead={<span style={{ fontFamily: stack }}>Aa</span>} selected={sel === "font"} onClick={() => toggle("font")} />
         <Chip id="own" add selected={sel === "own"} label="Add your own font" onClick={() => toggle("own")} />
       </ChipGroup>
-      <ChipGroup title="Sizes" note="How big and how heavy">
+      <ChipGroup title="Size and weight">
         <Chip id="size" label="Base size" value={`${s.base}px`} lead={s.base} selected={sel === "size"} onClick={() => toggle("size")} />
         <Chip id="weight" label="Heading weight" value={WEIGHTS.find((w) => w[0] === s.headWeight)?.[1] ?? String(s.headWeight)} lead={<span style={{ fontWeight: s.headWeight }}>H</span>} selected={sel === "weight"} onClick={() => toggle("weight")} />
       </ChipGroup>

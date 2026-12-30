@@ -1,17 +1,18 @@
 "use client";
 
 import { ArrowRight, Check, Download, Shuffle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/image/process";
 import { checkUiFile, exampleStartFile, randomTheme, readStartFile, type UiFileReport } from "@/lib/ui-theme/builder";
 import { uiCss } from "@/lib/ui-theme/css";
 import { DEFAULT_THEME, STARTER_THEMES } from "@/lib/ui-theme/library";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { LOOKS, fontLabel, type UiSettings } from "@/lib/ui-theme/settings";
-import { cn } from "@/lib/utils";
 import { CheckPage } from "./CheckPage";
 import { DropZone, Facts, linkBtn, readText } from "./StartParts";
 import type { Builder } from "./useBuilder";
+import { useHold } from "./view";
 
 export type StartTab = "template" | "pick" | "update" | "check";
 type UiReport = Exclude<UiFileReport, { error: string }>;
@@ -33,7 +34,7 @@ function Thumb({ s }: { s: UiSettings }) {
     </div>
   );
   return (
-    <div className="grid h-[72px] grid-cols-2 overflow-hidden rounded-lg ring-1 ring-inset ring-white/10" aria-hidden="true">
+    <div className="grid h-[72px] grid-cols-2 overflow-hidden rounded-lg border border-border" aria-hidden="true">
       <div style={{ background: "#fff" }}>{bars("#71717a")}</div>
       <div style={{ background: "#16161d" }}>{bars("#a1a1aa")}</div>
     </div>
@@ -41,14 +42,15 @@ function Thumb({ s }: { s: UiSettings }) {
 }
 
 /** Step 1. Four ways in: read a Bootstrap template, pick a ready-made theme, bring an older ui.css up to date, or check a page. */
-export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) => void; onState: (s: { ready: boolean; updateOnly: boolean }) => void }) {
+export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) => void; onState: (s: { tab: StartTab; ready: boolean; updateOnly: boolean }) => void }) {
   const [tab, setTab] = useState<StartTab>("template");
   const [tpl, setTpl] = useState<{ name: string; settings: UiSettings } | null>(null);
   const [upd, setUpd] = useState<UiReport | null>(null);
   const [err, setErr] = useState("");
+  const hold = useHold(tab);
 
   useEffect(() => {
-    onState({ ready: tab === "pick" || (tab === "template" && !!tpl), updateOnly: tab === "update" && !!upd });
+    onState({ tab, ready: tab === "pick" || (tab === "template" && !!tpl), updateOnly: tab === "update" && !!upd });
   }, [tab, tpl, upd, onState]);
 
   const changeTab = (t: StartTab) => {
@@ -83,7 +85,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
   };
 
   const template = tpl ? (
-    <div className="flex flex-col gap-3 rounded-2xl border border-success/30 bg-success/10 p-5">
+    <div className="tb-good">
       <p className="flex items-center gap-2 text-[15px] font-semibold">
         <Check className="size-4 text-success" aria-hidden="true" /> Read {tpl.name}
       </p>
@@ -125,7 +127,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
 
   const pick = (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label="Starter themes" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div role="group" aria-label="Starter themes" className="tb-starters">
         {[DEFAULT_THEME, ...STARTER_THEMES].map((t) => {
           const on = b.settings.colors.primary === t.settings.colors.primary && b.settings.look === t.settings.look && b.settings.font === t.settings.font;
           return (
@@ -134,28 +136,27 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
               type="button"
               aria-pressed={on}
               onClick={() => b.replace(t.settings)}
-              className={cn("flex flex-col gap-1 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-primary/10 shadow-[0_0_0_1px_var(--primary)]" : "border-border bg-surface hover:border-primary/45")}
             >
               <Thumb s={t.settings} />
-              <b className="mt-1.5 text-[15px] font-semibold">{t.id === "default" ? "Default" : t.label.split(" · ")[0]}</b>
-              <span className="text-[13px] text-muted-foreground">
-                {fontLabel(t.settings)} · {LOOKS[t.settings.look].label}
-              </span>
+              <b>{t.id === "default" ? "Default" : t.label.split(" · ")[0]}</b>
+              <small>
+                {fontLabel(t.settings)}, {LOOKS[t.settings.look].label}
+              </small>
             </button>
           );
         })}
       </div>
       <div>
-        <button type="button" onClick={() => b.replace(randomTheme(b.settings))} className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-medium hover:bg-muted">
-          <Shuffle className="size-4" aria-hidden="true" /> Surprise me
-        </button>
+        <Button variant="outline" onClick={() => b.replace(randomTheme(b.settings))}>
+          <Shuffle aria-hidden="true" /> Surprise me
+        </Button>
       </div>
     </div>
   );
 
   const update = upd ? (
     upd.kind === "studio" ? (
-      <div className="flex flex-col gap-3 rounded-2xl border border-success/30 bg-success/10 p-5">
+      <div className="tb-good">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <Check className="size-4 text-success" aria-hidden="true" /> Opened {upd.name} from Theme Studio
         </p>
@@ -163,7 +164,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
         <UpdateActions upd={upd} b={b} onGo={onGo} onAgain={() => setUpd(null)} download={false} />
       </div>
     ) : upd.current ? (
-      <div className="flex flex-col gap-3 rounded-2xl border border-success/30 bg-success/10 p-5">
+      <div className="tb-good">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <Check className="size-4 text-success" aria-hidden="true" /> {upd.name} is up to date (ui.css {upd.version})
         </p>
@@ -171,7 +172,7 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
         <UpdateActions upd={upd} b={b} onGo={onGo} onAgain={() => setUpd(null)} download={false} />
       </div>
     ) : (
-      <div className="flex flex-col gap-4 rounded-2xl border border-primary/40 bg-primary/10 p-5">
+      <div className="tb-good" data-new="">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <span className="grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
             <ArrowRight className="size-3 -rotate-90" aria-hidden="true" />
@@ -210,31 +211,31 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
   );
 
   return (
-    <section aria-label="Start" className="mx-auto flex min-h-[540px] w-full max-w-[1180px] flex-col gap-6 rounded-2xl border border-border bg-card p-6 sm:px-9 sm:py-8">
-      <div>
-        <h2 className="text-[26px] font-semibold tracking-tight">How do you want to start?</h2>
-        <p className="mt-1.5 text-[15.5px] text-muted-foreground">Choose one. You can change everything later.</p>
+    <section aria-label="Start" className="tb-step">
+      <div className="tb-step-head">
+        <h2>How do you want to start?</h2>
+        <p>Choose one. You can change everything later.</p>
       </div>
-      <div role="group" aria-label="Start from" className="grid gap-1 rounded-2xl border border-border p-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="group" aria-label="Start from" className="tb-ways">
         {TABS.map(([id, title, text]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={tab === id}
-            onClick={() => changeTab(id)}
-            className={cn("flex flex-col gap-0.5 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", tab === id ? "border-border bg-muted text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            <b className="text-[15px] font-semibold">{title}</b>
-            <span className="text-[13px] opacity-80">{text}</span>
-          </button>
+          <Fragment key={id}>
+            <button type="button" aria-pressed={tab === id} onClick={(e) => (hold(e.currentTarget), changeTab(id))}>
+              <b>{title}</b>
+              <small>{text}</small>
+            </button>
+            {tab === id && (
+              <div className="tb-way">
+                {err && (
+                  <p role="alert" className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-[14.5px]">
+                    {err}
+                  </p>
+                )}
+                {id === "template" ? template : id === "pick" ? pick : id === "update" ? update : <CheckPage b={b} onGo={onGo} onError={setErr} />}
+              </div>
+            )}
+          </Fragment>
         ))}
       </div>
-      {err && (
-        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13.5px]">
-          {err}
-        </p>
-      )}
-      {tab === "template" ? template : tab === "pick" ? pick : tab === "update" ? update : <CheckPage b={b} onGo={onGo} onError={setErr} />}
     </section>
   );
 }
@@ -245,27 +246,23 @@ function UpdateActions({ upd, b, onGo, onAgain, download }: { upd: UiReport; b: 
     <div className="flex flex-col gap-3">
       {download && (
         <div>
-          <button
-            type="button"
-            onClick={() => downloadBlob(new Blob([uiCss(upd.settings)], { type: "text/css" }), "ui.css")}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
-          >
-            <Download className="size-4" aria-hidden="true" /> Download updated ui.css
-          </button>
+          <Button onClick={() => downloadBlob(new Blob([uiCss(upd.settings)], { type: "text/css" }), "ui.css")}>
+            <Download aria-hidden="true" /> Download updated ui.css
+          </Button>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
         <span className="text-[13px] text-muted-foreground">Want to change your colours, font or corners too?</span>
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => {
             b.replace(upd.settings, false);
             onGo(1);
           }}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-medium hover:bg-muted"
         >
-          Adjust my theme <ArrowRight className="size-3.5" aria-hidden="true" />
-        </button>
+          Adjust my theme <ArrowRight aria-hidden="true" />
+        </Button>
         <button type="button" className={linkBtn} onClick={onAgain}>
           Choose another file
         </button>

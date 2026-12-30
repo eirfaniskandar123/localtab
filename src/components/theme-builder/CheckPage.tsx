@@ -4,6 +4,7 @@ import { ArrowRight, Check, TriangleAlert } from "lucide-react";
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { MAX_PAGE_BYTES, checkPage, settingsFor, type PageReport } from "@/lib/ui-theme/check-page";
 import { SCRIPT_MODULE_LABEL } from "@/lib/ui-theme/parts";
+import { Button } from "@/components/ui/button";
 import { DropZone, linkBtn, readText } from "./StartParts";
 import type { Builder } from "./useBuilder";
 
@@ -101,13 +102,13 @@ function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) =
           <p className="text-[13px] text-muted-foreground">Then go to Export with a file that fits this page.</p>
           <div className="flex flex-wrap gap-2">
             {r.missing.length > 0 && (
-              <button type="button" onClick={() => apply("add")} className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                Add what this page needs <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
+              <Button onClick={() => apply("add")}>
+                Add what this page needs <ArrowRight aria-hidden="true" />
+              </Button>
             )}
-            <button type="button" onClick={() => apply("only")} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted">
-              Keep only what this page uses <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
+            <Button variant="outline" onClick={() => apply("only")}>
+              Keep only what this page uses <ArrowRight aria-hidden="true" />
+            </Button>
           </div>
           <p className="text-[12.5px] text-muted-foreground">Adding keeps everything in your file. Keeping only what the page uses makes the file smaller, and leaves out the rest.</p>
         </div>

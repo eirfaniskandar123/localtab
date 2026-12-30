@@ -131,8 +131,7 @@ export function darkerShade(hex: string): string {
 
 const icon = (name: string) => svg(name);
 
-/** A small app page in the theme. The grid and md:/lg: classes respond to the frame's real width. */
-export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
+const sampleScreen = (top = "", badges = '<span class="ui-badge ui-badge-info">Shipping</span><span class="ui-badge ui-badge-warning">Gift wrap</span>', buttons = "") => `<div class="ui-shell" style="min-height: 0">
   <nav class="navbar ui-navbar">
     <div class="container-fluid gap-2">
       <span class="navbar-brand">Order desk</span>
@@ -153,7 +152,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
           <a href="#" class="ui-nav-link">${icon("users")}Customers</a>
         </nav>
       </div>
-      <div class="col-lg-9 d-grid gap-3">
+      <div class="col-lg-9 d-grid gap-3">${top}
         <div class="ui-page-header mb-0">
           <div><h1 class="ui-page-title">Orders</h1><p class="ui-page-text">12 waiting · updated 2 min ago</p></div>
           <button type="button" class="ui-btn ui-btn-sm md:ui-btn-lg">${icon("plus")}New order</button>
@@ -164,7 +163,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
             <div class="ui-card h-100">
               <div class="ui-card-header"><h3 class="ui-card-title">Order #1042</h3><span class="ui-badge ui-badge-success ui-badge-dot">Paid</span></div>
               <p class="ui-card-text">3 items · Aisyah Rahman · RM 248.00</p>
-              <div class="d-flex flex-wrap gap-2"><span class="ui-badge ui-badge-info">Shipping</span><span class="ui-badge ui-badge-warning">Gift wrap</span></div>
+              <div class="d-flex flex-wrap gap-2">${badges}</div>
               <div class="ui-card-footer">
                 <button type="button" class="ui-btn">${icon("check")}Save order</button>
                 <button type="button" class="ui-btn ui-btn-ghost">Cancel</button>
@@ -194,7 +193,7 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
                 <button type="button" class="ui-btn ui-btn-outline">Outline</button>
                 <button type="button" class="ui-btn ui-btn-ghost">Ghost</button>
                 <button type="button" class="ui-btn ui-btn-danger">${icon("trash")}Delete</button>
-                <button type="button" class="ui-btn ui-btn-outline ui-btn-secondary ui-btn-icon" aria-label="More">${icon("dots-three")}</button>
+                <button type="button" class="ui-btn ui-btn-outline ui-btn-secondary ui-btn-icon" aria-label="More">${icon("dots-three")}</button>${buttons}
               </div>
             </div>
           </div>
@@ -203,6 +202,27 @@ export const SAMPLE_SCREEN = `<div class="ui-shell" style="min-height: 0">
     </div>
   </div>
 </div>`;
+
+/** A small app page in the theme. The grid and md:/lg: classes respond to the frame's real width. */
+export const SAMPLE_SCREEN = sampleScreen();
+
+const escapeHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * The same page with a badge for every colour of the theme, and a button for each of yours. With `gradient` it has
+ * a header in the theme's gradient too.
+ */
+export function themeScreen(s: UiSettings, gradient = false): string {
+  const own = s.extraColors.map((c) => escapeHtml(c.name));
+  const badge = (c: string, text: string, mark = "") => `<span class="ui-badge ui-badge-${c}"${mark}>${text}</span>`;
+  const badges = [badge("primary", "Shipped"), badge("secondary", "Featured"), badge("success", "Paid"), badge("warning", "Pending"), badge("danger", "Failed"), badge("info", "Info"), ...own.map((c) => badge(c, c, ` data-own="${c}"`))];
+  return sampleScreen(
+    gradient ? `<div class="ui-bg-gradient ui-card text-white border-0"><h2 class="h4 mb-0">Year-end sale</h2><p class="mb-0">Up to 40% off until 31 December.</p></div>` : "",
+    badges.join(""),
+    own.map((c) => `<button type="button" class="ui-btn ui-btn-${c}" data-own="${c}">${c}</button>`).join(""),
+  );
+}
+
 
 const STATE_COLS: [string, string][] = [
   ["Normal", ""],
@@ -246,38 +266,6 @@ ${["", "soft", "outline", "ghost"]
     <div class="d-flex flex-wrap gap-2">${[400, 500, 600, 700, 800].map((n) => `<button type="button" class="ui-btn ui-btn-primary-${n}" tabindex="-1">${n}</button>`).join("")}</div>
   </div>
 </div>`;
-
-/* ---------- The small preview beside the settings ---------- */
-
-const escapeHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/**
- * A small order screen that fits a narrow column. It shows the colours of the theme: a badge for
- * every colour (yours too), buttons, a link, a message and a field.
- */
-export function cardPreview(s: UiSettings): string {
-  const badge = (c: string, text: string) => `<span class="ui-badge ui-badge-${escapeHtml(c)}">${escapeHtml(text)}</span>`;
-  const badges = [badge("success", "Paid"), badge("warning", "Pending"), badge("primary", "Shipped"), badge("secondary", "Featured"), badge("danger", "Failed"), badge("info", "Info"), ...s.extraColors.map((c) => badge(c.name, c.name))].join("");
-  const extra = s.extraColors.slice(0, 2).map((c) => `<button type="button" class="ui-btn ui-btn-sm ui-btn-${escapeHtml(c.name)}">${escapeHtml(c.name)}</button>`).join("");
-  // zoom: the column is narrow, so everything is drawn a little smaller
-  return `<div class="ui-shell p-3" style="min-height: 0; zoom: .8">
-  <div class="ui-card">
-    <h3 class="ui-card-title">Your order</h3>
-    <p class="ui-stat-value mb-0">RM 189.00</p>
-    <p class="ui-card-text">Order #1042 · 2 items. <a href="#">View receipt</a></p>
-    <div class="d-flex flex-wrap gap-1">${badges}</div>
-    <div class="ui-alert ui-alert-success" role="alert"><div class="ui-alert-body">Payment received.</div></div>
-    <div class="ui-field"><label class="ui-label" for="cp-email">Email</label><input class="ui-input" id="cp-email" value="aisyah@example.com"></div>
-    <div class="d-flex flex-wrap gap-2">
-      <button type="button" class="ui-btn ui-btn-sm">Save order</button>
-      <button type="button" class="ui-btn ui-btn-sm ui-btn-soft">Soft</button>
-      <button type="button" class="ui-btn ui-btn-sm ui-btn-outline">Cancel</button>
-      <button type="button" class="ui-btn ui-btn-sm ui-btn-danger">Delete</button>
-      ${extra}
-    </div>
-  </div>
-</div>`;
-}
 
 /* ---------- Update my ui.css ---------- */
 

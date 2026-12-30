@@ -25,9 +25,9 @@ export function DropZone({ title, text, accept, label, onFile, compact = false }
       onDragLeave={() => setOver(false)}
       onDrop={drop}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed px-6 text-center transition-colors focus-within:ring-2 focus-within:ring-ring",
-        compact ? "min-h-[120px] py-5" : "min-h-[200px] py-8",
-        over ? "border-primary bg-primary/10" : "border-border bg-surface hover:border-primary/50",
+        "tb-drop",
+        over && "tb-over",
+        compact && "min-h-[120px]",
       )}
     >
       <span className="mb-1 grid size-11 place-items-center rounded-full bg-muted text-muted-foreground">

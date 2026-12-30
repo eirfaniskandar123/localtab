@@ -1,7 +1,7 @@
 "use client";
 
 import { Check as CheckIcon, Moon, Star, X } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { ColourField, type Swatch } from "@/components/ui/colour-picker";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { colorLabel, darkerShade, readability, type Check } from "@/lib/ui-theme/builder";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/ui-theme/settings";
 import { cn } from "@/lib/utils";
 import { Chip } from "./card/Chip";
-import { Choice, Lead, Section } from "./card/Parts";
+import { Choice, Section } from "./card/Parts";
 import { ChipGroup } from "./card/ChipGroup";
 import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { Hint, Seg } from "./controls";
@@ -119,8 +119,8 @@ function Shades({ hex, name }: { hex: string; name: string }) {
   );
 }
 
-/** The name of a colour of your own, as the title of its details. A name that can't be used yet stays as you type it. */
-function ExtraName({ index, b }: { index: number; b: Builder }) {
+/** The name of a colour of your own, above its details. A name that can't be used yet stays as you type it. */
+function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was just added: start with its name. */ focus: boolean }) {
   const list = b.settings.extraColors;
   const c = list[index];
   const [draft, setDraft] = useState<string | null>(null);
@@ -129,7 +129,7 @@ function ExtraName({ index, b }: { index: number; b: Builder }) {
   return (
     <div className="flex flex-col gap-1">
       <input
-        data-details-title
+        autoFocus={focus}
         value={draft ?? c.name}
         aria-label="Name of this colour"
         aria-invalid={!!problem}
@@ -145,7 +145,7 @@ function ExtraName({ index, b }: { index: number; b: Builder }) {
           }
         }}
         onBlur={() => setDraft(null)}
-        className={cn("h-8 max-w-[200px] rounded-lg border border-border bg-card px-2.5 font-mono text-[15px] outline-none focus:border-ring", problem && "border-destructive focus:border-destructive")}
+        className={cn("h-10 w-full rounded-lg border border-border bg-card px-3 text-[15px] font-medium outline-none focus:border-ring", problem && "border-destructive focus:border-destructive")}
       />
       {problem && (
         <p id="extra-colour-problem" role="alert" className="text-xs text-destructive">
@@ -175,7 +175,7 @@ function ColourDetails({ b, name, extraIndex, onGone }: { b: Builder; name: stri
               onClick={() => set(c)}
               aria-label={c}
               aria-pressed={c === hex.toLowerCase()}
-              className={cn("size-[34px] rounded-[10px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", c === hex.toLowerCase() ? "border-foreground" : "border-transparent hover:border-foreground/40")}
+              className={cn("size-[34px] cursor-pointer rounded-[10px] border-2 shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", c === hex.toLowerCase() ? "border-foreground" : "border-transparent hover:border-foreground/40")}
               style={{ background: c }}
             />
           ))}
@@ -302,10 +302,11 @@ function DarkDetails({ b }: { b: Builder }) {
 const MAIN: UiColor[] = ["primary", "secondary"];
 const STATUS: UiColor[] = ["success", "warning", "danger", "info"];
 
-/** Step 2. Your colours as chips; click one and its details slide in. */
-export function ColourCard({ b, left }: { b: Builder; left: ReactNode }) {
+/** Step 2. Your colours, one row each. */
+export function ColourCard({ b }: { b: Builder }) {
   const s = b.settings;
   const [picked, setPicked] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
   // A colour that's gone (another theme, or removed) leaves nothing open.
   const sel = picked && (picked.startsWith("x:") ? Number(picked.slice(2)) < s.extraColors.length : true) ? picked : null;
   const toggle = (key: string) => setPicked(sel === key ? null : key);
@@ -318,6 +319,7 @@ export function ColourCard({ b, left }: { b: Builder; left: ReactNode }) {
     while (list.some((c) => c.name === `colour-${k}`)) k++;
     b.update({ extraColors: [...list, { name: `colour-${k}`, hex: ADD_POOL.find((h) => !list.some((c) => c.hex === h)) ?? ADD_POOL[0] }] });
     setPicked(`x:${list.length}`);
+    setAdded(`x:${list.length}`);
   };
 
   let details: CardDetails | null = null;
@@ -326,39 +328,38 @@ export function ColourCard({ b, left }: { b: Builder; left: ReactNode }) {
       const c = s.extraColors[extraIndex];
       details = {
         key: sel,
-        title: <ExtraName key={extraIndex} index={extraIndex} b={b} />,
+        title: c.name,
+        head: <ExtraName key={extraIndex} index={extraIndex} b={b} focus={added === sel} />,
         sub: "A colour you added. It gets its own shades, buttons and badges.",
-        lead: <Lead background={c.hex} />,
         body: <ColourDetails b={b} name={c.name} extraIndex={extraIndex} onGone={() => setPicked(null)} />,
       };
-    } else if (sel === "greys") details = { key: sel, title: "Greys", sub: "Backgrounds, borders and lines.", lead: <GreyStrip stops={greyStops(s, s.neutral)} className="size-[46px] !rounded-[13px]" />, body: <GreysDetails b={b} /> };
-    else if (sel === "gradient") details = { key: sel, title: "Gradient", sub: "For heroes, headers and gradient text.", lead: <Lead background={gradientCss(s)} />, body: <GradientControls b={b} /> };
-    else if (sel === "dark") details = { key: sel, title: "Dark mode", sub: "Your colours get a dark version, made for you.", lead: <Lead><Moon className="size-5" /></Lead>, body: <DarkDetails b={b} /> };
-    else details = { key: sel, title: nameOf(sel), sub: NOTES[sel as UiColor], lead: <Lead background={colorHex(s, sel)} />, body: <ColourDetails b={b} name={sel} extraIndex={null} onGone={() => setPicked(null)} /> };
+    } else if (sel === "greys") details = { key: sel, title: "Greys", sub: "Backgrounds, borders and lines.", body: <GreysDetails b={b} /> };
+    else if (sel === "gradient") details = { key: sel, title: "Gradient", sub: "For heroes, headers and gradient text.", body: <GradientControls b={b} /> };
+    else if (sel === "dark") details = { key: sel, title: "Dark mode", sub: "Your colours get a dark version, made for you.", body: <DarkDetails b={b} /> };
+    else details = { key: sel, title: nameOf(sel), sub: NOTES[sel as UiColor], body: <ColourDetails b={b} name={sel} extraIndex={null} onGone={() => setPicked(null)} /> };
   }
 
-  const chip = (c: UiColor) => <Chip key={c} id={c} label={nameOf(c)} dot={s.colors[c]} selected={sel === c} onClick={() => toggle(c)} />;
+  const chip = (c: UiColor) => <Chip key={c} id={c} label={nameOf(c)} value={s.colors[c]} dot={s.colors[c]} selected={sel === c} onClick={() => toggle(c)} />;
   return (
-    <ThemeCard label="Colour" left={left} details={details} onClose={() => setPicked(null)}>
-      <p className="text-sm text-muted-foreground">Click a colour to change it. The preview updates as you go.</p>
-      <ChipGroup title="Main colours" note="Primary and secondary">
+    <ThemeCard label="Colour" title="Colours" lead="Pick one to change it. The preview shows where it is used." details={details} onClose={() => setPicked(null)}>
+      <ChipGroup title="Main colours">
         {MAIN.map(chip)}
       </ChipGroup>
-      <ChipGroup title="Status colours" note="For success, warning, danger and info">
+      <ChipGroup title="Status colours">
         {STATUS.map(chip)}
       </ChipGroup>
-      <ChipGroup title="Greys and gradient" note="Backgrounds, borders and effects">
-        <Chip id="greys" label="Greys" dot={`linear-gradient(90deg, ${greyStops(s, s.neutral).join(", ")})`} selected={sel === "greys"} onClick={() => toggle("greys")} />
+      <ChipGroup title="Greys and gradient">
+        <Chip id="greys" label="Greys" value={GREYS[s.neutral][0]} dot={`linear-gradient(90deg, ${greyStops(s, s.neutral).join(", ")})`} selected={sel === "greys"} onClick={() => toggle("greys")} />
         <Chip id="gradient" label="Gradient" dot={gradientCss(s)} selected={sel === "gradient"} onClick={() => toggle("gradient")} />
       </ChipGroup>
-      <ChipGroup title="Additional colours" note={s.extraColors.length ? "Yours, on top of the defaults" : "Nothing added yet"} accent>
+      <ChipGroup title="Your own colours">
         {s.extraColors.map((c, i) => (
-          <Chip key={i} id={`x:${i}`} label={c.name} dot={c.hex} selected={sel === `x:${i}`} onClick={() => toggle(`x:${i}`)} />
+          <Chip key={i} id={`x:${i}`} label={c.name} value={c.hex} dot={c.hex} selected={sel === `x:${i}`} onClick={() => toggle(`x:${i}`)} />
         ))}
         <Chip id="add" add label={s.extraColors.length >= MAX_EXTRA_COLORS ? `Up to ${MAX_EXTRA_COLORS} colours` : "Add new colour"} disabled={s.extraColors.length >= MAX_EXTRA_COLORS} onClick={addColour} />
       </ChipGroup>
-      <ChipGroup title="Dark mode" note="How people switch to it">
-        <Chip id="dark" label="Dark mode" value={DARK_MODES[s.dark][0]} lead={<Moon className="size-4" aria-hidden="true" />} selected={sel === "dark"} onClick={() => toggle("dark")} />
+      <ChipGroup title="Light and dark">
+        <Chip id="dark" label="Dark mode" value={DARK_MODES[s.dark][0]} lead={<Moon />} selected={sel === "dark"} onClick={() => toggle("dark")} />
       </ChipGroup>
     </ThemeCard>
   );

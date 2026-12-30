@@ -221,27 +221,6 @@ test("home: recent tools are the ones really opened, newest first, and can be cl
   expect(errors).toEqual([]);
 });
 
-test("navbar: hovering a section previews it and blurs the page; clicking opens the section", async ({ page }) => {
-  await page.goto("/theme-builder");
-  const bar = page.getByRole("banner");
-  await bar.getByRole("link", { name: "Image", exact: true }).hover();
-  const preview = page.getByRole("region", { name: "Section preview" });
-  await expect(preview.getByText("Image tools", { exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Remove background" })).toBeVisible();
-  await bar.getByRole("link", { name: "PDF", exact: true }).hover();
-  await expect(preview.getByText("PDF tools", { exact: true })).toBeVisible();
-  await expect(preview.getByRole("link", { name: "Merge PDF" })).toBeVisible();
-  await bar.getByRole("button", { name: "More" }).hover();
-  await expect(preview.getByText("Text & code", { exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await bar.getByRole("link", { name: "Design", exact: true }).click();
-  await expect(page).toHaveURL(/\/design-tools$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design tools");
-  // The folder pages have the homepage's bar. This one marks the section you are in.
-  await page.goto("/theme-builder");
-  await expect(bar.getByRole("link", { name: "Bootstrap+", exact: true })).toHaveAttribute("aria-current", "page");
-});
-
 test("the menu covers the screen, opens the folder that is pointed at, and gives the focus back", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");

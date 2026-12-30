@@ -1,31 +1,44 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useId, type ReactNode } from "react";
+import { LOOKS, colorHex, colorNames, fontLabel, type UiSettings } from "@/lib/ui-theme/settings";
 
 export const STEPS = ["Start", "Colour", "Text", "Shape", "Motion", "Export"] as const;
 
-/** The six steps across the top. Done steps show a tick. */
-export function Stepper({ step, onStep, dimFrom }: { step: number; onStep: (n: number) => void; /** Steps from here on are dimmed (after an update-only run). */ dimFrom?: number }) {
+const MOTION = { off: "Nothing moves", subtle: "Subtle", lively: "Lively" } as const;
+
+/** What each step says now, below its name. */
+function saysOf(s: UiSettings): Record<(typeof STEPS)[number], ReactNode> {
+  return {
+    Start: "A theme or a file",
+    Colour: (
+      <span className="tb-dots">
+        {colorNames(s).slice(0, 7).map((c) => (
+          <i key={c} style={{ background: colorHex(s, c) }} />
+        ))}
+      </span>
+    ),
+    Text: `${fontLabel(s)}, ${s.base}px`,
+    Shape: `${LOOKS[s.look].label}, ${s.radius}px corners`,
+    Motion: MOTION[s.motion],
+    Export: "Your ui.css",
+  };
+}
+
+/** The six steps, each with what you have chosen in it. At the left on a wide screen, a row above the rest on a small one. */
+export function Stepper({ step, onStep, settings, dimFrom }: { step: number; onStep: (n: number) => void; settings: UiSettings; /** Steps from here on are dimmed (after an update-only run). */ dimFrom?: number }) {
+  const id = useId();
+  const says = saysOf(settings);
   return (
-    <nav aria-label="Steps" className="mx-auto w-full max-w-[1180px] overflow-x-auto">
-      <ol className="grid min-w-[34rem] grid-cols-6 gap-3">
+    <nav aria-label="Steps" className="tb-steps">
+      <ol>
         {STEPS.map((name, i) => (
           <li key={name}>
-            <button
-              type="button"
-              aria-current={i === step ? "step" : undefined}
-              onClick={() => onStep(i)}
-              className={cn(
-                "group flex w-full flex-col gap-2 text-left text-[13px] focus-visible:outline-none",
-                i === step ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
-                dimFrom !== undefined && i >= dimFrom && "opacity-50",
-              )}
-            >
-              <span className={cn("h-[3px] w-full rounded-full group-focus-visible:ring-2 group-focus-visible:ring-ring", i === step ? "bg-primary" : i < step ? "bg-primary/55" : "bg-border")} aria-hidden="true" />
-              <span className="flex items-center gap-1.5">
-                {i < step ? <Check className="size-3.5 text-success" aria-hidden="true" /> : <span className="font-mono text-xs opacity-70">{i + 1}</span>}
-                {name}
+            <button type="button" aria-current={i === step ? "step" : undefined} aria-labelledby={`${id}${i}`} onClick={() => onStep(i)} data-dim={dimFrom !== undefined && i >= dimFrom ? "" : undefined}>
+              <i aria-hidden="true">{i + 1}</i>
+              <span>
+                <b id={`${id}${i}`}>{name}</b>
+                <small>{says[name]}</small>
               </span>
             </button>
           </li>

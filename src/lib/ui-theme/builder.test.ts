@@ -3,7 +3,7 @@ import { join } from "node:path";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { parseTemplate } from "@/lib/theme-studio/kit/template";
-import { SAMPLE_SCREEN, STATES_SCREEN, SURPRISE_BRANDS, cardPreview, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability } from "./builder";
+import { SAMPLE_SCREEN, STATES_SCREEN, SURPRISE_BRANDS, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability, themeScreen } from "./builder";
 import { defaultUiCss, uiCss } from "./css";
 import { RELEASES, UI_RELEASE } from "./versions";
 import { contrast } from "./scale";
@@ -79,14 +79,14 @@ describe("the preview pages", () => {
   });
 });
 
-describe("the small preview beside the settings", () => {
+describe("the preview beside the settings", () => {
   it("shows a badge for every colour, and a button for yours", () => {
-    const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: "accent", hex: "#db2777" }] });
+    const html = themeScreen({ ...DEFAULT_UI, extraColors: [{ name: "accent", hex: "#db2777" }] });
     for (const c of ["primary", "secondary", "success", "warning", "danger", "info", "accent"]) expect(html).toContain(`ui-badge-${c}`);
     expect(html).toContain("ui-btn-accent");
   });
   it("escapes a colour name so it cannot add markup", () => {
-    const html = cardPreview({ ...DEFAULT_UI, extraColors: [{ name: `x"><img>`, hex: "#db2777" }] });
+    const html = themeScreen({ ...DEFAULT_UI, extraColors: [{ name: `x"><img>`, hex: "#db2777" }] });
     expect(html).not.toContain("<img>");
   });
 });
