@@ -8,7 +8,7 @@ import "@/components/components-page/docs.css";
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <HomeBar />
+      <HomeBar plus />
       <div id="main" className="cd" style={shadesOf("bootstrap") as CSSProperties}>
         {children}
       </div>

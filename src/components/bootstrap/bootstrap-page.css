@@ -8,7 +8,7 @@
 }
 .fp-top.bp-top {
   overflow: clip;
-  padding: calc(68px + clamp(14px, 4.5svh, 48px)) var(--pad) clamp(40px, 4vw, 64px);
+  padding: calc(68px + var(--bar-more, 0px) + clamp(14px, 4.5svh, 48px)) var(--pad) clamp(40px, 4vw, 64px);
 }
 .bp-top h1 {
   max-width: 16ch;

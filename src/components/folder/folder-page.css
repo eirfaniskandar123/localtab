@@ -15,7 +15,7 @@
   isolation: isolate;
   overflow-x: clip;
   /* Higher than the bar, which lies over the page. */
-  padding: 68px 0 clamp(20px, 2.6vw, 40px);
+  padding: calc(68px + var(--bar-more, 0px)) 0 clamp(20px, 2.6vw, 40px);
 }
 .fp-ground {
   position: absolute;

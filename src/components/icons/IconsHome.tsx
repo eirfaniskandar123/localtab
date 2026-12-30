@@ -29,7 +29,7 @@ export function IconsHome() {
   const tool = getTool("icons")!;
   return (
     <>
-      <HomeBar />
+      <HomeBar plus />
       <main id="main" className="fp bp cp ic" style={shadesOf("bootstrap") as CSSProperties}>
         <div className="fp-top bp-top cp-top">
           <Ground id="bootstrap" />

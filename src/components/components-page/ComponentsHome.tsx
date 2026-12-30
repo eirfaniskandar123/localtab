@@ -48,7 +48,7 @@ function Part({ id, label, count, first, children }: { id: string; label: string
 export function ComponentsHome() {
   return (
     <>
-      <HomeBar />
+      <HomeBar plus />
       <main id="main" className="fp bp cp" style={shadesOf("bootstrap") as CSSProperties}>
         <div className="fp-top bp-top cp-top">
           <Ground id="bootstrap" />

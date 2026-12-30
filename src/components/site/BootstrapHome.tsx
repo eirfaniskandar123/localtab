@@ -69,7 +69,7 @@ function Card({ title, text, href, wide, children }: { title: string; text: Reac
 export function BootstrapHome() {
   return (
     <>
-      <HomeBar />
+      <HomeBar plus />
       <main id="main" className="fp bp" style={shadesOf("bootstrap") as CSSProperties}>
         <LookProvider looks={LOOKS}>
           <div className="fp-top bp-top">

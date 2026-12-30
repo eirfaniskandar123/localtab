@@ -107,3 +107,28 @@ test("Components: the site's bar at the footer doesn't cover the field after a s
   await expect(page.locator(".home-bar")).toHaveAttribute("data-at", "page");
   await field.click({ trial: true });
 });
+
+test("the parts of Bootstrap+ are in the bar of its own pages, and nowhere else", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Bootstrap+" });
+  for (const [path, here] of [
+    ["/bootstrap", "Bootstrap+"],
+    ["/components", "Components"],
+    ["/components/badge", "Components"],
+    ["/icons", "Icons"],
+  ]) {
+    await page.goto(path);
+    await expect(nav.getByRole("link")).toHaveText(["Bootstrap+", "Components", "Icons", "Theme Builder"]);
+    await expect(nav.locator("[aria-current]")).toHaveText(here);
+  }
+  // On a phone they are in view too, without the menu.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/icons");
+  await expect(nav.getByRole("link", { name: "Theme Builder" })).toBeInViewport({ ratio: 0.99 });
+  await nav.getByRole("link", { name: "Components" }).click();
+  await expect(page.getByRole("heading", { name: "Components", level: 1 })).toBeVisible();
+  for (const path of ["/", "/tools", "/compress-image", "/no-such-page"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+    await expect(nav).toHaveCount(0);
+  }
+});

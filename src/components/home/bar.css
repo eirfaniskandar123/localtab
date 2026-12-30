@@ -80,6 +80,31 @@
 .home-menu:hover {
   background: color-mix(in oklab, var(--foreground) 85%, var(--background));
 }
+/* The parts of Bootstrap+, on its own pages */
+.home-plus {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin-left: clamp(6px, 1.6vw, 26px);
+}
+.home-plus a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+  font-size: 15.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.home-plus a:hover {
+  color: var(--foreground);
+}
+.home-plus a[aria-current] {
+  background: color-mix(in oklab, #a082fe 30%, transparent);
+  color: var(--foreground);
+}
 .home-bar :is(a, button):focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
@@ -88,6 +113,51 @@
 @media (max-width: 1279.98px) {
   .home-find kbd {
     display: none;
+  }
+}
+/* With the parts of Bootstrap+ beside it, the search is its icon sooner. */
+@media (max-width: 1099.98px) {
+  .home-bar[data-plus] .home-find {
+    justify-content: center;
+    width: 44px;
+    border-color: transparent;
+    background: none;
+  }
+  .home-bar[data-plus] .home-find span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 859.98px) {
+  /* The parts of Bootstrap+ have a row of their own, and the page starts below it. */
+  .home-bar[data-plus] ~ * {
+    --bar-more: 46px;
+  }
+  .home-plus {
+    position: absolute;
+    inset: 100% 0 auto;
+    gap: 0;
+    height: 46px;
+    margin: 0;
+    padding: 0 calc(var(--pad) - 9px) 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .home-plus a {
+    height: 42px;
+    padding: 0 9px;
+    font-size: clamp(13.5px, 3.9vw, 15.5px);
+    letter-spacing: -0.01em;
+  }
+  .home-bar[data-plus]:not([data-at="page"]) {
+    border-bottom: 0;
+  }
+  .home-bar:not([data-at="page"]) .home-plus {
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
   }
 }
 @media (max-width: 760px) {

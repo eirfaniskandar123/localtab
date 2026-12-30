@@ -1,12 +1,12 @@
 /* Around the page of a component. The bar lies over the top of the page, so there is room for it. The pages in the new look (doc/) are .cx, with styles of their own. */
 .cd {
   position: relative;
-  padding-top: 69px;
+  padding-top: calc(69px + var(--bar-more, 0px));
   border-bottom: 1px solid var(--border);
 }
 .cd::before {
   position: absolute;
-  inset: 68px 0 auto;
+  inset: calc(68px + var(--bar-more, 0px)) 0 auto;
   height: 1px;
   background: var(--border);
   content: "";

@@ -7,13 +7,14 @@ import { Logo } from "@/components/site/Logo";
 import { ModeSwitch } from "@/components/site/ModeSwitch";
 import { SiteMenu } from "@/components/site/SiteMenu";
 import { openSiteSearch, SiteSearch } from "@/components/site/SiteSearch";
+import { PlusNav } from "./PlusNav";
 import "./bar.css";
 
 /**
  * The bar of the homepage and the folder pages. It lies on the first screen and scrolls away with it, so the folders keep the room. At the footer it
- * slides in from the top, so the search and the menu are at hand there too.
+ * slides in from the top, so the search and the menu are at hand there too. The pages of Bootstrap+ (`plus`) have its parts in it as well.
  */
-export function HomeBar() {
+export function HomeBar({ plus }: { plus?: boolean }) {
   const [at, setAt] = useState<"page" | "in" | "out">("page");
   useEffect(() => {
     const foot = document.querySelector(".home-foot");
@@ -25,10 +26,11 @@ export function HomeBar() {
   }, []);
 
   return (
-    <header className="home-bar" data-at={at} onAnimationEnd={() => at === "out" && setAt("page")}>
+    <header className="home-bar" data-plus={plus ? "" : undefined} data-at={at} onAnimationEnd={() => at === "out" && setAt("page")}>
       <Link href="/" aria-label="LocalTab, home" className="rounded-lg">
         <Logo />
       </Link>
+      {plus && <PlusNav />}
       <SiteSearch button={false} />
       <button type="button" className="home-find" onClick={openSiteSearch}>
         <Search aria-hidden="true" />
