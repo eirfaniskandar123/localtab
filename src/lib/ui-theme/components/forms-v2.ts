@@ -7,7 +7,7 @@ export const SELECT_MENU: UiComponent = {
   id: "select-menu",
   name: "Select menu",
   group: "forms",
-  tag: "x-pt.select-menu",
+  tag: "x-ui.select-menu",
   since: 2,
   script: true,
   lede: "A dropdown in your theme, with search, colour dots, groups and notes.",
@@ -18,7 +18,7 @@ export const SELECT_MENU: UiComponent = {
       text: "Add colour dots with <code>data-dot</code>: a theme colour like <code>success</code>, one of your own, or a hex code. It's a normal <code>&lt;select&gt;</code> underneath, so the form, <code>old()</code> and validation work as before.",
       column: true,
       minHeight: 290,
-      blade: `<x-pt.select-menu name="status" label="Status" value="pending" :options="[\n    'paid' => ['text' => 'Paid', 'dot' => 'success'],\n    'pending' => ['text' => 'Pending', 'dot' => 'warning'],\n    'refunded' => ['text' => 'Refunded', 'dot' => 'secondary'],\n    'failed' => ['text' => 'Failed', 'dot' => 'danger'],\n]" />`,
+      blade: `<x-ui.select-menu name="status" label="Status" value="pending" :options="[\n    'paid' => ['text' => 'Paid', 'dot' => 'success'],\n    'pending' => ['text' => 'Pending', 'dot' => 'warning'],\n    'refunded' => ['text' => 'Refunded', 'dot' => 'secondary'],\n    'failed' => ['text' => 'Failed', 'dot' => 'danger'],\n]" />`,
       html: stack(
         fieldHtml({
           id: "status",
@@ -41,7 +41,7 @@ export const SELECT_MENU: UiComponent = {
       text: "<code>search</code> adds a search box at the top, for long lists. In HTML it's <code>data-search</code>. The <code>placeholder</code> shows until something is chosen.",
       column: true,
       minHeight: 340,
-      blade: `<x-pt.select-menu name="country" label="Country" placeholder="Choose a country" search\n    :options="['MY' => 'Malaysia', 'SG' => 'Singapore', 'ID' => 'Indonesia', 'TH' => 'Thailand', 'BN' => 'Brunei', 'PH' => 'Philippines', 'VN' => 'Vietnam']" />`,
+      blade: `<x-ui.select-menu name="country" label="Country" placeholder="Choose a country" search\n    :options="['MY' => 'Malaysia', 'SG' => 'Singapore', 'ID' => 'Indonesia', 'TH' => 'Thailand', 'BN' => 'Brunei', 'PH' => 'Philippines', 'VN' => 'Vietnam']" />`,
       html: stack(
         fieldHtml({
           id: "country",
@@ -70,7 +70,7 @@ export const SELECT_MENU: UiComponent = {
       text: "An <code>&lt;optgroup&gt;</code> becomes a heading, and <code>data-note</code> shows on the right, like a price. In Blade, a group is a label with its own list.",
       column: true,
       minHeight: 300,
-      blade: `<x-pt.select-menu name="courier" label="Courier" value="jnt" :options="[\n    'Next day' => [\n        'poslaju' => ['text' => 'Pos Laju', 'note' => 'RM 8.00'],\n        'jnt' => ['text' => 'J&T Express', 'note' => 'RM 6.50'],\n    ],\n    '2 to 4 days' => [\n        'ninjavan' => ['text' => 'Ninja Van', 'note' => 'RM 5.90'],\n        'citylink' => ['text' => 'City-Link', 'note' => 'RM 5.50'],\n    ],\n]" />`,
+      blade: `<x-ui.select-menu name="courier" label="Courier" value="jnt" :options="[\n    'Next day' => [\n        'poslaju' => ['text' => 'Pos Laju', 'note' => 'RM 8.00'],\n        'jnt' => ['text' => 'J&T Express', 'note' => 'RM 6.50'],\n    ],\n    '2 to 4 days' => [\n        'ninjavan' => ['text' => 'Ninja Van', 'note' => 'RM 5.90'],\n        'citylink' => ['text' => 'City-Link', 'note' => 'RM 5.50'],\n    ],\n]" />`,
       html: stack(
         fieldHtml({
           id: "courier",
@@ -97,7 +97,7 @@ export const SELECT_MENU: UiComponent = {
       text: "Errors show under it, as on every field, and the old choice comes back.",
       column: true,
       minHeight: 260,
-      blade: `<x-pt.select-menu name="plan" label="Plan" placeholder="Choose a plan"\n    :options="['basic' => 'Basic', 'pro' => 'Pro']" error="Choose a plan to continue." />`,
+      blade: `<x-ui.select-menu name="plan" label="Plan" placeholder="Choose a plan"\n    :options="['basic' => 'Basic', 'pro' => 'Pro']" error="Choose a plan to continue." />`,
       html: stack(
         fieldHtml({
           id: "plan",
@@ -123,7 +123,7 @@ export const SELECT_MENU: UiComponent = {
     "<b>Keyboard.</b> Arrow keys, Home, End, Enter and Esc work, and typing a letter jumps to an option. Esc gives focus back to the field.",
     "<b>The real select.</b> It stays in the page for the form, hidden from screen readers so it isn't read twice. Without ui.js it's a plain dropdown that still works.",
   ],
-  source: `{{-- Select menu: <x-pt.select-menu name="status" :options="$statuses" />. Needs ui.js once per page. Docs: /components/select-menu --}}
+  source: `{{-- Select menu: <x-ui.select-menu name="status" :options="$statuses" />. Needs ui.js once per page. Docs: /components/select-menu --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'search' => false, 'help' => null, 'error' => null])
 
 ${FIELD_PHP}
@@ -196,7 +196,7 @@ export const COLOUR_FIELD: UiComponent = {
   id: "colour-field",
   name: "Colour field",
   group: "forms",
-  tag: "x-pt.colour-field",
+  tag: "x-ui.colour-field",
   since: 2,
   script: true,
   lede: "Pick a colour, type a hex code, or tap one of your theme's colours.",
@@ -206,7 +206,7 @@ export const COLOUR_FIELD: UiComponent = {
       title: "Basic",
       text: "The swatch opens the browser's picker, and the box takes a code. A short code like <code>#0f7</code> fills out to six digits. The form sends the code, like <code>#0f766e</code>.",
       column: true,
-      blade: `<x-pt.colour-field name="brand" label="Brand colour" value="#0f766e" />`,
+      blade: `<x-ui.colour-field name="brand" label="Brand colour" value="#0f766e" />`,
       html: stack(colourHtml({ id: "brand", label: "Brand colour", value: "#0f766e" })),
     },
     {
@@ -214,7 +214,7 @@ export const COLOUR_FIELD: UiComponent = {
       title: "With your theme's colours",
       text: "<code>swatches</code> adds your theme's colours as one-tap choices, read from ui.css. You can also give your own list of colour names and hex codes.",
       column: true,
-      blade: `<x-pt.colour-field name="label_colour" label="Label colour" value="#16a34a" swatches />\n\n<x-pt.colour-field name="tag_colour" label="Tag colour" value="#db2777"\n    :swatches="['primary', 'success', 'danger', '#db2777', '#0f172a']" />`,
+      blade: `<x-ui.colour-field name="label_colour" label="Label colour" value="#16a34a" swatches />\n\n<x-ui.colour-field name="tag_colour" label="Tag colour" value="#db2777"\n    :swatches="['primary', 'success', 'danger', '#db2777', '#0f172a']" />`,
       html: stack(
         colourHtml({ id: "label_colour", label: "Label colour", value: "#16a34a", swatches: ["primary", "secondary", "success", "danger", "warning", "info"] }),
         colourHtml({ id: "tag_colour", label: "Tag colour", value: "#db2777", swatches: ["primary", "success", "danger", "#db2777", "#0f172a"] }),
@@ -225,7 +225,7 @@ export const COLOUR_FIELD: UiComponent = {
       title: "With an error",
       text: "Errors show under it, as on every field. A rule like <code>regex:/^#[0-9a-f]{6}$/i</code> checks the code.",
       column: true,
-      blade: `<x-pt.colour-field name="accent" label="Accent colour" value="#12" error="Enter a colour code like #db2777." />`,
+      blade: `<x-ui.colour-field name="accent" label="Accent colour" value="#12" error="Enter a colour code like #db2777." />`,
       html: stack(colourHtml({ id: "accent", label: "Accent colour", value: "#12", error: "Enter a colour code like #db2777." })),
     },
   ],
@@ -241,7 +241,7 @@ export const COLOUR_FIELD: UiComponent = {
     "<b>Label.</b> It belongs to the code box. The swatch is labelled Pick … for screen readers.",
     "<b>Swatches.</b> Each is a button with the colour's name, and <code>aria-pressed</code> marks the chosen one.",
   ],
-  source: `{{-- Colour field: <x-pt.colour-field name="brand" label="Brand colour" />. Needs ui.js once per page. Docs: /components/colour-field --}}
+  source: `{{-- Colour field: <x-ui.colour-field name="brand" label="Brand colour" />. Needs ui.js once per page. Docs: /components/colour-field --}}
 @props(['name', 'label' => null, 'value' => '#000000', 'swatches' => false, 'help' => null, 'error' => null])
 
 ${FIELD_PHP}

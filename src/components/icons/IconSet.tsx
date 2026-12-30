@@ -2,7 +2,8 @@
 
 import { Check, Download, ListChecks, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CopyButton, highlight } from "@/components/ui-library/Code";
+import { CopyCode, highlight } from "@/components/ui-library/Code";
+import { useInFolder } from "@/components/ui-library/folder";
 import { downloadBlob } from "@/lib/image/process";
 import type { Icon } from "@/lib/icons/library";
 import { LEGACY_NAMES } from "@/lib/icons/legacy-names";
@@ -67,16 +68,17 @@ function Card({ title, children, className }: { title: string; children: ReactNo
 }
 
 function Block({ code, label }: { code: string; label?: string }) {
+  const mine = useInFolder();
   return (
     <div className="overflow-hidden rounded-xl border border-border">
       {label && (
         <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-1">
-          <span className="min-w-0 truncate font-mono text-[11.5px] text-muted-foreground">{label}</span>
-          <CopyButton text={code} label={`Copy ${label}`} />
+          <span className="min-w-0 truncate font-mono text-[11.5px] text-muted-foreground">{mine(label)}</span>
+          <CopyCode text={code} label={`Copy ${mine(label)}`} />
         </div>
       )}
       <pre className="max-h-52 overflow-auto whitespace-pre-wrap wrap-anywhere bg-surface px-3 py-2.5 font-mono text-[12px] leading-relaxed text-zinc-300">
-        <code dangerouslySetInnerHTML={{ __html: highlight(code) }} />
+        <code dangerouslySetInnerHTML={{ __html: highlight(mine(code)) }} />
       </pre>
     </div>
   );
@@ -314,15 +316,15 @@ export function UseIt() {
         <details className="rounded-lg border border-border bg-surface text-[13px]">
           <summary className="cursor-pointer px-3 py-2">The icon component</summary>
           <div className="border-t border-border p-2">
-            <Block code={ICON_COMPONENT_SOURCE} label="resources/views/components/pt/icon.blade.php" />
+            <Block code={ICON_COMPONENT_SOURCE} label="resources/views/components/ui/icon.blade.php" />
           </div>
         </details>
       </Card>
       <Card title="2. Call an icon by name">
         <p className="text-xs text-muted-foreground">In a button</p>
-        <Block code={'<x-pt.button icon="floppy-disk">Save</x-pt.button>'} />
+        <Block code={'<x-ui.button icon="floppy-disk">Save</x-ui.button>'} />
         <p className="text-xs text-muted-foreground">On its own</p>
-        <Block code={'<x-pt.icon name="floppy-disk" size="24" color="primary" />'} />
+        <Block code={'<x-ui.icon name="floppy-disk" size="24" color="primary" />'} />
         <p className="text-xs text-muted-foreground">Without Blade</p>
         <Block code={`<svg class="ui-icon" aria-hidden="true">\n  <use href="/${SPRITE_FILE}#ui-i-floppy-disk"></use>\n</svg>`} />
       </Card>

@@ -329,7 +329,7 @@ test("component files: each file previews what it draws, and the chart example s
 });
 
 test("component files: parts and icon lines preview too, and a lone file has the switch", async ({ page }) => {
-  await page.goto("/components/button");
+  await page.goto("/components/row-actions");
   const files = page.locator("#files");
   await files.scrollIntoViewIfNeeded();
   await files.getByRole("button", { name: "ui-icons.min.svg" }).click();

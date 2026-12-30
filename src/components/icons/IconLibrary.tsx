@@ -5,7 +5,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternal
 import { createPortal } from "react-dom";
 import { Seg } from "@/components/theme-builder/controls";
 import { ANY_COLOUR, ColourButton } from "@/components/ui/colour-picker";
-import { CopyButton, highlight } from "@/components/ui-library/Code";
+import { CopyButton, CopyCode, highlight } from "@/components/ui-library/Code";
+import { useInFolder } from "@/components/ui-library/folder";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import type { Library } from "@/components/ui-library/useLibrary";
 import { downloadBlob } from "@/lib/image/process";
@@ -79,9 +80,10 @@ function Free({ label, value, onChange }: { label: string; value: number; onChan
 }
 
 function Code({ code }: { code: string }) {
+  const mine = useInFolder();
   return (
     <pre className="max-h-72 overflow-auto whitespace-pre-wrap wrap-anywhere bg-surface px-3 py-2.5 font-mono text-[12px] leading-relaxed text-zinc-300">
-      <code dangerouslySetInnerHTML={{ __html: highlight(code) }} />
+      <code dangerouslySetInnerHTML={{ __html: highlight(mine(code)) }} />
     </pre>
   );
 }
@@ -285,7 +287,7 @@ export function IconLibrary({
                 </button>
               ))}
             </div>
-            <CopyButton text={code} label={`Copy ${selected.name} as ${FORMATS.find(([f]) => f === prefs.format)![1]}`} />
+            <CopyCode text={code} label={`Copy ${selected.name} as ${FORMATS.find(([f]) => f === prefs.format)![1]}`} />
           </div>
           <Code code={code} />
         </div>
@@ -316,7 +318,7 @@ export function IconLibrary({
         <div className="overflow-hidden rounded-xl border border-border">
           <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-1">
             <span className="text-[11.5px] text-muted-foreground">{btnFormat === "blade" ? "Blade" : "HTML"}</span>
-            <CopyButton text={btnCode} label={`Copy the buttons with ${selected.name}`} />
+            <CopyCode text={btnCode} label={`Copy the buttons with ${selected.name}`} />
           </div>
           <Code code={btnCode} />
         </div>

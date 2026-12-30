@@ -15,7 +15,7 @@ const EXAMPLE = `<!doctype html>
   <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
 </head>
 <body>
-  <x-pt.navbar />
+  <x-ui.navbar />
   <main class="container py-4">
     <div class="ui-card">
       <h1 class="ui-text-2xl">Orders</h1>

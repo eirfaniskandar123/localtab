@@ -8,7 +8,8 @@ import type { UiComponent } from "@/lib/ui-theme/components";
 import { FILE_SECTIONS, componentFiles } from "@/lib/ui-theme/component-files";
 import { cn } from "@/lib/utils";
 import { tab } from "./Choice";
-import { CopyButton, highlight } from "./Code";
+import { CopyCode, highlight } from "./Code";
+import { useInFolder } from "./folder";
 import { LazyFrame } from "./LazyFrame";
 import type { Library } from "./useLibrary";
 
@@ -19,6 +20,7 @@ import type { Library } from "./useLibrary";
  * draws something has a Preview and Code switch.
  */
 export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
+  const mine = useInFolder();
   const files = useMemo(() => componentFiles(c), [c]);
   const [pick, setPick] = useState(files[0].path);
   const [zipping, setZipping] = useState(false);
@@ -34,7 +36,7 @@ export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
     try {
       const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
-      for (const f of zipped) zip.file(f.path, f.code);
+      for (const f of zipped) zip.file(mine(f.path), mine(f.code));
       downloadBlob(await zip.generateAsync({ type: "blob" }), `${c.id}-files.zip`);
     } finally {
       setZipping(false);
@@ -54,8 +56,8 @@ export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
             </button>
           </div>
         )}
-        <span className="min-w-0 flex-1 truncate py-1 font-mono text-xs text-muted-foreground">{file.path}</span>
-        <CopyButton text={file.code} label={`Copy ${file.label}`} />
+        <span className="min-w-0 flex-1 truncate py-1 font-mono text-xs text-muted-foreground">{mine(file.path)}</span>
+        <CopyCode text={file.code} label={`Copy ${file.label}`} />
       </div>
       {file.section === "Shared" && (
         <p className="border-b border-border bg-accent/40 px-3.5 py-2 text-[13px] text-muted-foreground">
@@ -78,7 +80,7 @@ export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
         </div>
       ) : (
         <pre className="max-h-[30rem] flex-1 overflow-auto whitespace-pre-wrap wrap-anywhere bg-surface p-4 font-mono text-[12.5px] leading-relaxed text-zinc-300">
-          <code dangerouslySetInnerHTML={{ __html: highlight(file.code) }} />
+          <code dangerouslySetInnerHTML={{ __html: highlight(mine(file.code)) }} />
         </pre>
       )}
     </div>
@@ -94,7 +96,7 @@ export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
           {blade} {blade === 1 ? "file" : "files"}
           {icons > 0 && ` + ${icons} ${icons === 1 ? "icon" : "icons"}`}
         </b>
-        <span className="text-sm text-muted-foreground">for &lt;{c.tag}&gt;</span>
+        <span className="text-sm text-muted-foreground">for &lt;{mine(c.tag)}&gt;</span>
         <button
           type="button"
           onClick={downloadAll}

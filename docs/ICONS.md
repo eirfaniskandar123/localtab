@@ -9,7 +9,7 @@
 - **Older names**: `src/lib/icons/legacy-names.ts` maps the Lucide names the site used to Phosphor's (`trash-2` to `trash`, `settings` to `gear`). Search finds an icon by them in every weight. The regular weight writes them to the icon file as extra symbols, so a page that still asks for `trash-2` draws. A link such as `/icons#trash-2` opens the icon.
 - **Search** reads the plain name (`floppy-disk`, not `floppy-disk-bold`), the older names, Phosphor's tags and categories (18). Everyday words have their own list (`SYNONYMS` in `src/lib/icons/library.ts`: `save` finds floppy-disk).
 - **Loading**: the names load once (24 KB gzipped) and then one file per weight, only for a weight in use: the one you look at, regular (older names point at it), any weight a ticked icon is in, the icon maker's weight, and the weight in the Export dialog. Every file is cached for a year, because its name has the version.
-- **The icon file**: a Phosphor symbol has its own `viewBox="0 0 256 256" fill="currentColor" stroke="none"`, so a stroke that `x-pt.icon` puts on the outer `<svg>` doesn't outline it. A file with Phosphor icons carries Phosphor's notice. A file opened from before Phosphor keeps its Lucide symbols as they were, with Lucide's notice (`public/lucide/LICENSE.txt`).
+- **The icon file**: a Phosphor symbol has its own `viewBox="0 0 256 256" fill="currentColor" stroke="none"`, so a stroke that `x-ui.icon` puts on the outer `<svg>` doesn't outline it. A file with Phosphor icons carries Phosphor's notice. A file opened from before Phosphor keeps its Lucide symbols as they were, with Lucide's notice (`public/lucide/LICENSE.txt`).
 - **Data**: `scripts/gen-phosphor-library.mjs` reads the `@phosphor-icons/core` package (pinned) and writes `public/phosphor`. It refuses anything but plain `<path d opacity>` shapes.
 
 ## Library
@@ -19,7 +19,7 @@
 - **Size** (16, 20, 24, 32, 48), **weight** and **colour** (text, primary, success, danger, muted, or your own) change the grid and the code. Size also takes any number above 0. The choices are remembered in `localStorage` (`purpletab:icons`), with the code format.
 - **Copy** one icon as:
   - **HTML**: `<svg class="ui-icon">` with a `<use>` that points into your icon file. ui.css makes icons 1.25em, so sizes other than 20px go in a `style` (a style beats the class; `width` and `height` attributes don't).
-  - **Blade**: `<x-pt.icon name="…" size="…" color="…" />`. Settings left at their defaults are not written.
+  - **Blade**: `<x-ui.icon name="…" size="…" color="…" />`. Settings left at their defaults are not written.
   - **SVG file**, with the drawing inside it, so it needs no other file.
 - **In a button**: the icon in three ui.css buttons (before the text, after it, icon only with a label), previewed in the component library's current theme, with the code for Blade or HTML.
 - **Download** SVG, or PNG (256px, in the chosen colour).
@@ -38,7 +38,7 @@ The page opens as a plain library. **Export icons** asks for one of two ways:
 - Ticks are saved in `localStorage` (`purpletab:icon-picks`). Nothing is ticked to begin with. **Get the file** offers to add the icons the components draw.
 - **Open my icon file** ticks what your file holds. Its drawings and your own symbols are written back as they were, and are never shown on the page.
 - **Get the file** downloads it, or gives the lines to paste above `</svg>` in yours.
-- `x-pt.icon` (`src/lib/ui-theme/components/icon-source.ts`) draws from `public/ui-icons.min.svg`. Icons saved one file each in `resources/views/icons` still work.
+- `x-ui.icon` (`src/lib/ui-theme/components/icon-source.ts`) draws from `public/ui-icons.min.svg`. Icons saved one file each in `resources/views/icons` still work.
 
 ## Icon maker
 

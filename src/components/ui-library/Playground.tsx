@@ -8,7 +8,7 @@ import { forcedStatesCss } from "@/lib/ui-theme/library";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { UI_COLORS, colorHex, colorNames } from "@/lib/ui-theme/settings";
 import { cn } from "@/lib/utils";
-import { CopyButton, highlight } from "./Code";
+import { CopyCode, highlight } from "./Code";
 import { DEVICE_WIDTHS, DeviceFrame, type Device } from "./DeviceFrame";
 import type { Library } from "./useLibrary";
 
@@ -142,7 +142,7 @@ export function Playground({ lib }: { lib: Library }) {
                   </button>
                 ))}
               </div>
-              <CopyButton text={code} label={`Copy the playground ${lib.lang === "blade" ? "Blade" : "HTML"}`} />
+              <CopyCode text={code} label={`Copy the playground ${lib.lang === "blade" ? "Blade" : "HTML"}`} />
             </div>
           </div>
         </div>

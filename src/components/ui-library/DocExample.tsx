@@ -10,9 +10,10 @@ import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { cn } from "@/lib/utils";
 import { Choice, tab } from "./Choice";
-import { CopyButton, highlight } from "./Code";
+import { CopyCode, highlight } from "./Code";
 import { wireDataTable } from "./dataTableDemo";
 import { DEVICE_WIDTHS, DeviceFrame } from "./DeviceFrame";
+import { useInFolder } from "./folder";
 import { LazyFrame } from "./LazyFrame";
 import { TooltipControls } from "./TooltipControls";
 import type { Library } from "./useLibrary";
@@ -40,6 +41,7 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
   const [show, setShow] = useState<Show>("rows");
   const [tip, setTip] = useState<TooltipLook>(TOOLTIP_LOOK);
   const [open, setOpen] = useState(true);
+  const mine = useInFolder();
   const table = e.demo === "table";
   const tooltip = e.demo === "tooltip";
   const code = useMemo(() => exampleCode(table ? { ...e, ...ordersCode(look) } : tooltip ? { ...e, ...tooltipCode(tip) } : e, lib.lang), [e, table, tooltip, look, tip, lib.lang]);
@@ -85,7 +87,7 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
                 </button>
               ))}
             </div>
-            <CopyButton text={code} label={`Copy ${lang} for ${e.title}`} />
+            <CopyCode text={code} label={`Copy ${lang} for ${e.title}`} />
           </div>
         )}
       </div>
@@ -138,7 +140,7 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
       </div>
       {view === "code" && (
         <pre className="max-h-[460px] overflow-auto whitespace-pre-wrap wrap-anywhere bg-surface p-4 font-mono text-[12.5px] leading-relaxed text-zinc-300">
-          <code dangerouslySetInnerHTML={{ __html: highlight(code) }} />
+          <code dangerouslySetInnerHTML={{ __html: highlight(mine(code)) }} />
         </pre>
       )}
     </article>

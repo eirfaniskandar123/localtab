@@ -19,13 +19,13 @@ export const DISPLAY: ComponentGuides = {
       h: "An order summary",
       code: {
         title: "Blade",
-        code: `<x-pt.card :title="'Order #' . $order->number" heading="h2">
-    <x-slot:aside><x-pt.badge color="success" dot>Paid</x-pt.badge></x-slot:aside>
-    <x-pt.details :items="['Customer' => $order->customer_name, 'Total' => 'RM ' . $order->total]" />
+        code: `<x-ui.card :title="'Order #' . $order->number" heading="h2">
+    <x-slot:aside><x-ui.badge color="success" dot>Paid</x-ui.badge></x-slot:aside>
+    <x-ui.details :items="['Customer' => $order->customer_name, 'Total' => 'RM ' . $order->total]" />
     <x-slot:footer>
-        <x-pt.button size="sm" :href="route('orders.edit', $order)">Edit</x-pt.button>
+        <x-ui.button size="sm" :href="route('orders.edit', $order)">Edit</x-ui.button>
     </x-slot:footer>
-</x-pt.card>`,
+</x-ui.card>`,
       },
     },
     {
@@ -69,7 +69,7 @@ export const DISPLAY: ComponentGuides = {
 }
 
 {{-- Blade --}}
-<x-pt.badge :color="$order->status->color()" dot>{{ ucfirst($order->status->value) }}</x-pt.badge>`,
+<x-ui.badge :color="$order->status->color()" dot>{{ ucfirst($order->status->value) }}</x-ui.badge>`,
       },
       after: "Always write the word too. About 1 man in 12 has trouble telling red from green, so a coloured dot alone won't do.",
     },
@@ -92,7 +92,7 @@ $change = $before > 0
     : null;
 
 {{-- Blade --}}
-<x-pt.stat label="Sales today" :value="'RM ' . number_format($today, 2)"
+<x-ui.stat label="Sales today" :value="'RM ' . number_format($today, 2)"
     :change="$change" hint="vs yesterday" :href="route('reports.sales')" />`,
       },
       after: "The `null` covers a day with no sales, where dividing by zero would stop the page. The card then leaves the change out.",
@@ -119,7 +119,7 @@ $change = $before > 0
         code: `@php $colours = ['primary', 'success', 'warning', 'info']; @endphp
 
 @foreach ($team as $member)
-    <x-pt.avatar :name="$member->name" :color="$colours[$member->id % count($colours)]"
+    <x-ui.avatar :name="$member->name" :color="$colours[$member->id % count($colours)]"
         :src="$member->photo ? Storage::url($member->photo) : null" />
 @endforeach`,
       },
@@ -136,16 +136,16 @@ $change = $before > 0
       p: ["Text in `items` is always shown as text, so HTML in it won't work. Write those rows yourself, under the others:"],
       code: {
         title: "Blade",
-        code: `<x-pt.details :items="[
+        code: `<x-ui.details :items="[
     'Customer' => $order->customer_name,
     'Ordered' => $order->created_at->format('j M Y, g:i a'),
     'Discount' => $order->discount,
 ]">
     <div class="ui-details-row">
         <dt>Status</dt>
-        <dd><x-pt.badge color="success" dot>Paid</x-pt.badge></dd>
+        <dd><x-ui.badge color="success" dot>Paid</x-ui.badge></dd>
     </div>
-</x-pt.details>`,
+</x-ui.details>`,
       },
       after: "Empty text and `null` show a dash, while a 0 stays a 0. That way, \"no discount given\" and \"nobody filled this in\" look different.",
     },
@@ -160,7 +160,7 @@ $change = $before > 0
       p: ["`active` is compared with the text of each item. If the text is translated, give both the same translation:"],
       code: {
         title: "Blade",
-        code: `<x-pt.list-group :active="$current" :items="[
+        code: `<x-ui.list-group :active="$current" :items="[
     __('Profile') => route('settings.profile'),
     __('Password') => route('settings.password'),
     __('Team') => route('settings.team'),
@@ -203,13 +203,13 @@ $change = $before > 0
       p: ["Each item makes its id from the title. Two items called \"Delivery\" would open and close together, so pass your own `id` when titles come from people:"],
       code: {
         title: "Blade",
-        code: `<x-pt.accordion>
+        code: `<x-ui.accordion>
     @foreach ($questions as $question)
-        <x-pt.accordion-item :title="$question->title" :id="'question-' . $question->id" :open="$loop->first">
+        <x-ui.accordion-item :title="$question->title" :id="'question-' . $question->id" :open="$loop->first">
             {{ $question->answer }}
-        </x-pt.accordion-item>
+        </x-ui.accordion-item>
     @endforeach
-</x-pt.accordion>`,
+</x-ui.accordion>`,
       },
       after: "With a form inside, open the item again after an error: `:open=\"$errors->has('email')\"`. The message would be hidden otherwise.",
     },
@@ -234,7 +234,7 @@ $events = $order->events()->latest()->limit(20)->get()->map(fn ($event) => [
 ])->all();
 
 {{-- Blade --}}
-<x-pt.timeline :items="$events" />`,
+<x-ui.timeline :items="$events" />`,
       },
       after: "\"2 hours ago\" is friendly for today and vague for last year. Switch to a full date once an event is more than a week old.",
     },
@@ -257,7 +257,7 @@ $events = $order->events()->latest()->limit(20)->get()->map(fn ($event) => [
       h: "A sales goal",
       code: {
         title: "Blade",
-        code: `<x-pt.progress label="December sales" :value="$sold" :max="$goal"
+        code: `<x-ui.progress label="December sales" :value="$sold" :max="$goal"
     :color="$sold >= $goal ? 'success' : 'primary'" />
 <p class="ui-help">RM {{ number_format($sold) }} of RM {{ number_format($goal) }}</p>`,
       },
@@ -282,18 +282,18 @@ $events = $order->events()->latest()->limit(20)->get()->map(fn ($event) => [
       code: {
         title: "Blade",
         code: `@forelse ($products as $product)
-    <x-pt.card :title="$product->name" />
+    <x-ui.card :title="$product->name" />
 @empty
     @if (request('q'))
-        <x-pt.empty title="Nothing matches your search" icon="magnifying-glass">
+        <x-ui.empty title="Nothing matches your search" icon="magnifying-glass">
             Try fewer words.
-            <x-slot:action><x-pt.button variant="outline" :href="url()->current()">Clear the search</x-pt.button></x-slot:action>
-        </x-pt.empty>
+            <x-slot:action><x-ui.button variant="outline" :href="url()->current()">Clear the search</x-ui.button></x-slot:action>
+        </x-ui.empty>
     @else
-        <x-pt.empty title="No products yet">
+        <x-ui.empty title="No products yet">
             Add your first product to start selling.
-            <x-slot:action><x-pt.button icon="plus" :href="route('products.create')">Add a product</x-pt.button></x-slot:action>
-        </x-pt.empty>
+            <x-slot:action><x-ui.button icon="plus" :href="route('products.create')">Add a product</x-ui.button></x-slot:action>
+        </x-ui.empty>
     @endif
 @endforelse`,
       },
@@ -311,10 +311,10 @@ $events = $order->events()->latest()->limit(20)->get()->map(fn ($event) => [
       code: {
         title: "Blade",
         code: `{{-- The word says it, so the icon stays silent --}}
-<x-pt.icon name="truck" /> Shipped
+<x-ui.icon name="truck" /> Shipped
 
 {{-- Nothing else says it, so the icon has a name --}}
-<x-pt.icon name="warning" color="danger" label="Payment failed" />`,
+<x-ui.icon name="warning" color="danger" label="Payment failed" />`,
       },
     },
     {

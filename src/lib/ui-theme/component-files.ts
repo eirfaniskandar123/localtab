@@ -54,7 +54,7 @@ export function componentFiles(c: UiComponent): ComponentFile[] {
   const out: ComponentFile[] = parts.map((p) => {
     const others = p.id === c.id ? 0 : usersOutside(p.id, mine);
     return {
-      path: `resources/views/components/pt/${p.id}.blade.php`,
+      path: `resources/views/components/ui/${p.id}.blade.php`,
       label: `${p.id}.blade.php`,
       code: p.source,
       section: p.id === c.id ? "This component" : others > 0 ? "Shared" : "Its parts",

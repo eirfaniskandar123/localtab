@@ -1,5 +1,6 @@
 "use client";
 
+import { Grid3x3 } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShow } from "@/components/bootstrap/motion";
 import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
@@ -43,6 +44,9 @@ interface Box {
   tall: number;
   side: number;
   corner: number;
+  text: number;
+  /** The room between the icon and the words, when it has both. */
+  gap: { x: number; w: number; size: number } | null;
 }
 
 /** Try the button: a real one on a sheet, with its sizes drawn around it, and its code. */
@@ -50,6 +54,7 @@ export function ButtonStage() {
   const lib = useLib();
   const [p, setP] = useState(START);
   const [box, setBox] = useState<Box | null>(null);
+  const [grid, setGrid] = useState(false);
   const set = (patch: Partial<Choice>) => setP((was) => ({ ...was, ...patch }));
   const theme = lib.theme.settings;
   // A colour this ui.css doesn't have falls back to primary.
@@ -78,7 +83,11 @@ export function ButtonStage() {
     const at = el.getBoundingClientRect();
     const style = getComputedStyle(el);
     const side = parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
-    setBox({ x: at.x, y: at.y, w: at.width, h: at.height, pad: (side * at.height) / el.offsetHeight, tall: el.offsetHeight, side: Math.round(side), corner: Math.round(parseFloat(style.borderTopLeftRadius)) });
+    const zoom = at.height / el.offsetHeight;
+    const pic = el.querySelector("svg,.ui-spinner")?.getBoundingClientRect();
+    const size = parseFloat(style.columnGap);
+    const gap = pic && el.textContent?.trim() && size ? { x: pic.x + pic.width / 2 < at.x + at.width / 2 ? pic.right : pic.x - size * zoom, w: size * zoom, size: Math.round(size * 10) / 10 } : null;
+    setBox({ x: at.x, y: at.y, w: at.width, h: at.height, pad: side * zoom, tall: el.offsetHeight, side: Math.round(parseFloat(style.paddingLeft)), corner: Math.round(parseFloat(style.borderTopLeftRadius)), text: Math.round(parseFloat(style.fontSize)), gap });
   }, []);
   /** The same button takes the new classes, so its colours go over into each other. */
   const draw = useCallback(
@@ -136,7 +145,7 @@ export function ButtonStage() {
       <div className="cx-card cx-tryer">
       <LookChoice />
       {/* The lines around the button are in its own colour. */}
-      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} style={{ backgroundColor: lib.ground, "--draw": p.shade === "base" ? hex : scale[Number(p.shade) as (typeof SHADES)[number]] } as CSSProperties}>
+      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} data-grid={grid && box ? "" : undefined} style={{ "--square": box && `${(8 * box.h) / box.tall}px`, "--gx": box && `${box.x}px`, "--gy": box && `${box.y}px`, backgroundColor: lib.ground, "--draw": p.shade === "base" ? hex : scale[Number(p.shade) as (typeof SHADES)[number]] } as CSSProperties}>
         <BootstrapFrame title="Playground preview" body={`<div class="cx-b">${btnHtml({ label: "Save order" })}</div>`} themeCss={css} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
         {box && (
           <div className="cx-dims" aria-hidden="true" style={{ "--x": `${box.x}px`, "--y": `${box.y}px`, "--w": `${box.w}px`, "--h": `${box.h}px`, "--p": `${box.pad}px` } as CSSProperties}>
@@ -148,19 +157,40 @@ export function ButtonStage() {
             <b />
             <b />
             <b />
-            <span data-size="tall">
-              {box.tall} px <u>tall</u>
-            </span>
+            <span data-size="tall">Height {box.tall} px</span>
             {/* Without room at the sides, there is only the border. */}
-            {box.side > 2 && (
-              <span data-size="side">
-                {box.side} px <u>inside</u>
+            {box.side > 2 && <span data-size="side">Padding {box.side} px</span>}
+            {box.gap && (
+              <span data-size="gap" style={{ "--at": `${box.gap.x}px`, "--p": `${box.gap.w}px` } as CSSProperties}>
+                Gap {box.gap.size} px
               </span>
             )}
-            {p.variant !== "link" && <span data-size="corner">{box.corner} px corner</span>}
+            {p.variant !== "link" && <span data-size="corner">Corner {box.corner} px</span>}
           </div>
         )}
+        <button type="button" className="cx-grid" aria-pressed={grid} onClick={() => setGrid(!grid)}>
+          <Grid3x3 aria-hidden="true" />
+          Show grid
+        </button>
+        {grid && box && <p className="cx-square">Each square is 8 px</p>}
       </div>
+      {/* The same numbers in a row, for a phone: there is no room for the words around the button. */}
+      {box && (
+        <dl className="cx-specs">
+          {[
+            ["Height", box.tall],
+            ["Padding", box.side > 2 ? box.side : 0],
+            ...(box.gap ? [["Gap", box.gap.size]] : []),
+            ...(p.variant !== "link" ? [["Corner", box.corner]] : []),
+            ["Text", box.text],
+          ].map(([name, n]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{n} px</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <dl className="cx-choices">
         <div>
           <dt>Style</dt>
@@ -205,6 +235,9 @@ export function ButtonStage() {
       </dl>
       </div>
       <Code name={<CodeChoice label="Code to show" />} code={lib.lang === "blade" ? btnBlade(btn) : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
+      <p className="cx-first">
+        First time? <a href="#setup">Add it to your project</a> in {lib.lang === "blade" ? "three" : "two"} steps.
+      </p>
     </section>
   );
 }

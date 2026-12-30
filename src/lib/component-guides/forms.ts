@@ -20,9 +20,9 @@ export const FORMS: ComponentGuides = {
       p: ["Anything that isn't in the options goes straight to the `<input>`. The right ones bring up the right phone keyboard and let the browser fill in the answer:"],
       code: {
         title: "Blade",
-        code: `<x-pt.input name="phone" label="Phone" type="tel" autocomplete="tel" />
-<x-pt.input name="price" label="Price" prefix="RM" type="number" min="0" step="0.01" />
-<x-pt.input name="code" label="Six-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />`,
+        code: `<x-ui.input name="phone" label="Phone" type="tel" autocomplete="tel" />
+<x-ui.input name="price" label="Price" prefix="RM" type="number" min="0" step="0.01" />
+<x-ui.input name="code" label="Six-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />`,
       },
     },
     {
@@ -45,7 +45,7 @@ export const FORMS: ComponentGuides = {
       p: ["Line breaks are saved, but HTML shows them as spaces. Keep them on the page like this:"],
       code: {
         title: "Blade",
-        code: `<x-pt.textarea name="notes" label="Delivery notes" rows="4" maxlength="500"
+        code: `<x-ui.textarea name="notes" label="Delivery notes" rows="4" maxlength="500"
     help="Up to 500 characters." :value="$order->notes" />
 
 {{-- On the order page: escape the text first, then turn line breaks into <br> --}}
@@ -80,7 +80,7 @@ $branches = Branch::orderBy('name')->pluck('name', 'id');
 'branch_id' => ['required', 'exists:branches,id'],
 
 {{-- Blade --}}
-<x-pt.select name="branch_id" label="Branch" :options="$branches"
+<x-ui.select name="branch_id" label="Branch" :options="$branches"
     :value="$order->branch_id" placeholder="Choose a branch" />`,
       },
       after: "It holds one value. Adding `multiple` doesn't work, because the component compares each option with a single answer.",
@@ -109,7 +109,7 @@ $branches = Branch::orderBy('name')->pluck('name', 'id');
     ];
 @endphp
 
-<x-pt.select-menu name="status" label="Status" :options="$statuses" :value="$order->status" />`,
+<x-ui.select-menu name="status" label="Status" :options="$statuses" :value="$order->status" />`,
       },
       after: "The real `<select>` still fires `change`, so a script that listened to your old dropdown keeps working.",
     },
@@ -126,7 +126,7 @@ $branches = Branch::orderBy('name')->pluck('name', 'id');
       code: {
         title: "Laravel",
         code: `@foreach ($tags as $tag)
-    <x-pt.checkbox name="tags[{{ $tag->id }}]" :label="$tag->name"
+    <x-ui.checkbox name="tags[{{ $tag->id }}]" :label="$tag->name"
         :checked="$product->tags->contains($tag)" />
 @endforeach
 
@@ -156,7 +156,7 @@ $product->tags()->sync(array_keys($request->input('tags', [])));`,
         code: `<form method="POST" action="/settings/receipts">
     @csrf
     @method('PATCH')
-    <x-pt.switch name="email_receipts" label="Email receipts to customers"
+    <x-ui.switch name="email_receipts" label="Email receipts to customers"
         :checked="$shop->email_receipts" onchange="this.form.requestSubmit()" />
 </form>
 
@@ -186,7 +186,7 @@ return back()->with('success', 'Your setting is saved.');`,
       p: ["Put what people need for the decision in the option's text:"],
       code: {
         title: "Blade",
-        code: `<x-pt.radio name="delivery" label="Delivery" value="standard" :options="[
+        code: `<x-ui.radio name="delivery" label="Delivery" value="standard" :options="[
     'standard' => 'Standard, 3 to 5 days (RM 8)',
     'express' => 'Express, next working day (RM 15)',
     'pickup' => 'Pick up in store (free)',
@@ -213,8 +213,8 @@ return back()->with('success', 'Your setting is saved.');`,
         title: "Laravel",
         code: `<form method="POST" action="/products" enctype="multipart/form-data">
     @csrf
-    <x-pt.file name="photo" label="Photo" accept="image/*" preview help="JPG or PNG, up to 2 MB." />
-    <x-pt.button type="submit">Save product</x-pt.button>
+    <x-ui.file name="photo" label="Photo" accept="image/*" preview help="JPG or PNG, up to 2 MB." />
+    <x-ui.button type="submit">Save product</x-ui.button>
 </form>
 
 // Controller
@@ -243,7 +243,7 @@ $path = $request->file('photo')->store('products', 'public');`,
       p: ["The label shows the number. If that number leads to another one, show that too:"],
       code: {
         title: "Blade",
-        code: `<x-pt.range name="discount" label="Discount (%)" max="50" step="5" :value="10" data-price="248" />
+        code: `<x-ui.range name="discount" label="Discount (%)" max="50" step="5" :value="10" data-price="248" />
 <p>New price: RM <output id="new-price">223.20</output></p>
 
 <script>
@@ -299,7 +299,7 @@ document.getElementById('discount').addEventListener('input', (e) => {
 'brand' => ['required', 'regex:/^#[0-9a-f]{6}$/i'],
 
 {{-- Blade --}}
-<x-pt.colour-field name="brand" label="Brand colour" :value="$shop->brand" :swatches="true" />
+<x-ui.colour-field name="brand" label="Brand colour" :value="$shop->brand" :swatches="true" />
 
 <header style="background-color: {{ $shop->brand }}">{{ $shop->name }}</header>`,
       },
@@ -332,7 +332,7 @@ document.getElementById('discount').addEventListener('input', (e) => {
       p: ["Both days arrive as separate fields. Include the whole last day, or its orders go missing:"],
       code: {
         title: "Laravel",
-        code: `<x-pt.date-picker range name="from" end-name="to" label="Period" :max="today()"
+        code: `<x-ui.date-picker range name="from" end-name="to" label="Period" :max="today()"
     :value="$from" :end-value="$to"
     :error="$errors->first('from') ?: $errors->first('to')" />
 
@@ -361,8 +361,8 @@ $orders = Order::whereBetween('created_at', [
       p: ["The day and the time are two fields. Put them together once, in the controller:"],
       code: {
         title: "Laravel",
-        code: `<x-pt.date-picker name="day" label="Day" :min="today()" />
-<x-pt.time-picker name="time" label="Time" step="15" :times="['09:00', '14:00']" />
+        code: `<x-ui.date-picker name="day" label="Day" :min="today()" />
+<x-ui.time-picker name="time" label="Time" step="15" :times="['09:00', '14:00']" />
 
 // Controller
 $data = $request->validate([

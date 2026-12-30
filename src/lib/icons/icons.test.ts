@@ -16,9 +16,9 @@ describe("code to copy", () => {
   });
 
   it("Blade only says what differs from the default, all as props", () => {
-    expect(iconCode(cart, "blade", { size: 20, color: "text" })).toBe('<x-pt.icon name="shopping-cart" />');
-    expect(iconCode(cart, "blade", { size: 24, color: "primary" })).toBe('<x-pt.icon name="shopping-cart" size="24" color="primary" />');
-    expect(iconCode(cart, "blade", { size: 37, color: "#6d28d9" })).toBe('<x-pt.icon name="shopping-cart" size="37" color="#6d28d9" />');
+    expect(iconCode(cart, "blade", { size: 20, color: "text" })).toBe('<x-ui.icon name="shopping-cart" />');
+    expect(iconCode(cart, "blade", { size: 24, color: "primary" })).toBe('<x-ui.icon name="shopping-cart" size="24" color="primary" />');
+    expect(iconCode(cart, "blade", { size: 37, color: "#6d28d9" })).toBe('<x-ui.icon name="shopping-cart" size="37" color="#6d28d9" />');
   });
 
   it("the SVG file holds the drawing itself, on the 256 grid, filled with the colour", () => {
@@ -29,8 +29,8 @@ describe("code to copy", () => {
     expect(iconCode(cart, "svg", { size: 24, color: "#6d28d9" })).toContain('fill="#6d28d9"');
   });
 
-  it("buttons: Blade uses x-pt.button, HTML the ui- classes", () => {
-    expect(buttonCode(cart, "blade")).toContain('<x-pt.button icon="shopping-cart" label="Open cart" />');
+  it("buttons: Blade uses x-ui.button, HTML the ui- classes", () => {
+    expect(buttonCode(cart, "blade")).toContain('<x-ui.button icon="shopping-cart" label="Open cart" />');
     expect(buttonCode(cart, "html")).toContain('class="ui-btn ui-btn-icon" aria-label="Open cart"');
     expect(buttonCode(cart, "html")).not.toMatch(/stroke|fill=/);
   });

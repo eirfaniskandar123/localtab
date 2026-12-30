@@ -24,8 +24,8 @@ export const ACTIONS: ComponentGuides = {
         code: `<form method="POST" action="/orders"
     onsubmit="this.querySelector('[type=submit]').disabled = true">
     @csrf
-    <x-pt.input name="email" label="Email" type="email" />
-    <x-pt.button type="submit">Place order</x-pt.button>
+    <x-ui.input name="email" label="Email" type="email" />
+    <x-ui.button type="submit">Place order</x-ui.button>
 </form>`,
       },
       after: "The browser's own checks run before this, so an empty required field doesn't leave the button stuck.",
@@ -60,10 +60,10 @@ export const ACTIONS: ComponentGuides = {
       p: ["The group draws the buttons. Your script moves `aria-pressed` to the one that was clicked, and the style follows it:"],
       code: {
         title: "Blade",
-        code: `<x-pt.button-group label="View">
-    <x-pt.button variant="outline" color="secondary" aria-pressed="true" data-view="list">List</x-pt.button>
-    <x-pt.button variant="outline" color="secondary" aria-pressed="false" data-view="board">Board</x-pt.button>
-</x-pt.button-group>
+        code: `<x-ui.button-group label="View">
+    <x-ui.button variant="outline" color="secondary" aria-pressed="true" data-view="list">List</x-ui.button>
+    <x-ui.button variant="outline" color="secondary" aria-pressed="false" data-view="board">Board</x-ui.button>
+</x-ui.button-group>
 
 <script>
 const views = document.querySelectorAll('[data-view]');
@@ -118,8 +118,8 @@ views.forEach((button) => button.addEventListener('click', () => {
       p: ["A line with a `method` sends its form as soon as it's clicked. Extra attributes go on the button inside, so a question fits in one line:"],
       code: {
         title: "Blade",
-        code: `<x-pt.dropdown-item href="{{ route('orders.destroy', $order) }}" method="DELETE" icon="trash" danger
-    onclick="return confirm('Delete order {{ $order->number }}?')">Delete</x-pt.dropdown-item>`,
+        code: `<x-ui.dropdown-item href="{{ route('orders.destroy', $order) }}" method="DELETE" icon="trash" danger
+    onclick="return confirm('Delete order {{ $order->number }}?')">Delete</x-ui.dropdown-item>`,
       },
       after: "These lines bring their own form, and HTML doesn't allow a form inside another form. Keep the menu outside any form on the page.",
     },
@@ -176,17 +176,17 @@ views.forEach((button) => button.addEventListener('click', () => {
       p: ["The footer sits outside your form. Tie the button to the form with the `form` attribute:"],
       code: {
         title: "Blade",
-        code: `<x-pt.modal id="edit-address" title="Edit address">
+        code: `<x-ui.modal id="edit-address" title="Edit address">
     <form id="address-form" method="POST" action="/orders/{{ $order->id }}/address">
         @csrf
         @method('PUT')
-        <x-pt.input name="street" label="Street" :value="$order->street" />
+        <x-ui.input name="street" label="Street" :value="$order->street" />
     </form>
     <x-slot:footer>
-        <x-pt.button variant="ghost" data-bs-dismiss="modal">Cancel</x-pt.button>
-        <x-pt.button type="submit" form="address-form">Save address</x-pt.button>
+        <x-ui.button variant="ghost" data-bs-dismiss="modal">Cancel</x-ui.button>
+        <x-ui.button type="submit" form="address-form">Save address</x-ui.button>
     </x-slot:footer>
-</x-pt.modal>`,
+</x-ui.modal>`,
       },
     },
     {

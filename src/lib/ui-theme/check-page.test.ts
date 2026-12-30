@@ -18,8 +18,12 @@ describe("pageClasses", () => {
 
 describe("pageComponents", () => {
   it("finds known components once, in library order, and ignores unknown tags", () => {
-    const found = pageComponents(`<x-pt.button>A</x-pt.button><x-pt.alert/><x-pt.button/><x-pt.nope/><x-other.card/>`);
+    const found = pageComponents(`<x-ui.button>A</x-ui.button><x-ui.alert/><x-ui.button/><x-ui.nope/><x-app-layout/>`);
     expect(found).toEqual(COMPONENT_IDS.filter((id) => id === "button" || id === "alert"));
+  });
+  it("finds them in any folder, or in none", () => {
+    const found = pageComponents(`<x-pt.button/><x-admin.ui.alert/><x-card/>`);
+    expect([...found].sort()).toEqual(["alert", "button", "card"]);
   });
 });
 
@@ -72,7 +76,7 @@ describe("checkPage", () => {
   });
 
   it("'only' keeps the components the page names and what its classes need", () => {
-    const html = `<x-pt.button>Save</x-pt.button><span class="ui-badge">x</span>`;
+    const html = `<x-ui.button>Save</x-ui.button><span class="ui-badge">x</span>`;
     const r = checkPage(html, theme);
     expect(r.components).toEqual(["button"]);
     const next = settingsFor(theme, r, "only");

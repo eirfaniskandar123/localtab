@@ -63,8 +63,8 @@ export function btnBlade(b: Btn): string {
   if (b.block) at.push("block");
   if (b.tip) at.push(`class="ui-tooltip-${b.tip}"`);
   if (b.attrs) at.push(b.attrs);
-  if (b.iconOnly) return `<x-pt.button ${[...at, `label="${b.label}"`].join(" ")} />`;
-  return `<x-pt.button${at.length ? ` ${at.join(" ")}` : ""}>${b.label}</x-pt.button>`;
+  if (b.iconOnly) return `<x-ui.button ${[...at, `label="${b.label}"`].join(" ")} />`;
+  return `<x-ui.button${at.length ? ` ${at.join(" ")}` : ""}>${b.label}</x-ui.button>`;
 }
 
 /** An example made of a row (or column) of buttons. */
@@ -92,14 +92,14 @@ export const ICON: UiComponent = {
   id: "icon",
   name: "Icon",
   group: "display",
-  tag: "x-pt.icon",
+  tag: "x-ui.icon",
   lede: "A Phosphor icon by name, in the text's colour and size.",
   examples: [
     {
       id: "basic",
       title: "Icons in text",
       text: "Icons are 1.25em, so they grow with the text, and they take the text colour. The drawings come from one file, <code>public/ui-icons.min.svg</code>. Get it from the Icons page with Export icons.",
-      blade: `<p><x-pt.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-pt.icon name="check-circle" /> Paid</p>\n<p class="ui-text-danger"><x-pt.icon name="warning-circle" label="Problem" /> Payment failed</p>`,
+      blade: `<p><x-ui.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-ui.icon name="check-circle" /> Paid</p>\n<p class="ui-text-danger"><x-ui.icon name="warning-circle" label="Problem" /> Payment failed</p>`,
       html: `<p>${svg("package")} 3 items in this order</p>\n<p class="ui-text-success">${svg("check-circle")} Paid</p>\n<p class="ui-text-danger"><svg class="ui-icon" viewBox="0 0 256 256" fill="currentColor" role="img" aria-label="Problem">${svg("warning-circle").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg> Payment failed</p>`,
     },
   ],
@@ -121,7 +121,7 @@ export const BUTTON: UiComponent = {
   id: "button",
   name: "Button",
   group: "actions",
-  tag: "x-pt.button",
+  tag: "x-ui.button",
   lede: "Buttons, and links that look like buttons, in five styles and three sizes.",
   uses: ["icon"],
   examples: [
@@ -192,7 +192,7 @@ export const BUTTON: UiComponent = {
     ["color", "primary", "Any theme colour, one of your own from Theme Builder, or a shade like <code>primary-700</code>."],
     ["size", "normal", "<code>sm</code> or <code>lg</code>."],
     ["size-sm, size-md, size-lg, size-xl", "none", 'The size from that screen width up, like <code>size-md="lg"</code>.'],
-    ["icon", "none", "An icon before the text, like <code>plus</code>. Needs <code>x-pt.icon</code>, and the name must be in your <code>ui-icons.min.svg</code>."],
+    ["icon", "none", "An icon before the text, like <code>plus</code>. Needs <code>x-ui.icon</code>, and the name must be in your <code>ui-icons.min.svg</code>."],
     ["icon-position", "start", "<code>end</code> puts the icon after the text."],
     ["label", "none", 'The name of a button with only an icon. Needed then. It shows as a tooltip above the button; add <code>class="ui-tooltip-bottom"</code>, <code>-left</code> or <code>-right</code> to move it.'],
     ["href", "none", "Makes it a link (<code>&lt;a&gt;</code>) that looks like a button."],
@@ -206,7 +206,7 @@ export const BUTTON: UiComponent = {
     '<b>Loading.</b> The button is disabled and has <code>aria-busy="true"</code>, so screen readers know something is happening.',
     "<b>Icon only.</b> The <code>label</code> becomes the button's <code>aria-label</code> and its tooltip. The tooltip shows on hover and keyboard focus.",
   ],
-  source: `{{-- Button: <x-pt.button>Save</x-pt.button>. Needs ui.css; icons need x-pt.icon. Docs: /components/button --}}
+  source: `{{-- Button: <x-ui.button>Save</x-ui.button>. Needs ui.css; icons need x-ui.icon. Docs: /components/button --}}
 @props([
     'variant' => 'solid',      // solid, soft, outline, ghost, link
     'color' => 'primary',      // a colour or a shade, e.g. danger or primary-700
@@ -249,11 +249,11 @@ export const BUTTON: UiComponent = {
     @if ($loading)
         <span class="ui-spinner" aria-hidden="true"></span>
     @elseif ($icon && $iconPosition !== 'end')
-        <x-pt.icon :name="$icon" />
+        <x-ui.icon :name="$icon" />
     @endif
     {{ $slot }}
     @if ($icon && $iconPosition === 'end' && ! $loading)
-        <x-pt.icon :name="$icon" />
+        <x-ui.icon :name="$icon" />
     @endif
 @if ($href)
 </a>
@@ -261,10 +261,10 @@ export const BUTTON: UiComponent = {
 </button>
 @endif
 `,
-  usage: `<x-pt.button href="{{ route('orders.create') }}" icon="plus">New order</x-pt.button>
+  usage: `<x-ui.button href="{{ route('orders.create') }}" icon="plus">New order</x-ui.button>
 
 <form method="POST" action="{{ route('orders.destroy', $order) }}">
     @csrf @method('DELETE')
-    <x-pt.button type="submit" variant="soft" color="danger" icon="trash" label="Delete order {{ $order->number }}" />
+    <x-ui.button type="submit" variant="soft" color="danger" icon="trash" label="Delete order {{ $order->number }}" />
 </form>`,
 };

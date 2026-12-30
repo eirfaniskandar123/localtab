@@ -36,9 +36,9 @@ function propsOf(id: string): Set<string> {
 /** Plain HTML attributes the components pass on. */
 const HTML = /^(id|accept|class|style|form|name|value|title|type|min|max|step|maxlength|inputmode|autocomplete|autofocus|required|onclick|onchange|aria-[a-z]+|data-[a-z-]+)$/;
 
-/** Every <x-pt.name …> in some Blade code, with the names of its attributes. */
+/** Every <x-ui.name …> in some Blade code, with the names of its attributes. */
 function tags(code: string): { tag: string; attrs: string[] }[] {
-  return [...code.matchAll(/<x-pt\.([a-z-]+)((?:\s+[:@]?[A-Za-z][\w:-]*(?:="[^"]*")?)*)\s*\/?>/g)].map((m) => ({
+  return [...code.matchAll(/<x-ui\.([a-z-]+)((?:\s+[:@]?[A-Za-z][\w:-]*(?:="[^"]*")?)*)\s*\/?>/g)].map((m) => ({
     tag: m[1],
     attrs: [...m[2].matchAll(/\s:?([A-Za-z][\w-]*)(?:="[^"]*")?/g)].map((a) => a[1]),
   }));
@@ -99,14 +99,14 @@ describe("component guides", () => {
       for (const { code } of parts) {
         if (!code) continue;
         const found = tags(code.code);
-        expect(found.length, `${id}: a tag the test can't read`).toBe((code.code.match(/<x-pt\./g) ?? []).length);
+        expect(found.length, `${id}: a tag the test can't read`).toBe((code.code.match(/<x-ui\./g) ?? []).length);
         for (const { tag, attrs } of found) {
           count++;
-          expect(componentById(tag), `${id} uses x-pt.${tag}`).toBeTruthy();
+          expect(componentById(tag), `${id} uses x-ui.${tag}`).toBeTruthy();
           const props = propsOf(tag);
-          for (const a of attrs) expect(props.has(camel(a)) || HTML.test(a), `${id}: ${a} on x-pt.${tag}`).toBe(true);
+          for (const a of attrs) expect(props.has(camel(a)) || HTML.test(a), `${id}: ${a} on x-ui.${tag}`).toBe(true);
         }
-        for (const m of code.code.matchAll(/(?:\sicon|x-pt\.icon name)="([a-z-]+)"/g)) expect(ICON_DATA, `${id}: icon ${m[1]}`).toHaveProperty(m[1]);
+        for (const m of code.code.matchAll(/(?:\sicon|x-ui\.icon name)="([a-z-]+)"/g)) expect(ICON_DATA, `${id}: icon ${m[1]}`).toHaveProperty(m[1]);
         // Every slot is closed.
         expect((code.code.match(/<x-slot:/g) ?? []).length, id).toBe((code.code.match(/<\/x-slot:/g) ?? []).length);
       }

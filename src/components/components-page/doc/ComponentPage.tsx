@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ground } from "@/components/folder/Ground";
@@ -9,7 +10,7 @@ import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { ButtonStage } from "./ButtonStage";
 import { Examples } from "./Examples";
 import { LibraryProvider } from "./library";
-import { Files, SetUp } from "./SetUp";
+import { SetUp } from "./SetUp";
 import { LookChoice, Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
@@ -27,9 +28,10 @@ function Part({ id, title, text, children }: { id: string; title: string; text?:
   );
 }
 
-function Beside({ c, name }: { c: UiComponent; name: string }) {
+function Beside({ c, name }: { c: UiComponent; name: "Previous" | "Next" }) {
+  const Arrow = name === "Next" ? ArrowRight : ArrowLeft;
   return (
-    <Link href={`/components/${c.id}`}>
+    <Link href={`/components/${c.id}`} data-way={name}>
       <span className="pt-draw">
         <svg viewBox="0 0 160 100" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAWINGS[c.id] }} />
       </span>
@@ -37,6 +39,7 @@ function Beside({ c, name }: { c: UiComponent; name: string }) {
         <small>{name}</small>
         <b>{c.name}</b>
       </span>
+      <Arrow aria-hidden="true" />
     </Link>
   );
 }
@@ -48,12 +51,11 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
   const Stage = STAGES[c.id];
   const places: Place[] = [
     ...(Stage ? [{ id: "playground", name: "Try it" }] : []),
-    { id: "setup", name: "Before you start" },
+    { id: "setup", name: "Add it to your project" },
     { id: "examples", name: "Examples", under: c.examples.map((e) => ({ id: e.id, name: e.title })) },
     ...guideToc.map(([id, name]) => ({ id, name })),
     { id: "options", name: "Options" },
     { id: "accessibility", name: "Accessibility" },
-    { id: "files", name: "Component files" },
   ];
   return (
     <LibraryProvider>
@@ -80,7 +82,7 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
           )}
           <div className="cx-body">
             <div className="cx-read">
-              <Part id="setup" title="Before you start">
+              <Part id="setup" title="Add it to your project">
                 <SetUp id={c.id} />
               </Part>
               <Part id="examples" title="Examples">
@@ -115,17 +117,6 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
                     <li key={a} dangerouslySetInnerHTML={{ __html: a }} />
                   ))}
                 </ul>
-              </Part>
-              <Part
-                id="files"
-                title="Component files"
-                text={
-                  <>
-                    Save these in <code>resources/views/components/pt</code>, then use <code>&lt;{c.tag}&gt;</code> anywhere. Plain HTML needs no files: copy the HTML from the examples.
-                  </>
-                }
-              >
-                <Files id={c.id} />
               </Part>
             </div>
             <OnThisPage places={places} />

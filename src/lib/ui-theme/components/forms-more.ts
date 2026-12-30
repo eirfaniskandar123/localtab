@@ -7,7 +7,7 @@ export const FILE: UiComponent = {
   id: "file",
   name: "File upload",
   group: "forms",
-  tag: "x-pt.file",
+  tag: "x-ui.file",
   lede: "A file picker that can show the chosen image before the form is sent.",
   examples: [
     {
@@ -15,7 +15,7 @@ export const FILE: UiComponent = {
       title: "Image with a preview",
       text: "<code>accept</code> limits what can be picked, and <code>preview</code> shows the image as soon as it's chosen. Add <code>enctype=\"multipart/form-data\"</code> to the form.",
       column: true,
-      blade: `<x-pt.file name="photo" label="Product photo" accept="image/*" preview help="JPG or PNG, up to 2 MB." />`,
+      blade: `<x-ui.file name="photo" label="Product photo" accept="image/*" preview help="JPG or PNG, up to 2 MB." />`,
       html: stack(
         fieldHtml({ id: "photo", label: "Product photo", help: "JPG or PNG, up to 2 MB.", control: (aria) => `<input type="file" id="photo" name="photo" accept="image/*" class="ui-input"${aria}>` }),
       ),
@@ -25,7 +25,7 @@ export const FILE: UiComponent = {
       title: "With an error",
       text: "Errors show by themselves, like a file that's too big.",
       column: true,
-      blade: `<x-pt.file name="invoice" label="Invoice" accept=".pdf" error="The invoice must be a PDF." />`,
+      blade: `<x-ui.file name="invoice" label="Invoice" accept=".pdf" error="The invoice must be a PDF." />`,
       html: stack(fieldHtml({ id: "invoice", label: "Invoice", error: "The invoice must be a PDF.", control: (aria) => `<input type="file" id="invoice" name="invoice" accept=".pdf" class="ui-input is-invalid"${aria}>` })),
     },
   ],
@@ -66,7 +66,7 @@ export const RANGE: UiComponent = {
   id: "range",
   name: "Range slider",
   group: "forms",
-  tag: "x-pt.range",
+  tag: "x-ui.range",
   lede: "A slider for a number, with the value shown as it moves.",
   examples: [
     {
@@ -74,7 +74,7 @@ export const RANGE: UiComponent = {
       title: "With the value",
       text: "<code>min</code>, <code>max</code> and <code>step</code> set the range. The slider takes your brand colour.",
       column: true,
-      blade: `<x-pt.range name="discount" label="Discount (%)" min="0" max="50" step="5" value="15" />`,
+      blade: `<x-ui.range name="discount" label="Discount (%)" min="0" max="50" step="5" value="15" />`,
       html: stack(
         `<div class="ui-field">\n  <label for="discount" class="ui-label d-flex justify-content-between">Discount (%) <output id="discount-value" for="discount">15</output></label>\n  <input type="range" id="discount" name="discount" min="0" max="50" step="5" value="15" class="ui-range"\n    oninput="document.getElementById('discount-value').value = this.value">\n</div>`,
       ),
@@ -90,7 +90,7 @@ export const RANGE: UiComponent = {
     HELP,
   ],
   a11y: ["<b>Keyboard.</b> Arrow keys move it one step, and Page Up and Page Down move it further.", "<b>Value.</b> It's in an <code>&lt;output&gt;</code> tied to the slider."],
-  source: `{{-- Slider with its value shown: <x-pt.range name="discount" label="Discount" />. Docs: /components/range --}}
+  source: `{{-- Slider with its value shown: <x-ui.range name="discount" label="Discount" />. Docs: /components/range --}}
 @props(['name', 'label' => null, 'min' => 0, 'max' => 100, 'step' => 1, 'value' => null, 'help' => null])
 
 @php
@@ -119,7 +119,7 @@ export const SEARCH: UiComponent = {
   id: "search",
   name: "Search box",
   group: "forms",
-  tag: "x-pt.search",
+  tag: "x-ui.search",
   lede: "A search field and button for list pages.",
   uses: ["button", "icon"],
   icons: ["magnifying-glass"],
@@ -129,7 +129,7 @@ export const SEARCH: UiComponent = {
       title: "Above a list",
       text: "It sends <code>?q=</code> to the same page, and your controller reads <code>$request->q</code>. Other filters in the address, like <code>?status=paid</code>, stay. The page number goes back to 1.",
       column: true,
-      blade: `<x-pt.search placeholder="Search orders" />`,
+      blade: `<x-ui.search placeholder="Search orders" />`,
       html: `<form method="GET" action="/orders" role="search" class="ui-search">\n  <label for="q" class="visually-hidden">Search orders</label>\n  <div class="ui-search-field">\n    ${svg("magnifying-glass")}\n    <input type="search" id="q" name="q" value="" placeholder="Search orders" class="ui-input">\n  </div>\n  ${btnHtml({ label: "Search", variant: "outline", color: "secondary", type: "submit" })}\n</form>`,
     },
   ],
@@ -151,10 +151,10 @@ export const SEARCH: UiComponent = {
     @endforeach
     <label for="{{ $name }}" class="ui-sr-only">{{ $placeholder }}</label>
     <div class="ui-search-field">
-        <x-pt.icon name="magnifying-glass" />
+        <x-ui.icon name="magnifying-glass" />
         <input type="search" id="{{ $name }}" name="{{ $name }}" value="{{ request($name) }}" placeholder="{{ $placeholder }}" class="ui-input">
     </div>
-    <x-pt.button type="submit" variant="outline" color="secondary">Search</x-pt.button>
+    <x-ui.button type="submit" variant="outline" color="secondary">Search</x-ui.button>
 </form>
 `,
 };

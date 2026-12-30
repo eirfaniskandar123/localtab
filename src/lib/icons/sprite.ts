@@ -1,6 +1,6 @@
 /**
  * ui-icons.min.svg: one file with a <symbol> for each icon you picked, one to a line, so new lines
- * can be pasted in above </svg>. x-pt.icon (and plain HTML) point at a symbol with <use>, and the
+ * can be pasted in above </svg>. x-ui.icon (and plain HTML) point at a symbol with <use>, and the
  * size, stroke and colour set on the outer <svg> reach the drawing.
  */
 export const SPRITE_FILE = "ui-icons.min.svg";
@@ -19,7 +19,7 @@ export interface SpriteIcon {
 
 /**
  * `fill` is a Phosphor icon: filled shapes on a 256 grid. The symbol sets its own fill and no
- * stroke, so the stroke the outer <svg> carries (x-pt.icon sets one) doesn't draw an outline round it.
+ * stroke, so the stroke the outer <svg> carries (x-ui.icon sets one) doesn't draw an outline round it.
  */
 export function symbolFor(name: string, inner: string, fill = false): SpriteIcon {
   const head = fill ? 'viewBox="0 0 256 256" fill="currentColor" stroke="none"' : 'viewBox="0 0 24 24"';

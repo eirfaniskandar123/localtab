@@ -20,12 +20,12 @@ test("icon library: search, copy in every format, and download", async ({ page, 
 
   const code = panel.locator("pre code").first();
   await panel.getByRole("button", { name: "Blade", exact: true }).click();
-  await expect(code).toHaveText('<x-pt.icon name="trash" />');
+  await expect(code).toHaveText('<x-ui.icon name="trash" />');
 
   // Size and colour go into the code.
   await page.getByRole("group", { name: "Icon size" }).getByRole("button", { name: "32" }).click();
   await page.getByRole("group", { name: "Icon colour" }).getByRole("button", { name: "Primary" }).click();
-  await expect(code).toHaveText('<x-pt.icon name="trash" size="32" color="primary" />');
+  await expect(code).toHaveText('<x-ui.icon name="trash" size="32" color="primary" />');
   await panel.getByRole("button", { name: "HTML", exact: true }).click();
   await expect(code).toContainText('class="ui-icon ui-text-primary" style="width: 32px; height: 32px"');
   await expect(panel.getByRole("button", { name: "Tailwind", exact: true })).toHaveCount(0);
@@ -269,7 +269,7 @@ test("tick icons, then download the file or copy lines for your own", async ({ p
   await page.getByRole("button", { name: "Remove heart" }).click();
   await expect(page.getByText("You unticked an icon your file has.")).toBeVisible();
   await page.getByRole("button", { name: "Next: use it" }).click();
-  await expect(page.getByText('<x-pt.icon name="floppy-disk" size="24" color="primary" />')).toBeVisible();
+  await expect(page.getByText('<x-ui.icon name="floppy-disk" size="24" color="primary" />')).toBeVisible();
 
   // The next visit opens as the plain library. The ticks are still there when you choose again.
   await page.reload();
@@ -286,10 +286,10 @@ test("a link can tick icons, and size takes any number", async ({ page }) => {
 
   await page.getByLabel("Any size in pixels").fill("37");
   const code = page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first();
-  await expect(code).toHaveText('<x-pt.icon name="anchor" size="37" />');
+  await expect(code).toHaveText('<x-ui.icon name="anchor" size="37" />');
   await page.reload();
   await expect(page.getByLabel("Any size in pixels")).toHaveValue("37");
-  await expect(code).toHaveText('<x-pt.icon name="anchor" size="37" />');
+  await expect(code).toHaveText('<x-ui.icon name="anchor" size="37" />');
 });
 
 test.describe("a page of your own", () => {
@@ -345,9 +345,9 @@ test.describe("Phosphor icons", () => {
     await page.getByLabel("Search icons").fill("save");
     await page.locator('button[title="floppy-disk"]').click();
     const panel = page.getByRole("complementary", { name: "Icon: floppy-disk" });
-    await expect(panel.locator("pre code").first()).toHaveText('<x-pt.icon name="floppy-disk" />');
+    await expect(panel.locator("pre code").first()).toHaveText('<x-ui.icon name="floppy-disk" />');
     await weights.getByRole("button", { name: "Fill" }).click();
-    await expect(page.getByRole("complementary", { name: "Icon: floppy-disk-fill" }).locator("pre code").first()).toHaveText('<x-pt.icon name="floppy-disk-fill" />');
+    await expect(page.getByRole("complementary", { name: "Icon: floppy-disk-fill" }).locator("pre code").first()).toHaveText('<x-ui.icon name="floppy-disk-fill" />');
     await expect(page.getByText("20px · fill weight")).toBeVisible();
 
     // Remembered.
@@ -400,7 +400,7 @@ test.describe("Phosphor icons", () => {
       expect(sprite).toContain('id="ui-i-heart-fill" viewBox="0 0 256 256" fill="currentColor" stroke="none"');
       expect(sprite).toContain("Phosphor");
 
-      // x-pt.icon's outer <svg> carries a stroke. The symbol's own fill and no-stroke win.
+      // x-ui.icon's outer <svg> carries a stroke. The symbol's own fill and no-stroke win.
       const icon = (stroke: number) =>
         `<svg id="s${stroke}" width="64" height="64" fill="none" stroke="#000" stroke-width="${stroke}" style="display:block"><use href="/probe-icons.svg#ui-i-heart-fill"></use></svg>`;
       await page.route("**/probe-icons.svg", (r) => r.fulfill({ contentType: "image/svg+xml", body: sprite }));
@@ -433,6 +433,6 @@ test("your own colour comes from the site's colour picker", async ({ page }) => 
   const picker = page.getByRole("dialog", { name: "Your own colour" });
   await picker.getByLabel("Hex code").fill("#ff0000");
   const code = page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first();
-  await expect(code).toHaveText('<x-pt.icon name="anchor" color="#ff0000" />');
+  await expect(code).toHaveText('<x-ui.icon name="anchor" color="#ff0000" />');
   await expect(page.locator('input[type="color"]')).toHaveCount(0);
 });

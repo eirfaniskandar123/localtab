@@ -29,13 +29,13 @@ test("Check my page: a page the file already covers says so, and a part of a pag
 
 test("Check my page: a dropped file is read in the browser", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Choose a Blade or HTML file").setInputFiles({ name: "orders.blade.php", mimeType: "text/html", buffer: Buffer.from(`<x-pt.badge>Paid</x-pt.badge><span class="ui-badge">x</span>`) });
+  await page.getByLabel("Choose a Blade or HTML file").setInputFiles({ name: "orders.blade.php", mimeType: "text/html", buffer: Buffer.from(`<x-ui.badge>Paid</x-ui.badge><span class="ui-badge">x</span>`) });
   await expect(page.getByTestId("check-summary")).toContainText("1 ui- class and 1 component found");
 });
 
 test("Check my page: 'Keep only what this page uses' goes to Export with a smaller file", async ({ page }) => {
   await open(page);
-  await page.getByLabel("Paste your Blade or HTML page").fill(`<x-pt.button>Save</x-pt.button><span class="ui-badge">x</span>`);
+  await page.getByLabel("Paste your Blade or HTML page").fill(`<x-ui.button>Save</x-ui.button><span class="ui-badge">x</span>`);
   await page.getByRole("button", { name: /^Keep only what this page uses/ }).click();
   await expect(page.getByRole("heading", { name: "Components" })).toBeVisible();
   await page.waitForTimeout(300);

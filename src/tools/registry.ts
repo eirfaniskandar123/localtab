@@ -2235,7 +2235,7 @@ const ALL_TOOLS: ToolDef[] = [
     howTo: [
       "Add ui.css to your page once (the default look needs no setup), or make your own in Theme Builder. Select menus, colour fields and charts also need ui.js, added once the same way.",
       "Pick a component and copy the Blade or HTML code for the example you want.",
-      "For Blade, save the component's file once in resources/views/components/pt, then use it anywhere.",
+      "For Blade, save the component's file once in any folder inside resources/views/components, then use it anywhere.",
     ],
     details: [
       "Every component uses its own ui- classes, so adding them to an existing Bootstrap project changes nothing that's already there. Move pages over one at a time.",
@@ -2270,7 +2270,7 @@ const ALL_TOOLS: ToolDef[] = [
     details: [
       "Every icon comes in six weights: thin, light, regular, bold, fill and duotone. Icons are SVG. There's no icon font and nothing to install.",
       "Names are Phosphor's own, like `floppy-disk`. The regular weight has no ending. The others end in the weight, like `floppy-disk-bold` and `floppy-disk-fill`. Pages that use the older Lucide names, like `trash-2`, still work.",
-      "In Laravel, x-pt.icon draws any icon in your file by name. The buttons in the component library use the same file. Size and colour are settings, so there are no extra classes to learn.",
+      "In Laravel, the icon component draws any icon in your file by name. The buttons in the component library use the same file. Size and colour are settings, so there are no extra classes to learn.",
       "The icon maker puts an icon on a circle, rounded square or squircle, in a solid, soft or gradient colour, which can come from your Theme Builder theme. Icon Refactor then turns it into favicons and app icons in every size.",
     ],
     faq: [

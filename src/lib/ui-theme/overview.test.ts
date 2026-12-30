@@ -34,7 +34,7 @@ describe("the components overview and sidebar", () => {
 describe("component files", () => {
   it("the data table lists its own file first, its parts, the shared icon file, its icons and the example", () => {
     const files = componentFiles(componentById("data-table")!);
-    expect(files[0]).toMatchObject({ section: "This component", path: "resources/views/components/pt/data-table.blade.php" });
+    expect(files[0]).toMatchObject({ section: "This component", path: "resources/views/components/ui/data-table.blade.php" });
     // Parts only this component's tree uses.
     expect(files.find((f) => f.label === "table-toolbar.blade.php")?.section).toBe("Its parts");
     // icon.blade.php is used all over the library.
@@ -53,7 +53,7 @@ describe("component files", () => {
       const parts = filesFor(c);
       const icons = new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])]);
       const zip = componentFiles(c).filter((f) => f.inZip).map((f) => f.path).sort();
-      const want = parts.map((p) => `resources/views/components/pt/${p.id}.blade.php`).sort();
+      const want = parts.map((p) => `resources/views/components/ui/${p.id}.blade.php`).sort();
       expect(componentFiles(c).find((f) => f.section === "Icons")?.icons ?? [], c.id).toEqual([...icons].sort());
       expect(zip, c.id).toEqual(want);
       expect(new Set(zip).size, c.id).toBe(zip.length);

@@ -10,15 +10,15 @@ export const TABLES: ComponentGuides = {
       h: "Above product cards",
       code: {
         title: "Blade",
-        code: `<x-pt.table-toolbar id="products" search="Search products"
+        code: `<x-ui.table-toolbar id="products" search="Search products"
     :filters="['category' => ['shirts' => 'Shirts', 'scarves' => 'Scarves']]">
-    <x-pt.button icon="plus" :href="route('products.create')">New product</x-pt.button>
-</x-pt.table-toolbar>
-<x-pt.filter-chips :filters="['category' => ['shirts' => 'Shirts', 'scarves' => 'Scarves']]" />
+    <x-ui.button icon="plus" :href="route('products.create')">New product</x-ui.button>
+</x-ui.table-toolbar>
+<x-ui.filter-chips :filters="['category' => ['shirts' => 'Shirts', 'scarves' => 'Scarves']]" />
 
 <div class="row g-3">
     @foreach ($products as $product)
-        <div class="col-md-4"><x-pt.card class="h-100" :title="$product->name" /></div>
+        <div class="col-md-4"><x-ui.card class="h-100" :title="$product->name" /></div>
     @endforeach
 </div>`,
       },
@@ -45,8 +45,8 @@ export const TABLES: ComponentGuides = {
         title: "Blade",
         code: `@php $filters = ['status' => ['paid' => 'Paid', 'awaiting' => 'Waiting for payment']]; @endphp
 
-<x-pt.table-toolbar id="orders" :filters="$filters" />
-<x-pt.filter-chips :filters="$filters" />`,
+<x-ui.table-toolbar id="orders" :filters="$filters" />
+<x-ui.filter-chips :filters="$filters" />`,
       },
       after: "The address says `awaiting`, and the chip says Waiting for payment. A filter name that isn't in your list gets no chip, so don't apply it in the controller either.",
     },
@@ -91,19 +91,19 @@ export const TABLES: ComponentGuides = {
       p: ["It's a whole cell, `<td>` included, so don't wrap it in another one. Give it the same `id` as the bulk form:"],
       code: {
         title: "Blade",
-        code: `<x-pt.bulk-actions id="stock" action="/stock/bulk">
-    <x-pt.button size="sm" type="submit" name="action" value="hide">Hide</x-pt.button>
-</x-pt.bulk-actions>
+        code: `<x-ui.bulk-actions id="stock" action="/stock/bulk">
+    <x-ui.button size="sm" type="submit" name="action" value="hide">Hide</x-ui.button>
+</x-ui.bulk-actions>
 
-<x-pt.table :headers="['Pick', 'Product', 'In stock']">
+<x-ui.table :headers="['Pick', 'Product', 'In stock']">
     @foreach ($products as $product)
         <tr>
-            <x-pt.row-check id="stock" :value="$product->id" label="Select {{ $product->name }}" />
+            <x-ui.row-check id="stock" :value="$product->id" label="Select {{ $product->name }}" />
             <td>{{ $product->name }}</td>
             <td>{{ $product->stock }}</td>
         </tr>
     @endforeach
-</x-pt.table>`,
+</x-ui.table>`,
       },
       after: "The boxes can sit outside the form because each one names it. The count and Select all come from ui.js, and only inside a Data table.",
     },
@@ -139,13 +139,13 @@ export const TABLES: ComponentGuides = {
       p: ["Viewing is a link. Anything that changes the row needs a form, and the button in it gets the same class as the links:"],
       code: {
         title: "Blade",
-        code: `<x-pt.row-actions label="Actions for order {{ $order->number }}">
-    <a href="{{ route('orders.show', $order) }}" class="ui-dt-item"><x-pt.icon name="eye" />View</a>
+        code: `<x-ui.row-actions label="Actions for order {{ $order->number }}">
+    <a href="{{ route('orders.show', $order) }}" class="ui-dt-item"><x-ui.icon name="eye" />View</a>
     <form method="POST" action="{{ route('orders.copy', $order) }}">
         @csrf
-        <button type="submit" class="ui-dt-item"><x-pt.icon name="copy" />Copy</button>
+        <button type="submit" class="ui-dt-item"><x-ui.icon name="copy" />Copy</button>
     </form>
-</x-pt.row-actions>`,
+</x-ui.row-actions>`,
       },
       after: "Name the row in `label`. In a list of 50 buttons that all say \"Actions\", a screen reader user can't tell which is which.",
     },
@@ -166,7 +166,7 @@ export const TABLES: ComponentGuides = {
     $initials = mb_strtoupper(mb_substr($words[0], 0, 1) . (count($words) > 1 ? mb_substr(end($words), 0, 1) : ''));
 @endphp
 
-<x-pt.person :name="$customer->name" :email="$customer->email" :initials="$initials" />`,
+<x-ui.person :name="$customer->name" :email="$customer->email" :initials="$initials" />`,
       },
       after: "Now it's AR. If you need this on many pages, move it to a method on the model.",
     },
@@ -187,9 +187,9 @@ $perPage = in_array($perPage, [10, 25, 50], true) ? $perPage : 10;
 $products = Product::latest()->paginate($perPage)->withQueryString();
 
 {{-- Blade --}}
-<x-pt.table-toolbar id="products" />
+<x-ui.table-toolbar id="products" />
 …
-<x-pt.table-footer id="products" :rows="$products" noun="products" />`,
+<x-ui.table-footer id="products" :rows="$products" noun="products" />`,
       },
       after: "Skip that line and someone can ask for `?per_page=1000000`, which could load your whole table into memory.",
     },

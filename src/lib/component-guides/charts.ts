@@ -24,7 +24,7 @@ export const CHARTS: ComponentGuides = {
 $months = collect(range(11, 0))->map(fn ($back) => now()->startOfMonth()->subMonths($back));
 
 {{-- Blade --}}
-<x-pt.line-chart title="Sales" note="Last 12 months" prefix="RM "
+<x-ui.line-chart title="Sales" note="Last 12 months" prefix="RM "
     :labels="$months->map->format('M Y')"
     :series="['Sales' => $months->map(fn ($m) => $totals->get($m->format('Y-m'), 0))]" />`,
       },
@@ -55,7 +55,7 @@ $months = collect(range(11, 0))->map(fn ($back) => now()->startOfMonth()->subMon
       h: "This year, last year",
       code: {
         title: "Blade",
-        code: `<x-pt.column-chart title="Orders by quarter" suffix=" orders"
+        code: `<x-ui.column-chart title="Orders by quarter" suffix=" orders"
     :labels="['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec']"
     :series="['2025' => [310, 342, 298, 455], '2026' => [356, 401, 377, 512]]"
     :colors="['2025' => 'secondary']" />`,
@@ -89,7 +89,7 @@ $months = collect(range(11, 0))->map(fn ($back) => now()->startOfMonth()->subMon
     ->pluck('sold', 'name');
 
 {{-- Blade --}}
-<x-pt.bar-chart title="Best sellers" note="This month" name="Sold" head="Product" :data="$best" />`,
+<x-ui.bar-chart title="Best sellers" note="This month" name="Sold" head="Product" :data="$best" />`,
       },
       after: "`pluck` uses the name as the key. Two products with the same name would become one bar, so add the size or colour to the name if that can happen.",
     },
@@ -132,7 +132,7 @@ if ($counts->count() > 4) {
 }
 
 {{-- Blade --}}
-<x-pt.pie-chart title="Orders by payment" name="Orders" :sort="false" :data="$parts" />`,
+<x-ui.pie-chart title="Orders by payment" name="Orders" :sort="false" :data="$parts" />`,
       },
       after: "`:sort=\"false\"` keeps Other at the end, where people look for it, even when it's larger than the slice before it.",
     },
@@ -147,7 +147,7 @@ if ($counts->count() > 4) {
       h: "Storage in use",
       code: {
         title: "Blade",
-        code: `<x-pt.segmented-bar thin title="Storage" note="10 GB in your plan" suffix=" GB"
+        code: `<x-ui.segmented-bar thin title="Storage" note="10 GB in your plan" suffix=" GB"
     :parts="['Photos' => 4.2, 'Invoices' => 1.1, 'Backups' => 0.9, 'Free' => 3.8]"
     :colors="['Free' => 'secondary']" />`,
       },
@@ -181,7 +181,7 @@ if ($counts->count() > 4) {
     ]);
 
 {{-- Blade --}}
-<x-pt.meter-list title="Sales this month" prefix="RM " :rows="$rows" />`,
+<x-ui.meter-list title="Sales this month" prefix="RM " :rows="$rows" />`,
       },
       after: "A branch at 140% shows as 100%, the same as one that only got there. If going past the target matters, add the real figure to the `label`.",
     },
@@ -203,7 +203,7 @@ if ($counts->count() > 4) {
 
 {{-- Blade, in each row --}}
 <td>{{ $product->views_total }}</td>
-<td><x-pt.sparkline :values="$views->get($product->id, collect())->pluck('views')" /></td>`,
+<td><x-ui.sparkline :values="$views->get($product->id, collect())->pluck('views')" /></td>`,
       },
     },
     {

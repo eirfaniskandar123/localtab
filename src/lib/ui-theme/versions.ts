@@ -42,7 +42,7 @@ export const RELEASES: Release[] = [
     items: [
       { text: "Date picker: a calendar in your theme for one day, or a first and last day in one field, with two months side by side on wide screens. It's a date field underneath, so forms work as before.", href: "/components/date-picker", isNew: true },
       { text: "Time picker: type the hour and minute straight into the field, or set them with + and − counters. It follows the visitor's 12 or 24-hour clock.", href: "/components/time-picker", isNew: true },
-      { text: "Download ui.css and ui.js again, and copy x-pt.date-picker and x-pt.time-picker." },
+      { text: "Download ui.css and ui.js again, and copy x-ui.date-picker and x-ui.time-picker." },
     ],
     highlights: [["Date picker", "One day or a range", "/components/date-picker"], ["Time picker", "Type it or count it", "/components/time-picker"]],
   },
@@ -67,7 +67,7 @@ export const RELEASES: Release[] = [
     adds: "themed tooltips on buttons with only an icon",
     items: [
       { text: "A button with only an icon now shows its label as a tooltip in your theme's style, on hover and keyboard focus. Before, it was the browser's own hint, which took a second to appear.", href: "/components/button#icon-only", isNew: true },
-      { text: "Download ui.css again and copy the new x-pt.button. If you use them, copy the new x-pt.row-actions, x-pt.navbar, x-pt.layout and x-pt.offcanvas too.", href: "/components/row-actions" },
+      { text: "Download ui.css again and copy the new x-ui.button. If you use them, copy the new x-ui.row-actions, x-ui.navbar, x-ui.layout and x-ui.offcanvas too.", href: "/components/row-actions" },
     ],
     highlights: [["Icon buttons", "A tooltip in your theme", "/components/button#icon-only"]],
   },
@@ -78,9 +78,9 @@ export const RELEASES: Release[] = [
     title: "A colour for each bar, and arrows that turn",
     adds: "dropdown arrows that turn and a colour for each bar in charts, which also needs the new ui.js",
     items: [
-      { text: "The arrow on a dropdown menu and a select menu now turns when it opens, and turns back when it closes. For the dropdown menu, copy the new x-pt.dropdown too.", href: "/components/dropdown" },
+      { text: "The arrow on a dropdown menu and a select menu now turns when it opens, and turns back when it closes. For the dropdown menu, copy the new x-ui.dropdown too.", href: "/components/dropdown" },
       { text: "Give each bar its own colour with the colors option, like green for Paid and red for Overdue.", href: "/components/bar-chart", isNew: true },
-      { text: "A column chart with one series can colour single columns too. Copy the new x-pt.bar-chart or x-pt.column-chart, and download ui.js again.", href: "/components/column-chart", isNew: true },
+      { text: "A column chart with one series can colour single columns too. Copy the new x-ui.bar-chart or x-ui.column-chart, and download ui.js again.", href: "/components/column-chart", isNew: true },
     ],
     highlights: [["Bar and column chart", "A colour for each bar", "/components/bar-chart"], ["Dropdown menu", "The arrow turns", "/components/dropdown"]],
   },
@@ -111,7 +111,7 @@ export const RELEASES: Release[] = [
     date: "December 2026",
     title: "Rows per page in a select menu",
     items: [
-      { text: "Rows per page under a table now opens a select menu in your theme, not the browser's own list. Copy the new x-pt.table-footer, and download ui.css and ui.js again.", href: "/components/table-footer" },
+      { text: "Rows per page under a table now opens a select menu in your theme, not the browser's own list. Copy the new x-ui.table-footer, and download ui.css and ui.js again.", href: "/components/table-footer" },
     ],
     highlights: [["Table footer", "Rows per page menu", "/components/table-footer"]],
   },
@@ -124,7 +124,7 @@ export const RELEASES: Release[] = [
     items: [
       { text: "Every tooltip now has an arrow and slides into place. A long hint wraps onto more lines.", href: "/components/tooltip" },
       { text: "Put the hint on any side with the placement option, and line it up with align.", href: "/components/tooltip", isNew: true },
-      { text: "Three text sizes, any theme colour or your own, and a choice of transition. Copy the new x-pt.tooltip to use them.", href: "/components/tooltip", isNew: true },
+      { text: "Three text sizes, any theme colour or your own, and a choice of transition. Copy the new x-ui.tooltip to use them.", href: "/components/tooltip", isNew: true },
     ],
     highlights: [["Tooltip", "Arrow, colours and sizes", "/components/tooltip"]],
   },
@@ -137,7 +137,7 @@ export const RELEASES: Release[] = [
     items: [
       { text: "The data table is easier to scan. Its search box, buttons and text are smaller, and its rows are tighter.", href: "/components/data-table" },
       { text: "Its pages are small square buttons, with arrows for Previous and Next." },
-      { text: "A compact option on the data table, for even tighter rows. Copy the new x-pt.data-table to use it.", href: "/components/data-table", isNew: true },
+      { text: "A compact option on the data table, for even tighter rows. Copy the new x-ui.data-table to use it.", href: "/components/data-table", isNew: true },
       { text: "Two cell classes: ui-cell-id for order numbers and codes, and ui-cell-muted for a less important column.", isNew: true },
       { text: "The Orders example on the docs works now. You can search, sort, change pages and try each phone layout.", href: "/components/data-table" },
     ],

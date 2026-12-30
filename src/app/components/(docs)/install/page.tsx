@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 const STEPS: [string, string][] = [
   ["Add ui.css once", "One file, after Bootstrap. It has a default look, so nothing else is needed."],
-  ["Copy a component", "Blade or plain HTML. Blade users save the component's file once, in resources/views/components/pt."],
+  ["Copy a component", "Blade or plain HTML. Blade users save the component's file once, in any folder inside resources/views/components."],
   ["Change the look any time", "Swap ui.css for your own version from Theme Builder. The code you copied stays the same."],
 ];
 
@@ -96,7 +96,7 @@ export default function Page() {
               Ctrl+click a class to open its rule in ui.css, or Alt+F12 to peek at it in place.
             </li>
             <li>
-              Suggestions work inside <code>class=&quot;…&quot;</code> and <code>:class=&quot;…&quot;</code>, on plain tags and on <code>&lt;x-pt.*&gt;</code> components, but not inside <code>@class([...])</code>.
+              Suggestions work inside <code>class=&quot;…&quot;</code> and <code>:class=&quot;…&quot;</code>, on plain tags and on Blade components, but not inside <code>@class([...])</code>.
             </li>
             <li>
               Replaced ui.css with a new version? Run <b className="font-medium text-foreground">CSS: Clear style sheets cache</b> from the command palette, or reopen VS Code.

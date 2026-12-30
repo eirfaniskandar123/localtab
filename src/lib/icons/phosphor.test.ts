@@ -148,7 +148,7 @@ describe("Phosphor code", () => {
   const save = find(byWeight.bold, "floppy-disk-bold");
 
   it("writes no stroke or fill on the <svg>: the icon file's symbol has its own", () => {
-    expect(iconCode(save, "blade", style)).toBe('<x-pt.icon name="floppy-disk-bold" size="24" color="primary" />');
+    expect(iconCode(save, "blade", style)).toBe('<x-ui.icon name="floppy-disk-bold" size="24" color="primary" />');
     const html = iconCode(save, "html", style);
     expect(html).toContain("#ui-i-floppy-disk-bold");
     expect(html).not.toMatch(/stroke|fill=/);

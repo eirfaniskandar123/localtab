@@ -10,18 +10,18 @@ export const LAYOUT: ComponentGuides = {
       h: "A full page",
       code: {
         title: "orders/index.blade.php",
-        code: `<x-pt.layout title="Orders">
+        code: `<x-ui.layout title="Orders">
     <x-slot:nav>
-        <x-pt.nav-link href="/orders">Orders</x-pt.nav-link>
-        <x-pt.nav-link href="/products">Products</x-pt.nav-link>
+        <x-ui.nav-link href="/orders">Orders</x-ui.nav-link>
+        <x-ui.nav-link href="/products">Products</x-ui.nav-link>
     </x-slot:nav>
 
-    <x-pt.page-header title="Orders">
-        <x-slot:actions><x-pt.button icon="plus" href="/orders/create">New order</x-pt.button></x-slot:actions>
-    </x-pt.page-header>
+    <x-ui.page-header title="Orders">
+        <x-slot:actions><x-ui.button icon="plus" href="/orders/create">New order</x-ui.button></x-slot:actions>
+    </x-ui.page-header>
 
-    <x-pt.table :headers="['Order', 'Customer', 'Total']" empty="No orders yet." />
-</x-pt.layout>`,
+    <x-ui.table :headers="['Order', 'Customer', 'Total']" empty="No orders yet." />
+</x-ui.layout>`,
       },
       after: "To avoid repeating the `nav` slot, make your own `components/app.blade.php` that holds this layout and your links. Your pages then use `<x-app>`.",
     },
@@ -44,13 +44,13 @@ export const LAYOUT: ComponentGuides = {
       h: "An order's page",
       code: {
         title: "Blade",
-        code: `<x-pt.page-header :title="'Order #' . $order->number"
+        code: `<x-ui.page-header :title="'Order #' . $order->number"
     :description="'Placed ' . $order->created_at->format('j F Y') . ' by ' . $order->customer_name">
     <x-slot:actions>
-        <x-pt.button variant="outline" color="secondary" icon="printer" :href="route('orders.print', $order)">Print</x-pt.button>
-        <x-pt.button icon="truck" :href="route('orders.ship', $order)">Ship</x-pt.button>
+        <x-ui.button variant="outline" color="secondary" icon="printer" :href="route('orders.print', $order)">Print</x-ui.button>
+        <x-ui.button icon="truck" :href="route('orders.ship', $order)">Ship</x-ui.button>
     </x-slot:actions>
-</x-pt.page-header>`,
+</x-ui.page-header>`,
       },
       after: "Keep it to two or three buttons, with the main one last. On a phone they go under the title, and more than that pushes the page down.",
     },
@@ -64,16 +64,16 @@ export const LAYOUT: ComponentGuides = {
       h: "A login page",
       code: {
         title: "auth/login.blade.php",
-        code: `<x-pt.auth-layout title="Log in" heading="Log in">
+        code: `<x-ui.auth-layout title="Log in" heading="Log in">
     <form method="POST" action="/login" class="ui-stack">
         @csrf
-        <x-pt.input name="email" label="Email" type="email" autocomplete="username" required autofocus />
-        <x-pt.input name="password" label="Password" type="password" autocomplete="current-password" required />
-        <x-pt.checkbox name="remember" label="Keep me logged in" />
-        <x-pt.button type="submit" block>Log in</x-pt.button>
+        <x-ui.input name="email" label="Email" type="email" autocomplete="username" required autofocus />
+        <x-ui.input name="password" label="Password" type="password" autocomplete="current-password" required />
+        <x-ui.checkbox name="remember" label="Keep me logged in" />
+        <x-ui.button type="submit" block>Log in</x-ui.button>
     </form>
     <x-slot:footer>New here? <a href="/register">Make an account</a></x-slot:footer>
-</x-pt.auth-layout>`,
+</x-ui.auth-layout>`,
       },
       after: "The two `autocomplete` values let password managers fill the form. On the sign-up page, use `new-password`, and they'll suggest a strong one.",
     },
@@ -100,17 +100,17 @@ export const LAYOUT: ComponentGuides = {
       h: "Filters in a panel",
       code: {
         title: "Blade",
-        code: `<x-pt.button variant="outline" color="secondary" icon="funnel"
-    data-bs-toggle="offcanvas" data-bs-target="#filters">Filters</x-pt.button>
+        code: `<x-ui.button variant="outline" color="secondary" icon="funnel"
+    data-bs-toggle="offcanvas" data-bs-target="#filters">Filters</x-ui.button>
 
-<x-pt.offcanvas id="filters" title="Filters">
+<x-ui.offcanvas id="filters" title="Filters">
     <form method="GET" action="/orders" class="ui-stack">
-        <x-pt.select name="status" label="Status" placeholder="Any status" :value="request('status')"
+        <x-ui.select name="status" label="Status" placeholder="Any status" :value="request('status')"
             :options="['paid' => 'Paid', 'refunded' => 'Refunded']" />
-        <x-pt.date-picker name="since" label="Ordered since" :value="request('since')" />
-        <x-pt.button type="submit" block>Show orders</x-pt.button>
+        <x-ui.date-picker name="since" label="Ordered since" :value="request('since')" />
+        <x-ui.button type="submit" block>Show orders</x-ui.button>
     </form>
-</x-pt.offcanvas>`,
+</x-ui.offcanvas>`,
       },
       after: "Panels hide the filters once they close. Say above the list what's on, or people think that orders are missing.",
     },
@@ -125,9 +125,9 @@ export const LAYOUT: ComponentGuides = {
       h: "Two ways in",
       code: {
         title: "Blade",
-        code: `<x-pt.button type="submit" block>Log in</x-pt.button>
-<x-pt.divider>or</x-pt.divider>
-<x-pt.button variant="outline" color="secondary" block href="/auth/google">Continue with Google</x-pt.button>`,
+        code: `<x-ui.button type="submit" block>Log in</x-ui.button>
+<x-ui.divider>or</x-ui.divider>
+<x-ui.button variant="outline" color="secondary" block href="/auth/google">Continue with Google</x-ui.button>`,
       },
     },
     {

@@ -1,80 +1,156 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { CopyButton } from "@/components/ui-library/Code";
-import { FileBrowser } from "@/components/ui-library/FileBrowser";
+import { useMemo, useState } from "react";
+import { FolderField } from "@/components/ui-library/FolderField";
+import { useInFolder } from "@/components/ui-library/folder";
+import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import { ScriptSetup, UI_JS_LINE, UI_JS_LINE_HTML } from "@/components/ui-library/ScriptSetup";
+import { downloadBlob } from "@/lib/image/process";
 import { componentFiles } from "@/lib/ui-theme/component-files";
-import { componentById, filesFor } from "@/lib/ui-theme/components";
+import { type UiComponent, componentById } from "@/lib/ui-theme/components";
+import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
+import { Code } from "./Code";
 import { useLib } from "./library";
+import { CodeChoice } from "./ShowIn";
+import { Pick } from "./Pick";
 
 const LINK = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
 const LINK_HTML = `<link rel="stylesheet" href="css/ui.css">`;
 
-const Line = ({ code, label }: { code: string; label: string }) => (
-  <div className="cx-line">
-    <code>{code}</code>
-    <CopyButton text={code} label={label} className="cx-plain" />
-  </div>
-);
+/** How it looks in a page someone has already: the page, with the lines to add and the ones they replace. */
+interface InPage {
+  page: (code: string) => string;
+  gone?: string;
+  blade: string;
+  html: string;
+}
+const OLD_BUTTON = `<button type="submit" class="btn btn-primary">Save order</button>`;
+const IN_PAGE: Record<string, InPage> = {
+  button: {
+    page: (code) => `<form method="post" action="/orders">\n    …\n    ${OLD_BUTTON}\n    ${code}\n</form>`,
+    gone: OLD_BUTTON,
+    blade: btnBlade({ label: "Save order", type: "submit" }),
+    html: btnHtml({ label: "Save order", type: "submit" }),
+  },
+};
+const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html };
 
-/** What to add once, and which files to save. */
-export function SetUp({ id }: { id: string }) {
-  const c = componentById(id)!;
-  const html = useLib().lang === "html";
-  const files = filesFor(c).length;
-  const icons = componentFiles(c).find((f) => f.section === "Icons")?.icons;
+/** The component's own files, one at a time, and all of them as a zip. */
+function Files({ c }: { c: UiComponent }) {
+  const mine = useInFolder();
+  const files = useMemo(() => componentFiles(c).filter((f) => f.inZip), [c]);
+  const [pick, setPick] = useState(files[0].label);
+  const [zipping, setZipping] = useState(false);
+  const file = files.find((f) => f.label === pick) ?? files[0];
+  const zip = async () => {
+    setZipping(true);
+    try {
+      const { default: JSZip } = await import("jszip");
+      const z = new JSZip();
+      for (const f of files) z.file(mine(f.path), mine(f.code));
+      downloadBlob(await z.generateAsync({ type: "blob" }), `${c.id}-files.zip`);
+    } finally {
+      setZipping(false);
+    }
+  };
   return (
-    <ol className="cx-steps">
-      <li>
-        <h3>Add {c.script ? "ui.css and ui.js" : "ui.css"}</h3>
-        <p>Once, in your layout, after Bootstrap.{c.script && ` This component needs ui.js ${UI_RELEASE} or later. If you added an older one, replace it.`}</p>
-        <Line code={html ? LINK_HTML : LINK} label="Copy the ui.css line" />
-        {c.script && <Line code={html ? UI_JS_LINE_HTML : UI_JS_LINE} label="Copy the ui.js line" />}
+    <>
+      <FolderField tag={c.tag} file={file.label} className="cx-folder" />
+      <Code name={files.length > 1 ? <Pick label="File" value={file.label} options={files.map((f) => [f.label, f.label] as const)} onPick={setPick} /> : <span>{file.label}</span>} code={file.code} copy={`Copy ${file.label}`} />
+      {files.length > 1 && (
         <p className="cx-links">
-          <a href="/ui.css" download="ui.css">
-            <Download aria-hidden="true" /> ui.css (default look)
-          </a>
-          {c.script && (
-            <a href="/ui.js" download="ui.js">
-              <Download aria-hidden="true" /> ui.js {UI_RELEASE}
-            </a>
-          )}
-          <Link href="/theme-builder">Make your own look</Link>
+          <button type="button" onClick={zip} disabled={zipping}>
+            {zipping ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />} Download all {files.length} files (.zip)
+          </button>
         </p>
-        {c.script && (
-          <details>
-            <summary>Can&apos;t add a file? Paste the script instead</summary>
-            <ScriptSetup html={html} compact />
-          </details>
-        )}
-      </li>
-      <li>
-        <h3>For Blade, save {files === 1 ? "the file" : `${files} files`}</h3>
-        <p>
-          {files === 1 ? "It goes" : "They go"} in <code>resources/views/components/pt</code>. Plain HTML needs no files.
-        </p>
-        <p className="cx-links">
-          <a href="#files">See the component files</a>
-        </p>
-      </li>
-      {icons && (
-        <li>
-          <h3>For Blade, add its icons</h3>
-          <p>
-            They go in <code>public/ui-icons.min.svg</code>. Without them, the icons show blank.
-          </p>
-          <p className="cx-links">
-            <Link href={`/icons?add=${icons.join(",")}`}>Export the file from Icons</Link>
-          </p>
-        </li>
       )}
-    </ol>
+    </>
   );
 }
 
-export function Files({ id }: { id: string }) {
-  return <FileBrowser key={id} c={componentById(id)!} lib={useLib()} />;
+/** From nothing to the component on a page, in the order people do it: link ui.css, save the file, write the tag. */
+export function SetUp({ id }: { id: string }) {
+  const c = componentById(id)!;
+  const lib = useLib();
+  const html = lib.lang === "html";
+  const icons = componentFiles(c).find((f) => f.section === "Icons")?.icons;
+  const parts = componentFiles(c).filter((f) => f.inZip).length;
+  const use = inPage(c);
+  const tag = html ? use.html : use.blade;
+  const lines = [html ? LINK_HTML : LINK, ...(c.script ? [html ? UI_JS_LINE_HTML : UI_JS_LINE] : [])].join("\n");
+  const name = c.name.toLowerCase();
+  return (
+    <>
+      <div className="cx-way">
+        <CodeChoice label="Your project uses" />
+        <p>{html ? "Plain HTML needs no component file: copy the HTML and it works." : "For Laravel. You save the component once, then use it by its name."}</p>
+      </div>
+      <ol className="cx-steps">
+        <li>
+          <h3>Link {c.script ? "ui.css and ui.js" : "ui.css"} once</h3>
+          <p>
+            Save {c.script ? "them" : "it"} in <code>{html ? "css" : "public/css"}</code>
+            {c.script && (
+              <>
+                {" "}
+                and <code>{html ? "js" : "public/js"}</code>
+              </>
+            )}
+            , then add the lit {c.script ? "lines" : "line"} to your {html ? "page" : "layout"}. If another component uses {c.script ? "them" : "it"} already, skip this step.
+          </p>
+          <p className="cx-links">
+            <a href="/ui.css" download="ui.css">
+              <Download aria-hidden="true" /> ui.css (default look)
+            </a>
+            {c.script && (
+              <a href="/ui.js" download="ui.js">
+                <Download aria-hidden="true" /> ui.js {UI_RELEASE}
+              </a>
+            )}
+            <Link href="/theme-builder">Make your own look</Link>
+          </p>
+          <Code
+            name={<span>{html ? "your-page.html" : "resources/views/layouts/app.blade.php"}</span>}
+            code={`<head>\n    … your Bootstrap line …\n${lines.replace(/^/gm, "    ")}\n</head>`}
+            add={lines}
+            copy={c.script ? "Copy the ui.css and ui.js lines" : "Copy the ui.css line"}
+          />
+          {c.script && (
+            <details>
+              <summary>Can&apos;t add a file? Paste the script instead</summary>
+              <ScriptSetup html={html} compact />
+            </details>
+          )}
+        </li>
+        {!html && (
+          <li id="files">
+            <h3>Save the {name}</h3>
+            <p>{parts === 1 ? "It is one file. Make it in your components folder and paste this in." : `It is ${parts} files. Make them in your components folder and paste these in.`}</p>
+            <Files c={c} />
+            {icons && (
+              <p>
+                The examples use {icons.length} {icons.length === 1 ? "icon" : "icons"}. <Link href={`/icons?add=${icons.join(",")}`}>Get them as one file</Link> and save it in <code>public</code>. Without it, the icons show blank.
+              </p>
+            )}
+          </li>
+        )}
+        <li>
+          <h3>{html ? "Paste it in your page" : "Write it in your page"}</h3>
+          <p>
+            {use.gone ? `The lit line takes the place of your old ${name}, the red one.` : "Put it where you want it."} The words and the <a href="#options">options</a> are yours to change.
+          </p>
+          <div className="cx-result">
+            <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={use.page(tag)} add={tag} gone={use.gone} copy={`Copy the ${name}`} />
+            <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }}>
+              <span>On your page</span>
+              <LazyFrame title={`${c.name} on your page`} html={use.html} theme={{ css: `${lib.exampleCss}\nbody>.p-4{display:grid;justify-items:center;padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
+            </div>
+          </div>
+        </li>
+      </ol>
+    </>
+  );
 }

@@ -18,20 +18,20 @@ export const NAVIGATION: ComponentGuides = {
       h: "With an account menu",
       code: {
         title: "Blade",
-        code: `<x-pt.navbar brand="Kedai Batik" expand="lg">
-    <x-pt.nav-link href="/orders">Orders</x-pt.nav-link>
-    <x-pt.nav-link href="/products">Products</x-pt.nav-link>
+        code: `<x-ui.navbar brand="Kedai Batik" expand="lg">
+    <x-ui.nav-link href="/orders">Orders</x-ui.nav-link>
+    <x-ui.nav-link href="/products">Products</x-ui.nav-link>
     <x-slot:actions>
         @auth
-            <x-pt.dropdown :label="auth()->user()->name" variant="ghost" align="end">
-                <x-pt.dropdown-item href="/settings">Settings</x-pt.dropdown-item>
-                <x-pt.dropdown-item href="/logout" method="POST">Log out</x-pt.dropdown-item>
-            </x-pt.dropdown>
+            <x-ui.dropdown :label="auth()->user()->name" variant="ghost" align="end">
+                <x-ui.dropdown-item href="/settings">Settings</x-ui.dropdown-item>
+                <x-ui.dropdown-item href="/logout" method="POST">Log out</x-ui.dropdown-item>
+            </x-ui.dropdown>
         @else
-            <x-pt.button size="sm" href="/login">Log in</x-pt.button>
+            <x-ui.button size="sm" href="/login">Log in</x-ui.button>
         @endauth
     </x-slot:actions>
-</x-pt.navbar>`,
+</x-ui.navbar>`,
       },
       after: "If the links wrap onto a second line on a tablet, set `expand` one size up. They then stay folded until there's room.",
     },
@@ -46,9 +46,9 @@ export const NAVIGATION: ComponentGuides = {
       p: ["By itself, a link is marked only on its exact page. Open order 1042, and Orders is no longer marked. Match the whole section by route name:"],
       code: {
         title: "Blade",
-        code: `<x-pt.nav-link :href="route('orders.index')" :active="request()->routeIs('orders.*')">
+        code: `<x-ui.nav-link :href="route('orders.index')" :active="request()->routeIs('orders.*')">
     Orders
-</x-pt.nav-link>`,
+</x-ui.nav-link>`,
       },
       after: "The pattern covers `orders.index`, `orders.show` and `orders.edit`. Leave it off the home link, or a pattern like `*` marks Home everywhere.",
     },
@@ -63,14 +63,14 @@ export const NAVIGATION: ComponentGuides = {
       p: ["Beside the page on a computer, a sidebar has no room on a phone. Show the same links in a [Side panel](/components/offcanvas) there:"],
       code: {
         title: "Blade",
-        code: `{{-- partials/menu.blade.php holds the x-pt.nav-link lines --}}
-<x-pt.button class="d-lg-none" variant="outline" icon="list"
-    data-bs-toggle="offcanvas" data-bs-target="#menu">Menu</x-pt.button>
-<x-pt.offcanvas id="menu" title="Menu" placement="start">@include('partials.menu')</x-pt.offcanvas>
+        code: `{{-- partials/menu.blade.php holds the x-ui.nav-link lines --}}
+<x-ui.button class="d-lg-none" variant="outline" icon="list"
+    data-bs-toggle="offcanvas" data-bs-target="#menu">Menu</x-ui.button>
+<x-ui.offcanvas id="menu" title="Menu" placement="start">@include('partials.menu')</x-ui.offcanvas>
 
 <div class="row">
     <div class="col-lg-3 d-none d-lg-block">
-        <x-pt.sidebar title="Shop">@include('partials.menu')</x-pt.sidebar>
+        <x-ui.sidebar title="Shop">@include('partials.menu')</x-ui.sidebar>
     </div>
     <div class="col-lg-9">{{ $slot }}</div>
 </div>`,
@@ -88,7 +88,7 @@ export const NAVIGATION: ComponentGuides = {
       h: "From real records",
       code: {
         title: "Blade",
-        code: `<x-pt.breadcrumb :items="[
+        code: `<x-ui.breadcrumb :items="[
     'Products' => route('products.index'),
     $product->category->name => route('categories.show', $product->category),
     $product->name => null,
@@ -121,7 +121,7 @@ export const NAVIGATION: ComponentGuides = {
     $open = ['paid' => 'Paid', 'refunded' => 'Refunded'][request('status')] ?? 'All';
 @endphp
 
-<x-pt.tabs variant="pills" label="Order status" :items="$tabs" :active="$open" />`,
+<x-ui.tabs variant="pills" label="Order status" :items="$tabs" :active="$open" />`,
       },
       after: "On a phone, a long row of tabs scrolls sideways. Put the ones people need most first.",
     },
@@ -178,8 +178,8 @@ export const NAVIGATION: ComponentGuides = {
 }
 
 {{-- Blade, on the items page --}}
-<x-pt.steps :steps="['Customer', 'Items', 'Payment']" :current="2" />
-<x-pt.button variant="ghost" :href="route('orders.new.customer')">Back</x-pt.button>`,
+<x-ui.steps :steps="['Customer', 'Items', 'Payment']" :current="2" />
+<x-ui.button variant="ghost" :href="route('orders.new.customer')">Back</x-ui.button>`,
       },
       after: "On the items page, look for `order.customer` first. If it's missing, send the person to step 1, since they may have opened a saved link.",
     },

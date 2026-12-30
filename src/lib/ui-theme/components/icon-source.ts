@@ -1,12 +1,12 @@
 /**
- * resources/views/components/pt/icon.blade.php. Kept on its own so the Icons page can show it
+ * resources/views/components/ui/icon.blade.php. Kept on its own so the Icons page can show it
  * without loading the whole component library.
  *
  * The drawings come from public/ui-icons.min.svg (lib/icons/sprite.ts). The size goes in a style,
  * not in width/height: ui.css gives .ui-icon a size (1.25em), and CSS always wins over the
  * width and height attributes.
  */
-export const ICON_COMPONENT_SOURCE = `{{-- Icon: <x-pt.icon name="check" />. The drawings are in public/ui-icons.min.svg: pick your icons and
+export const ICON_COMPONENT_SOURCE = `{{-- Icon: <x-ui.icon name="check" />. The drawings are in public/ui-icons.min.svg: pick your icons and
      download it on the Icons page (/icons). Docs: /components/icon --}}
 @props([
     'name',

@@ -54,9 +54,9 @@ const B = {
   date: "<td>{{ $order->created_at->format('j M Y') }}</td>",
   payment: "<td>{{ $order->payment }}</td>",
   items: "<td>{{ $order->items_count }}</td>",
-  status: '<td><x-pt.badge :color="$order->statusColor">{{ $order->status }}</x-pt.badge></td>',
+  status: '<td><x-ui.badge :color="$order->statusColor">{{ $order->status }}</x-ui.badge></td>',
   total: "<td>RM {{ $order->total }}</td>",
-  edit: '<td class="text-end"><x-pt.button variant="ghost" size="sm" icon="pencil" label="Edit order {{ $order->number }}" class="ui-tooltip-left" /></td>',
+  edit: '<td class="text-end"><x-ui.button variant="ghost" size="sm" icon="pencil" label="Edit order {{ $order->number }}" class="ui-tooltip-left" /></td>',
 };
 
 const cards = { cols: ["order", "customer", "status", "total"], rows: ROWS, actions: true };
@@ -69,7 +69,7 @@ export const TABLE_MOBILE: UiExample[] = [
     since: 5,
     title: "On phones: cards",
     text: 'Put the table in <code>&lt;div data-ui-mobile="cards"&gt;</code>, and on phones each row becomes a card with the column names beside the values. The first cell is the card\'s title. A last cell with no heading, like an edit button, sits beside it. ui.js writes the names from the headings; without it, add <code>data-label</code> yourself as here.',
-    blade: `<x-pt.table :headers="['Order', 'Customer', 'Status', 'Total', '']" mobile="cards">\n${bladeRows([B.order, B.customer, B.status, B.total, B.edit])}\n</x-pt.table>`,
+    blade: `<x-ui.table :headers="['Order', 'Customer', 'Status', 'Total', '']" mobile="cards">\n${bladeRows([B.order, B.customer, B.status, B.total, B.edit])}\n</x-ui.table>`,
     html: table({ ...cards, mode: "cards", labels: true }),
     preview: phone(table({ ...cards, mode: "cards", labels: true })),
     minHeight: 420,
@@ -79,7 +79,7 @@ export const TABLE_MOBILE: UiExample[] = [
     since: 5,
     title: "On phones: scroll, the first column stays",
     text: 'For tables people read across, like numbers by month. With <code>data-ui-mobile="scroll"</code> it scrolls sideways, and the first column stays in place so you always know which row you\'re on.',
-    blade: `<x-pt.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" mobile="scroll">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-pt.table>`,
+    blade: `<x-ui.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" mobile="scroll">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-ui.table>`,
     html: table({ ...wide, mode: "scroll" }),
     preview: phone(table({ ...wide, mode: "scroll" })),
   },
@@ -88,7 +88,7 @@ export const TABLE_MOBILE: UiExample[] = [
     since: 5,
     title: "On phones: fewer columns",
     text: 'Give the less important columns a priority. <code>data-priority="3"</code> folds away first, below 48rem, then <code>"2"</code>, below 40rem. ui.js adds a button to the first cell that shows the folded values underneath. Don\'t give the first column a priority.',
-    blade: `<x-pt.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" :priority="['Date' => 2, 'Payment' => 3, 'Items' => 3]" mobile="columns">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-pt.table>`,
+    blade: `<x-ui.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" :priority="['Date' => 2, 'Payment' => 3, 'Items' => 3]" mobile="columns">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-ui.table>`,
     html: table({ ...wide, mode: "columns", priority }),
     preview: phone(table({ ...wide, mode: "columns", priority })),
   },
@@ -97,7 +97,7 @@ export const TABLE_MOBILE: UiExample[] = [
     since: 5,
     title: "Compact rows, a header that stays",
     text: 'For long lists. <code>ui-table-compact</code> makes rows shorter, and <code>ui-table-sticky</code> keeps the header in view when the box has a height. A ticked row has <code>aria-selected="true"</code>.',
-    blade: `<x-pt.table :headers="['Order', 'Customer', 'Status', 'Total']" compact height="15rem">\n${bladeRows([B.order, B.customer, B.status, B.total])}\n</x-pt.table>`,
+    blade: `<x-ui.table :headers="['Order', 'Customer', 'Status', 'Total']" compact height="15rem">\n${bladeRows([B.order, B.customer, B.status, B.total])}\n</x-ui.table>`,
     html: table({ cols: ["order", "customer", "status", "total"], rows: [...ROWS, ...MORE], tableClass: "ui-table-compact ui-table-sticky", wrapStyle: "max-height: 15rem", selected: "#1041" }),
   },
 ];

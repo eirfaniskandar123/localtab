@@ -2,7 +2,7 @@
 
 import { ChevronDown, Monitor, Smartphone, Tablet } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
-import { CopyButton } from "@/components/ui-library/Code";
+import { CopyCode } from "@/components/ui-library/Code";
 import { DEVICE_WIDTHS, DeviceFrame } from "@/components/ui-library/DeviceFrame";
 import { ExampleBox } from "@/components/ui-library/DocExample";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
@@ -63,7 +63,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
               Code
               <ChevronDown aria-hidden="true" />
             </button>
-            {!open && <CopyButton text={code} label={copy} className="cx-plain" />}
+            {!open && <CopyCode text={code} label={copy} className="cx-plain" />}
             {(!small || aboutWidth) && (
             <div role="group" aria-label={`${e.title}: width`}>
               <span>{real ? `${real}px wide` : ""}</span>

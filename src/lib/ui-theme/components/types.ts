@@ -1,5 +1,5 @@
 /**
- * The component library on the ui- layer. Each component is a Blade file (<x-pt.*>) plus the same
+ * The component library on the ui- layer. Each component is a Blade file (<x-ui.*>) plus the same
  * thing as plain HTML. Both only use ui- classes (and Bootstrap's grid, utilities and JavaScript),
  * so they follow whatever ui.css is on the page, the default one included.
  */
@@ -41,7 +41,7 @@ export interface UiComponent {
   id: string;
   name: string;
   group: GroupId;
-  /** Blade tag without brackets, e.g. "x-pt.button". */
+  /** Blade tag without brackets, e.g. "x-ui.button". */
   tag: string;
   /** What it is and when to use it. */
   lede: string;
@@ -50,7 +50,7 @@ export interface UiComponent {
   options: [string, string, string][];
   /** Notes on keyboard and screen readers. */
   a11y: string[];
-  /** resources/views/components/pt/{id}.blade.php */
+  /** resources/views/components/ui/{id}.blade.php */
   source: string;
   /** Other components this one uses, by id (their files are needed too). */
   uses?: string[];

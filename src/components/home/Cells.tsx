@@ -131,7 +131,7 @@ export function StackCells() {
         <div className="code"><em>&lt;link</em> rel=&quot;stylesheet&quot;{"\n"}  href=&quot;css/ui.css&quot;<em>&gt;</em>{"\n"}<u>{"/* one line */"}</u></div>
       </Cell>
       <Cell href="/components/install" name="Laravel Blade" text="Components for your views">
-        <div className="code"><em>&lt;x-pt.button</em>{"\n"}  color=&quot;primary&quot;<em>&gt;</em>{"\n"}  Save order{"\n"}<em>&lt;/x-pt.button&gt;</em></div>
+        <div className="code"><em>&lt;x-ui.button</em>{"\n"}  color=&quot;primary&quot;<em>&gt;</em>{"\n"}  Save order{"\n"}<em>&lt;/x-ui.button&gt;</em></div>
       </Cell>
       <Cell href="/components/install" name="Plain HTML" text="No framework needed">
         <div className="code"><em>&lt;button</em> class=&quot;ui-btn&quot;<em>&gt;</em>{"\n"}  Save order{"\n"}<em>&lt;/button&gt;</em></div>

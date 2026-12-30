@@ -8,6 +8,7 @@ import { UI_RELEASE, UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { CodeBox, CopyButton } from "./Code";
 import { DocExample, ExampleBox } from "./DocExample";
 import { FileBrowser } from "./FileBrowser";
+import { FolderField } from "./FolderField";
 import { Sidebar, Toc } from "./Nav";
 import { Playground } from "./Playground";
 import { CodeLine, ScriptSetup, UI_JS_LINE, UI_JS_LINE_HTML } from "./ScriptSetup";
@@ -135,7 +136,7 @@ function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
         <Step n={2}>
           <p className={`text-muted-foreground ${proseCode}`}>
             <span className="text-foreground">
-              For Blade, save {files === 1 ? "the component file" : `the ${files} component files`} in <code>resources/views/components/pt</code>.
+              For Blade, save {files === 1 ? "the component file" : `the ${files} component files`} in a folder of your own.
             </span>{" "}
             {files === 1 ? "It's" : "They're"} in <a href="#files">Component files</a> below. Plain HTML needs no files.
           </p>
@@ -272,8 +273,9 @@ export function ComponentDoc({ id, guide, guideToc = [] }: { id: string; guide?:
 
         <Section id="files" title="Component files">
           <p className={`mb-4 max-w-[68ch] text-muted-foreground ${proseCode}`}>
-            Save these in <code>resources/views/components/pt</code>, then use <code>&lt;{c.tag}&gt;</code> anywhere. Plain HTML needs no files: copy the HTML from the examples.
+            Save these in your components folder, then use the component in any page. Plain HTML needs no files: copy the HTML from the examples.
           </p>
+          <FolderField className="mb-4" tag={c.tag} />
           <FileBrowser key={c.id} c={c} lib={lib} />
         </Section>
 

@@ -57,7 +57,7 @@ export const INPUT: UiComponent = {
   id: "input",
   name: "Text field",
   group: "forms",
-  tag: "x-pt.input",
+  tag: "x-ui.input",
   lede: "A labelled field that shows Laravel's validation errors and keeps what was typed.",
   examples: [
     {
@@ -65,7 +65,7 @@ export const INPUT: UiComponent = {
       title: "Basic",
       text: "A label and a field. The <code>name</code> also sets the id, so clicking the label puts the cursor in the field.",
       column: true,
-      blade: `<x-pt.input name="name" label="Name" value="Aisyah Rahman" />`,
+      blade: `<x-ui.input name="name" label="Name" value="Aisyah Rahman" />`,
       html: stack(fieldHtml({ id: "name", label: "Name", control: input("text", "name", "Aisyah Rahman") })),
     },
     {
@@ -73,7 +73,7 @@ export const INPUT: UiComponent = {
       title: "With a hint",
       text: "A <code>help</code> line under the field. Screen readers read it with the field.",
       column: true,
-      blade: `<x-pt.input name="email" label="Email" type="email" help="We send the receipt here." />`,
+      blade: `<x-ui.input name="email" label="Email" type="email" help="We send the receipt here." />`,
       html: stack(fieldHtml({ id: "email", label: "Email", help: "We send the receipt here.", control: input("email", "email", "", "") })),
     },
     {
@@ -81,7 +81,7 @@ export const INPUT: UiComponent = {
       title: "With an error",
       text: "After a failed validation, the error and the old value show by themselves. You don't write <code>old()</code> or <code>@error</code>. Here the error is set by hand to show it.",
       column: true,
-      blade: `<x-pt.input name="email" label="Email" type="email" value="aisyah@"\n    error="The email field must be a valid email address." />`,
+      blade: `<x-ui.input name="email" label="Email" type="email" value="aisyah@"\n    error="The email field must be a valid email address." />`,
       html: stack(fieldHtml({ id: "email", label: "Email", error: "The email field must be a valid email address.", control: input("email", "email", "aisyah@", " is-invalid") })),
     },
     {
@@ -89,7 +89,7 @@ export const INPUT: UiComponent = {
       title: "Text before or after",
       text: "<code>prefix</code> and <code>suffix</code> put a unit or currency beside the value.",
       column: true,
-      blade: `<x-pt.input name="price" label="Price" type="number" prefix="RM" value="128.00" />\n<x-pt.input name="weight" label="Weight" type="number" suffix="kg" />`,
+      blade: `<x-ui.input name="price" label="Price" type="number" prefix="RM" value="128.00" />\n<x-ui.input name="weight" label="Weight" type="number" suffix="kg" />`,
       html: stack(
         fieldHtml({ id: "price", label: "Price", control: grouped("price", "number", "128.00", "RM") }),
         fieldHtml({ id: "weight", label: "Weight", control: grouped("weight", "number", "", undefined, "kg") }),
@@ -100,7 +100,7 @@ export const INPUT: UiComponent = {
       title: "Date, password and size",
       text: 'Any input <code>type</code> works. <code>size="sm"</code> or <code>"lg"</code> changes the height.',
       column: true,
-      blade: `<x-pt.input name="delivery_date" label="Delivery date" type="date" />\n<x-pt.input name="password" label="Password" type="password" />\n<x-pt.input name="code" label="Discount code" size="sm" />`,
+      blade: `<x-ui.input name="delivery_date" label="Delivery date" type="date" />\n<x-ui.input name="password" label="Password" type="password" />\n<x-ui.input name="code" label="Discount code" size="sm" />`,
       html: stack(
         fieldHtml({ id: "delivery_date", label: "Delivery date", control: input("date", "delivery_date") }),
         fieldHtml({ id: "password", label: "Password", control: input("password", "password") }),
@@ -124,7 +124,7 @@ export const INPUT: UiComponent = {
     "<b>Hint and error.</b> Both are linked with <code>aria-describedby</code>, and a field with an error gets <code>aria-invalid</code>.",
     "<b>Passwords.</b> A password field never fills itself back in after an error.",
   ],
-  source: `{{-- Text field with label and validation: <x-pt.input name="email" label="Email" />. Docs: /components/input --}}
+  source: `{{-- Text field with label and validation: <x-ui.input name="email" label="Email" />. Docs: /components/input --}}
 @props([
     'name',
     'label' => null,
@@ -164,9 +164,9 @@ ${FIELD_END}
 `,
   usage: `<form method="POST" action="{{ route('orders.store') }}" class="d-grid gap-3">
     @csrf
-    <x-pt.input name="name" label="Name" :value="$order->name" />
-    <x-pt.input name="email" label="Email" type="email" help="We send the receipt here." />
-    <x-pt.button type="submit">Save order</x-pt.button>
+    <x-ui.input name="name" label="Name" :value="$order->name" />
+    <x-ui.input name="email" label="Email" type="email" help="We send the receipt here." />
+    <x-ui.button type="submit">Save order</x-ui.button>
 </form>`,
 };
 
@@ -174,7 +174,7 @@ export const TEXTAREA: UiComponent = {
   id: "textarea",
   name: "Text area",
   group: "forms",
-  tag: "x-pt.textarea",
+  tag: "x-ui.textarea",
   lede: "A field for longer text, like notes or an address.",
   examples: [
     {
@@ -182,7 +182,7 @@ export const TEXTAREA: UiComponent = {
       title: "Basic",
       text: "<code>rows</code> sets the starting height. People can drag it taller.",
       column: true,
-      blade: `<x-pt.textarea name="notes" label="Notes" rows="3" help="Only your team sees this." />`,
+      blade: `<x-ui.textarea name="notes" label="Notes" rows="3" help="Only your team sees this." />`,
       html: stack(
         fieldHtml({ id: "notes", label: "Notes", help: "Only your team sees this.", control: (aria) => `<textarea id="notes" name="notes" rows="3" class="ui-input"${aria}></textarea>` }),
       ),
@@ -192,7 +192,7 @@ export const TEXTAREA: UiComponent = {
       title: "With an error",
       text: "Errors from validation show by themselves.",
       column: true,
-      blade: `<x-pt.textarea name="address" label="Delivery address" error="Please add the postcode." />`,
+      blade: `<x-ui.textarea name="address" label="Delivery address" error="Please add the postcode." />`,
       html: stack(
         fieldHtml({
           id: "address",
@@ -205,7 +205,7 @@ export const TEXTAREA: UiComponent = {
   ],
   options: [["name", "required", "The field name, for <code>old()</code> and errors."], ["label", "none", "Text above the field."], ["value", "none", "The starting text."], ["rows", "3", "The starting height, in lines."], HELP, ERROR],
   a11y: ["<b>Label, hint and error.</b> They're linked to the field, as on the text field."],
-  source: `{{-- Text area: <x-pt.textarea name="notes" label="Notes" />. Docs: /components/textarea --}}
+  source: `{{-- Text area: <x-ui.textarea name="notes" label="Notes" />. Docs: /components/textarea --}}
 @props(['name', 'label' => null, 'value' => null, 'rows' => 3, 'help' => null, 'error' => null])
 
 ${FIELD_PHP}
@@ -226,7 +226,7 @@ export const SELECT: UiComponent = {
   id: "select",
   name: "Dropdown",
   group: "forms",
-  tag: "x-pt.select",
+  tag: "x-ui.select",
   lede: "The browser's own dropdown, in your theme, for picking one option.",
   examples: [
     {
@@ -234,7 +234,7 @@ export const SELECT: UiComponent = {
       title: "Basic",
       text: "Give the options as <code>value => text</code>. <code>placeholder</code> adds an empty first choice.",
       column: true,
-      blade: `<x-pt.select name="status" label="Status" placeholder="Choose a status"\n    :options="['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped']" value="paid" />`,
+      blade: `<x-ui.select name="status" label="Status" placeholder="Choose a status"\n    :options="['pending' => 'Pending', 'paid' => 'Paid', 'shipped' => 'Shipped']" value="paid" />`,
       html: stack(
         fieldHtml({
           id: "status",
@@ -248,7 +248,7 @@ export const SELECT: UiComponent = {
       title: "With an error",
       text: "Errors from validation show by themselves.",
       column: true,
-      blade: `<x-pt.select name="courier" label="Courier" placeholder="Choose a courier"\n    :options="['poslaju' => 'Pos Laju', 'jnt' => 'J&T']" error="Choose how to send it." />`,
+      blade: `<x-ui.select name="courier" label="Courier" placeholder="Choose a courier"\n    :options="['poslaju' => 'Pos Laju', 'jnt' => 'J&T']" error="Choose how to send it." />`,
       html: stack(
         fieldHtml({
           id: "courier",
@@ -269,7 +269,7 @@ export const SELECT: UiComponent = {
     ERROR,
   ],
   a11y: ["<b>Native.</b> It's a real <code>&lt;select&gt;</code>, so it works with the keyboard and the phone's own picker."],
-  source: `{{-- Dropdown: <x-pt.select name="status" :options="$statuses" />. Docs: /components/select --}}
+  source: `{{-- Dropdown: <x-ui.select name="status" :options="$statuses" />. Docs: /components/select --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'help' => null, 'error' => null])
 
 ${FIELD_PHP}
@@ -308,27 +308,27 @@ export const CHECKBOX: UiComponent = {
   id: "checkbox",
   name: "Checkbox",
   group: "forms",
-  tag: "x-pt.checkbox",
+  tag: "x-ui.checkbox",
   lede: "A yes-or-no choice with its label.",
   examples: [
     {
       id: "basic",
       title: "Basic",
       text: "Click the box or the text. After a validation error it stays the way it was left.",
-      blade: `<x-pt.checkbox name="gift_wrap" label="Gift wrap this order" checked />\n<x-pt.checkbox name="newsletter" label="Send me offers" />`,
+      blade: `<x-ui.checkbox name="gift_wrap" label="Gift wrap this order" checked />\n<x-ui.checkbox name="newsletter" label="Send me offers" />`,
       html: `<div class="d-grid gap-2">\n  <label class="ui-check"><input type="checkbox" name="gift_wrap" value="1" checked> Gift wrap this order</label>\n  <label class="ui-check"><input type="checkbox" name="newsletter" value="1"> Send me offers</label>\n</div>`,
     },
     {
       id: "error",
       title: "With an error",
       text: "For things people must agree to, with the error under it.",
-      blade: `<x-pt.checkbox name="terms" label="I agree to the terms" error="Please agree to the terms to continue." />`,
+      blade: `<x-ui.checkbox name="terms" label="I agree to the terms" error="Please agree to the terms to continue." />`,
       html: `<div class="d-grid gap-1">\n  <label class="ui-check"><input type="checkbox" name="terms" value="1" class="is-invalid" aria-invalid="true" aria-describedby="terms-error"> I agree to the terms</label>\n  <p id="terms-error" class="ui-error">Please agree to the terms to continue.</p>\n</div>`,
     },
   ],
   options: [["name", "required", "The field name."], ["label", "required", "The text next to the box."], ["value", "1", "What's sent when it's ticked."], ["checked", "false", "Ticked to start with."], ERROR],
   a11y: ["<b>Label.</b> The text is part of the label, so clicking it ticks the box. Space ticks it from the keyboard."],
-  source: `{{-- Checkbox: <x-pt.checkbox name="newsletter" label="Send me offers" />. Docs: /components/checkbox --}}
+  source: `{{-- Checkbox: <x-ui.checkbox name="newsletter" label="Send me offers" />. Docs: /components/checkbox --}}
 @props(['name', 'label', 'value' => 1, 'checked' => false, 'error' => null])
 
 ${CHECKED_PHP}
@@ -351,20 +351,20 @@ export const SWITCH: UiComponent = {
   id: "switch",
   name: "Switch",
   group: "forms",
-  tag: "x-pt.switch",
+  tag: "x-ui.switch",
   lede: "An on-off switch for settings that apply straight away.",
   examples: [
     {
       id: "basic",
       title: "Basic",
       text: "Use a switch for settings, like email notifications. Use a checkbox for choices in a form.",
-      blade: `<x-pt.switch name="email_receipts" label="Email receipts" checked />\n<x-pt.switch name="sms_updates" label="SMS updates" />`,
+      blade: `<x-ui.switch name="email_receipts" label="Email receipts" checked />\n<x-ui.switch name="sms_updates" label="SMS updates" />`,
       html: `<div class="d-grid gap-2">\n  <label class="ui-switch"><input type="checkbox" role="switch" name="email_receipts" value="1" checked> Email receipts</label>\n  <label class="ui-switch"><input type="checkbox" role="switch" name="sms_updates" value="1"> SMS updates</label>\n</div>`,
     },
   ],
   options: [["name", "required", "The field name."], ["label", "required", "The text next to the switch."], ["value", "1", "What's sent when it's on."], ["checked", "false", "On to start with."]],
   a11y: ['<b>On and off.</b> It\'s a checkbox with <code>role="switch"</code>, so screen readers say "on" and "off".'],
-  source: `{{-- Switch: <x-pt.switch name="email_receipts" label="Email receipts" />. Docs: /components/switch --}}
+  source: `{{-- Switch: <x-ui.switch name="email_receipts" label="Email receipts" />. Docs: /components/switch --}}
 @props(['name', 'label', 'value' => 1, 'checked' => false, 'error' => null])
 
 ${CHECKED_PHP}
@@ -380,21 +380,21 @@ export const RADIO: UiComponent = {
   id: "radio",
   name: "Radio group",
   group: "forms",
-  tag: "x-pt.radio",
+  tag: "x-ui.radio",
   lede: "Pick one of a few options, all in view at once.",
   examples: [
     {
       id: "basic",
       title: "Basic",
       text: "The <code>label</code> names the whole group. For more than five options, use a dropdown.",
-      blade: `<x-pt.radio name="delivery" label="Delivery"\n    :options="['standard' => 'Standard, 3 to 5 days', 'express' => 'Express, next day']" value="standard" />`,
+      blade: `<x-ui.radio name="delivery" label="Delivery"\n    :options="['standard' => 'Standard, 3 to 5 days', 'express' => 'Express, next day']" value="standard" />`,
       html: `<fieldset class="ui-field">\n  <legend class="ui-label">Delivery</legend>\n  <label class="ui-check"><input type="radio" name="delivery" value="standard" checked> Standard, 3 to 5 days</label>\n  <label class="ui-check"><input type="radio" name="delivery" value="express"> Express, next day</label>\n</fieldset>`,
     },
     {
       id: "inline",
       title: "In a row",
       text: "<code>inline</code> puts short options side by side.",
-      blade: `<x-pt.radio name="size" label="Size" inline :options="['s' => 'S', 'm' => 'M', 'l' => 'L', 'xl' => 'XL']" value="m" />`,
+      blade: `<x-ui.radio name="size" label="Size" inline :options="['s' => 'S', 'm' => 'M', 'l' => 'L', 'xl' => 'XL']" value="m" />`,
       html: `<fieldset class="ui-field">\n  <legend class="ui-label">Size</legend>\n  <div class="d-flex flex-wrap gap-3">\n    <label class="ui-check"><input type="radio" name="size" value="s"> S</label>\n    <label class="ui-check"><input type="radio" name="size" value="m" checked> M</label>\n    <label class="ui-check"><input type="radio" name="size" value="l"> L</label>\n    <label class="ui-check"><input type="radio" name="size" value="xl"> XL</label>\n  </div>\n</fieldset>`,
     },
   ],
@@ -408,7 +408,7 @@ export const RADIO: UiComponent = {
     ERROR,
   ],
   a11y: ["<b>Group.</b> The options sit in a <code>&lt;fieldset&gt;</code>, with the label as its <code>&lt;legend&gt;</code>. Arrow keys move between them."],
-  source: `{{-- Radio group: <x-pt.radio name="delivery" :options="$options" />. Docs: /components/radio --}}
+  source: `{{-- Radio group: <x-ui.radio name="delivery" :options="$options" />. Docs: /components/radio --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'inline' => false, 'help' => null, 'error' => null])
 
 @php

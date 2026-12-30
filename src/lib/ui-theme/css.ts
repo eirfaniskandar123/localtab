@@ -717,7 +717,7 @@ function others(s: UiSettings): string[] {
  */
 function helpers(): string[] {
   return [
-    heading("Layout helpers", "Used inside the x-pt Blade components, so they work with or without Bootstrap."),
+    heading("Layout helpers", "Used inside the x-ui Blade components, so they work with or without Bootstrap."),
     rule(".ui-sr-only", ["position: absolute;", "width: 1px;", "height: 1px;", "padding: 0;", "margin: -1px;", "overflow: hidden;", "clip: rect(0, 0, 0, 0);", "white-space: nowrap;", "border: 0;"]),
     rule(".ui-stack", ["display: grid;", "gap: .5rem;"]),
     rule(".ui-stack-xs", ["display: grid;", "gap: .25rem;"]),
@@ -1092,7 +1092,7 @@ function more(s: UiSettings): string[] {
     rule(".ui-table-sort > svg", ["width: 1em;", "height: 1em;"]),
     rule(".ui-table-empty", ["padding: 2.5rem 1rem;", "text-align: center;", "color: var(--ui-muted);"]),
 
-    heading("Pagination", "Page links under a list. x-pt.pagination builds them from ->paginate()."),
+    heading("Pagination", "Page links under a list. x-ui.pagination builds them from ->paginate()."),
     rule(".ui-pagination", ["display: flex;", "flex-wrap: wrap;", "align-items: center;", "gap: .25rem;", "margin: 0;", "padding: 0;", "list-style: none;"]),
     rule(".ui-page", [
       RING,

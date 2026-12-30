@@ -78,6 +78,6 @@ describe("data table (version 6)", () => {
     for (const id of ["table-toolbar", "column-picker", "filter-chips", "bulk-actions", "row-check", "table-footer", "pagination", "icon"]) expect(files, id).toContain(id);
     expect(PAGINATION.source).toContain("@props(['paginator', 'info' => true])");
     expect(PAGINATION.source).toContain("@if ($full && $info)");
-    expect(TABLE_FOOTER.source).toContain('<x-pt.pagination :paginator="$rows" :info="false" />');
+    expect(TABLE_FOOTER.source).toContain('<x-ui.pagination :paginator="$rows" :info="false" />');
   });
 });

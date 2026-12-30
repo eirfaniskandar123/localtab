@@ -51,10 +51,10 @@ export function pageClasses(source: string): string[] {
   return [...out];
 }
 
-/** The components a page uses by name: <x-pt.button>, <x-pt.data-table>… */
+/** The components a page uses by name: <x-ui.button>, <x-shop.button> or <x-button>, whatever folder they are in. */
 export function pageComponents(source: string): ComponentId[] {
   const found = new Set<string>();
-  for (const m of source.matchAll(/<x-pt\.([a-z0-9-]+)/g)) if (isComponentId(m[1])) found.add(m[1]);
+  for (const m of source.matchAll(/<x-(?:[\w-]+\.)*([a-z0-9-]+)/g)) if (isComponentId(m[1])) found.add(m[1]);
   return COMPONENT_IDS.filter((id) => found.has(id));
 }
 
@@ -152,7 +152,7 @@ const planOf = (fixes: Fix[]): Plan => {
 export interface PageReport {
   /** ui- classes the page uses. */
   classes: number;
-  /** Components used by name (<x-pt.…>). */
+  /** Components used by name (<x-ui.…>). */
   components: ComponentId[];
   /** Classes the theme's file already styles. */
   styled: number;

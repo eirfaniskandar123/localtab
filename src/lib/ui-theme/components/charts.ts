@@ -58,7 +58,7 @@ const php = (a: (string | number)[]) => `[${a.map((v) => (typeof v === "number" 
 const attr = (k: string, v?: string) => (v ? ` ${k}="${esc(v)}"` : "");
 
 function chartBlade(c: ChartData): string {
-  const tag = `x-pt.${c.type}-chart`;
+  const tag = `x-ui.${c.type}-chart`;
   const names = Object.keys(c.series);
   const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("design", c.design)}${attr("total-label", c.totalLabel)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
   const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
@@ -87,8 +87,8 @@ function chartSource(type: "line" | "column" | "bar"): string {
   const name = { line: "Line chart", column: "Column chart", bar: "Bar chart" }[type];
   const call =
     type === "bar"
-      ? `<x-pt.bar-chart title="Best sellers" :data="['Batik shirt' => 182, 'Songket scarf' => 147]" />`
-      : `<x-pt.${type}-chart title="Sales" :labels="$months" :series="['Sales' => $totals]" />`;
+      ? `<x-ui.bar-chart title="Best sellers" :data="['Batik shirt' => 182, 'Songket scarf' => 147]" />`
+      : `<x-ui.${type}-chart title="Sales" :labels="$months" :series="['Sales' => $totals]" />`;
   const props =
     type === "bar"
       ? `@props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'color' => null, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null, ${PAGE_PROPS}])`
@@ -205,7 +205,7 @@ export const LINE_CHART: UiComponent = {
   id: "line-chart",
   name: "Line chart",
   group: "charts",
-  tag: "x-pt.line-chart",
+  tag: "x-ui.line-chart",
   since: 3,
   script: true,
   lede: "Change over time, like sales by month, drawn from a plain table.",
@@ -222,7 +222,7 @@ export const COLUMN_CHART: UiComponent = {
   id: "column-chart",
   name: "Column chart",
   group: "charts",
-  tag: "x-pt.column-chart",
+  tag: "x-ui.column-chart",
   since: 3,
   script: true,
   lede: "Compare amounts by day, week or month, side by side or stacked.",
@@ -273,7 +273,7 @@ export const BAR_CHART: UiComponent = {
   id: "bar-chart",
   name: "Bar chart",
   group: "charts",
-  tag: "x-pt.bar-chart",
+  tag: "x-ui.bar-chart",
   since: 3,
   script: true,
   lede: "Horizontal bars that rank things, largest first, good for long names.",
@@ -355,7 +355,7 @@ const pie = (title: string, rest: Partial<ChartData>, parts: [string, number][],
   ...rest,
 });
 
-const PIE_SOURCE = `{{-- Pie chart: <x-pt.pie-chart title="Orders" :data="['Online' => 590, 'In store' => 398]" />. Needs ui.js once per page. Docs: /components/pie-chart --}}
+const PIE_SOURCE = `{{-- Pie chart: <x-ui.pie-chart title="Orders" :data="['Online' => 590, 'In store' => 398]" />. Needs ui.js once per page. Docs: /components/pie-chart --}}
 @props(['title' => null, 'note' => null, 'data' => [], 'name' => 'Value', 'head' => '', 'sort' => true, 'colors' => [], 'prefix' => null, 'suffix' => null, 'height' => null,
     'design' => null, 'notes' => [], 'totalLabel' => null, ${PAGE_PROPS}])
 
@@ -401,7 +401,7 @@ export const PIE_CHART: UiComponent = {
   id: "pie-chart",
   name: "Pie chart",
   group: "charts",
-  tag: "x-pt.pie-chart",
+  tag: "x-ui.pie-chart",
   since: 9,
   script: true,
   lede: "One whole split into a few parts, like orders by payment method.",
@@ -518,7 +518,7 @@ function segHtml(s: SegData): string {
   ].join("\n");
 }
 
-const segBlade = (s: SegData) => `<x-pt.segmented-bar${attr("title", s.title)}${attr("note", s.note)}${s.thin ? " thin" : ""}${attr("suffix", s.suffix)} :parts="[\n${s.parts.map(([n, v]) => `    '${n}' => ${v},`).join("\n")}\n]" />`;
+const segBlade = (s: SegData) => `<x-ui.segmented-bar${attr("title", s.title)}${attr("note", s.note)}${s.thin ? " thin" : ""}${attr("suffix", s.suffix)} :parts="[\n${s.parts.map(([n, v]) => `    '${n}' => ${v},`).join("\n")}\n]" />`;
 
 const ORDERS_FROM: SegData = { title: "Where orders came from", note: "1,284 orders in November", parts: [["Online", 590], ["In store", 398], ["Marketplace", 218], ["Other", 78]] };
 const STORAGE: SegData = { title: "Storage used", note: "18.4 GB of 25 GB", thin: true, suffix: " GB", parts: [["Photos", 9.6], ["Videos", 5.1], ["Documents", 2.4], ["Other", 1.3]] };
@@ -527,7 +527,7 @@ export const SEGMENTED_BAR: UiComponent = {
   id: "segmented-bar",
   name: "Segmented bar",
   group: "charts",
-  tag: "x-pt.segmented-bar",
+  tag: "x-ui.segmented-bar",
   since: 3,
   lede: "One whole split into up to six parts, in a single bar.",
   examples: [
@@ -543,7 +543,7 @@ export const SEGMENTED_BAR: UiComponent = {
     ["prefix / suffix", "none", "Text around the amounts, like <code>RM </code> or <code> GB</code>."],
   ],
   a11y: ['<b>One picture.</b> The bar has <code>role="img"</code> and a label that reads every part and its share.', "<b>Tooltip.</b> Hovering a part shows its name, amount and share.", "<b>Not only colour.</b> The legend or the list names the parts."],
-  source: `{{-- Segmented bar: <x-pt.segmented-bar title="Orders" :parts="['Online' => 590, 'In store' => 398]" />. Docs: /components/segmented-bar --}}
+  source: `{{-- Segmented bar: <x-ui.segmented-bar title="Orders" :parts="['Online' => 590, 'In store' => 398]" />. Docs: /components/segmented-bar --}}
 @props(['title' => null, 'note' => null, 'parts' => [], 'thin' => false, 'colors' => [], 'prefix' => '', 'suffix' => ''])
 
 @php
@@ -617,7 +617,7 @@ export const METER_LIST: UiComponent = {
   id: "meter-list",
   name: "Meter list",
   group: "charts",
-  tag: "x-pt.meter-list",
+  tag: "x-ui.meter-list",
   since: 3,
   lede: "Rows measured against their own target, like sales per branch.",
   examples: [
@@ -627,7 +627,7 @@ export const METER_LIST: UiComponent = {
       text: "Each row has a name, a meter and the figure. The track is a light step of the same colour, so each row reads at a glance. On a phone the meter moves under the name. CSS only.",
       column: true,
       html: metersHtml(TARGETS, "Sales target, November", "RM "),
-      blade: `<x-pt.meter-list title="Sales target, November" prefix="RM " :rows="[\n${TARGETS.map(([n, v, of]) => `    ['label' => '${n}', 'value' => ${v}, 'of' => ${of}],`).join("\n")}\n]" />`,
+      blade: `<x-ui.meter-list title="Sales target, November" prefix="RM " :rows="[\n${TARGETS.map(([n, v, of]) => `    ['label' => '${n}', 'value' => ${v}, 'of' => ${of}],`).join("\n")}\n]" />`,
     },
   ],
   options: [
@@ -637,7 +637,7 @@ export const METER_LIST: UiComponent = {
     ["prefix / suffix", "none", "Text around the target, like <code>RM </code>."],
   ],
   a11y: ['<b>Meters.</b> Each has <code>role="meter"</code> with its value, so screen readers read "Penang, 67% of RM 40,000".'],
-  source: `{{-- Meter list: <x-pt.meter-list :rows="[['label' => 'Penang', 'value' => 26800, 'of' => 40000]]" />. Docs: /components/meter-list --}}
+  source: `{{-- Meter list: <x-ui.meter-list :rows="[['label' => 'Penang', 'value' => 26800, 'of' => 40000]]" />. Docs: /components/meter-list --}}
 @props(['title' => null, 'rows' => [], 'color' => 'primary', 'prefix' => '', 'suffix' => ''])
 
 <figure {{ $attributes->class('ui-chart') }}>
@@ -675,7 +675,7 @@ export const SPARKLINE: UiComponent = {
   icons: ["trend-up"],
   name: "Sparkline",
   group: "charts",
-  tag: "x-pt.sparkline",
+  tag: "x-ui.sparkline",
   since: 3,
   script: true,
   lede: "A tiny trend line with no axis, beside the number it explains.",
@@ -704,7 +704,7 @@ export const SPARKLINE: UiComponent = {
             <tr>
                 <td>{{ $page->path }}</td>
                 <td>{{ $page->visits->last() }}</td>
-                <td><x-pt.sparkline :values="$page->visits" :label="'Visits, from ' . $page->visits->first() . ' to ' . $page->visits->last()" /></td>
+                <td><x-ui.sparkline :values="$page->visits" :label="'Visits, from ' . $page->visits->first() . ' to ' . $page->visits->last()" /></td>
             </tr>
         @endforeach
     </tbody>
@@ -723,7 +723,7 @@ export const SPARKLINE: UiComponent = {
           return `  <div class="col-sm-6">\n    <div class="ui-card ui-fill">\n      <p class="ui-stat-label">${l}</p>\n      <p class="ui-stat-value">${v}</p>\n      <p class="ui-help"><span class="ui-stat-change">${svg("trend-up")}${ch}</span> vs yesterday</p>\n      <span class="ui-sparkline ui-sparkline-wide" data-ui-sparkline="${vals.join(",")}" role="img" aria-label="${sparkLabel(vals, "Last 12 days")}"></span>\n    </div>\n  </div>`;
         })
         .join("\n")}\n</div>`,
-      blade: `<div class="row g-3">\n    <div class="col-sm-6"><x-pt.stat label="Sales today" value="RM 4,812" change="+12%" hint="vs yesterday" :trend="$salesByDay" /></div>\n    <div class="col-sm-6"><x-pt.stat label="Visits" value="204" change="+18" hint="vs yesterday" :trend="$visitsByDay" /></div>\n</div>`,
+      blade: `<div class="row g-3">\n    <div class="col-sm-6"><x-ui.stat label="Sales today" value="RM 4,812" change="+12%" hint="vs yesterday" :trend="$salesByDay" /></div>\n    <div class="col-sm-6"><x-ui.stat label="Visits" value="204" change="+18" hint="vs yesterday" :trend="$visitsByDay" /></div>\n</div>`,
     },
   ],
   options: [
@@ -733,7 +733,7 @@ export const SPARKLINE: UiComponent = {
     ["wide", "false", "Fills the width, like across the bottom of a card."],
   ],
   a11y: ['<b>Label.</b> It has <code>role="img"</code> and a label with where the line starts and ends. Put the exact number beside it, as in the examples.'],
-  source: `{{-- Sparkline: <x-pt.sparkline :values="[3, 5, 4, 8]" />. Needs ui.js once per page. Docs: /components/sparkline --}}
+  source: `{{-- Sparkline: <x-ui.sparkline :values="[3, 5, 4, 8]" />. Needs ui.js once per page. Docs: /components/sparkline --}}
 @props(['values' => [], 'label' => null, 'color' => null, 'wide' => false])
 
 @php $values = collect($values)->values(); @endphp
@@ -787,7 +787,7 @@ dummyExample(LINE_CHART, {
         'months' => collect($sales)->pluck('month'),
         'totals' => collect($sales)->pluck('total'),
     ]`,
-  view: `<x-pt.line-chart title="Sales" note="RM, first half of the year" prefix="RM " head="Month"
+  view: `<x-ui.line-chart title="Sales" note="RM, first half of the year" prefix="RM " head="Month"
     :labels="$months" :series="['Sales' => $totals]" />`,
   html: chartHtml({ type: "line", title: "Sales", note: "RM, first half of the year", prefix: "RM ", head: "Month", labels: names(monthly, "month"), series: { Sales: column(monthly, "total") } }),
 });
@@ -807,7 +807,7 @@ dummyExample(COLUMN_CHART, {
         'thisWeek' => collect($days)->pluck('this_week'),
         'lastWeek' => collect($days)->pluck('last_week'),
     ]`,
-  view: `<x-pt.column-chart title="Orders by day" head="Day" :labels="$labels"
+  view: `<x-ui.column-chart title="Orders by day" head="Day" :labels="$labels"
     :series="['This week' => $thisWeek, 'Last week' => $lastWeek]" />`,
   html: chartHtml({ type: "column", title: "Orders by day", head: "Day", labels: names(daily, "day"), series: { "This week": column(daily, "this_week"), "Last week": column(daily, "last_week") } }),
 });
@@ -830,7 +830,7 @@ dummyExample(BAR_CHART, {
         ->groupBy('product')
         ->map(fn ($rows) => $rows->sum('quantity'));`,
   pass: `['sold' => $sold]`,
-  view: `<x-pt.bar-chart title="Best sellers" suffix=" sold" head="Product" name="Sold" :data="$sold" />`,
+  view: `<x-ui.bar-chart title="Best sellers" suffix=" sold" head="Product" name="Sold" :data="$sold" />`,
   html: chartHtml({ type: "bar", title: "Best sellers", suffix: " sold", head: "Product", labels: sold.map(([n]) => n), series: { Sold: sold.map(([, v]) => v) } }),
   minHeight: 260,
 });
@@ -852,7 +852,7 @@ dummyExample(PIE_CHART, {
         ->groupBy('channel')
         ->map(fn ($rows) => round($rows->sum('total'), 2));`,
   pass: `['sales' => $sales]`,
-  view: `<x-pt.pie-chart title="Sales by channel" prefix="RM " head="Channel" name="Sales" :data="$sales" />`,
+  view: `<x-ui.pie-chart title="Sales by channel" prefix="RM " head="Channel" name="Sales" :data="$sales" />`,
   html: chartHtml(pie("Sales by channel", { prefix: "RM " }, byChannel, "Sales", "Channel")),
 });
 
@@ -863,7 +863,7 @@ dummyExample(SEGMENTED_BAR, {
   shape: `    // How many from each: ['Online' => 5, 'In store' => 2, ...]
     $parts = collect($orders)->countBy('source');`,
   pass: `['parts' => $parts]`,
-  view: `<x-pt.segmented-bar title="Where orders came from" note="Last 10 orders" :parts="$parts" />`,
+  view: `<x-ui.segmented-bar title="Where orders came from" note="Last 10 orders" :parts="$parts" />`,
   html: segHtml({ title: "Where orders came from", note: "Last 10 orders", parts: sumBy(sources, "source") }),
   minHeight: 140,
 });
@@ -882,7 +882,7 @@ dummyExample(METER_LIST, {
         'of' => $branch['target'],
     ]);`,
   pass: `['rows' => $rows]`,
-  view: `<x-pt.meter-list title="Sales target" prefix="RM " :rows="$rows" />`,
+  view: `<x-ui.meter-list title="Sales target" prefix="RM " :rows="$rows" />`,
   html: metersHtml(branches.map((b) => [String(b.branch), Number(b.sales), Number(b.target)]), "Sales target", "RM "),
   minHeight: 180,
 });
@@ -905,7 +905,7 @@ dummyExample(SPARKLINE, {
             <tr>
                 <td>{{ $page['path'] }}</td>
                 <td>{{ end($page['visits']) }}</td>
-                <td><x-pt.sparkline :values="$page['visits']" /></td>
+                <td><x-ui.sparkline :values="$page['visits']" /></td>
             </tr>
         @endforeach
     </tbody>

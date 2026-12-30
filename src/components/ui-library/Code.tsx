@@ -3,6 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useInFolder } from "./folder";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -48,6 +49,7 @@ export function useCopy() {
   return { copied, copy };
 }
 
+/** Copies the text as it is. */
 export function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
   const { copied, copy } = useCopy();
   return (
@@ -66,16 +68,23 @@ export function CopyButton({ text, label, className }: { text: string; label: st
   );
 }
 
+/** Copies the library's code for the folder people keep the components in. Give it the code as the library has it. */
+export function CopyCode(props: { text: string; label: string; className?: string }) {
+  const mine = useInFolder();
+  return <CopyButton {...props} text={mine(props.text)} />;
+}
+
 /** A code block with a title bar (usually a file path) and a copy button. */
 export function CodeBox({ title, code, copyLabel, maxHeight, className }: { title?: string; code: string; copyLabel: string; maxHeight?: number; className?: string }) {
+  const mine = useInFolder();
   return (
     <div className={cn("overflow-hidden rounded-xl border border-border bg-surface", className)}>
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{title}</span>
-        <CopyButton text={code} label={copyLabel} />
+        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{title && mine(title)}</span>
+        <CopyCode text={code} label={copyLabel} />
       </div>
       <pre className="overflow-auto whitespace-pre-wrap wrap-anywhere p-4 font-mono text-[12.5px] leading-relaxed text-zinc-300" style={maxHeight ? { maxHeight } : undefined}>
-        <code dangerouslySetInnerHTML={{ __html: highlight(code) }} />
+        <code dangerouslySetInnerHTML={{ __html: highlight(mine(code)) }} />
       </pre>
     </div>
   );

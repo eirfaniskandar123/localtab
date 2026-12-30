@@ -2,7 +2,7 @@
 
 /**
  * The site's date and time pickers, in place of the browser's own, shadcn style. The same design is in the
- * component library as x-pt.date-picker and x-pt.time-picker (ui.css and ui.js).
+ * component library as x-ui.date-picker and x-ui.time-picker (ui.css and ui.js).
  * Dates are "YYYY-MM-DD" strings and times "HH:MM" (24-hour), whatever the device shows.
  *
  * DatePicker and DateRangePicker: a button that opens a calendar. Arrows move by day or week, Page Up and

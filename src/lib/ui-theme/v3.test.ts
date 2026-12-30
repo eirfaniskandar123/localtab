@@ -63,7 +63,7 @@ describe("chart components", () => {
       for (const e of c.examples) {
         expect(e.html, `${c.id}/${e.id}`).toMatch(new RegExp(`<table class="ui-table" data-ui-chart="${type}"`));
         expect(e.html).toMatch(/<th scope="col">/);
-        expect(e.blade).toContain(`<x-pt.${type}-chart`);
+        expect(e.blade).toContain(`<x-ui.${type}-chart`);
       }
     }
     expect(COLUMN_CHART.examples.find((e) => e.id === "stacked")!.html).toContain("data-stacked");
@@ -93,6 +93,6 @@ describe("chart components", () => {
   it("the Stat card can show a trend, with the sparkline component", async () => {
     const { STAT } = await import("./components/display-more");
     expect(STAT.uses).toContain("sparkline");
-    expect(STAT.source).toContain(`<x-pt.sparkline :values="$trend" wide />`);
+    expect(STAT.source).toContain(`<x-ui.sparkline :values="$trend" wide />`);
   });
 });

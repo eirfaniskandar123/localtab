@@ -11,7 +11,7 @@ import { UI_COMPONENTS } from "./index";
 /**
  * Puts every component into a Laravel app to try them for real. Skipped unless PT_LARAVEL is set:
  *   PT_LARAVEL=/path/to/laravel-app npx vitest run laravel-export
- * Writes resources/views/components/pt/*, public/ui-icons.min.svg, one view per example in
+ * Writes resources/views/components/ui/*, public/ui-icons.min.svg, one view per example in
  * resources/views/pt-lib/, public/css/ui.css and public/js/ui.js. Then render the views in that app.
  *
  * It also writes two pages that show every example, pt-cmp/bs-html (the HTML) and pt-cmp/bs-blade
@@ -45,12 +45,12 @@ const target = process.env.PT_LARAVEL;
 
 it.skipIf(!target)("exports the components to a Laravel app", () => {
   const at = (p: string) => join(target!, p);
-  for (const d of ["resources/views/components/pt", "resources/views/pt-lib"]) {
+  for (const d of ["resources/views/components/ui", "resources/views/pt-lib"]) {
     rmSync(at(d), { recursive: true, force: true });
     mkdirSync(at(d), { recursive: true });
   }
   for (const c of UI_COMPONENTS) {
-    writeFileSync(at(`resources/views/components/pt/${c.id}.blade.php`), c.source);
+    writeFileSync(at(`resources/views/components/ui/${c.id}.blade.php`), c.source);
     for (const e of c.examples) writeFileSync(at(`resources/views/pt-lib/${c.id}--${e.id}.blade.php`), `${e.blade}\n`);
   }
   rmSync(at("resources/views/icons"), { recursive: true, force: true });

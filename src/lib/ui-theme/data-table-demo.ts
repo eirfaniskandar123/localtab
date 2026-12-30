@@ -64,7 +64,7 @@ export function followLink(v: TableView, link: string): TableView {
 
 export const DEMO_START: TableView = pageOf(SAMPLE, START).view;
 
-/** The row that stands in when there's nothing to list, like x-pt.data-table's. */
+/** The row that stands in when there's nothing to list, like x-ui.data-table's. */
 export const emptyRow = (message: string) => `<tr><td colspan="8" class="ui-table-empty">${message}</td></tr>`;
 
 const bar = (width: string) => `<span class="ui-skeleton" style="width: ${width}; display: inline-block"></span>`;

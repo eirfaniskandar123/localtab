@@ -12,7 +12,7 @@ describe("the tooltip's choices", () => {
     expect(TOOLTIP.examples[0].html).toBe(html);
     expect(TOOLTIP.examples[0].blade).toBe(blade);
     expect(html).toContain('<span class="ui-tooltip" data-tooltip="Copies the shop link">');
-    expect(blade).toContain('<x-pt.tooltip text="Copies the shop link">');
+    expect(blade).toContain('<x-ui.tooltip text="Copies the shop link">');
   });
 
   it("each have a class that ui.css has, and a Blade option", () => {

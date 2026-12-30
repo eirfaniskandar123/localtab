@@ -42,13 +42,13 @@ test("the component library: index, search, and a component's page", async ({ pa
   await expect(codeToShow.getByRole("button")).toHaveText(["HTML", "Blade"]);
   await expect(example.locator("pre code")).toContainText('class="ui-input is-invalid"');
   await codeToShow.getByRole("button", { name: "Blade" }).click();
-  await expect(example.locator("pre code")).toContainText("<x-pt.input");
+  await expect(example.locator("pre code")).toContainText("<x-ui.input");
   await example.getByRole("button", { name: /^Copy Blade/ }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-pt.input");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.input");
   // The choice is remembered for every example.
   const basic = page.getByRole("article", { name: "Text field: Basic" });
   await basic.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(basic.locator("pre code")).toContainText('<x-pt.input');
+  await expect(basic.locator("pre code")).toContainText('<x-ui.input');
   await basic.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
   await expect(basic.locator("pre code")).toContainText('class="ui-input"');
   // Back to the preview: it's still there, the same height (it stays in the page while the code shows).
@@ -64,7 +64,7 @@ test("the component library: index, search, and a component's page", async ({ pa
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-input").length ?? 0)).toBeGreaterThan(0);
   await basic.getByRole("button", { name: "Desktop width" }).click();
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
-  await expect(page.getByText("resources/views/components/pt/input.blade.php").first()).toBeVisible();
+  await expect(page.getByText("resources/views/components/ui/input.blade.php").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
   await expect(page.getByRole("link", { name: "ui.css (default look)" })).toHaveAttribute("href", "/ui.css");
   // The default look, until you open your own ui.css. No saved themes are offered here.
@@ -121,7 +121,9 @@ test("Button: every choice changes the button, its sizes and its code", async ({
   const btn = page.frameLocator('iframe[title="Playground preview"]').locator(".ui-btn");
   const code = page.locator("#playground pre code");
   const choose = (group: string, name: string) => page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
-  await expect(page.locator("#playground")).toContainText("38 px tall");
+  await expect(page.locator("#playground")).toContainText("Height 38 px");
+  await expect(page.locator("#playground")).toContainText("Padding 16 px");
+  await expect(page.locator("#playground")).not.toContainText("Gap");
   await expect(code).toHaveText('<button type="button" class="ui-btn">Save order</button>');
   await choose("Style", "Soft");
   await choose("Colour", "danger");
@@ -129,10 +131,14 @@ test("Button: every choice changes the button, its sizes and its code", async ({
   await choose("Size", "Large");
   await choose("Icon", "Before");
   await choose("Code to show", "Blade");
-  await expect(code).toHaveText('<x-pt.button variant="soft" color="danger-700" size="lg" icon="check">Save order</x-pt.button>');
+  await expect(code).toHaveText('<x-ui.button variant="soft" color="danger-700" size="lg" icon="check">Save order</x-ui.button>');
   await expect(btn).toHaveClass("ui-btn ui-btn-soft ui-btn-danger-700 ui-btn-lg");
   await expect(btn.locator("svg")).toHaveCount(1);
-  await expect(page.locator("#playground")).toContainText("46 px tall");
+  await expect(page.locator("#playground")).toContainText("Height 46 px");
+  await expect(page.locator("#playground")).toContainText(/Gap \d/);
+  // Squares of 8 px, drawn as large as the button is.
+  await page.getByRole("button", { name: "Show grid" }).click();
+  await expect(page.getByText("Each square is 8 px")).toBeVisible();
   // The states of the pointer and the keyboard show without either, and stay out of the code.
   await choose("State", "Focus");
   await expect.poll(() => btn.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("0px 0px 0px 4px");
@@ -140,6 +146,37 @@ test("Button: every choice changes the button, its sizes and its code", async ({
   await choose("State", "Loading");
   await expect(btn).toBeDisabled();
   await expect(code).toContainText("loading");
+  expect(errors).toEqual([]);
+});
+
+test("Button: three steps to add it, and a folder name of your own that all code follows", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = watchErrors(page);
+  await page.goto("/components/button");
+  const steps = page.locator("#setup .cx-steps > li");
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await expect(steps).toHaveCount(2); // plain HTML has no component file to save
+  await page.locator("#setup").getByRole("button", { name: "Blade", exact: true }).click();
+  await expect(steps).toHaveCount(3);
+  // The window shows where the line goes; only the line itself is copied.
+  await expect(steps.nth(0).locator("pre")).toContainText("<head>");
+  await steps.nth(0).getByRole("button", { name: "Copy the ui.css line" }).click();
+  expect(await copied()).toBe(`<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`);
+
+  await steps.nth(1).getByLabel("Your folder").fill("Shop");
+  await expect(steps.nth(1)).toContainText("<x-shop.button>");
+  await expect(steps.nth(1).locator("pre")).toContainText("<x-shop.icon");
+  await steps.nth(2).getByRole("button", { name: "Copy the button" }).click();
+  expect(await copied()).toBe('<x-shop.button type="submit">Save order</x-shop.button>');
+  await expect(page.locator("#playground pre code")).toHaveText("<x-shop.button>Save order</x-shop.button>");
+  // It stays for the other pages, and no folder at all works too.
+  await page.goto("/components/card");
+  await expect(page.locator("#files")).toContainText("resources/views/components/shop/card.blade.php");
+  await page.goto("/components/button");
+  await steps.nth(1).getByLabel("Your folder").fill("");
+  await expect(steps.nth(1)).toContainText("<x-button>");
+  await steps.nth(2).getByRole("button", { name: "Copy the button" }).click();
+  expect(await copied()).toBe('<x-button type="submit">Save order</x-button>');
   expect(errors).toEqual([]);
 });
 
@@ -173,8 +210,8 @@ test("Button's examples: sizes by screen width, and code that opens under it, in
   await expect(page.locator("#colours-code code")).toContainText('class="ui-btn ui-btn-danger"');
   // HTML or Blade is one choice for the whole page.
   await page.getByRole("group", { name: "Colours: HTML or Blade", exact: true }).getByRole("button", { name: "Blade" }).click();
-  await expect(page.locator("#colours-code code")).toContainText('<x-pt.button color="danger">');
-  await expect(page.locator("#playground pre code")).toHaveText("<x-pt.button>Save order</x-pt.button>");
+  await expect(page.locator("#colours-code code")).toContainText('<x-ui.button color="danger">');
+  await expect(page.locator("#playground pre code")).toHaveText("<x-ui.button>Save order</x-ui.button>");
   await page.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
   // A drawing is cut short on the screen, not in what is copied.
   await page.getByRole("button", { name: "Copy HTML for With an icon" }).click();

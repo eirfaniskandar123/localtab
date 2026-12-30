@@ -269,9 +269,6 @@
     opacity: 0;
   }
 }
-.cx-dims u {
-  text-decoration: none;
-}
 .cx-dims [data-size="tall"] {
   transform: translate(calc(var(--x) + var(--w) + 14px), calc(var(--y) + var(--h) / 2 - 50%));
 }
@@ -290,8 +287,90 @@
   background: repeating-linear-gradient(315deg, var(--line) 0 1px, transparent 0 50%) 0 0 / 7px 7px;
   content: "";
 }
+/* The room between the icon and the words: the same strip, below */
+.cx-dims [data-size="gap"] {
+  width: var(--p);
+  padding-top: 20px;
+  transform: translate(var(--at), calc(var(--y) + var(--h) + 1px));
+}
+.cx-dims [data-size="gap"]::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  border-inline: 1px solid var(--line);
+  background: repeating-linear-gradient(315deg, var(--line) 0 1px, transparent 0 50%) 0 0 / 7px 7px;
+  content: "";
+}
 .cx-dims [data-size="corner"] {
-  transform: translate(calc(var(--x) + 7px), calc(var(--y) + var(--h) + 11px));
+  transform: translate(calc(var(--x) - 100% - 14px), calc(var(--y) + var(--h) / 2 - 50%));
+}
+/* Squares of 8 px that start at the corner of the button, as large as it is drawn */
+.cx-stage[data-grid] {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1px);
+  background-position: var(--gx) var(--gy);
+  background-size: var(--square) var(--square);
+}
+.cx .cx-grid {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.cx-grid:hover {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.cx .cx-grid[aria-pressed="true"] {
+  background: var(--ink);
+  color: color-mix(in srgb, var(--ink) 0%, Canvas);
+}
+.cx-grid svg {
+  width: 16px;
+}
+.cx-square {
+  position: absolute;
+  bottom: 18px;
+  left: 14px;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font-size: 14px;
+}
+.cx-specs {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  width: 1px;
+  height: 1px;
+  padding: 12px var(--in);
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  clip-path: inset(50%);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+.cx-specs dt {
+  color: var(--muted-foreground);
+}
+.cx-specs dd {
+  font-weight: 600;
+}
+.cx-first {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+}
+.cx-first a {
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .cx-choices {
@@ -365,11 +444,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.cx-win pre code {
+.cx .cx-win pre code {
   display: block;
+  color: inherit;
+  font-size: inherit;
 }
 /* The code's colours are for a dark ground here; globals.css darkens them in light mode. */
-.cx :is(.cx-win, .cx-guide, #files) :is(pre, code) {
+.cx :is(.cx-win, .cx-guide) :is(pre, code) {
   --color-violet-300: #c4b5fd;
   --color-sky-300: #7dd3fc;
   --color-emerald-300: #6ee7b7;
@@ -516,24 +597,92 @@
   font-size: 15px;
   line-height: 1.5;
 }
-.cx-line {
+.cx-way {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   align-items: center;
-  margin-top: 6px;
-  padding: 4px 4px 4px 14px;
-  border-radius: 9px;
-  background: var(--accent);
+  margin-bottom: 16px;
 }
-.cx-line code {
-  flex: 1;
-  min-width: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.cx-line .cx-plain:hover {
+.cx-way .cx-pick {
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
   background: var(--card);
+}
+.cx-way p {
+  color: var(--muted-foreground);
+  font-size: 16px;
+}
+/* The windows with the code to add: your own lines are dim, the new ones are lit. */
+.cx-steps .cx-win {
+  overflow: hidden;
+  margin-top: 12px;
+  border-radius: 11px;
+}
+.cx-steps .cx-win-top > div {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cx-steps .cx-win-top > div > span {
+  padding-left: 11px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.cx-steps .cx-win-top .cx-pick {
+  flex-wrap: nowrap;
+}
+.cx-steps #files pre {
+  max-height: 268px;
+}
+.cx-steps p:not(.cx-links) a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cx-win pre:has([data-line]) code {
+  isolation: isolate;
+}
+.cx-win [data-line] {
+  position: relative;
+}
+.cx-win [data-line="yours"] {
+  opacity: 0.55;
+}
+/* The band runs the whole width, behind the line. */
+.cx-win :is([data-line="add"], [data-line="gone"])::before {
+  position: absolute;
+  inset: 0 calc(var(--in) * -1);
+  z-index: -1;
+  border-left: 3px solid #a082fe;
+  background: rgb(160 130 254 / 0.18);
+  content: "";
+}
+.cx-win [data-line="gone"]::before {
+  border-color: #f0708a;
+  background: rgb(240 112 138 / 0.14);
+}
+.cx-folder {
+  margin-top: 8px;
+}
+.cx-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cx-result > div:last-child {
+  display: grid;
+  align-content: center;
+  margin-top: 12px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.cx-result > div:last-child > span {
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  font-size: 14px;
+  text-align: center;
 }
 .cx-steps .cx-links {
   display: flex;
@@ -541,7 +690,7 @@
   gap: 4px 16px;
   margin-top: 4px;
 }
-.cx-links a {
+.cx-links :is(a, button) {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -551,7 +700,7 @@
   text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent);
   text-underline-offset: 4px;
 }
-.cx-links a:hover {
+.cx-links :is(a, button):hover {
   text-decoration-color: currentcolor;
 }
 .cx-links svg {
@@ -702,7 +851,7 @@
   background: #2a2e36;
   color: #fff;
 }
-.cx :is(.cx-guide, #files) pre {
+.cx .cx-guide pre {
   background: #15171c;
   color: #d4d8de;
 }
@@ -761,18 +910,6 @@
   letter-spacing: -0.01em;
 }
 
-/* The files: the library's own browser */
-#files.cx-part > div:last-child {
-  overflow: hidden;
-  border-radius: var(--round);
-}
-#files.cx-part nav p {
-  text-transform: none;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 /* On this page */
 .cx .tf-toc {
   display: none;
@@ -787,7 +924,7 @@
 }
 .cx-beside a {
   display: grid;
-  grid-template-columns: minmax(0, 176px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 176px) minmax(0, 1fr) auto;
   align-items: center;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -798,7 +935,7 @@
 .cx-beside a:only-child {
   grid-column: 2;
 }
-.cx-beside a > span:last-child {
+.cx-beside .pt-draw + span {
   display: grid;
   gap: 2px;
   padding: 16px var(--in);
@@ -809,8 +946,21 @@
   height: 112px;
   transition: background-color 0.25s;
 }
-.cx-beside svg {
+.cx-beside .pt-draw svg {
   height: 80px;
+}
+/* The arrow points the way, and steps that way under the pointer. */
+.cx-beside a > svg {
+  width: 24px;
+  margin-inline: 4px var(--in);
+  transition: transform 0.25s var(--motion-ease-out);
+}
+.cx-beside [data-way="Previous"] {
+  grid-template-columns: auto minmax(0, 176px) minmax(0, 1fr);
+}
+.cx-beside [data-way="Previous"] > svg {
+  order: -1;
+  margin-inline: var(--in) 14px;
 }
 .cx-beside small {
   color: var(--muted-foreground);
@@ -826,6 +976,12 @@
   --primary-foreground: #0f1115;
 }
 @media (hover: hover) {
+  .cx-beside a:hover > svg {
+    transform: translateX(5px);
+  }
+  .cx-beside [data-way="Previous"]:hover > svg {
+    transform: translateX(-5px);
+  }
   .cx-beside a:hover .pt-draw {
     --primary: var(--front);
     --primary-foreground: #0f1115;
@@ -903,10 +1059,6 @@
     padding-left: 30px;
     font-size: 14.5px;
   }
-  /* The names of the examples show while they are being read. */
-  .cx .tf-toc li:not([data-on]) > ul {
-    display: none;
-  }
   .cx .tf-toc a:hover {
     color: var(--foreground);
   }
@@ -916,8 +1068,25 @@
   }
 }
 @media (max-width: 767.98px) {
-  .cx-dims u {
+  .cx-dims span {
     display: none;
+  }
+  /* The code gets the whole width; only the heading stands beside the number. */
+  .cx-steps li {
+    padding-left: var(--in);
+  }
+  .cx-steps h3 {
+    display: grid;
+    align-items: center;
+    min-height: 36px;
+    margin-bottom: 4px;
+    padding-left: 48px;
+  }
+  .cx-specs {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
   .cx-choices {
     gap: 12px;
@@ -986,8 +1155,23 @@
     grid-column: 1 / -1;
     margin-top: 4px;
   }
-  .cx-beside a {
-    grid-template-columns: minmax(0, 1fr);
+  .cx-beside a,
+  .cx-beside [data-way="Previous"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cx-beside .pt-draw {
+    grid-column: 1 / -1;
+  }
+  .cx-beside [data-way="Previous"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .cx-beside [data-way="Previous"] > svg {
+    order: 0;
+    grid-row: 2;
+    margin-right: 0;
+  }
+  .cx-beside [data-way="Next"] > svg {
+    margin-left: 0;
   }
   .cx-beside a:only-child {
     grid-column: 1 / -1;

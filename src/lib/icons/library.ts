@@ -167,7 +167,7 @@ ${lines(icon.inner)}
 `;
     case "blade": {
       const extra = [s.size !== 20 && `size="${s.size}"`, s.color !== "text" && `color="${s.color}"`].filter(Boolean);
-      return `<x-pt.icon name="${icon.name}"${extra.length ? ` ${extra.join(" ")}` : ""} />`;
+      return `<x-ui.icon name="${icon.name}"${extra.length ? ` ${extra.join(" ")}` : ""} />`;
     }
   }
 }
@@ -180,9 +180,9 @@ export function buttonCode(icon: Icon, format: Exclude<IconFormat, "svg">): stri
   const n = icon.name;
   if (format === "blade") {
     return [
-      `<x-pt.button icon="${n}">Add to cart</x-pt.button>`,
-      `<x-pt.button icon="${n}" icon-position="end" variant="outline">Checkout</x-pt.button>`,
-      `<x-pt.button icon="${n}" label="Open cart" />`,
+      `<x-ui.button icon="${n}">Add to cart</x-ui.button>`,
+      `<x-ui.button icon="${n}" icon-position="end" variant="outline">Checkout</x-ui.button>`,
+      `<x-ui.button icon="${n}" label="Open cart" />`,
     ].join("\n");
   }
   const i = `<svg class="ui-icon" aria-hidden="true">${symbolUse(n)}</svg>`;

@@ -87,7 +87,7 @@ test("Bootstrap+: icons change weight, size and colour, copy their code, and sea
   await part.getByRole("group", { name: "Code for the icon" }).getByRole("button", { name: "Blade" }).click();
   await expect(make).toHaveAttribute("href", "/icons#truck-bold");
   await part.getByRole("button", { name: "Copy the icon's code" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<x-pt.icon name="truck-bold" size="26" color="danger" />');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<x-ui.icon name="truck-bold" size="26" color="danger" />');
   await part.getByRole("group", { name: "Code for the icon" }).getByRole("button", { name: "SVG" }).click();
   await expect(make).toHaveCount(0);
   await part.getByRole("searchbox").fill("invoice");

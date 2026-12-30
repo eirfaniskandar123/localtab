@@ -19,7 +19,7 @@ export const PAGE_HEADER: UiComponent = {
   id: "page-header",
   name: "Page header",
   group: "layout",
-  tag: "x-pt.page-header",
+  tag: "x-ui.page-header",
   lede: "The title row at the top of a page, with buttons on the right.",
   uses: ["button"],
   examples: [
@@ -27,7 +27,7 @@ export const PAGE_HEADER: UiComponent = {
       id: "basic",
       title: "With a button",
       text: "A <code>title</code>, an optional <code>description</code>, and buttons in the <code>actions</code> slot. Every page gets the same heading size and spacing.",
-      blade: `<x-pt.page-header title="Orders" description="12 waiting to ship">\n    <x-slot:actions>\n        <x-pt.button variant="outline" color="secondary" icon="download">Export</x-pt.button>\n        <x-pt.button icon="plus">New order</x-pt.button>\n    </x-slot:actions>\n</x-pt.page-header>`,
+      blade: `<x-ui.page-header title="Orders" description="12 waiting to ship">\n    <x-slot:actions>\n        <x-ui.button variant="outline" color="secondary" icon="download">Export</x-ui.button>\n        <x-ui.button icon="plus">New order</x-ui.button>\n    </x-slot:actions>\n</x-ui.page-header>`,
       html: `<div class="ui-page-header">\n  <div>\n    <h1 class="ui-page-title">Orders</h1>\n    <p class="ui-page-text">12 waiting to ship</p>\n  </div>\n  <div class="ui-page-actions">\n    ${btnHtml({ label: "Export", variant: "outline", color: "secondary", icon: "download" })}\n    ${btnHtml({ label: "New order", icon: "plus" })}\n  </div>\n</div>`,
     },
   ],
@@ -37,7 +37,7 @@ export const PAGE_HEADER: UiComponent = {
     ["actions (slot)", "none", "Buttons on the right. On phones they wrap under the title."],
   ],
   a11y: ["<b>One h1.</b> The title is the page's only <code>&lt;h1&gt;</code>."],
-  source: `{{-- Page header: <x-pt.page-header title="Orders">…</x-pt.page-header>. Docs: /components/page-header --}}
+  source: `{{-- Page header: <x-ui.page-header title="Orders">…</x-ui.page-header>. Docs: /components/page-header --}}
 @props(['title', 'description' => null, 'actions' => null])
 
 <div {{ $attributes->class(['ui-page-header']) }}>
@@ -58,7 +58,7 @@ export const LAYOUT: UiComponent = {
   id: "layout",
   name: "Page layout",
   group: "layout",
-  tag: "x-pt.layout",
+  tag: "x-ui.layout",
   lede: "The outside of every page: top bar, flash messages and a light/dark switch.",
   uses: ["navbar", "button", "flash"],
   icons: ["list", "moon"],
@@ -67,18 +67,18 @@ export const LAYOUT: UiComponent = {
       id: "basic",
       title: "A page",
       text: "Wrap each page in it. It loads Bootstrap, ui.css and ui.js, and the light/dark switch remembers the choice. Links go in the <code>nav</code> slot, and everything else is the page.",
-      blade: `<x-pt.layout title="Orders">\n    <x-slot:nav>\n        <x-pt.nav-link href="/orders">Orders</x-pt.nav-link>\n        <x-pt.nav-link href="/customers">Customers</x-pt.nav-link>\n    </x-slot:nav>\n\n    <x-pt.page-header title="Orders" />\n    <x-pt.card title="Order #1042" description="3 items · RM 248.00" />\n</x-pt.layout>`,
+      blade: `<x-ui.layout title="Orders">\n    <x-slot:nav>\n        <x-ui.nav-link href="/orders">Orders</x-ui.nav-link>\n        <x-ui.nav-link href="/customers">Customers</x-ui.nav-link>\n    </x-slot:nav>\n\n    <x-ui.page-header title="Orders" />\n    <x-ui.card title="Order #1042" description="3 items · RM 248.00" />\n</x-ui.layout>`,
       html: `<div class="ui-shell">\n  <nav class="navbar navbar-expand-md ui-navbar">\n    <div class="container">\n      <a class="navbar-brand" href="/">Order desk</a>\n      <div class="navbar-nav me-auto gap-1">\n        <a href="/orders" class="ui-nav-link" aria-current="page">Orders</a>\n        <a href="/customers" class="ui-nav-link">Customers</a>\n      </div>\n      ${btnHtml({ label: "Switch light and dark", icon: "moon", iconOnly: true, variant: "ghost", tip: "bottom" })}\n    </div>\n  </nav>\n  <main class="container py-4">\n    <div class="ui-page-header"><div><h1 class="ui-page-title">Orders</h1></div></div>\n    <div class="ui-card">\n      <h3 class="ui-card-title">Order #1042</h3>\n      <p class="ui-card-text">3 items · RM 248.00</p>\n    </div>\n  </main>\n</div>`,
     },
   ],
   options: [
     ["title", "app name", "Text in the browser tab."],
-    ["nav (slot)", "none", "Links in the top bar. Use <code>x-pt.nav-link</code>."],
+    ["nav (slot)", "none", "Links in the top bar. Use <code>x-ui.nav-link</code>."],
     ["actions (slot)", "none", "Buttons on the right of the top bar."],
     ["head (slot)", "none", "Extra lines for <code>&lt;head&gt;</code>, like more CSS."],
   ],
   a11y: ["<b>Structure.</b> The page has one <code>&lt;main&gt;</code>, a language from your app's locale, and a labelled light/dark button."],
-  source: `{{-- The outside of every page: <x-pt.layout title="Orders">…</x-pt.layout>. Docs: /components/layout --}}
+  source: `{{-- The outside of every page: <x-ui.layout title="Orders">…</x-ui.layout>. Docs: /components/layout --}}
 @props(['title' => null, 'nav' => null, 'actions' => null, 'head' => null])
 
 <!doctype html>
@@ -87,16 +87,16 @@ export const LAYOUT: UiComponent = {
 ${HEAD}
 </head>
 <body class="ui-shell">
-    <x-pt.navbar>
+    <x-ui.navbar>
         {{ $nav }}
         <x-slot:actions>
             {{ $actions }}
-            <x-pt.button variant="ghost" icon="moon" label="Switch light and dark" class="ui-tooltip-bottom"
+            <x-ui.button variant="ghost" icon="moon" label="Switch light and dark" class="ui-tooltip-bottom"
                 onclick="const d = document.documentElement; d.dataset.bsTheme = d.dataset.bsTheme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', d.dataset.bsTheme)" />
         </x-slot:actions>
-    </x-pt.navbar>
+    </x-ui.navbar>
     <main class="ui-main">
-        <x-pt.flash />
+        <x-ui.flash />
         {{ $slot }}
     </main>
     ${BS_JS}
@@ -109,7 +109,7 @@ export const AUTH_LAYOUT: UiComponent = {
   id: "auth-layout",
   name: "Login page layout",
   group: "layout",
-  tag: "x-pt.auth-layout",
+  tag: "x-ui.auth-layout",
   lede: "A page with one centred card, for login and sign-up.",
   uses: ["flash"],
   examples: [
@@ -117,7 +117,7 @@ export const AUTH_LAYOUT: UiComponent = {
       id: "basic",
       title: "Log in",
       text: "The <code>heading</code> goes at the top of the card, and the <code>footer</code> slot under it. It loads Bootstrap and ui.css, like the page layout.",
-      blade: `<x-pt.auth-layout title="Log in" heading="Welcome back">\n    <form method="POST" action="/login" class="d-grid gap-3">\n        @csrf\n        <x-pt.input name="email" label="Email" type="email" />\n        <x-pt.input name="password" label="Password" type="password" />\n        <x-pt.button type="submit" block>Log in</x-pt.button>\n    </form>\n    <x-slot:footer>No account yet? <a href="/register">Sign up</a></x-slot:footer>\n</x-pt.auth-layout>`,
+      blade: `<x-ui.auth-layout title="Log in" heading="Welcome back">\n    <form method="POST" action="/login" class="d-grid gap-3">\n        @csrf\n        <x-ui.input name="email" label="Email" type="email" />\n        <x-ui.input name="password" label="Password" type="password" />\n        <x-ui.button type="submit" block>Log in</x-ui.button>\n    </form>\n    <x-slot:footer>No account yet? <a href="/register">Sign up</a></x-slot:footer>\n</x-ui.auth-layout>`,
       html: `<main class="ui-auth">\n  <div class="ui-auth-box">\n    <a href="/" class="ui-auth-brand">Order desk</a>\n    <div class="ui-card">\n      <h1 class="ui-card-title">Welcome back</h1>\n      <form method="POST" action="/login" class="d-grid gap-3">\n        <div class="ui-field"><label for="email" class="ui-label">Email</label><input type="email" id="email" name="email" class="ui-input"></div>\n        <div class="ui-field"><label for="password" class="ui-label">Password</label><input type="password" id="password" name="password" class="ui-input"></div>\n        ${btnHtml({ label: "Log in", type: "submit", block: true })}\n      </form>\n    </div>\n    <p class="ui-auth-foot">No account yet? <a href="/register">Sign up</a></p>\n  </div>\n</main>`,
     },
   ],
@@ -127,7 +127,7 @@ export const AUTH_LAYOUT: UiComponent = {
     ["footer (slot)", "none", "Text under the card, like a link to sign up."],
   ],
   a11y: ["<b>One h1.</b> The card's heading is the page's <code>&lt;h1&gt;</code>."],
-  source: `{{-- A page with one centred card, for login and register: <x-pt.auth-layout heading="Log in">…</x-pt.auth-layout>. Docs: /components/auth-layout --}}
+  source: `{{-- A page with one centred card, for login and register: <x-ui.auth-layout heading="Log in">…</x-ui.auth-layout>. Docs: /components/auth-layout --}}
 @props(['title' => null, 'heading' => null, 'footer' => null, 'head' => null])
 
 <!doctype html>
@@ -143,7 +143,7 @@ ${HEAD}
                 @if ($heading)
                     <h1 class="ui-card-title">{{ $heading }}</h1>
                 @endif
-                <x-pt.flash />
+                <x-ui.flash />
                 {{ $slot }}
             </div>
             @if ($footer)
@@ -161,7 +161,7 @@ export const OFFCANVAS: UiComponent = {
   id: "offcanvas",
   name: "Side panel",
   group: "layout",
-  tag: "x-pt.offcanvas",
+  tag: "x-ui.offcanvas",
   lede: "A panel that slides in from the side, using Bootstrap's JavaScript.",
   uses: ["button"],
   icons: ["x"],
@@ -170,7 +170,7 @@ export const OFFCANVAS: UiComponent = {
       id: "basic",
       title: "Filters",
       text: 'For filters or a phone menu. Point a button at its <code>id</code> with <code>data-bs-toggle="offcanvas"</code>. The preview draws it open, in place.',
-      blade: `<x-pt.button variant="outline" color="secondary" icon="sliders-horizontal" data-bs-toggle="offcanvas" data-bs-target="#filters">Filters</x-pt.button>\n\n<x-pt.offcanvas id="filters" title="Filters">\n    <x-pt.select name="status" label="Status" :options="['paid' => 'Paid', 'pending' => 'Pending']" />\n</x-pt.offcanvas>`,
+      blade: `<x-ui.button variant="outline" color="secondary" icon="sliders-horizontal" data-bs-toggle="offcanvas" data-bs-target="#filters">Filters</x-ui.button>\n\n<x-ui.offcanvas id="filters" title="Filters">\n    <x-ui.select name="status" label="Status" :options="['paid' => 'Paid', 'pending' => 'Pending']" />\n</x-ui.offcanvas>`,
       html: `${btnHtml({ label: "Filters", variant: "outline", color: "secondary", icon: "sliders-horizontal", attrs: 'data-bs-toggle="offcanvas" data-bs-target="#filters"' })}\n\n<div class="offcanvas offcanvas-end ui-panel" tabindex="-1" id="filters" aria-labelledby="filters-title">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title" id="filters-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", tip: "left", attrs: 'data-bs-dismiss="offcanvas"' }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">…</div>\n</div>`,
       preview: `<div class="offcanvas offcanvas-end ui-panel show position-static" style="visibility: visible; transform: none; height: auto; max-width: 22rem; width: 100%">\n  <div class="offcanvas-header">\n    <h2 class="ui-panel-title">Filters</h2>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", tip: "left" }).replace('class="ui-btn', 'class="ms-auto ui-btn')}\n  </div>\n  <div class="offcanvas-body">\n    <div class="ui-field"><label for="status" class="ui-label">Status</label><select id="status" class="ui-input"><option>Paid</option><option>Pending</option></select></div>\n  </div>\n</div>`,
     },
@@ -181,13 +181,13 @@ export const OFFCANVAS: UiComponent = {
     ["placement", "end", "<code>end</code> (right), <code>start</code> (left), <code>top</code> or <code>bottom</code>."],
   ],
   a11y: ["<b>Focus.</b> Bootstrap's JavaScript keeps focus inside while it's open, and closes it with Escape.", "<b>Name.</b> The title names the panel for screen readers."],
-  source: `{{-- Panel that slides in (Bootstrap's JavaScript): <x-pt.offcanvas id="filters" title="Filters">…</x-pt.offcanvas>. Docs: /components/offcanvas --}}
+  source: `{{-- Panel that slides in (Bootstrap's JavaScript): <x-ui.offcanvas id="filters" title="Filters">…</x-ui.offcanvas>. Docs: /components/offcanvas --}}
 @props(['id', 'title', 'placement' => 'end'])
 
 <div tabindex="-1" id="{{ $id }}" aria-labelledby="{{ $id }}-title" {{ $attributes->class(['offcanvas offcanvas-' . $placement . ' ui-panel']) }}>
     <div class="offcanvas-header">
         <h2 class="ui-panel-title" id="{{ $id }}-title">{{ $title }}</h2>
-        <x-pt.button variant="ghost" size="sm" icon="x" label="Close" class="ms-auto ui-tooltip-left" data-bs-dismiss="offcanvas" />
+        <x-ui.button variant="ghost" size="sm" icon="x" label="Close" class="ms-auto ui-tooltip-left" data-bs-dismiss="offcanvas" />
     </div>
     <div class="offcanvas-body">
         {{ $slot }}
@@ -200,7 +200,7 @@ export const DIVIDER: UiComponent = {
   id: "divider",
   name: "Divider",
   group: "layout",
-  tag: "x-pt.divider",
+  tag: "x-ui.divider",
   lede: 'A line between parts of a page, with optional text like "or".',
   examples: [
     {
@@ -208,13 +208,13 @@ export const DIVIDER: UiComponent = {
       title: "Plain and with text",
       text: "Empty, it's a plain line. With text, the text sits in the middle.",
       column: true,
-      blade: `<x-pt.divider />\n<x-pt.divider>or</x-pt.divider>`,
+      blade: `<x-ui.divider />\n<x-ui.divider>or</x-ui.divider>`,
       html: `<hr class="ui-divider">\n<div class="ui-divider" role="separator">or</div>`,
     },
   ],
   options: [],
   a11y: ['<b>Separator.</b> With text it has <code>role="separator"</code>. A plain one is an <code>&lt;hr&gt;</code>.'],
-  source: `{{-- A line, with optional text in the middle: <x-pt.divider>or</x-pt.divider>. Docs: /components/divider --}}
+  source: `{{-- A line, with optional text in the middle: <x-ui.divider>or</x-ui.divider>. Docs: /components/divider --}}
 @props([])
 
 @if ($slot->isEmpty())

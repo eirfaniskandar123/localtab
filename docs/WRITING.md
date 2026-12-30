@@ -47,14 +47,14 @@ Describe an option by its effect. Put names in backticks.
 
 If a code block shows it, don't repeat it in words. Introduce code with one short line ending in a colon, then add one to three sentences after it about anything the code doesn't make obvious.
 
-> **Before:** To use the column picker, add data-column attributes to each heading with the column's key, and then add the x-pt.column-picker component, passing an array of keys and names.
+> **Before:** To use the column picker, add data-column attributes to each heading with the column's key, and then add the x-ui.column-picker component, passing an array of keys and names.
 >
 > **After:** Give each heading a `data-column`, then list the columns people can hide:
 >
 > ```blade
 > <th data-column="payment">Payment</th>
 > …
-> <x-pt.column-picker :columns="['payment' => 'Payment']" />
+> <x-ui.column-picker :columns="['payment' => 'Payment']" />
 > ```
 >
 > The choice is remembered per table, so the page opens the same way next time.

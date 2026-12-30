@@ -1,7 +1,8 @@
 "use client";
 
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import { CopyButton, highlight } from "@/components/ui-library/Code";
+import { CopyCode, highlight } from "@/components/ui-library/Code";
+import { useInFolder } from "@/components/ui-library/folder";
 
 const words = (s: string) => s.split(/[\s"=<>]+/).filter((w) => w && w.length < 40);
 
@@ -18,13 +19,48 @@ function mark(html: string, fresh: string[]) {
 /** The drawing of an icon is one long value. It's cut short on the screen, but it's all there to select or copy. */
 const short = (html: string) => html.replace(/(>d<\/span>=<span class=")/g, "$1cx-long ");
 
+const BREAK = "<span hidden>\n</span>";
+const trimmed = (s: string) => s.split("\n").map((l) => l.trim());
+/** Each line says whether it is yours already, what to add, or what it replaces. */
+function sides(html: string, code: string, add: string, gone: string) {
+  const [plus, minus, lines] = [trimmed(add), trimmed(gone), trimmed(code)];
+  return html
+    .split(BREAK)
+    .map((l, i) => l.replace("<span ", `<span data-line="${lines[i] && plus.includes(lines[i]) ? "add" : lines[i] && minus.includes(lines[i]) ? "gone" : "yours"}" `))
+    .join(BREAK);
+}
+
 /** Code on a dark ground, in light mode too. */
-export function Code({ name, code, copy, id, marks }: { name: ReactNode; code: string; copy: string; id?: string; marks?: boolean }) {
+export function Code({
+  name,
+  code: raw,
+  copy,
+  id,
+  marks,
+  add,
+  gone,
+  children,
+}: {
+  name: ReactNode;
+  code: string;
+  copy: string;
+  id?: string;
+  marks?: boolean;
+  /** The lines to add to a file people have already. Only these are copied. */
+  add?: string;
+  /** The lines they take the place of. */
+  gone?: string;
+  /** Between the name and the code. */
+  children?: ReactNode;
+}) {
+  const mine = useInFolder();
+  const code = mine(raw);
   const was = useRef(code);
   const html = useMemo(() => {
     const before = words(was.current);
-    return short(mark(highlight(code), marks ? words(code).filter((w) => !before.includes(w)) : []));
-  }, [code, marks]);
+    const lit = short(mark(highlight(code), marks ? words(code).filter((w) => !before.includes(w)) : []));
+    return add === undefined ? lit : sides(lit, code, mine(add), gone ?? "");
+  }, [code, marks, add, gone, mine]);
   useEffect(() => {
     was.current = code;
   }, [code]);
@@ -32,9 +68,11 @@ export function Code({ name, code, copy, id, marks }: { name: ReactNode; code: s
     <div className="cx-win" id={id}>
       <div className="cx-win-top">
         <div>{name}</div>
-        <CopyButton text={code} label={copy} className="cx-copy" />
+        <CopyCode text={add ?? raw} label={copy} className="cx-copy" />
       </div>
-      <pre>
+      {children}
+      {/* Long code scrolls in its own box, so the keyboard has to reach it. */}
+      <pre tabIndex={code.length > 900 ? 0 : undefined}>
         <code dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
     </div>

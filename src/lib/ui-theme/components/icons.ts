@@ -7,9 +7,9 @@ export function svg(name: string, cls = "ui-icon"): string {
   return `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${d}</svg>`;
 }
 
-/** Every icon name Blade code asks for (icon="…" and <x-pt.icon name="…">). Comments don't count. */
+/** Every icon name Blade code asks for (icon="…" and <x-ui.icon name="…">). Comments don't count. */
 export function iconsIn(blade: string): string[] {
   const names = new Set<string>();
-  for (const m of blade.replace(/\{\{--[\s\S]*?--\}\}/g, "").matchAll(/\bicon="([a-z0-9-]+)"|<x-pt\.icon\s+name="([a-z0-9-]+)"/g)) names.add(m[1] ?? m[2]);
+  for (const m of blade.replace(/\{\{--[\s\S]*?--\}\}/g, "").matchAll(/\bicon="([a-z0-9-]+)"|<x-ui\.icon\s+name="([a-z0-9-]+)"/g)) names.add(m[1] ?? m[2]);
   return [...names];
 }

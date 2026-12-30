@@ -63,7 +63,7 @@ export function tooltipCode(look: TooltipLook): { html: string; blade: string } 
   ].filter(Boolean);
   return {
     html: `<span class="${classes.join(" ")}" data-tooltip="${escape(hint)}"${style ? ` style="${style}"` : ""}>${btnHtml({ label: "Copy link", variant: "outline", icon: "copy" })}<span class="visually-hidden">(${escape(hint)})</span></span>`,
-    blade: `<x-pt.tooltip ${props.join(" ")}>\n    <x-pt.button variant="outline" icon="copy">Copy link</x-pt.button>\n</x-pt.tooltip>`,
+    blade: `<x-ui.tooltip ${props.join(" ")}>\n    <x-ui.button variant="outline" icon="copy">Copy link</x-ui.button>\n</x-ui.tooltip>`,
   };
 }
 
@@ -88,7 +88,7 @@ const shown = (classes: string, hint: string, label: string) =>
   `<span class="ui-tooltip${classes}" data-tooltip="${hint}">${btnHtml({ label, variant: "outline" })}<span class="visually-hidden">(${hint})</span></span>`;
 const row = (items: string[], open: boolean, layout = "flex-wrap justify-content-center align-items-center column-gap-5 row-gap-5") =>
   `<div class="d-flex ${layout} py-5">\n  ${items.join("\n  ")}\n</div>`.replace(/class="ui-tooltip(?=[ "])/g, open ? 'class="ui-tooltip ui-tooltip-open' : "$&");
-const bladeRow = (items: [string, string][]) => items.map(([props, label]) => `<x-pt.tooltip ${props}>\n    <x-pt.button variant="outline">${label}</x-pt.button>\n</x-pt.tooltip>`).join("\n");
+const bladeRow = (items: [string, string][]) => items.map(([props, label]) => `<x-ui.tooltip ${props}>\n    <x-ui.button variant="outline">${label}</x-ui.button>\n</x-ui.tooltip>`).join("\n");
 
 // A cross, so that every hint has room to stay open: the two sideways ones point away from each other.
 const SIDES = [
@@ -108,7 +108,7 @@ export const TOOLTIP: UiComponent = {
   id: "tooltip",
   name: "Tooltip",
   group: "feedback",
-  tag: "x-pt.tooltip",
+  tag: "x-ui.tooltip",
   lede: "A short hint with an arrow, on hover or keyboard focus. No JavaScript.",
   uses: ["button"],
   examples: [
@@ -156,7 +156,7 @@ export const TOOLTIP: UiComponent = {
       id: "word",
       title: "On a word",
       text: "Give the word <code>tabindex=\"0\"</code> so the keyboard can reach it too.",
-      blade: `<x-pt.tooltip text="Sales and Service Tax, 8%" placement="bottom">\n    <span class="text-decoration-underline" tabindex="0">SST</span>\n</x-pt.tooltip>`,
+      blade: `<x-ui.tooltip text="Sales and Service Tax, 8%" placement="bottom">\n    <span class="text-decoration-underline" tabindex="0">SST</span>\n</x-ui.tooltip>`,
       html: `<div class="py-4">\n  <span class="ui-tooltip ui-tooltip-bottom" data-tooltip="Sales and Service Tax, 8%"><span class="text-decoration-underline" tabindex="0">SST</span><span class="visually-hidden">(Sales and Service Tax, 8%)</span></span>\n</div>`,
     },
   ],
@@ -178,7 +178,7 @@ export const TOOLTIP: UiComponent = {
     "<b>Motion.</b> It doesn't move for people who ask for less motion.",
     "<b>Phones.</b> They have no hover, so don't put anything important only in a tooltip.",
   ],
-  source: `{{-- Tooltip without JavaScript: <x-pt.tooltip text="…">…</x-pt.tooltip>. Docs: /components/tooltip --}}
+  source: `{{-- Tooltip without JavaScript: <x-ui.tooltip text="…">…</x-ui.tooltip>. Docs: /components/tooltip --}}
 @props([
     'text',
     'placement' => 'top',    // top, right, bottom, left

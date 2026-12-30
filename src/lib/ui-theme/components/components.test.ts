@@ -41,9 +41,9 @@ describe("component library data", () => {
       expect(c.examples.length, c.id).toBeGreaterThan(0);
       const anchors = c.examples.map((e) => e.id);
       expect(new Set(anchors).size, c.id).toBe(anchors.length);
-      expect(c.tag).toBe(`x-pt.${c.id}`);
+      expect(c.tag).toBe(`x-ui.${c.id}`);
       expect(c.source, c.id).toContain("@props");
-      expect(c.source, c.id).not.toContain("x-ui.");
+      expect(c.source, c.id).not.toContain("x-pt.");
     }
   });
 
@@ -57,14 +57,14 @@ describe("component library data", () => {
     expect(missing).toEqual([]);
   });
 
-  it("every x-pt tag and icon used in an example exists", () => {
+  it("every x-ui tag and icon used in an example exists", () => {
     const tags = new Set(UI_COMPONENTS.map((c) => c.tag));
     const problems: string[] = [];
     for (const c of UI_COMPONENTS) {
       for (const e of c.examples) {
-        for (const m of e.blade.matchAll(/<(x-pt\.[a-z-]+)/g)) if (!tags.has(m[1])) problems.push(`${c.id}/${e.id}: ${m[1]}`);
+        for (const m of e.blade.matchAll(/<(x-ui\.[a-z-]+)/g)) if (!tags.has(m[1])) problems.push(`${c.id}/${e.id}: ${m[1]}`);
         for (const icon of iconsIn(e.blade)) if (!ICON_DATA[icon]) problems.push(`${c.id}/${e.id}: icon ${icon}`);
-        expect(e.blade, `${c.id}/${e.id}`).not.toContain("x-ui.");
+        expect(e.blade, `${c.id}/${e.id}`).not.toContain("x-pt.");
       }
       for (const id of c.uses ?? []) if (!componentById(id)) problems.push(`${c.id} uses ${id}`);
     }

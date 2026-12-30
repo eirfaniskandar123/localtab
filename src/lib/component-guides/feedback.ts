@@ -20,10 +20,10 @@ export const FEEDBACK: ComponentGuides = {
       p: ["A good alert names the problem, then the way out. \"Something went wrong\" does neither:"],
       code: {
         title: "Blade",
-        code: `<x-pt.alert color="danger" title="Your last payment failed">
+        code: `<x-ui.alert color="danger" title="Your last payment failed">
     The bank turned down the card ending in 4242. Your shop closes on {{ $closesOn->format('j F') }}.
-    <x-pt.button size="sm" color="danger" :href="route('billing.card')" class="mt-2">Change the card</x-pt.button>
-</x-pt.alert>`,
+    <x-ui.button size="sm" color="danger" :href="route('billing.card')" class="mt-2">Change the card</x-ui.button>
+</x-ui.alert>`,
       },
     },
     {
@@ -73,11 +73,11 @@ return back()
       p: ["If you'd like toasts after saving, put this in your own layout and leave [Flash messages](/components/flash) out for `success`:"],
       code: {
         title: "Blade",
-        code: `<x-pt.toast color="success" session="success" />
+        code: `<x-ui.toast color="success" session="success" />
 
 {{-- Errors stay on the page, where people have time to read them --}}
 @if (session('error'))
-    <x-pt.alert color="danger">{{ session('error') }}</x-pt.alert>
+    <x-ui.alert color="danger">{{ session('error') }}</x-ui.alert>
 @endif`,
       },
       after: "The Page layout already shows `success` at the top. With both, the same words appear twice.",
@@ -88,8 +88,8 @@ return back()
       code: {
         title: "Blade",
         code: `<div class="ui-toasts">
-    <x-pt.toast color="success" :fixed="false">Order saved.</x-pt.toast>
-    <x-pt.toast color="info" :fixed="false">A receipt is on its way.</x-pt.toast>
+    <x-ui.toast color="success" :fixed="false">Order saved.</x-ui.toast>
+    <x-ui.toast color="info" :fixed="false">A receipt is on its way.</x-ui.toast>
 </div>`,
       },
     },
@@ -112,7 +112,7 @@ return back()
       h: "While fetching",
       code: {
         title: "Blade",
-        code: `<div id="rates"><x-pt.spinner label="Loading delivery prices" /></div>
+        code: `<div id="rates"><x-ui.spinner label="Loading delivery prices" /></div>
 
 <script>
 fetch('/delivery/rates')
@@ -137,7 +137,7 @@ fetch('/delivery/rates')
         title: "Blade",
         code: `<div id="comments" aria-busy="true">
     @for ($i = 0; $i < 3; $i++)
-        <x-pt.card class="mb-3"><x-pt.skeleton :lines="2" avatar label="Loading comments" /></x-pt.card>
+        <x-ui.card class="mb-3"><x-ui.skeleton :lines="2" avatar label="Loading comments" /></x-ui.card>
     @endfor
 </div>`,
       },
@@ -161,9 +161,9 @@ fetch('/delivery/rates')
       h: "The full date",
       code: {
         title: "Blade",
-        code: `<x-pt.tooltip :text="$order->created_at->format('j F Y, g:i a')">
+        code: `<x-ui.tooltip :text="$order->created_at->format('j F Y, g:i a')">
     <span tabindex="0">{{ $order->created_at->diffForHumans() }}</span>
-</x-pt.tooltip>`,
+</x-ui.tooltip>`,
       },
       after: "In a table that scrolls sideways, a tooltip on the first row can be cut off at the top. Use `placement=\"right\"` or `\"left\"` there.",
     },
