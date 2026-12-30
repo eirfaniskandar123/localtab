@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { watchErrors } from "./helpers";
 
-test("Components: every group and all 66 components are in the page as it is served", async ({ request }) => {
+test("Components: every group and all 67 components are in the page as it is served", async ({ request }) => {
   const html = await (await request.get("/components")).text();
   const cells = (html.match(/<a[^>]*>/g) ?? []).filter((a) => a.includes('class="group cp-cell"')).map((a) => a.match(/href="(\/components\/[a-z-]+)"/)?.[1]);
-  expect(new Set(cells).size).toBe(66);
+  expect(new Set(cells).size).toBe(67);
   for (const id of ["actions", "forms", "display", "tables", "charts", "navigation", "feedback", "layout", "utilities"]) expect(html, id).toContain(`id="${id}"`);
 });
 

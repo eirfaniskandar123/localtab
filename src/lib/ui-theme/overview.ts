@@ -41,6 +41,7 @@ export const SUMMARIES: Record<string, string> = {
   "accordion-item": "One section of an accordion.",
   timeline: "Events in order, with dates.",
   progress: "How far along something is.",
+  shades: "Every shade of a colour, to show or pick.",
   empty: "What to show when there's nothing yet.",
   icon: "Any Phosphor icon, by name.",
   "table-toolbar": "Search and filters above a table.",
@@ -180,6 +181,7 @@ export const DRAWINGS: Record<string, string> = {
   timeline:
     L(44, 14, 44, 86) + [20, 50, 80].map((y: number, i: number) => (i === 1 ? HI(C(44, y, 6, "as") + T(58, y - 4, 44, "ta")) : C(44, y, 5) + T(58, y - 4, 40)) + T(58, y + 5, 24 + i * 6)).join(""),
   progress: T(28, 34, 40) + T(116, 34, 16) + R(28, 46, 104, 12, 6) + HI(R(28, 46, 66, 12, 6, "as")) + T(28, 74, 60),
+  shades: [0, 1, 2].map((y: number) => [0, 1, 2, 3, 4, 5].map((x: number) => { const c = R(26 + x * 18.5, 23 + y * 19, 15.5, 16, 3, x === 3 && y === 1 ? "as" : "f"); return x === 3 && y === 1 ? HI(c) : c; }).join("")).join(""),
   empty: R(26, 10, 108, 80, 10, "l dash") + HI(C(80, 34, 11, "af") + P("M75 34h10M80 29v10", "a")) + T(58, 56, 44) + R(62, 66, 36, 14, 5, "as"),
   icon:
     [0, 1, 2, 3]

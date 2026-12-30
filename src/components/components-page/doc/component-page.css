@@ -380,6 +380,9 @@
   gap: 1px;
   background: var(--border);
 }
+.cx-choices + .cx-bar {
+  border-top: 1px solid var(--border);
+}
 .cx-choices > div {
   display: grid;
   grid-template-columns: 82px minmax(0, 1fr);

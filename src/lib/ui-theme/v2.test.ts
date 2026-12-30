@@ -108,7 +108,7 @@ describe("utilities", () => {
 
   it("each group can be left out, and the Tailwind file has none of them", () => {
     const has = (css: string, re: RegExp) => [...selectors(css)].some((s) => re.test(s));
-    const groups = { colors: /^\.ui-bg-primary/, text: /^\.ui-text-xl$/, shape: /^\.ui-rounded-2xl$/, screens: /^\.md\\:ui-text-2xl$/, states: /^\.hover\\:/, gradients: /^\.ui-from-/ };
+    const groups = { colors: /^\.ui-bg-primary/, text: /^\.ui-text-xl$/, shape: /^\.ui-rounded-2xl$/, screens: /^\.md\\:ui-text-2xl$/, states: /^\.hover\\:ui-bg-/, gradients: /^\.ui-from-/, motion: /^\.hover\\:ui-scale-105:hover$/, layout: /^\.md\\:ui-grid-cols-3$/, effects: /^\.ui-ring-2:/ };
     for (const g of UTILITY_GROUPS) {
       const css = uiCss({ ...DEFAULT_UI, utilities: { ...DEFAULT_UI.utilities, [g]: false } });
       expect(has(css, groups[g]), g).toBe(false);

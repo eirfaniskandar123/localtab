@@ -29,6 +29,9 @@ const UTILITY_INFO: Record<UtilityGroup, [string, string, UtilityGroup | null]> 
   screens: ["Screen-size versions", "md:ui-text-2xl, lg:ui-shadow-lg … for text, corners and shadows", null],
   states: ["Hover and focus versions", "hover:ui-bg-primary-600, focus:ui-border-success-500", "colors"],
   gradients: ["Gradient building blocks", "ui-bg-linear-to-r ui-from-primary ui-to-rose-500, ui-bg-radial, ui-from-10%", null],
+  motion: ["Motion", "ui-transition, hover:ui-scale-105, ui-animate-pulse", null],
+  layout: ["Grid, space and size", "md:ui-grid-cols-3, ui-py-20, ui-size-10, ui-max-w-2xl", null],
+  effects: ["Opacity, rings and blur", "ui-opacity-50, ui-ring-2, ui-backdrop-blur, ui-grayscale", null],
 };
 /** Where the font files go, and ui.css with them as one ZIP. */
 function FontFilesStep({ b, css, name, n }: { b: Builder; css: string; name: string; n: number }) {

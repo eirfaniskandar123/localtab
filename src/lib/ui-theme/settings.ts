@@ -24,10 +24,10 @@ export const MAX_EXTRA_COLORS = 11;
  * A colour whose name starts with one of them would clash (a test checks the list stays complete).
  */
 export const RESERVED_COLOR_WORDS = [
-  "auto", "b", "badge", "bar", "base", "bg", "black", "block", "body", "border", "btn", "bw", "card", "caret", "chart","check", "clip", "conic", "chevron", "close", "current",
-  "dark", "dash", "default", "disabled", "dot", "ease", "edge", "enter", "fast", "field", "font", "fs", "gap", "ghost", "gradient", "group", "h", "head", "page",
-  "hover", "icon", "inherit", "item", "l", "label", "lg", "lift", "light", "line", "linear", "link", "md", "min", "mix", "muted", "on", "outline", "pad",
-  "press", "pressed", "pulse", "radial", "radius", "raised", "ring", "shadow", "slow", "sm", "soft", "solid", "space", "status", "strong", "subtle", "surface", "t", "text", "tint",
+  "auto", "b", "badge", "balance", "bar", "base", "bg", "black", "block", "body", "border", "btn", "bw", "card", "caret", "chart","check", "clip", "conic", "chevron", "close", "current",
+  "dark", "dash", "default", "disabled", "dot", "ease", "edge", "enter", "fast", "field", "font", "fs", "fx", "gap", "ghost", "gradient", "group", "h", "head", "page",
+  "hover", "icon", "inherit", "item", "l", "label", "lg", "lift", "light", "line", "linear", "link", "md", "min", "mix", "move", "muted", "on", "outline", "pad",
+  "press", "pressed", "pretty", "pulse", "radial", "radius", "raised", "ring", "shadow", "slow", "sm", "soft", "solid", "space", "status", "strong", "subtle", "surface", "t", "text", "tint",
   "tip", "title", "tooltip", "tracking", "transparent", "version", "wash", "white", "xl", "xs", "xxl",
 ];
 /** Endings that would clash with what every colour gets: --ui-accent-on, --ui-accent-text, --color-ui-accent-soft … */
@@ -253,11 +253,11 @@ function cleanGradient(v: unknown, s: { extraColors: ExtraColor[] }): GradientSe
   };
 }
 
-/** The utility classes, by group (see utilities.ts). */
-export const UTILITY_GROUPS = ["colors", "text", "shape", "screens", "states", "gradients"] as const;
+/** The utility classes, by group (see css.ts and class-lists.ts). */
+export const UTILITY_GROUPS = ["colors", "text", "shape", "screens", "states", "gradients", "motion", "layout", "effects"] as const;
 export type UtilityGroup = (typeof UTILITY_GROUPS)[number];
 export type UtilityGroups = Record<UtilityGroup, boolean>;
-export const ALL_UTILITIES: UtilityGroups = { colors: true, text: true, shape: true, screens: true, states: true, gradients: true };
+export const ALL_UTILITIES: UtilityGroups = { colors: true, text: true, shape: true, screens: true, states: true, gradients: true, motion: true, layout: true, effects: true };
 
 /** The corner, border, shadow, spacing and heading settings each look starts from. */
 export const LOOKS: Record<LookId, { label: string; radius: number; border: number; shadow: ShadowId; density: DensityId; headWeight: number }> = {

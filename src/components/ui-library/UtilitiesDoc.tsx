@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BLURS, COLUMNS, CURSORS, LEADING, MAX_WIDTHS, MILLISECONDS, MOVES, OPACITIES, RINGS, SCALES, SIZES, SPACES, TRACKING, TURNS } from "@/lib/ui-theme/class-lists";
 import { RADII, SHADOWS, TEXT_SCALE, WEIGHTS } from "@/lib/ui-theme/css";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { BREAKPOINT_NAMES, SHADES, colorNames } from "@/lib/ui-theme/settings";
@@ -84,7 +85,7 @@ const tiles = (own: string): [string, string][] => [
 ];
 
 /** The screen sizes example, with buttons for the width it's shown at. */
-function ScreensPreview({ lib, html }: { lib: Library; html: string }) {
+function ScreensPreview({ lib, html, title = "Screen sizes" }: { lib: Library; html: string; title?: string }) {
   const s = lib.theme.settings;
   const [device, setDevice] = useState<Device>("tablet");
   const width = DEVICE_WIDTHS[device];
@@ -103,13 +104,72 @@ function ScreensPreview({ lib, html }: { lib: Library; html: string }) {
       </div>
       <div className="bg-surface p-3">
         <DeviceFrame width={width}>
-          <BootstrapFrame title="Screen sizes preview" body={previewBody(html)} themeCss={lib.css} mode={lib.mode} font={lib.font} fit minHeight={120} />
+          <BootstrapFrame title={`${title} preview`} body={previewBody(html)} themeCss={lib.css} mode={lib.mode} font={lib.font} fit minHeight={120} />
         </DeviceFrame>
       </div>
-      <CodeBox code={formatHtml(html)} copyLabel="Copy the screen sizes example" className="rounded-none border-0 border-t" />
+      <CodeBox code={formatHtml(html)} copyLabel={`Copy the ${title.toLowerCase()} example`} className="rounded-none border-0 border-t" />
     </div>
   );
 }
+
+/** ui-scale-0 · -50 · -75 …: the first name in full, then what changes. */
+const names = (base: string, all: readonly (string | number)[]) => all.map((n, i) => (i ? `-${n}` : `${base}-${n}`)).join(" · ");
+
+const TEXT_EXTRAS = `<div style="max-width: 24rem">
+  <p class="ui-text-xs ui-font-semibold ui-tracking-wider ui-text-primary mb-1">New this week</p>
+  <h3 class="ui-text-2xl ui-font-bold ui-tracking-tight ui-text-balance mb-2">Hand-drawn batik from a workshop in Kuala Terengganu</h3>
+  <p class="ui-text-muted ui-leading-relaxed ui-line-clamp-2 mb-0">Every length is drawn with hot wax and coloured by hand, so no two are the same. It takes about three days from the first line to the last wash.</p>
+</div>`;
+const HOVER_CARDS = `<div class="ui-grid-cols-3 gap-3 py-2 text-center ui-text-sm">
+  <div class="ui-card ui-transition hover:-ui-translate-y-1">Up</div>
+  <div class="ui-card ui-transition hover:ui-scale-105">Larger</div>
+  <div class="ui-card ui-transition hover:ui-rotate-3">Turned</div>
+</div>`;
+const GROUP_CARD = `<a href="/orders" class="group ui-card ui-text-body text-decoration-none flex-row align-items-center gap-3" style="max-width: 22rem">
+  <span class="ui-size-10 ui-bg-primary-soft ui-rounded-lg ui-transition group-hover:-ui-rotate-6 group-hover:ui-scale-110"></span>
+  <span class="ui-font-medium">Today's orders</span>
+  <span class="ms-auto ui-transition group-hover:ui-translate-x-1" aria-hidden="true">→</span>
+</a>`;
+const SPEEDS = `<div class="group d-grid gap-2 ui-text-sm ui-py-3">
+${[150, 300, 700]
+  .map((n) => `  <div class="d-flex align-items-center gap-3"><span class="ui-size-8 ui-bg-primary ui-rounded-lg ui-transition ui-duration-${n} group-hover:ui-translate-x-8 group-hover:ui-rotate-90"></span><span class="ui-mx-8">ui-duration-${n}</span></div>`)
+  .join("\n")}
+</div>`;
+const ANIMATED = `<div class="d-flex flex-wrap align-items-center gap-5 ui-py-5 ui-text-sm">
+${["spin", "pulse", "ping", "bounce", "enter"].map((n) => `  <div class="text-center"><span class="d-block mx-auto mb-3 ui-size-8 ui-bg-primary ${n === "ping" ? "ui-rounded-full" : "ui-rounded-lg"} ui-animate-${n}"></span>${n}</div>`).join("\n")}
+</div>`;
+const COLUMN_GRID = `<div class="ui-grid-cols-2 md:ui-grid-cols-4 gap-3">
+  <div class="ui-card ui-col-span-2">Sales today<b class="ui-text-2xl">RM 4,210</b></div>
+  <div class="ui-card">Orders<b class="ui-text-2xl">38</b></div>
+  <div class="ui-card">Returns<b class="ui-text-2xl">2</b></div>
+</div>`;
+const SPACE_BOXES = `<div class="d-flex flex-wrap align-items-start gap-3 ui-text-sm">
+${[3, 5, 8, 10].map((n) => `  <div class="ui-bg-primary-soft ui-rounded-lg ui-p-${n}"><span class="ui-bg-page ui-rounded-sm px-2">ui-p-${n}</span></div>`).join("\n")}
+</div>`;
+const SIZE_BOXES = `<div class="d-flex flex-wrap align-items-end gap-3 ui-text-xs ui-text-on-primary">
+${[8, 10, 12, 16, 20].map((n) => `  <span class="d-grid text-center align-content-center ui-bg-primary ui-rounded-lg ui-size-${n}">${n}</span>`).join("\n")}
+</div>`;
+const SWIPE_ROW = `<div class="d-flex gap-3 ui-snap-x ui-scrollbar-none">
+${["primary", "info", "success", "warning", "danger"].map((c) => `  <div class="ui-snap-start flex-shrink-0 ui-aspect-video ui-bg-gradient-${c} ui-rounded-xl" style="width: 15rem"></div>`).join("\n")}
+</div>`;
+const FADES = `<div class="d-flex flex-wrap gap-3 ui-text-sm">
+${[100, 80, 60, 40, 20].map((n) => `  <div class="text-center"><span class="d-block mb-1 ui-size-16 ui-bg-primary ui-rounded-lg ui-opacity-${n}"></span>${n}</div>`).join("\n")}
+</div>`;
+const RING_BOXES = `<div class="d-flex flex-wrap gap-4 p-1 ui-text-sm">
+  <div class="ui-card ui-shadow-lg ui-ring-2">Your main colour</div>
+  <div class="ui-card ui-ring-2 ui-ring-success">ui-ring-success</div>
+  <div class="ui-card ui-ring-4 ui-ring-warning">ui-ring-4</div>
+  <div class="ui-card hover:ui-ring-2 hover:ui-ring-danger">Point at me</div>
+</div>`;
+const GLASS = `<div class="ui-bg-linear-to-r ui-from-primary-400 ui-via-info-400 ui-to-warning-300 ui-rounded-2xl p-4">
+  <div class="ui-backdrop-blur-md ui-rounded-xl ui-text-black p-3" style="max-width: 18rem; background: rgb(255 255 255 / .6)">
+    <p class="ui-font-semibold mb-1">Order #1042</p>
+    <p class="ui-text-sm mb-0">Arrives on Friday.</p>
+  </div>
+</div>`;
+const GREY = `<div class="d-flex flex-wrap gap-3">
+${["primary", "success", "danger"].map((c) => `  <div class="ui-size-24 ui-bg-gradient-${c} ui-rounded-xl ui-grayscale ui-transition ui-duration-300 hover:ui-grayscale-0"></div>`).join("\n")}
+</div>`;
 
 /** What goes on each utility page: a short introduction, then its parts. */
 function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts: Part[] } {
@@ -182,9 +242,27 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           { id: "sizes", title: "Text sizes", body: <Example title="Text sizes" html={type} lib={lib} minHeight={300} /> },
           { id: "weights", title: "Weights", body: <Example title="Weights" html={weights} lib={lib} /> },
           {
+            id: "more",
+            title: "Spacing and long text",
+            body: (
+              <>
+                <p className={prose}>
+                  <code>ui-line-clamp-2</code> stops a text after two lines, with an ellipsis. <code>ui-text-balance</code> gives the lines of a title about the same length.
+                </p>
+                <Example title="Spacing and long text" html={TEXT_EXTRAS} lib={lib} />
+              </>
+            ),
+          },
+          {
             id: "classes",
             title: "Classes",
-            body: <Table rows={[...TEXT_SCALE.map(([n, k]): [string, string] => [`ui-text-${n}`, `${+(s.base * k).toFixed(1)}px (${k} × base)`]), ...WEIGHTS.map(([n, w]): [string, string] => [`ui-font-${n}`, n === "head" ? `Your heading weight (${s.headWeight})` : w])]} />,
+            body: <Table rows={[...TEXT_SCALE.map(([n, k]): [string, string] => [`ui-text-${n}`, `${+(s.base * k).toFixed(1)}px (${k} × base)`]), ...WEIGHTS.map(([n, w]): [string, string] => [`ui-font-${n}`, n === "head" ? `Your heading weight (${s.headWeight})` : w]),
+              [names("ui-tracking", TRACKING.map(([n]) => n)), "The space between letters"],
+              [names("ui-leading", LEADING.map(([n]) => n)), `The height of a line, from ${LEADING[0][1]} to ${LEADING[LEADING.length - 1][1]}`],
+              ["ui-line-clamp-1 … ui-line-clamp-6", "Cuts the text after that many lines"],
+              ["ui-text-balance · ui-text-pretty", "Lines of an even length, or no single word on the last line"],
+              ["ui-tabular-nums", "Figures of the same width, for columns of numbers"],
+            ]} />,
           },
         ],
       };
@@ -238,10 +316,191 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
       return {
         intro: (
           <>
-            Every colour class also comes with <code>hover:</code> and <code>focus:</code> in front: <code>hover:ui-bg-primary-600</code>, <code>focus:ui-border-success-500</code>.
+            Every colour class also comes with <code>hover:</code> and <code>focus:</code> in front: <code>hover:ui-bg-primary-600</code>, <code>focus:ui-border-success-500</code>. Classes that move, fade and blur have <code>hover:</code> versions too, on their own pages.
           </>
         ),
         parts: [{ id: "example", title: "Hover and focus", body: <Example title="Hover and focus" html={states} lib={lib} /> }],
+      };
+    }
+    case "motion": {
+      return {
+        intro: (
+          <>
+            Put <code>ui-transition</code> on an element, and its changes happen over a moment instead of at once. Then say what changes with <code>hover:</code>. For people who ask their device for less motion, everything stays still.
+          </>
+        ),
+        parts: [
+          {
+            id: "hover",
+            title: "On hover",
+            body: (
+              <>
+                <p className={prose}>Point at the cards. Moving, turning and sizing up work together on one element.</p>
+                <Example title="On hover" html={HOVER_CARDS} lib={lib} minHeight={150} />
+              </>
+            ),
+          },
+          {
+            id: "group",
+            title: "A part of a card",
+            body: (
+              <>
+                <p className={prose}>
+                  Put <code>group</code> on the card and <code>group-hover:</code> on the part. The part then answers when you point anywhere on the card.
+                </p>
+                <Example title="A part of a card" html={GROUP_CARD} lib={lib} />
+              </>
+            ),
+          },
+          {
+            id: "speed",
+            title: "Speed",
+            body: (
+              <>
+                <p className={prose}>
+                  The number is in thousandths of a second. Point at the squares to see them move at three speeds.
+                </p>
+                <Example title="Speed" html={SPEEDS} lib={lib} minHeight={170} />
+              </>
+            ),
+          },
+          { id: "animations", title: "Animations", body: <Example title="Animations" html={ANIMATED} lib={lib} minHeight={120} /> },
+          {
+            id: "classes",
+            title: "Classes",
+            body: (
+              <Table
+                rows={[
+                  ["ui-transition", "Colours, borders, shadows, opacity, blur and movement change over .15s"],
+                  ["ui-transition-colors · -opacity · -shadow · -transform · -none", "Only those, or nothing"],
+                  [names("ui-duration", MILLISECONDS), "How long it takes, in thousandths of a second"],
+                  ["ui-delay-75 … ui-delay-1000", "A wait before it starts"],
+                  ["ui-ease-linear · -in · -out · -in-out", "An even speed, a slow start, a slow end, or both"],
+                  [names("ui-scale", SCALES), "The size in percent"],
+                  [names("ui-rotate", TURNS), "Turns it that many degrees. A minus in front turns it back: -ui-rotate-6"],
+                  [names("ui-translate-x", MOVES), "Moves it across. A step is .25rem, and -ui-translate-x-2 goes the other way"],
+                  [names("ui-translate-y", MOVES), "Moves it down, or up with a minus in front"],
+                  ["ui-animate-spin · -pulse · -ping · -bounce · -enter · -none", "Movement that goes on by itself; enter plays once"],
+                  ["hover: · group-hover:", "In front of any scale, rotate or translate class"],
+                ]}
+              />
+            ),
+          },
+        ],
+      };
+    }
+    case "grid-and-space": {
+      return {
+        intro: (
+          <>
+            For what Bootstrap&apos;s own classes don&apos;t reach: a grid with any number of columns, space beyond <code>p-5</code>, and fixed widths and heights. All of them have <code>sm:</code> to <code>xxl:</code> versions.
+          </>
+        ),
+        parts: [
+          { id: "columns", title: "Columns", body: <ScreensPreview title="Columns" lib={lib} html={COLUMN_GRID} /> },
+          {
+            id: "space",
+            title: "Space",
+            body: (
+              <>
+                <p className={prose}>
+                  A step is .25rem, so <code>ui-p-5</code> is 1.25rem. That is not the same as Bootstrap&apos;s <code>p-5</code>, which is 3rem. Use one of the two on an element: Bootstrap&apos;s always wins.
+                </p>
+                <Example title="Space" html={SPACE_BOXES} lib={lib} />
+              </>
+            ),
+          },
+          { id: "sizes", title: "Widths and heights", body: <Example title="Widths and heights" html={SIZE_BOXES} lib={lib} /> },
+          {
+            id: "swipe",
+            title: "A row to swipe",
+            body: (
+              <>
+                <p className={prose}>
+                  <code>ui-snap-x</code> makes a row you can swipe or scroll. Each picture stops at the edge, because of <code>ui-snap-start</code>.
+                </p>
+                <Example title="A row to swipe" html={SWIPE_ROW} lib={lib} />
+              </>
+            ),
+          },
+          {
+            id: "classes",
+            title: "Classes",
+            body: (
+              <Table
+                rows={[
+                  [names("ui-grid-cols", COLUMNS), "A grid with that many equal columns. Add Bootstrap's gap-3 for space between"],
+                  ["ui-col-span-2 … ui-col-span-12 · ui-col-span-full", "A cell over several columns, or all of them"],
+                  ["ui-row-span-2 · -3 · -4", "A cell over several rows"],
+                  [`ui-p-{${SPACES.join(", ")}}`, "Space inside. One step is .25rem"],
+                  ["ui-px- · ui-py- · ui-pt- · ui-pb-", "Inside, on two sides or one"],
+                  ["ui-m- · ui-mx- · ui-my- · ui-mt- · ui-mb- · ui-gap-", "Space outside, and between the cells of a grid or a row"],
+                  [`ui-size-{${SIZES.join(", ")}}`, "The same width and height. ui-w- and ui-h- set one of them"],
+                  [names("ui-max-w", MAX_WIDTHS.map(([n]) => n)), `The widest it gets, from ${MAX_WIDTHS[0][1]}rem to ${MAX_WIDTHS[MAX_WIDTHS.length - 1][1]}rem`],
+                  ["ui-max-w-prose", "A comfortable width for reading, 65 letters"],
+                  ["ui-w-fit · ui-min-w-0 · ui-min-h-screen", "As wide as its content, free to shrink, or at least as tall as the screen"],
+                  ["ui-aspect-square · ui-aspect-video", "The shape of a picture or a video. With no sm: to xxl: versions, like the ones below"],
+                  [names("ui-cursor", CURSORS), "The pointer over it"],
+                  ["ui-scroll-smooth", "Links to a part of the page glide there"],
+                  ["ui-snap-x · ui-snap-start · ui-snap-center · ui-scrollbar-none", "A row to swipe, where each part stops, and no scroll bar"],
+                ]}
+              />
+            ),
+          },
+        ],
+      };
+    }
+    case "effects": {
+      return {
+        intro: (
+          <>
+            All of these also work with <code>hover:</code> and <code>group-hover:</code> in front. Add <code>ui-transition</code> to make the change gradual.
+          </>
+        ),
+        parts: [
+          { id: "opacity", title: "Opacity", body: <Example title="Opacity" html={FADES} lib={lib} /> },
+          {
+            id: "rings",
+            title: "Rings",
+            body: (
+              <>
+                <p className={prose}>
+                  A ring is a line around an element that takes no room, and it leaves a shadow in place. When the keyboard reaches the element, its focus ring shows instead.
+                </p>
+                <Example title="Rings" html={RING_BOXES} lib={lib} />
+              </>
+            ),
+          },
+          {
+            id: "blur",
+            title: "Frosted glass",
+            body: (
+              <>
+                <p className={prose}>
+                  <code>ui-backdrop-blur</code> blurs what is behind an element. Its background has to be partly see-through.
+                </p>
+                <Example title="Frosted glass" html={GLASS} lib={lib} />
+              </>
+            ),
+          },
+          { id: "grey", title: "Grey until hover", body: <Example title="Grey until hover" html={GREY} lib={lib} /> },
+          {
+            id: "classes",
+            title: "Classes",
+            body: (
+              <Table
+                rows={[
+                  [names("ui-opacity", OPACITIES), "How solid it is, in percent"],
+                  [names("ui-ring", RINGS), "A line around it, that many pixels wide"],
+                  ["ui-ring-{colour}", "The ring in a theme colour. Your main colour without it"],
+                  [BLURS.map(([n]) => `ui-blur${n && `-${n}`}`).join(" · "), `Blurs the element, up to ${BLURS[BLURS.length - 1][1]}px`],
+                  ["ui-backdrop-blur · -none · -sm · -md · -lg · -xl", "Blurs what is behind it"],
+                  ["ui-grayscale · ui-grayscale-0", "Takes the colour out, or gives it back"],
+                ]}
+              />
+            ),
+          },
+        ],
       };
     }
     default: {

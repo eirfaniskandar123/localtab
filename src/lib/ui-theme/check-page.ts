@@ -27,6 +27,9 @@ const UTILITY_LABEL: Record<UtilityGroup, string> = {
   screens: "the screen-size versions",
   states: "the hover and focus versions",
   gradients: "the gradient utilities",
+  motion: "the motion utilities",
+  layout: "the grid, space and size utilities",
+  effects: "the opacity, ring and blur utilities",
 };
 /** What a utility group needs on with it: hover and focus versions are made from the colours, screen-size versions from text and shape. */
 const UTILITY_SET: Record<UtilityGroup, UtilityGroup[]> = {
@@ -36,9 +39,12 @@ const UTILITY_SET: Record<UtilityGroup, UtilityGroup[]> = {
   screens: ["text", "shape", "screens"],
   states: ["colors", "states"],
   gradients: ["gradients"],
+  motion: ["motion"],
+  layout: ["layout"],
+  effects: ["effects"],
 };
 
-const CLASS_TOKEN = /^(?:[a-z0-9]+:)*ui-[a-z0-9]+(?:-[a-z0-9%]+)*$/;
+const CLASS_TOKEN = /^(?:[a-z0-9-]+:)*-?ui-[a-z0-9]+(?:-[a-z0-9.%]+)*$/;
 
 /** The ui- classes a page puts in class="…", class='…' and Blade's @class([…]). Names made with {{ }} are left out. */
 export function pageClasses(source: string): string[] {
@@ -61,7 +67,7 @@ export function pageComponents(source: string): ComponentId[] {
 /** The classes a ui.css defines. Utility classes with a screen size or a state are written with an escaped colon. */
 export function definedClasses(css: string): Set<string> {
   const out = new Set<string>();
-  for (const m of css.matchAll(/\.((?:[a-z0-9]+\\:)*ui-(?:[a-z0-9]|-|\\%)+)/g)) out.add(m[1].replace(/\\:/g, ":").replace(/\\%/g, "%"));
+  for (const m of css.matchAll(/\.((?:[a-z0-9-]+\\:)*-?ui-(?:[a-z0-9]|-|\\%|\\\.)+)/g)) out.add(m[1].replace(/\\([:%.])/g, "$1"));
   return out;
 }
 

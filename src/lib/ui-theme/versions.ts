@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 16;
+export const UI_VERSION = 17;
 /** The version people see. */
-export const UI_RELEASE = "2.15.0";
+export const UI_RELEASE = "2.16.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,22 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 17,
+    version: "2.16.0",
+    date: "December 2026",
+    title: "Classes for motion, layout and effects, and a Colour shades component",
+    adds: "the motion, layout and effect classes, and the Colour shades component",
+    items: [
+      { text: "Colour shades: every shade of your theme's colours from 50 to 950. Show them, or let people pick one in a form.", href: "/components/shades", isNew: true },
+      { text: "Motion: transitions, five ready-made animations, and classes to move, turn and size things up on hover.", href: "/components/utilities/motion", isNew: true },
+      { text: "Grid, space and size: columns for each screen size, the space sizes Bootstrap leaves out, and widths and heights.", href: "/components/utilities/grid-and-space", isNew: true },
+      { text: "Opacity, rings and blur: rings that keep an element's shadow, frosted glass, and grey pictures that get their colour back on hover.", href: "/components/utilities/effects", isNew: true },
+      { text: "Text: letter spacing, line height, balanced titles, and text cut off after a set number of lines.", href: "/components/utilities/text#more" },
+      { text: "Download ui.css again. ui.js and the other component files are the same." },
+    ],
+    highlights: [["Colour shades", "Show or pick a shade", "/components/shades"], ["Motion", "hover:ui-scale-105", "/components/utilities/motion"], ["Layout", "md:ui-grid-cols-3", "/components/utilities/grid-and-space"]],
+  },
   {
     level: 16,
     version: "2.15.0",

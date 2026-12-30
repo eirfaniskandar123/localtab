@@ -28,7 +28,7 @@ export const UI_FLEX = [
   "ui-btn-block", "ui-btn-group", "ui-card", "ui-card-footer", "ui-card-header", "ui-chart", "ui-chart-centre", "ui-chart-head", "ui-chart-item", "ui-chart-items", "ui-chart-legend", "ui-chart-pages", "ui-chart-per", "ui-chart-split", "ui-chart-tip-row", "ui-chart-title", "ui-chart-view", "ui-check", "ui-colour", "ui-colour-swatches", "ui-details-row", "ui-divider", "ui-empty",
   "ui-empty-icon", "ui-field", "ui-input-addon", "ui-input-group", "ui-list", "ui-list-item", "ui-main", "ui-meters", "ui-nav-link", "ui-page",
   "ui-page-actions", "ui-page-header", "ui-table-more", "ui-chip", "ui-dt", "ui-dt-actions", "ui-dt-bulk", "ui-dt-chips", "ui-dt-count",
-  "ui-dt-foot", "ui-dt-item", "ui-dt-options", "ui-dt-per", "ui-dt-toolbar", "ui-person", "ui-person-text", "ui-pager", "ui-pagination", "ui-row", "ui-row-lg", "ui-search", "ui-seg", "ui-seg-list", "ui-sidebar", "ui-spread",
+  "ui-dt-foot", "ui-dt-item", "ui-dt-options", "ui-dt-per", "ui-dt-toolbar", "ui-person", "ui-person-text", "ui-pager", "ui-pagination", "ui-row", "ui-row-lg", "ui-search", "ui-seg", "ui-seg-list", "ui-shades", "ui-shades-row", ...[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `ui-grid-cols-${n}`), "ui-sidebar", "ui-spread",
   "ui-select-button", "ui-select-option", "ui-stack", "ui-stack-lg", "ui-stack-xs", "ui-stat-change", "ui-step", "ui-step-num", "ui-steps", "ui-switch", "ui-table-sort",
   "ui-tabs", "ui-tabs-pills", "ui-timeline-head", "ui-toast", "ui-toasts", "ui-tooltip",
   "ui-date-button", "ui-date-day", "ui-date-foot", "ui-date-head", "ui-date-months", "ui-date-nav", "ui-date-row", "ui-date-weekday",

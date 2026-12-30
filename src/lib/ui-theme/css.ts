@@ -12,6 +12,7 @@
  */
 import { SITE_URL } from "@/lib/site";
 import { UI_RELEASE, UI_VERSION } from "./versions";
+import { ANIMATIONS, FILTERS, FILTER_SPACE, GRID, MOVEMENT, MOVE_FRAMES, MOVE_SPACE, OPACITY, PICTURES, POINTERS, SCROLLING, SIZING, SPACING, TEXT_MORE, TRANSITIONS, ringClasses, selector, type ClassList } from "./class-lists";
 import { GRADIENT_SPACE, gradientShortcuts, gradientUtilities, gradientVars } from "./gradients";
 import { CHART_COMPONENTS, TONE_PREFIX, dropSections, includedComponents } from "./parts";
 import { dataTableClasses, dataTablesSkin, tableClasses, tableModes } from "./tables";
@@ -1327,6 +1328,21 @@ function more(s: UiSettings): string[] {
     rule(".ui-empty-title", ["margin: 0;", "font-size: 1.0625em;", "font-weight: 600;", "line-height: 1.2;"]),
     rule(".ui-empty-text", ["max-width: 38ch;", "margin: 0 0 .5rem;", "color: var(--ui-muted);"]),
 
+    heading("Colour shades", 'A row per colour: <div class="ui-shades-row"> with a <span class="ui-shades-cell" style="--c: var(--ui-primary-600)"> for each shade.'),
+    rule(".ui-shades", ["display: grid;", "gap: .25rem;", "width: 100%;", fs(0.875), "color: var(--ui-text);"]),
+    rule(".ui-shades > p", ["margin: 0;"]),
+    rule(".ui-shades-label", ["font-weight: 500;"]),
+    rule(".ui-shades-row", ["display: grid;", "grid-template-columns: repeat(11, minmax(0, 1fr));", "gap: .25rem;", "align-items: center;"]),
+    rule(".ui-shades-name", ["grid-column: 1 / -1;", "padding-top: .25rem;"]),
+    rule(".ui-shades-numbers", ["font-size: .75rem;", "text-align: center;", "color: var(--ui-muted);", "font-variant-numeric: tabular-nums;"]),
+    rule(".ui-shades-cell", ["position: relative;", "display: block;", "height: 2.25rem;", "background-color: var(--c);", "border-radius: min(var(--ui-radius), .5rem);", "box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-text) 8%, transparent);"]),
+    rule(".ui-shades-cell > input", ["position: absolute;", "inset: 0;", "width: 100%;", "height: 100%;", "margin: 0;", "opacity: 0;", "cursor: pointer;"]),
+    rule(".ui-shades-cell:has(input)", ["transition: translate var(--ui-fast) var(--ui-ease);"]),
+    rule(".ui-shades-cell:has(input):hover", ["translate: 0 -2px;"]),
+    rule(".ui-shades-cell:has(:checked)", ["z-index: 1;", "outline: 2px solid var(--ui-text);", "outline-offset: 1px;"]),
+    rule(".ui-shades-cell:has(:focus-visible)", ["z-index: 2;", "box-shadow: var(--ui-ring);"]),
+    `@media (min-width: ${s.breakpoints.sm}px) {\n${indent([rule(".ui-shades-row", ["grid-template-columns: 6rem repeat(11, minmax(0, 1fr));"]), rule(".ui-shades-name", ["grid-column: auto;", "padding-top: 0;"]), rule(".ui-shades-numbers::before", ['content: "";'])].join("\n"))}\n}`,
+
     heading("Avatar", "A picture or initials: <span class=\"ui-avatar\">AR</span> or <img class=\"ui-avatar\" …>."),
     rule(".ui-avatar", [
       "--c: var(--ui-primary);",
@@ -1535,6 +1551,7 @@ function sizeUtilities(s: UiSettings, forScreens = false): [string, string[]][] 
   if (s.utilities.text) {
     for (const [n, k, lh] of TEXT_SCALE) out.push([`ui-text-${n}`, [`font-size: calc(var(--ui-text-base) * ${k});`, `line-height: ${lh};`]]);
     for (const [n, w] of WEIGHTS) out.push([`ui-font-${n}`, [`font-weight: ${w};`]]);
+    out.push(...TEXT_MORE);
   }
   if (s.utilities.shape) {
     for (const [n, v] of RADII) out.push([`ui-rounded${dash(n)}`, [`border-radius: ${v};`]]);
@@ -1546,6 +1563,41 @@ function sizeUtilities(s: UiSettings, forScreens = false): [string, string[]][] 
       ["ui-border-2", ["border-width: 2px;", "border-style: solid;"]],
       ["ui-border-4", ["border-width: 4px;", "border-style: solid;"]],
     );
+  }
+  return out;
+}
+
+const plain = (list: ClassList) => list.map(([cls, decls]) => rule(selector(cls), decls));
+/** hover: versions, and group-hover: ones that answer to the nearest class="group" around them. Not on touch screens, where a hover would stay on after a tap. */
+const onHover = (list: ClassList, not = "") =>
+  `@media (hover: hover) {\n${indent(list.map(([cls, decls]) => rule(`${selector(cls, "hover")}:hover${not},\n.group:hover ${selector(cls, "group-hover")}${not}`, decls)).join("\n"))}\n}`;
+
+/** Motion, layout and effects. Each group has its own hover: or sm: versions, as they are of little use without. */
+function moreUtilities(s: UiSettings): string[] {
+  const U = s.utilities;
+  const out: string[] = [];
+  if (U.motion)
+    out.push(
+      heading("Utilities: motion", "ui-transition hover:ui-scale-105, hover:-ui-translate-y-1, group-hover:ui-rotate-6, ui-duration-300, ui-animate-pulse …"),
+      ...plain(TRANSITIONS),
+      ...plain(ANIMATIONS),
+      MOVE_SPACE,
+      ...plain(MOVEMENT),
+      onHover(MOVEMENT),
+      ...MOVE_FRAMES,
+    );
+  if (U.layout) {
+    const sized = [...GRID, ...SPACING, ...SIZING];
+    out.push(heading("Utilities: grid, space and size", "ui-grid-cols-3, ui-col-span-2, ui-py-20, ui-size-10, ui-max-w-2xl, ui-aspect-video, ui-snap-x … and md:ui-grid-cols-3 from the md width up."), ...plain([...sized, ...PICTURES, ...POINTERS, ...SCROLLING]));
+    out.push(rule(".ui-scrollbar-none::-webkit-scrollbar", ["display: none;"]));
+    for (const bp of BREAKPOINT_NAMES) out.push(`@media (min-width: ${s.breakpoints[bp]}px) {\n${indent(sized.map(([cls, decls]) => rule(selector(cls, bp), decls)).join("\n"))}\n}`);
+  }
+  if (U.effects) {
+    const fades = [...OPACITY, ...FILTERS];
+    const rings = ringClasses(colorNames(s));
+    // With the keyboard on it, an element keeps its focus ring.
+    const not = ":not(:focus-visible)";
+    out.push(heading("Utilities: opacity, rings and blur", "ui-opacity-50, ui-ring-2 ui-ring-success, ui-backdrop-blur, ui-grayscale hover:ui-grayscale-0 …"), FILTER_SPACE, ...plain(fades), ...rings.map(([cls, decls]) => rule(`${selector(cls)}${not}`, decls)), onHover(fades), onHover(rings, not));
   }
   return out;
 }
@@ -1572,6 +1624,7 @@ function utilities(s: UiSettings): string[] {
   if (U.gradients) {
     out.push(heading("Utilities: gradients", "ui-bg-linear-to-r ui-from-primary ui-via-indigo-400 ui-to-rose-500, ui-bg-radial, ui-from-10% …"), ...gradientUtilities(s, U.screens));
   }
+  out.push(...moreUtilities(s));
   if (colours.length && U.states) {
     out.push(heading("Utilities on hover and focus", "hover:ui-bg-primary-600, focus:ui-border-primary-500 …"));
     for (const [cls, prop, val] of colours) out.push(rule(`.hover\\:${cls}:hover,\n.focus\\:${cls}:focus`, [`${prop}: ${val};`]));
@@ -1579,14 +1632,18 @@ function utilities(s: UiSettings): string[] {
   return out;
 }
 
-const KEYFRAMES = [
+const keyframes = (s: UiSettings) => [
   "@keyframes ui-spin {\n  to {\n    transform: rotate(360deg);\n  }\n}",
   "@keyframes ui-enter {\n  from {\n    opacity: 0;\n    transform: translateY(var(--ui-enter));\n  }\n}",
   "@keyframes ui-pop {\n  from {\n    opacity: 0;\n    transform: translateY(-4px) scale(.98);\n  }\n}",
   "@keyframes ui-pulse {\n  50% {\n    opacity: .45;\n  }\n}",
   heading("Less motion", "People who ask their device for less motion get no movement; spinners turn slowly."),
   `@media (prefers-reduced-motion: reduce) {\n${indent(
-    [rule(":root", ["--ui-fast: 0ms;", "--ui-base: 0ms;", "--ui-slow: 0ms;", "--ui-press: 1;", "--ui-lift: 0px;", "--ui-enter: 0px;"]), rule(".ui-spinner", ["animation-duration: 1.6s;"]), rule(".ui-skeleton,\n.ui-menu,\n.ui-select-pop", ["animation: none;"])].join("\n"),
+    [rule(":root", ["--ui-fast: 0ms;", "--ui-base: 0ms;", "--ui-slow: 0ms;", "--ui-press: 1;", "--ui-lift: 0px;", "--ui-enter: 0px;"]), rule(".ui-spinner", ["animation-duration: 1.6s;"]), rule(".ui-skeleton,\n.ui-menu,\n.ui-select-pop", ["animation: none;"]),
+      s.utilities.motion && rule(TRANSITIONS.filter(([cls]) => cls.startsWith("ui-transition")).map(([cls]) => selector(cls)).join(",\n"), ["transition-duration: 0s;", "transition-delay: 0s;"]),
+      s.utilities.motion && rule(".ui-animate-pulse,\n.ui-animate-ping,\n.ui-animate-bounce,\n.ui-animate-enter", ["animation: none;"]),
+      s.utilities.motion && rule(".ui-animate-spin", ["animation-duration: 2.5s;"]),
+      s.utilities.layout && rule(".ui-scroll-smooth", ["scroll-behavior: auto;"])].filter(Boolean).join("\n"),
   )}\n}`,
 ];
 
@@ -1636,7 +1693,7 @@ export function uiCss(input: UiSettings): string {
   // component's own look.
   components.push(...pick(tableModes()), ...(s.datatables ? dataTablesSkin() : []), ...utilities(s));
   parts.push(...components, ...bootstrapColours(s, scales, N));
-  parts.push(...KEYFRAMES);
+  parts.push(...keyframes(s));
   return `${parts.filter(Boolean).join("\n\n")}\n`;
 }
 
