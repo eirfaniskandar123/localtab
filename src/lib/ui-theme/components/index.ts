@@ -51,3 +51,10 @@ export function filesFor(c: UiComponent): UiComponent[] {
   add(c);
   return out;
 }
+
+/** What its examples use besides those: the button in a card, say. Copied without them, an example stops the page with an error. */
+export function exampleParts(c: UiComponent): UiComponent[] {
+  const own = filesFor(c);
+  const used = [...c.examples.map((e) => e.blade), c.basic?.code ?? ""].flatMap((b) => [...b.matchAll(/<x-ui\.([a-z0-9-]+)/g)].map((m) => componentById(m[1])));
+  return [...new Set(used.flatMap((x) => (x ? filesFor(x) : [])))].filter((x) => !own.includes(x));
+}

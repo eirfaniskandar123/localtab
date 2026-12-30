@@ -202,6 +202,18 @@
 .cx-stage:not([data-drawn]) iframe {
   opacity: 0;
 }
+/* The data table stands in its own room, as wide as the page */
+.cx-table {
+  border-top: 1px solid var(--border);
+}
+.cx-table[data-device] {
+  padding: 20px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+.cx-spot {
+  position: absolute;
+}
 .cx-dims {
   --line: color-mix(in srgb, var(--draw) 50%, var(--ink) 10%);
   position: absolute;
@@ -633,6 +645,10 @@
 }
 .cx-steps .cx-win-top .cx-pick {
   flex-wrap: nowrap;
+}
+.cx-steps .cx-win-top .cx-pick button {
+  flex: none;
+  white-space: nowrap;
 }
 .cx-steps #files pre {
   max-height: 268px;
@@ -1068,7 +1084,8 @@
   }
 }
 @media (max-width: 767.98px) {
-  .cx-dims span {
+  .cx-dims span,
+  .cx-wide-only {
     display: none;
   }
   /* The code gets the whole width; only the heading stands beside the number. */

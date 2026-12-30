@@ -127,6 +127,7 @@ test("What's new: the card on every page, hidden until the next version, and the
   const [label, , href] = RELEASES[0].highlights![0];
   await card.getByRole("link", { name: new RegExp(`^${label}`) }).click();
   await expect(page).toHaveURL(new RegExp(`${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
+  await page.goto("/components/badge");
   await page.getByRole("complementary", { name: "What's new" }).getByRole("button", { name: "Hide until the next version" }).click();
   await expect(page.getByRole("complementary", { name: "What's new" })).toHaveCount(0);
   await page.reload();

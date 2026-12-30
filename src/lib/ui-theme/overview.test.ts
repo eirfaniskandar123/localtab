@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPONENT_ICONS } from "@/components/ui-library/component-icons";
 import { componentFiles } from "./component-files";
-import { UI_COMPONENTS, componentById, filesFor } from "./components";
+import { UI_COMPONENTS, componentById, exampleParts, filesFor } from "./components";
 import { iconsIn } from "./components/icons";
 import { DRAWINGS, SUMMARIES } from "./overview";
 
@@ -50,7 +50,7 @@ describe("component files", () => {
 
   it("for every component, the zip holds exactly its Blade files, and the icon lines name every icon they draw", () => {
     for (const c of UI_COMPONENTS) {
-      const parts = filesFor(c);
+      const parts = [...filesFor(c), ...exampleParts(c)];
       const icons = new Set([...c.examples.flatMap((e) => iconsIn(e.blade)), ...parts.flatMap((p) => [...iconsIn(p.source), ...(p.icons ?? [])])]);
       const zip = componentFiles(c).filter((f) => f.inZip).map((f) => f.path).sort();
       const want = parts.map((p) => `resources/views/components/ui/${p.id}.blade.php`).sort();
@@ -58,6 +58,15 @@ describe("component files", () => {
       expect(zip, c.id).toEqual(want);
       expect(new Set(zip).size, c.id).toBe(zip.length);
     }
+  });
+
+  it("an example never uses a component that isn't in the zip", () => {
+    for (const c of UI_COMPONENTS) {
+      const zip = componentFiles(c).filter((f) => f.inZip).map((f) => f.label);
+      for (const code of [...c.examples.map((e) => e.blade), c.basic?.code ?? "", ...componentFiles(c).filter((f) => f.inZip).map((f) => f.code.replace(/\{\{--[\s\S]*?--\}\}/g, ""))])
+        for (const m of code.matchAll(/<x-ui\.([a-z0-9-]+)/g)) expect(zip, `${c.id} uses ${m[1]}`).toContain(`${m[1]}.blade.php`);
+    }
+    expect(componentFiles(componentById("data-table")!).find((f) => f.label === "button.blade.php")?.section).toBe("In the examples");
   });
 
   it("a component that needs no other file has one file", () => {

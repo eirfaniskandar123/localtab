@@ -10,6 +10,7 @@ import { type UiComponent, type UiExample, componentById } from "@/lib/ui-theme/
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
+import { examplesOf } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
 
@@ -87,7 +88,7 @@ export function Examples({ id }: { id: string }) {
   const c = componentById(id)!;
   return (
     <div className="cx-exs">
-      {c.examples.map((e) => (
+      {examplesOf(c).map((e) => (
         <Example key={e.id} c={c} e={e} />
       ))}
     </div>

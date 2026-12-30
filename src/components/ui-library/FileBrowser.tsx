@@ -64,6 +64,7 @@ export function FileBrowser({ c, lib }: { c: UiComponent; lib: Library }) {
           Also used by {file.others} other {file.others === 1 ? "component" : "components"}. If you saved it before, replace it with this one.
         </p>
       )}
+      {file.section === "In the examples" && <p className="border-b border-border bg-accent/40 px-3.5 py-2 text-[13px] text-muted-foreground">Only the examples use this one. Leave it out if you don&apos;t copy them.</p>}
       {file.section === "Icons" && (
         <p className="border-b border-border bg-accent/40 px-3.5 py-2 text-[13px] text-muted-foreground">
           The icons this component draws. Paste these lines above &lt;/svg&gt; in your file, or{" "}

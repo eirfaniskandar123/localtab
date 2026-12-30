@@ -1,11 +1,11 @@
 /**
  * The files to save for a component, as the component page's file browser lists them and as its
- * "Download all" zip holds them: the component's own Blade file and the parts it uses. Two things
+ * "Download all" zip holds them: the component's own Blade file, the parts it uses and what its examples use. Two things
  * are shown only: the lines for the icons it draws (a ui-icons.min.svg in the zip would replace
  * yours) and its example controller.
  */
 import { SPRITE_FILE, symbolFor } from "../icons/sprite";
-import { UI_COMPONENTS, filesFor, type UiComponent } from "./components";
+import { UI_COMPONENTS, exampleParts, filesFor, type UiComponent } from "./components";
 import { iconsIn, svg } from "./components/icons";
 import { TOOLTIP_LOOK, tooltipPreview } from "./components/tooltip";
 import { ICON_DATA } from "./icon-data";
@@ -15,8 +15,8 @@ export function builtInIcons(components: UiComponent[] = UI_COMPONENTS): string[
   return [...new Set(components.flatMap((c) => [...iconsIn(c.source), ...(c.icons ?? [])]))].sort();
 }
 
-export type FileSection = "This component" | "Its parts" | "Shared" | "Icons" | "Example";
-export const FILE_SECTIONS: FileSection[] = ["This component", "Its parts", "Shared", "Icons", "Example"];
+export type FileSection = "This component" | "Its parts" | "Shared" | "In the examples" | "Icons" | "Example";
+export const FILE_SECTIONS: FileSection[] = ["This component", "Its parts", "Shared", "In the examples", "Icons", "Example"];
 
 export interface ComponentFile {
   /** Where it goes in a Laravel app, or a description for the example. */
@@ -49,15 +49,18 @@ function usersOutside(fileId: string, mine: Set<string>): number {
 }
 
 export function componentFiles(c: UiComponent): ComponentFile[] {
-  const parts = filesFor(c);
-  const mine = new Set(parts.map((p) => p.id));
+  const own = filesFor(c);
+  const extra = exampleParts(c);
+  const parts = [...own, ...extra];
+  const mine = new Set(own.map((p) => p.id));
   const out: ComponentFile[] = parts.map((p) => {
-    const others = p.id === c.id ? 0 : usersOutside(p.id, mine);
+    const inExamples = extra.includes(p);
+    const others = p.id === c.id || inExamples ? 0 : usersOutside(p.id, mine);
     return {
       path: `resources/views/components/ui/${p.id}.blade.php`,
       label: `${p.id}.blade.php`,
       code: p.source,
-      section: p.id === c.id ? "This component" : others > 0 ? "Shared" : "Its parts",
+      section: p.id === c.id ? "This component" : inExamples ? "In the examples" : others > 0 ? "Shared" : "Its parts",
       ...(others > 0 ? { others } : {}),
       inZip: true,
       preview: drawn(p),

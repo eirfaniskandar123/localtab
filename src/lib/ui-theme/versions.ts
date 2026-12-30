@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 14;
+export const UI_VERSION = 15;
 /** The version people see. */
-export const UI_RELEASE = "2.13.0";
+export const UI_RELEASE = "2.14.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,21 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 15,
+    version: "2.14.0",
+    date: "December 2026",
+    title: "A data table that works by itself, and a folder name of your own",
+    adds: "the data table that searches, filters and pages by itself, which also needs the new ui.js",
+    items: [
+      { text: "Data table: give it a plain list, and search, filters, sorting, rows per page and pages all work in the browser. There is no controller to write and nothing to submit.", href: "/components/data-table", isNew: true },
+      { text: "With a paginator, searching and changing pages now updates only the table, with no page load.", href: "/components/data-table#guide-thousands-of-rows", isNew: true },
+      { text: "Columns sort by what is in them: numbers, money and dates in the right order. The arrows on sorted columns show again.", href: "/components/data-table" },
+      { text: "Component files can go in a folder with any name. Type yours once, and every path and tag on this site follows it. Files you saved in a pt folder keep working: type pt.", href: "/components/button#setup", isNew: true },
+      { text: "Download ui.css and ui.js again, and copy x-ui.data-table, x-ui.table-toolbar and x-ui.table-footer." },
+    ],
+    highlights: [["Data table", "No controller needed", "/components/data-table"], ["Your folder", "Any name you like", "/components/button#setup"]],
+  },
   {
     level: 14,
     version: "2.13.0",

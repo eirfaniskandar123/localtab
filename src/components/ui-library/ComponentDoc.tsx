@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, CircleAlert, Download, Info } from "lucide-react";
 import Link from "next/link";
 import { componentFiles } from "@/lib/ui-theme/component-files";
-import { GROUPS, UI_COMPONENTS, filesFor, type UiComponent } from "@/lib/ui-theme/components";
+import { GROUPS, UI_COMPONENTS, type UiComponent } from "@/lib/ui-theme/components";
 import { UI_RELEASE, UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { CodeBox, CopyButton } from "./Code";
 import { DocExample, ExampleBox } from "./DocExample";
@@ -92,8 +92,9 @@ const dl = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border
 
 /** What to add once, and which files to save. Components that need ui.js say so first. */
 function BeforeYouStart({ c, html }: { c: UiComponent; html: boolean }) {
-  const files = filesFor(c).length;
-  const icons = componentFiles(c).find((f) => f.section === "Icons")?.icons;
+  const all = componentFiles(c);
+  const files = all.filter((f) => f.inZip).length;
+  const icons = all.find((f) => f.section === "Icons")?.icons;
   return (
     <Section id="setup" title="Before you start">
       {c.script && (

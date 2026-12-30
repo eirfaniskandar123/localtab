@@ -11,6 +11,8 @@ import { downloadBlob } from "@/lib/image/process";
 import { componentFiles } from "@/lib/ui-theme/component-files";
 import { type UiComponent, componentById } from "@/lib/ui-theme/components";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
+import { START_HTML } from "@/lib/ui-theme/components/data-table";
+import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
 import { useLib } from "./library";
@@ -22,11 +24,16 @@ const LINK_HTML = `<link rel="stylesheet" href="css/ui.css">`;
 
 /** How it looks in a page someone has already: the page, with the lines to add and the ones they replace. */
 interface InPage {
+  /** It takes the whole width, where a button stands in the middle. */
+  wide?: boolean;
   page: (code: string) => string;
   gone?: string;
+  /** What the page needs from Laravel first. */
+  data?: { title: string; text: string; file: string; code: string; add: string };
   blade: string;
   html: string;
 }
+const ORDERS_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->get()]));`;
 const OLD_BUTTON = `<button type="submit" class="btn btn-primary">Save order</button>`;
 const IN_PAGE: Record<string, InPage> = {
   button: {
@@ -34,6 +41,19 @@ const IN_PAGE: Record<string, InPage> = {
     gone: OLD_BUTTON,
     blade: btnBlade({ label: "Save order", type: "submit" }),
     html: btnHtml({ label: "Save order", type: "submit" }),
+  },
+  "data-table": {
+    wide: true,
+    page: (code) => (code.startsWith("<x-") ? `@extends('layouts.app')\n\n@section('content')\n${code.replace(/^/gm, "    ")}\n@endsection` : code),
+    data: {
+      title: "Send your list to the page",
+      text: "Any list works. There is no search or page number to handle here: the table does that.",
+      file: "routes/web.php",
+      code: `use App\\Models\\Order;\n\n${ORDERS_ROUTE}`,
+      add: ORDERS_ROUTE,
+    },
+    blade: componentById("data-table")!.basic!.code,
+    html: START_HTML,
   },
 };
 const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html };
@@ -56,17 +76,21 @@ function Files({ c }: { c: UiComponent }) {
       setZipping(false);
     }
   };
+  /** With this many, nobody copies them one by one. */
+  const many = files.length > 3;
+  const all = (
+    <p className="cx-links">
+      <button type="button" onClick={zip} disabled={zipping}>
+        {zipping ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />} Download all {files.length} files (.zip)
+      </button>
+    </p>
+  );
   return (
     <>
-      <FolderField tag={c.tag} file={file.label} className="cx-folder" />
+      <FolderField tag={c.tag} file={many ? undefined : file.label} className="cx-folder" />
+      {many && all}
       <Code name={files.length > 1 ? <Pick label="File" value={file.label} options={files.map((f) => [f.label, f.label] as const)} onPick={setPick} /> : <span>{file.label}</span>} code={file.code} copy={`Copy ${file.label}`} />
-      {files.length > 1 && (
-        <p className="cx-links">
-          <button type="button" onClick={zip} disabled={zipping}>
-            {zipping ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />} Download all {files.length} files (.zip)
-          </button>
-        </p>
-      )}
+      {files.length > 1 && !many && all}
     </>
   );
 }
@@ -79,7 +103,8 @@ export function SetUp({ id }: { id: string }) {
   const icons = componentFiles(c).find((f) => f.section === "Icons")?.icons;
   const parts = componentFiles(c).filter((f) => f.inZip).length;
   const use = inPage(c);
-  const tag = html ? use.html : use.blade;
+  const tag = html ? formatHtml(use.html) : use.blade;
+  const page = use.page(tag);
   const lines = [html ? LINK_HTML : LINK, ...(c.script ? [html ? UI_JS_LINE_HTML : UI_JS_LINE] : [])].join("\n");
   const name = c.name.toLowerCase();
   return (
@@ -128,7 +153,7 @@ export function SetUp({ id }: { id: string }) {
         {!html && (
           <li id="files">
             <h3>Save the {name}</h3>
-            <p>{parts === 1 ? "It is one file. Make it in your components folder and paste this in." : `It is ${parts} files. Make them in your components folder and paste these in.`}</p>
+            <p>{parts === 1 ? "It is one file. Make it in your components folder and paste this in." : parts > 3 ? `It is ${parts} files. Download them together, and unzip them in your project's main folder.` : `It is ${parts} files. Make them in your components folder and paste these in.`}</p>
             <Files c={c} />
             {icons && (
               <p>
@@ -137,16 +162,23 @@ export function SetUp({ id }: { id: string }) {
             )}
           </li>
         )}
+        {!html && use.data && (
+          <li>
+            <h3>{use.data.title}</h3>
+            <p>{use.data.text}</p>
+            <Code name={<span>{use.data.file}</span>} code={use.data.code} add={use.data.add} copy="Copy the route" />
+          </li>
+        )}
         <li>
           <h3>{html ? "Paste it in your page" : "Write it in your page"}</h3>
           <p>
             {use.gone ? `The lit line takes the place of your old ${name}, the red one.` : "Put it where you want it."} The words and the <a href="#options">options</a> are yours to change.
           </p>
           <div className="cx-result">
-            <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={use.page(tag)} add={tag} gone={use.gone} copy={`Copy the ${name}`} />
+            <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
             <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }}>
               <span>On your page</span>
-              <LazyFrame title={`${c.name} on your page`} html={use.html} theme={{ css: `${lib.exampleCss}\nbody>.p-4{display:grid;justify-items:center;padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
+              <LazyFrame title={`${c.name} on your page`} html={use.html} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
             </div>
           </div>
         </li>

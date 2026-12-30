@@ -1,6 +1,6 @@
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
-import { BULK_ACTIONS, DATA_TABLE, FILTER_CHIPS, TABLE_FOOTER, TABLE_PARTS, TABLE_TOOLBAR } from "./components/data-table";
+import { BULK_ACTIONS, BULK_CONTROLLER, DATA_TABLE, FILTER_CHIPS, TABLE_FOOTER, TABLE_PARTS, TABLE_TOOLBAR } from "./components/data-table";
 import { PAGINATION } from "./components/navigation";
 import { GROUPS, UI_COMPONENTS, filesFor } from "./components";
 import { uiCss } from "./css";
@@ -40,8 +40,11 @@ describe("data table (version 6)", () => {
 
   it("what ui.js and the unlayered CSS look for are data attributes", () => {
     const html = DATA_TABLE.examples[0].html;
-    for (const a of ["data-ui-dt", "data-ui-toolbar", "data-ui-bulk", "data-ui-bulk-count", "data-ui-bulk-clear", "data-ui-select-all", "data-ui-select", "data-ui-columns", "data-ui-column=", "data-ui-menu", "data-ui-autosubmit", 'data-ui-mobile="cards"', 'data-column="payment"']) expect(html, a).toContain(a);
-    expect(DATA_TABLE.examples[2].html).toContain('data-ui-dt="client"');
+    for (const a of ["data-ui-dt", "data-ui-toolbar", "data-ui-bulk", "data-ui-bulk-count", "data-ui-bulk-clear", "data-ui-select-all", "data-ui-select", "data-ui-columns", "data-ui-column=", "data-ui-menu", "data-ui-search", "data-ui-sort", "data-ui-per", 'data-ui-noun="orders"', 'data-ui-mobile="cards"', 'data-column="payment"']) expect(html, a).toContain(a);
+    for (const e of DATA_TABLE.examples) expect(e.html, e.id).toContain('data-ui-dt="client"');
+    // Nothing to send: no Apply button and no address for the search.
+    expect(html).not.toContain("Apply");
+    expect(html).not.toContain('method="get"');
   });
 
   it("the Blade files keep every parameter when one changes, go back to page 1, and only echo escaped", () => {
@@ -61,6 +64,15 @@ describe("data table (version 6)", () => {
     for (const c of ALL) expect(c.source, c.id).not.toContain("{!!");
   });
 
+  it("a list works in the browser and a paginator on the server, without being told", () => {
+    expect(DATA_TABLE.source).toContain("$client ??= ! $paged;");
+    expect(DATA_TABLE.source).toContain("data-ui-dt=\"{{ $client ? 'client' : 'server' }}\"");
+    expect(DATA_TABLE.examples.map((e) => e.blade).join()).not.toMatch(/ client\b/);
+    expect(TABLE_FOOTER.source).toContain("@if ($client) data-ui-per @else");
+    // The filter's button is only for a form that is sent.
+    expect(TABLE_TOOLBAR.source).toMatch(/@unless \(\$client\)\s+<button type="submit"/);
+  });
+
   it("the controller example only sorts by allowed columns and offers only the listed rows per page", () => {
     const u = DATA_TABLE.usage!;
     expect(u).toContain("'status.*' => ['string']");
@@ -69,7 +81,7 @@ describe("data table (version 6)", () => {
     expect(u).toContain("$direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';");
     expect(u).toContain("in_array((int) $request->query('per_page'), [10, 25, 50], true)");
     expect(u).toContain("->withQueryString()");
-    expect(u).toContain("'ids.*' => ['integer']");
+    expect(BULK_CONTROLLER).toContain("'ids.*' => ['integer']");
     expect(u).not.toMatch(/orderBy\(\$request/);
   });
 

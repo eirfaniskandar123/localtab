@@ -1,8 +1,8 @@
-/*! ui.js · LocalTab · version 2.13.0 · the script for ui.css: https://localtab.cc/components/whats-new */
-// Feature number 14 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
+/*! ui.js · LocalTab · version 2.14.0 · the script for ui.css: https://localtab.cc/components/whats-new */
+// Feature number 15 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
 // One script for every component that needs one: select menus (<select data-ui-select>), colour fields
 // (data-ui-colour), date and time pickers (data-ui-date, data-ui-date-range, data-ui-time), charts (<table data-ui-chart>, data-ui-sparkline), tables on phones (data-ui-mobile) and
-// data tables (data-ui-dt: menus, ticking rows, the column picker, search and sort in the browser). It only adds to what's in the
+// data tables (data-ui-dt: menus, ticking rows, the column picker, and search, filters, sorting and pages). It only adds to what's in the
 // page, so forms, old() and validation work as before, and without it everything still works plainly.
 // Safe to load twice; call uiEnhance(element) again for content added later.
 import { uiCharts } from "./ui-chart.js";

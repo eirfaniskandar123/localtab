@@ -8,10 +8,10 @@ test("loading the data table previews asks for nothing the sandbox blocks", asyn
   const blocked: string[] = [];
   page.on("console", (m) => /Blocked (script|form)/.test(m.text()) && blocked.push(m.text()));
   await page.goto("/components/data-table");
-  for (const name of ["Orders", "On a phone"]) {
-    await page.getByRole("article", { name: `Data table: ${name}` }).scrollIntoViewIfNeeded();
+  for (const [place, title] of [["#playground", "Preview of Data table: Orders"], ["#setup .cx-result", "Data table on your page"]]) {
+    await page.locator(place).scrollIntoViewIfNeeded();
     // Looked at from this page, without Playwright reaching into the frame.
-    await page.waitForFunction((t) => !!document.querySelector<HTMLIFrameElement>(`iframe[title="${t}"]`)?.contentDocument?.querySelector("tbody tr"), `Preview of Data table: ${name}`, { timeout: 20_000 });
+    await page.waitForFunction((t) => !!document.querySelector<HTMLIFrameElement>(`iframe[title="${t}"]`)?.contentDocument?.querySelector("tbody tr"), title, { timeout: 20_000 });
   }
   await page.waitForTimeout(500);
   expect(blocked).toEqual([]);

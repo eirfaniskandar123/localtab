@@ -9,14 +9,16 @@ import { DRAWINGS } from "@/lib/ui-theme/overview";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { ButtonStage } from "./ButtonStage";
 import { Examples } from "./Examples";
+import { examplesOf } from "./examples-of";
 import { LibraryProvider } from "./library";
 import { SetUp } from "./SetUp";
+import { TableStage } from "./TableStage";
 import { LookChoice, Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
 
 /** The components with a part of their own to try them in, above everything else. */
-const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage };
+const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage };
 
 function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
   return (
@@ -49,10 +51,11 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
   const i = UI_COMPONENTS.indexOf(c);
   const [before, after] = [UI_COMPONENTS[i - 1], UI_COMPONENTS[i + 1]];
   const Stage = STAGES[c.id];
+  const examples = examplesOf(c);
   const places: Place[] = [
     ...(Stage ? [{ id: "playground", name: "Try it" }] : []),
     { id: "setup", name: "Add it to your project" },
-    { id: "examples", name: "Examples", under: c.examples.map((e) => ({ id: e.id, name: e.title })) },
+    { id: "examples", name: "Examples", under: examples.map((e) => ({ id: e.id, name: e.title })) },
     ...guideToc.map(([id, name]) => ({ id, name })),
     { id: "options", name: "Options" },
     { id: "accessibility", name: "Accessibility" },

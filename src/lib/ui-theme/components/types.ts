@@ -28,7 +28,7 @@ export interface UiExample {
   /** What the preview shows, when it differs from the HTML to copy (e.g. a pop-up drawn open). */
   preview?: string;
   /** A preview that works by itself: the data table, on a screen or a phone. */
-  demo?: "table" | "table-phone" | "tooltip";
+  demo?: "table" | "tooltip";
   /** Lay the preview out as a column (full-width things like forms). */
   column?: boolean;
   /** Preview height to start with, before it fits its content. */

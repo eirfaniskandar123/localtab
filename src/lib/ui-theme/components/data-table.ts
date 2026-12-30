@@ -1,10 +1,11 @@
 /**
- * The data table (ui.css 2.5): a toolbar with search and filter menus, filter chips, a bulk bar
- * for ticked rows, the table (cards on phones) and a footer with the count, rows per page and pages.
- * Search, filters, sorting and pages are links and a GET form, so Laravel's paginator does the work and
- * every view is a link you can share. ui.js adds select all, the bulk bar's count, the column picker,
- * menus that close by themselves, rows per page without a button, and search and sort in the browser
- * for small tables (client).
+ * The data table: a toolbar with search and filter menus, filter chips, a bulk bar for ticked rows,
+ * the table (cards on phones) and a footer with the count, rows per page and pages.
+ *
+ * It works in one of two ways, by what it gets (since ui.js 2.14):
+ * - a list (Order::latest()->get()): every row is in the page and ui.js does the rest (data-ui-dt="client");
+ * - a paginator (Order::paginate(25)): search, filters, sorting and pages are a GET form and links, so each
+ *   view has an address, and ui.js fetches it and changes only the table (data-ui-dt="server").
  *
  * Each part is its own Blade file, so it also works around a table you already have.
  */
@@ -19,6 +20,13 @@ export const ORDERS: Order[] = [
   { n: 1049, name: "Muhammad Hafiz", email: "hafiz@tokohafiz.com", date: "2 Dec 2026", status: "Shipped", colour: "info", pay: "FPX", total: "RM 412.90" },
   { n: 1048, name: "Siti Nurhaliza Omar", email: "siti.omar@yahoo.com", date: "1 Dec 2026", status: "Paid", colour: "success", pay: "DuitNow QR", total: "RM 158.00" },
   { n: 1045, name: "Farah Izzati", email: "farah@izzati.studio", date: "30 Nov 2026", status: "Paid", colour: "success", pay: "Card", total: "RM 1,289.00" },
+  { n: 1044, name: "Priya Nair", email: "priya.nair@outlook.com", date: "29 Nov 2026", status: "Pending", colour: "warning", pay: "FPX", total: "RM 74.00" },
+  { n: 1042, name: "Lim Wei Jie", email: "weijie@limtrading.my", date: "28 Nov 2026", status: "Refunded", colour: "secondary", pay: "Card", total: "RM 320.00" },
+  { n: 1041, name: "Amir Hakim", email: "amir.hakim@gmail.com", date: "27 Nov 2026", status: "Shipped", colour: "info", pay: "Card", total: "RM 128.00" },
+  { n: 1039, name: "Grace Wong", email: "grace@wongbakes.com", date: "26 Nov 2026", status: "Pending", colour: "warning", pay: "DuitNow QR", total: "RM 87.50" },
+  { n: 1038, name: "Hana Yusof", email: "hana.yusof@yahoo.com", date: "25 Nov 2026", status: "Shipped", colour: "info", pay: "FPX", total: "RM 949.00" },
+  { n: 1037, name: "Jason Lee", email: "jason.lee@gmail.com", date: "24 Nov 2026", status: "Cancelled", colour: "danger", pay: "Card", total: "RM 36.00" },
+  { n: 1035, name: "Zulaikha Idris", email: "zulaikha@idrisdesign.my", date: "23 Nov 2026", status: "Paid", colour: "success", pay: "DuitNow QR", total: "RM 118.80" },
 ];
 const STATUSES = ["Paid", "Pending", "Shipped", "Refunded", "Cancelled"];
 const initials = (name: string) =>
@@ -29,18 +37,16 @@ const initials = (name: string) =>
     .join("");
 const indent = (s: string, n = 1) => s.replace(/^(?=.)/gm, "  ".repeat(n));
 
-/** What the orders table is showing: what a real page keeps in its address. */
+/** What a paginated table is showing: what a real page keeps in its address. For the examples of the parts. */
 export interface TableView {
   q: string;
   status: string[];
-  sort: "number" | "date" | "total";
-  direction: "asc" | "desc";
   page: number;
   per: number;
   /** How many orders match, on all pages. */
   total: number;
 }
-export const START: TableView = { q: "", status: ["Paid", "Shipped"], sort: "date", direction: "desc", page: 1, per: 5, total: 118 };
+export const START: TableView = { q: "", status: ["Paid", "Shipped"], page: 1, per: 5, total: 118 };
 
 /** The example's links, with the search and filters in use. */
 const href = (v: Pick<TableView, "q" | "status">, extra: string[] = [], path = "/orders") =>
@@ -52,23 +58,24 @@ const summary = (label: string, icon: string, count = "") => `<summary class="${
 const searchBox = (id: string, placeholder: string, client = false) =>
   `<div class="ui-dt-search">\n  <label for="${id}-q" class="visually-hidden">${placeholder}</label>\n  ${svg("magnifying-glass")}\n  <input type="search" id="${id}-q" name="q" value="" placeholder="${placeholder}" class="ui-input"${client ? " data-ui-search" : ""}>\n</div>`;
 
-export const countHtml = (n: number) => ` <span class="ui-dt-count">${n}</span>`;
+const countHtml = (n: number) => ` <span class="ui-dt-count">${n}</span>`;
 
-const statusMenu = (v: TableView = START) =>
-  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "funnel", v.status.length ? countHtml(v.status.length) : "")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${v.status.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}\n  </div>\n</details>`;
+/** `v` is what a paginated table has in use, with a button to send it. In the browser, ticking a box is enough. */
+const statusMenu = (v: TableView | null = START) =>
+  `<details class="ui-dt-menu" data-ui-menu>\n  ${summary("Status", "funnel", v?.status.length ? countHtml(v.status.length) : "")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Status</legend>\n${STATUSES.map((s) => `      <label class="ui-check"><input type="checkbox" name="status[]" value="${s}"${v?.status.includes(s) ? " checked" : ""}> ${s}</label>`).join("\n")}\n    </fieldset>${v ? `\n    ${btnHtml({ label: "Apply", size: "sm", block: true, type: "submit" })}` : ""}\n  </div>\n</details>`;
 
 const columnPicker = (cols: [string, string][]) =>
   `<details class="ui-dt-menu" data-ui-menu data-ui-columns hidden>\n  ${summary("Columns", "columns")}\n  <div class="ui-dt-pop">\n    <fieldset class="ui-dt-options">\n      <legend>Show columns</legend>\n${cols.map(([k, l]) => `      <label class="ui-check"><input type="checkbox" data-ui-column="${k}" checked> ${l}</label>`).join("\n")}\n    </fieldset>\n  </div>\n</details>`;
 
 const actions = () =>
-  `<div class="ui-dt-actions">\n  ${btnHtml({ label: "Export", icon: "download", href: href(START, [], "/orders/export"), ...outline })}\n  ${btnHtml({ label: "New order", icon: "plus", href: "/orders/create" })}\n</div>`;
+  `<div class="ui-dt-actions">\n  ${btnHtml({ label: "Export", icon: "download", href: "/orders/export", ...outline })}\n  ${btnHtml({ label: "New order", icon: "plus", href: "/orders/create" })}\n</div>`;
 
-const toolbar = (v: TableView = START) =>
-  `<form id="orders-find" method="get" action="/orders" role="search" class="ui-dt-toolbar" data-ui-toolbar>\n  <input type="hidden" name="sort" value="date">\n  <input type="hidden" name="direction" value="desc">\n${indent(searchBox("orders", "Search orders"))}\n${indent(statusMenu(v))}\n${indent(columnPicker([["date", "Date"], ["payment", "Payment"]]))}\n${indent(actions())}\n</form>`;
+const toolbar = () =>
+  `<form id="orders-find" role="search" class="ui-dt-toolbar" data-ui-toolbar>\n${indent(searchBox("orders", "Search orders", true))}\n${indent(statusMenu(null))}\n${indent(columnPicker([["date", "Date"], ["payment", "Payment"]]))}\n${indent(actions())}\n</form>`;
 
 /** The search and filters in use. Nothing when there are none. */
-export function chipsHtml(v: TableView = START): string {
-  const sorted = [`sort=${v.sort}`, `direction=${v.direction}`];
+function chipsHtml(v: TableView = START): string {
+  const sorted = ["sort=date", "direction=desc"];
   const chip = (name: string, value: string, without: Pick<TableView, "q" | "status">) =>
     `  <span class="ui-chip">${name}: <b>${esc(value)}</b><a href="${href(without, sorted)}" aria-label="Remove ${name}: ${esc(value)}">${svg("x")}</a></span>`;
   const list = [...(v.q ? [chip("Search", v.q, { q: "", status: v.status })] : []), ...v.status.map((s) => chip("Status", s, { q: v.q, status: v.status.filter((x) => x !== s) }))];
@@ -85,16 +92,9 @@ const person = (o: Pick<Order, "name" | "email">) =>
 const rowMenu = (o: Order) =>
   `<details class="ui-dt-menu ui-dt-menu-end" data-ui-menu>\n  <summary class="${btnClasses({ label: "", variant: "ghost", color: "secondary", size: "sm", iconOnly: true, tip: "left" })}" aria-label="Actions for order #${o.n}" data-tooltip="Actions for order #${o.n}">${svg("dots-three")}</summary>\n  <div class="ui-dt-pop">\n    <a href="/orders/${o.n}" class="ui-dt-item">${svg("eye")}View</a>\n    <a href="/orders/${o.n}/edit" class="ui-dt-item">${svg("pencil")}Edit</a>\n    <a href="/orders/${o.n}/receipt" class="ui-dt-item">${svg("paper-plane-tilt")}Send receipt</a>\n    <hr>\n    <a href="/orders/${o.n}/cancel" class="ui-dt-item ui-dt-item-danger">${svg("trash")}Cancel order</a>\n  </div>\n</details>`;
 
-/** A column heading that sorts: its link, and the arrow for the sort in use. */
-export function sortLink(key: TableView["sort"], label: string, v: TableView = START): string {
-  const state = v.sort === key ? v.direction : undefined;
-  return `<a href="${href(v, [`sort=${key}`, `direction=${state === "asc" ? "desc" : "asc"}`])}" class="ui-table-sort">${label} ${svg(state === "asc" ? "arrow-up" : state === "desc" ? "arrow-down" : "caret-up-down")}</a>`;
-}
-export const SORTS: [TableView["sort"], string][] = [
-  ["number", "Order"],
-  ["date", "Date"],
-  ["total", "Total"],
-];
+type Sortable = "number" | "date" | "total";
+const SORTS: Record<Sortable, string> = { number: "Order", date: "Date", total: "Total" };
+const sortButton = (label: string) => `<button type="button" class="ui-table-sort" data-ui-sort>${label} ${svg("caret-up-down")}</button>`;
 
 export function rowHtml(o: Order): string {
   return [
@@ -118,12 +118,8 @@ export interface TableLook {
 }
 export const LOOK: TableLook = { mobile: "cards", compact: false };
 
-const ordersTable = (rows: string[], v: TableView, look: TableLook) => {
-  const th = (key: TableView["sort"], attrs: string) => {
-    const label = SORTS.find(([k]) => k === key)![1];
-    const sorted = v.sort === key ? ` aria-sort="${v.direction === "asc" ? "ascending" : "descending"}"` : "";
-    return `<th scope="col" data-column="${key}"${attrs}${sorted}>${sortLink(key, label, v)}</th>`;
-  };
+const ordersTable = (rows: string[], look: TableLook) => {
+  const th = (key: Sortable, attrs: string) => `<th scope="col" data-column="${key}"${attrs}>${sortButton(SORTS[key])}</th>`;
   const head = [
     `<th scope="col" class="ui-cell-check">${check("Select all orders on this page", "data-ui-select-all")}</th>`,
     th("number", ""),
@@ -137,7 +133,7 @@ const ordersTable = (rows: string[], v: TableView, look: TableLook) => {
   return `<div data-ui-mobile="${look.mobile}">\n  <div class="ui-table-wrap">\n    <table class="ui-table ui-table-hover${look.compact ? " ui-table-compact" : ""}">\n      <thead>\n        <tr>\n${head.map((h) => `          ${h}`).join("\n")}\n        </tr>\n      </thead>\n      <tbody>\n${rows.map((r) => indent(r, 4)).join("\n")}\n      </tbody>\n    </table>\n  </div>\n</div>`;
 };
 
-/** The page numbers to show, like Laravel's: the ends, the pages around this one and "…" between. */
+/** The page numbers to show, like Laravel's: the ends, the pages around this one and "…" between. ui.js draws the same. */
 export function pageNumbers(page: number, last: number): (number | "…")[] {
   const near = page <= 2 ? [1, 2, 3] : page >= last - 1 ? [last - 2, last - 1, last] : [page - 1, page, page + 1];
   const list = [...new Set([1, ...near, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
@@ -164,28 +160,31 @@ export function pagesHtml(v: TableView = START): string {
   return `<nav aria-label="Pages">\n  <ul class="ui-pagination">\n${items.map((i) => `    ${i}`).join("\n")}\n  </ul>\n</nav>`;
 }
 
-export const infoText = (v: TableView = START) => (v.total ? `Showing ${(v.page - 1) * v.per + 1}–${Math.min(v.total, v.page * v.per)} of ${v.total} orders` : "0 orders");
+const infoText = (v: TableView = START) => (v.total ? `Showing ${(v.page - 1) * v.per + 1}–${Math.min(v.total, v.page * v.per)} of ${v.total} orders` : "0 orders");
 
 const footer = (v: TableView = START) =>
   `<div class="ui-dt-foot">\n  <p class="ui-dt-info">${infoText(v)}</p>\n  <div class="ui-dt-per">\n    <label for="orders-per-page">Rows per page</label>\n    <select id="orders-per-page" name="per_page" form="orders-find" class="ui-input ui-input-sm" data-ui-select data-ui-autosubmit>\n${[5, 10, 25].map((n) => `      <option${n === v.per ? " selected" : ""}>${n}</option>`).join("\n")}\n    </select>\n  </div>${v.total > v.per ? `\n${indent(pagesHtml(v))}` : ""}\n</div>`;
 
-/** The whole data table, as HTML. */
-export const ordersHtml = (rows: string[] = ORDERS.map(rowHtml), v: TableView = START, look: TableLook = LOOK) =>
-  `<div class="ui-dt" id="orders" data-ui-dt>\n${[toolbar(v), chipsHtml(v),bulk(), ordersTable(rows, v, look), footer(v)]
-    .filter(Boolean)
-    .map((p) => indent(p))
-    .join("\n")}\n</div>`;
+const browserFooter = () =>
+  `<div class="ui-dt-foot">\n  <p class="ui-dt-info">${ORDERS.length} orders</p>\n  <div class="ui-dt-per">\n    <label for="orders-per-page">Rows per page</label>\n    <select id="orders-per-page" class="ui-input ui-input-sm" data-ui-select data-ui-per>\n${[5, 10, 25].map((n) => `      <option>${n}</option>`).join("\n")}\n    </select>\n  </div>\n</div>`;
+
+/** The whole data table, as HTML. ui.js adds the filter chips and the pages. */
+export const ordersHtml = (rows: string[] = ORDERS.map(rowHtml), look: TableLook = LOOK) =>
+  `<div class="ui-dt" id="orders" data-ui-dt="client" data-ui-noun="orders">\n${[toolbar(), bulk(), ordersTable(rows, look), browserFooter()].map((p) => indent(p)).join("\n")}\n</div>`;
 
 const FULL = ordersHtml();
 
-/** A small table that sorts and searches in the browser (client). */
+/** A short list, with only a search box around it. */
 const TEAM: [string, string, string, number][] = [
   ["Aisyah Rahman", "aisyah@kedaibatik.my", "Owner", 128],
   ["Daniel Tan", "daniel.tan@gmail.com", "Packing", 342],
   ["Priya Nair", "priya.nair@outlook.com", "Customer service", 87],
   ["Muhammad Hafiz", "hafiz@tokohafiz.com", "Packing", 296],
 ];
-const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Name ${svg("caret-up-down")}</button></th>\n            <th scope="col"><button type="button" class="ui-table-sort" data-ui-sort="text">Role ${svg("caret-up-down")}</button></th>\n            <th scope="col" class="ui-num"><button type="button" class="ui-table-sort" data-ui-sort="number">Orders packed ${svg("caret-up-down")}</button></th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ name, email })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
+const CLIENT = `<div class="ui-dt" id="team" data-ui-dt="client" data-ui-noun="people">\n  <form id="team-find" class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("team", "Search the team", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col">${sortButton("Name")}</th>\n            <th scope="col">${sortButton("Role")}</th>\n            <th scope="col" class="ui-num">${sortButton("Orders packed")}</th>\n          </tr>\n        </thead>\n        <tbody>\n${TEAM.map(([name, email, role, n]) => `          <tr>\n            <td>${person({ name, email })}</td>\n            <td data-label="Role">${role}</td>\n            <td data-label="Orders packed" class="ui-num">${n}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n</div>`;
+
+/** The shortest table that is still useful: the one people start with. */
+export const START_HTML = `<div class="ui-dt" id="orders" data-ui-dt="client" data-ui-noun="orders">\n  <form class="ui-dt-toolbar" role="search" data-ui-toolbar>\n${indent(searchBox("orders", "Search", true), 2)}\n  </form>\n  <div data-ui-mobile="cards">\n    <div class="ui-table-wrap">\n      <table class="ui-table ui-table-hover">\n        <thead>\n          <tr>\n            <th scope="col">${sortButton("Order")}</th>\n            <th scope="col">Customer</th>\n            <th scope="col" class="ui-num">${sortButton("Total")}</th>\n          </tr>\n        </thead>\n        <tbody>\n${ORDERS.map((o) => `          <tr>\n            <td>#${o.n}</td>\n            <td>${o.name}</td>\n            <td class="ui-num">${o.total}</td>\n          </tr>`).join("\n")}\n        </tbody>\n      </table>\n    </div>\n  </div>\n${indent(browserFooter())}\n</div>`;
 
 const COLUMNS_BLADE = `:columns="[
         'number' => ['Order', 'sort' => true],
@@ -230,9 +229,9 @@ const FULL_BLADE = `<x-ui.data-table id="orders" :rows="$orders" search="Search 
 ${ROW_BLADE}
 </x-ui.data-table>`;
 
-const USAGE = `// routes/web.php
+/** For thousands of orders: the same tag, with a paginator. */
+export const PAGED_CONTROLLER = `// routes/web.php
 Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-Route::post('/orders/bulk', [OrderController::class, 'bulk'])->name('orders.bulk');
 
 // app/Http/Controllers/OrderController.php
 public function index(Request $request)
@@ -263,8 +262,13 @@ public function index(Request $request)
         ->withQueryString();
 
     return view('orders.index', compact('orders'));
-}
+}`;
 
+/** What the buttons above the ticked rows call. */
+export const BULK_CONTROLLER = `// routes/web.php
+Route::post('/orders/bulk', [OrderController::class, 'bulk'])->name('orders.bulk');
+
+// app/Http/Controllers/OrderController.php
 public function bulk(Request $request)
 {
     $data = $request->validate([
@@ -284,7 +288,7 @@ const ICON_PROPS = ["magnifying-glass", "funnel", "columns", "x", "caret-up-down
 /** The Orders example's code for the layout its controls ask for. */
 export function ordersCode(look: TableLook): { html: string; blade: string } {
   const extra = `${look.mobile === "cards" ? "" : ` mobile="${look.mobile}"`}${look.compact ? " compact" : ""}`;
-  return { html: ordersHtml(undefined, START, look), blade: FULL_BLADE.replace('bulk-action="/orders/bulk"', (m) => m + extra) };
+  return { html: ordersHtml(undefined, look), blade: FULL_BLADE.replace('bulk-action="/orders/bulk"', (m) => m + extra) };
 }
 
 export const DATA_TABLE: UiComponent = {
@@ -296,8 +300,8 @@ export const DATA_TABLE: UiComponent = {
   script: true,
   lede: "An admin table with search, filters, sorting and bulk actions.",
   basic: {
-    text: "Give it your paginator and the columns. Each row is a normal <code>&lt;tr&gt;</code>, so you decide what goes in the cells. Search, sorting and pages are kept in the page address, so a filtered view can be shared as a link.",
-    code: "<x-ui.data-table id=\"orders\" :rows=\"$orders\" noun=\"orders\"\n    :columns=\"['number' => 'Order', 'customer' => 'Customer', 'total' => ['Total', 'align' => 'end']]\">\n    @foreach ($orders as $order)\n        <tr>\n            <td>#{{ $order->number }}</td>\n            <td>{{ $order->customer_name }}</td>\n            <td class=\"ui-num\">RM {{ $order->total }}</td>\n        </tr>\n    @endforeach\n</x-ui.data-table>",
+    text: "Give it your list and the columns. Each row is a normal <code>&lt;tr&gt;</code>, so you decide what goes in the cells. Search, sorting and pages work by themselves, with no page load.",
+    code: "<x-ui.data-table id=\"orders\" :rows=\"$orders\" noun=\"orders\"\n    :columns=\"['number' => ['Order', 'sort' => true], 'customer' => 'Customer', 'total' => ['Total', 'sort' => true, 'align' => 'end']]\">\n    @foreach ($orders as $order)\n        <tr>\n            <td>#{{ $order->number }}</td>\n            <td>{{ $order->customer_name }}</td>\n            <td class=\"ui-num\">RM {{ $order->total }}</td>\n        </tr>\n    @endforeach\n</x-ui.data-table>",
   },
   uses: ["table-toolbar", "column-picker", "filter-chips", "bulk-actions", "row-check", "table-footer", "person", "row-actions", "pagination", "icon"],
   icons: ICON_PROPS,
@@ -305,7 +309,7 @@ export const DATA_TABLE: UiComponent = {
     {
       id: "orders",
       title: "Orders",
-      text: "Search, filter, sort and change pages. Tick a few rows to see the bulk bar. The buttons above the preview change the layout, and the code changes with them.",
+      text: "Search, filter, sort and change pages. It all happens in the browser, so there is nothing to submit. Tick a few rows to see the bulk bar.",
       blade: FULL_BLADE,
       html: FULL,
       demo: "table",
@@ -313,19 +317,10 @@ export const DATA_TABLE: UiComponent = {
       minHeight: 640,
     },
     {
-      id: "phone",
-      title: "On a phone",
-      text: 'Each row becomes a card, with its tick box and ⋯ menu on top. Set <code>mobile="scroll"</code> or <code>"columns"</code> for another layout, as on the <a href="/components/table#cards">Table</a>. <b>On phones</b>, above the first example, shows all three.',
-      blade: FULL_BLADE,
-      html: FULL,
-      demo: "table-phone",
-      minHeight: 900,
-    },
-    {
       id: "client",
-      title: "Search in the browser",
-      text: "For a short list that fits on one page, like a team. Add <code>client</code>, and search and sorting work with no page load.",
-      blade: `<x-ui.data-table id="team" :rows="$members" client search="Search the team" noun="people" :per-page="[]"
+      title: "A short list",
+      text: "Leave out what you don't need. With only a few rows, the pages and rows per page stay away by themselves.",
+      blade: `<x-ui.data-table id="team" :rows="$members" search="Search the team" noun="people"
     :columns="['name' => ['Name', 'sort' => true], 'role' => ['Role', 'sort' => true], 'orders' => ['Orders packed', 'sort' => true, 'align' => 'end']]">
     @foreach ($members as $member)
         <tr>
@@ -341,18 +336,18 @@ export const DATA_TABLE: UiComponent = {
   ],
   options: [
     ["id", "table", "Names the table's forms, and where the column picker remembers its choice. Give each table on a page its own."],
-    ["rows", "required", "The paginator from <code>->paginate()</code>. With <code>client</code>, a collection."],
-    ["columns", "[]", "The columns to show: <code>'total' => 'Total'</code>. Add <code>'sort' => true</code> to make one sortable, <code>'align' => 'end'</code> for numbers, or <code>'hideable' => true</code> for the column picker. A column named <code>''</code> holds the row menu."],
-    ["filters", "[]", "A filter menu for each key: <code>'status' => ['Paid', 'Pending']</code>. It's sent as <code>?status[]=Paid</code>."],
+    ["rows", "required", "Your list, from <code>->get()</code>. For thousands of rows, the paginator from <code>->paginate()</code>: the server then does the search and pages."],
+    ["columns", "[]", "The columns to show: <code>'total' => 'Total'</code>. Add <code>'sort' => true</code> to make one sortable (numbers, money and dates are recognised), <code>'align' => 'end'</code> for numbers, or <code>'hideable' => true</code> for the column picker. A column named <code>''</code> holds the row menu."],
+    ["filters", "[]", "A filter menu for each key: <code>'status' => ['Paid', 'Pending']</code>. The key is the column to look in, or a <code>data-status</code> on each row."],
     ["search", "Search", "The search box's placeholder. <code>false</code> hides the box."],
     ["selectable", "false", "Adds a tick box to each row, and the bulk bar."],
     ["bulk-action", "this page", "Where the bulk bar sends the ticked rows, as <code>ids[]</code> and the button's <code>action</code>."],
     ["mobile", "cards", "How it looks on phones: <code>cards</code>, <code>scroll</code> or <code>columns</code>."],
     ["compact", "false", "Tighter rows, to fit more on a screen."],
     ["noun", "rows", "Names the rows in the footer: \"Showing 1–10 of 248 orders\"."],
-    ["per-page", "[10, 25, 50]", "The rows-per-page choices. <code>[]</code> hides the menu."],
+    ["per-page", "[10, 25, 50]", "The rows-per-page choices. It starts with the first. <code>[]</code> shows every row."],
     ["empty", "Nothing here yet.", "The message when there are no rows. A search that finds nothing gets its own, with a way back."],
-    ["client", "false", "Searches and sorts in the browser, with no page load. Needs ui.js."],
+    ["client", "by the rows", "<code>false</code> leaves search, sorting and pages to your server, <code>true</code> to the browser. You rarely need it: a list works in the browser, a paginator on the server."],
     ["actions slot", "none", "Buttons beside the search. Use links or <code>type=\"button\"</code>, since the toolbar is a form."],
     ["bulk slot", "none", "Buttons for the ticked rows: <code>type=\"submit\"</code> with a <code>name</code> and <code>value</code>."],
   ],
@@ -362,11 +357,13 @@ export const DATA_TABLE: UiComponent = {
     "<b>Menus.</b> Filter menus open with Enter or Space, and close with Escape.",
     "<b>Bulk bar.</b> It says how many rows are ticked. Select all shows a dash when only some are.",
   ],
-  usage: USAGE,
-  source: `{{-- A table for admin pages: search, filters, sorting, ticking rows and pages. Needs ui.js for select all, menus and the column picker. Docs: /components/data-table --}}
+  usage: PAGED_CONTROLLER,
+  usageLabel: "Controller for thousands of rows",
+  source: `{{-- A table for admin pages: search, filters, sorting, ticking rows and pages. Needs ui.js 2.14 or later. Docs: /components/data-table
+     Give it a list (->get()) and it all works in the browser. Give it a paginator (->paginate()) and your controller does it. --}}
 @props([
     'id' => 'table',
-    'rows',
+    'rows' => [],
     'columns' => [],
     'filters' => [],
     'search' => 'Search',
@@ -377,21 +374,22 @@ export const DATA_TABLE: UiComponent = {
     'noun' => 'rows',
     'perPage' => [10, 25, 50],
     'empty' => 'Nothing here yet.',
-    'client' => false,
+    'client' => null,  // by itself: a list works in the browser, a paginator on the server
 ])
 
 @php
+    $paged = $rows instanceof \\Illuminate\\Contracts\\Pagination\\Paginator || $rows instanceof \\Illuminate\\Contracts\\Pagination\\CursorPaginator;
+    $client ??= ! $paged;
     $hideable = [];
     foreach ($columns as $key => $column) {
         if (is_array($column) && ($column['hideable'] ?? false)) $hideable[$key] = $column[0];
     }
     $q = is_string(request('q')) ? request('q') : null;
     $searching = filled($q) || collect(array_keys($filters))->contains(fn ($name) => filled(request($name)));
-    $paged = $rows instanceof \\Illuminate\\Contracts\\Pagination\\Paginator;
     $span = count($columns) + ($selectable ? 1 : 0);
 @endphp
 
-<div {{ $attributes->class(['ui-dt'])->merge(['id' => $id]) }} data-ui-dt="{{ $client ? 'client' : '' }}">
+<div {{ $attributes->class(['ui-dt'])->merge(['id' => $id]) }} data-ui-dt="{{ $client ? 'client' : 'server' }}" data-ui-noun="{{ $noun }}">
     <x-ui.table-toolbar :id="$id" :search="$search" :filters="$filters" :columns="$hideable" :client="$client">{{ $actions ?? '' }}</x-ui.table-toolbar>
     @unless ($client)
         <x-ui.filter-chips :filters="$filters" />
@@ -419,7 +417,7 @@ export const DATA_TABLE: UiComponent = {
                             @else
                                 <th scope="col" data-column="{{ $key }}" @class(['ui-num' => $end]) @isset($c['priority']) data-priority="{{ $c['priority'] }}" @endisset @if ($sorted) aria-sort="{{ $asc ? 'ascending' : 'descending' }}" @endif>
                                     @if (($c['sort'] ?? false) && $client)
-                                        <button type="button" class="ui-table-sort" data-ui-sort="{{ $end ? 'number' : 'text' }}">{{ $c[0] }} <x-ui.icon name="caret-up-down" /></button>
+                                        <button type="button" class="ui-table-sort" data-ui-sort="{{ is_string($c['sort']) ? $c['sort'] : '' }}">{{ $c[0] }} <x-ui.icon name="caret-up-down" /></button>
                                     @elseif ($c['sort'] ?? false)
                                         <a href="{{ request()->fullUrlWithQuery(['sort' => $key, 'direction' => $sorted && $asc ? 'desc' : 'asc', 'page' => null]) }}" class="ui-table-sort">{{ $c[0] }} <x-ui.icon :name="$sorted ? ($asc ? 'arrow-up' : 'arrow-down') : 'caret-up-down'" /></a>
                                     @else
@@ -449,8 +447,8 @@ export const DATA_TABLE: UiComponent = {
             </table>
         </div>
     </div>
-    @if ($paged)
-        <x-ui.table-footer :id="$id" :rows="$rows" :per-page="$perPage" :noun="$noun" />
+    @if ($paged || ($client && $perPage))
+        <x-ui.table-footer :id="$id" :rows="$rows" :per-page="$perPage" :noun="$noun" :client="$client" />
     @endif
 </div>
 `,
@@ -483,7 +481,7 @@ export const TABLE_TOOLBAR: UiComponent = {
     ["search", "Search", "The placeholder for <code>?q=</code>. <code>false</code> hides the box."],
     ["filters", "[]", "<code>'status' => ['Paid', 'Pending']</code>, or <code>value => label</code>."],
     ["columns", "[]", "<code>key => 'Name'</code>, for the column picker."],
-    ["client", "false", "Searches in the browser, with <code>x-ui.data-table client</code>."],
+    ["client", "false", "For a list that is searched in the browser. <code>x-ui.data-table</code> sets it."],
     ["slot", "none", "Buttons on the right."],
   ],
   a11y: ['<b>Search form.</b> It has <code>role="search"</code>, and the box has a label that\'s hidden visually.', "<b>Filter menus.</b> Each is a fieldset with a legend."],
@@ -521,7 +519,9 @@ export const TABLE_TOOLBAR: UiComponent = {
                         <label class="ui-check"><input type="checkbox" name="{{ $name }}[]" value="{{ $value }}" @checked(in_array((string) $value, $chosen, true))> {{ $text }}</label>
                     @endforeach
                 </fieldset>
-                <button type="submit" class="ui-btn ui-btn-sm ui-btn-block">Apply</button>
+                @unless ($client)
+                    <button type="submit" class="ui-btn ui-btn-sm ui-btn-block">Apply</button>
+                @endunless
             </div>
         </details>
     @endforeach
@@ -791,29 +791,34 @@ export const TABLE_FOOTER: UiComponent = {
   ],
   options: [
     ["rows", "required", "The paginator from <code>->paginate()</code>."],
+    ["client", "false", "For a list that is paged in the browser. <code>x-ui.data-table</code> sets it."],
     ["id", "table", "The toolbar's form, <code>{id}-find</code>, that rows per page joins."],
     ["per-page", "[10, 25, 50]", "The rows-per-page choices. <code>[]</code> hides the menu."],
     ["noun", "rows", "Names the rows: Showing 1–10 of 248 orders."],
   ],
   a11y: ["<b>Labels.</b> Rows per page is a labelled select, and the pages are a nav with <code>aria-current</code> on this page."],
   source: `{{-- Under a table: the count, rows per page and the pages. Docs: /components/table-footer --}}
-@props(['id' => 'table', 'rows', 'perPage' => [10, 25, 50], 'noun' => 'rows'])
+@props(['id' => 'table', 'rows', 'perPage' => [10, 25, 50], 'noun' => 'rows', 'client' => false])
 
 <div {{ $attributes->class(['ui-dt-foot']) }}>
     @if ($rows instanceof \\Illuminate\\Contracts\\Pagination\\LengthAwarePaginator)
         <p class="ui-dt-info">Showing {{ $rows->firstItem() ?? 0 }}–{{ $rows->lastItem() ?? 0 }} of {{ $rows->total() }} {{ $noun }}</p>
+    @elseif ($client)
+        <p class="ui-dt-info">{{ count($rows) }} {{ $noun }}</p>
     @endif
     @if ($perPage)
         <div class="ui-dt-per">
             <label for="{{ $id }}-per-page">Rows per page</label>
-            <select id="{{ $id }}-per-page" name="per_page" form="{{ $id }}-find" class="ui-input ui-input-sm" data-ui-select data-ui-autosubmit>
+            <select id="{{ $id }}-per-page" class="ui-input ui-input-sm" data-ui-select @if ($client) data-ui-per @else name="per_page" form="{{ $id }}-find" data-ui-autosubmit @endif>
                 @foreach ($perPage as $n)
-                    <option value="{{ $n }}" @selected((int) $rows->perPage() === (int) $n)>{{ $n }}</option>
+                    <option value="{{ $n }}" @selected(! $client && (int) $rows->perPage() === (int) $n)>{{ $n }}</option>
                 @endforeach
             </select>
         </div>
     @endif
-    <x-ui.pagination :paginator="$rows" :info="false" />
+    @unless ($client)
+        <x-ui.pagination :paginator="$rows" :info="false" />
+    @endunless
 </div>
 `,
 };

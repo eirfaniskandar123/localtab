@@ -47,12 +47,11 @@ export function ExampleBox({ c, e, lib }: { c: UiComponent; e: UiExample; lib: L
   const code = useMemo(() => exampleCode(table ? { ...e, ...ordersCode(look) } : tooltip ? { ...e, ...tooltipCode(tip) } : e, lib.lang), [e, table, tooltip, look, tip, lib.lang]);
   const html = useMemo(() => {
     if (e.demo === "table") return demoHtml(look, show);
-    if (e.demo === "table-phone") return `<div style="max-width: 24rem; margin: 0 auto">${demoHtml()}</div>`;
     if (e.demo === "tooltip") return tooltipPreview(tip, open);
     return e.preview ?? e.html;
   }, [e, look, show, tip, open]);
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
-  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} wire={e.demo?.startsWith("table") ? wireDataTable : undefined} />;
+  const frame = <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} replay={replay} wire={table ? wireDataTable : undefined} />;
   return (
     <article aria-label={`${c.name}: ${e.title}`} className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5">

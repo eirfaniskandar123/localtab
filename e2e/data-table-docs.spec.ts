@@ -1,19 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 import { watchErrors } from "./helpers";
 
-// The Orders preview on /components/data-table: everything here is clicked inside the preview frame.
+// The table at the top of /components/data-table: everything here is clicked inside its preview frame.
 const slow = expect.configure({ timeout: 20_000 });
 
-async function open(page: Page, example = "Orders") {
+async function open(page: Page) {
   await page.goto("/components/data-table");
-  const box = page.getByRole("article", { name: `Data table: ${example}` });
-  await box.scrollIntoViewIfNeeded();
-  const frame = page.frameLocator(`iframe[title="Preview of Data table: ${example}"]`);
-  await slow(frame.locator("tbody tr")).toHaveCount(5);
-  return { box, frame, rows: frame.locator("tbody tr"), info: frame.locator(".ui-dt-info"), first: frame.locator("tbody .ui-cell-id").first() };
+  const box = page.getByRole("region", { name: "Try the data table" });
+  const frame = page.frameLocator('iframe[title="Preview of Data table: Orders"]');
+  const rows = frame.locator("tbody tr:not([hidden])");
+  await slow(rows).toHaveCount(5);
+  return { box, frame, rows, info: frame.locator(".ui-dt-info"), first: rows.locator(".ui-cell-id").first() };
 }
 
-test("pages, sorting, rows per page, filters and search work inside the preview", async ({ page }) => {
+test("pages, sorting, rows per page, filters and search work inside the preview, with nothing to send", async ({ page }) => {
   // Tall enough that nothing scrolls under the page's sticky bar while the test clicks.
   await page.setViewportSize({ width: 1280, height: 1800 });
   const errors = watchErrors(page);
@@ -21,12 +21,12 @@ test("pages, sorting, rows per page, filters and search work inside the preview"
   await expect(first).toHaveText("#1052");
   await expect(info).toHaveText("Showing 1–5 of 12 orders");
 
-  await frame.getByRole("link", { name: "2", exact: true }).click();
+  await frame.getByRole("button", { name: "2", exact: true }).click();
   await expect(info).toHaveText("Showing 6–10 of 12 orders");
-  await frame.getByRole("link", { name: "Next page" }).click();
+  await frame.getByRole("button", { name: "Next page" }).click();
   await expect(info).toHaveText("Showing 11–12 of 12 orders");
 
-  await frame.getByRole("link", { name: "Total" }).click();
+  await frame.getByRole("button", { name: "Total" }).click();
   await expect(frame.locator('th[data-column="total"]')).toHaveAttribute("aria-sort", "ascending");
   await expect(first).toHaveText("#1037");
 
@@ -36,29 +36,26 @@ test("pages, sorting, rows per page, filters and search work inside the preview"
   await expect(rows).toHaveCount(12);
   await expect(frame.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
 
+  await expect(frame.getByRole("button", { name: "Apply" })).toHaveCount(0);
   await frame.locator("summary", { hasText: "Status" }).click();
-  await frame.getByRole("checkbox", { name: "Paid" }).uncheck();
-  await frame.getByRole("checkbox", { name: "Shipped" }).uncheck();
   await frame.getByRole("checkbox", { name: "Pending" }).check();
-  await frame.getByRole("button", { name: "Apply" }).click();
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(2);
   await expect(frame.locator(".ui-dt-count")).toHaveText("1");
-
-  await frame.getByRole("link", { name: "Clear filters" }).click();
-  await expect(info).toHaveText("Showing 1–18 of 18 orders");
+  await frame.getByRole("button", { name: "Clear filters" }).click();
+  await expect(info).toHaveText("Showing 1–12 of 12 orders");
 
   const search = frame.getByRole("searchbox", { name: "Search orders" });
   await search.fill("nobody");
   await expect(frame.getByText("No orders match your search or filters.")).toBeVisible();
   // Enter would send the form, which the preview can't do.
   await search.press("Enter");
-  await frame.getByRole("link", { name: "Clear search and filters" }).click();
-  await expect(rows).toHaveCount(18);
+  await frame.getByRole("button", { name: "Clear search and filters" }).click();
+  await expect(rows).toHaveCount(12);
   await expect(search).toHaveValue("");
 
   // Links that would leave the page still don't.
   await frame.getByRole("link", { name: "New order" }).click();
-  await expect(rows).toHaveCount(18);
+  await expect(rows).toHaveCount(12);
   expect(errors).toEqual([]);
 });
 
@@ -68,9 +65,9 @@ test("the column picker and the bulk bar work, and keep working as the rows chan
   await frame.locator("summary", { hasText: "Columns" }).click();
   await frame.getByRole("checkbox", { name: "Payment" }).uncheck();
   await expect(frame.locator('th[data-column="payment"]')).toBeHidden();
-  await frame.getByRole("link", { name: "2", exact: true }).click();
+  await frame.getByRole("button", { name: "2", exact: true }).click();
   await expect(info).toHaveText("Showing 6–10 of 12 orders");
-  await expect(frame.locator("tbody .ui-cell-muted").first()).toBeHidden();
+  await expect(frame.locator("tbody tr:not([hidden]) .ui-cell-muted").first()).toBeHidden();
 
   await frame.getByRole("checkbox", { name: /^Select order/ }).first().check();
   await expect(frame.locator("[data-ui-bulk-count]")).toHaveText("1 selected");
@@ -81,14 +78,15 @@ test("the column picker and the bulk bar work, and keep working as the rows chan
   expect(errors).toEqual([]);
 });
 
-test("the controls change the layout, the state shown and the code", async ({ page }) => {
+test("the choices change the layout, the state shown and the code", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
   const errors = watchErrors(page);
   const { box, frame, rows, info } = await open(page);
   const layout = frame.locator("[data-ui-mobile]");
 
   await box.getByRole("button", { name: "Scroll" }).click();
   await expect(layout).toHaveAttribute("data-ui-mobile", "scroll");
-  await expect(box.getByRole("button", { name: "Phone width" })).toHaveAttribute("aria-pressed", "true");
+  await expect(box.getByRole("button", { name: "Phone", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await box.getByRole("button", { name: "Fewer columns" }).click();
   await expect(layout).toHaveAttribute("data-ui-mobile", "columns");
@@ -106,15 +104,36 @@ test("the controls change the layout, the state shown and the code", async ({ pa
   await expect(frame.getByText("No orders yet.")).toBeVisible();
   await expect(info).toHaveText("0 orders");
 
-  // Back to the orders, and the example still works.
-  await box.getByRole("button", { name: "Rows", exact: true }).click();
+  // Back to the orders, and the table still works.
+  await box.getByRole("button", { name: "Orders", exact: true }).click();
   await expect(rows).toHaveCount(5);
-  await frame.getByRole("link", { name: "Next page" }).click();
+  await frame.getByRole("button", { name: "Next page" }).click();
   await expect(info).toHaveText("Showing 6–10 of 12 orders");
 
-  await box.getByRole("button", { name: "Code", exact: true }).click();
-  await box.getByRole("button", { name: "Blade" }).click();
-  await expect(box.locator("code")).toContainText('mobile="columns" compact');
+  await box.getByRole("button", { name: "Blade", exact: true }).click();
+  await expect(box.locator("pre")).toContainText('mobile="columns" compact');
+  expect(errors).toEqual([]);
+});
+
+test("the steps: the files in a folder of your own, a list from the route, and a table that works", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  const errors = watchErrors(page);
+  await page.goto("/components/data-table");
+  const steps = page.locator("#setup");
+  await steps.getByRole("button", { name: "Blade", exact: true }).click();
+  await expect(steps.getByRole("heading", { level: 3 })).toHaveText(["Link ui.css and ui.js once", "Save the data table", "Send your list to the page", "Write it in your page"]);
+  await steps.getByRole("textbox", { name: "Your folder" }).fill("shop");
+  await expect(steps.locator("pre").last()).toContainText("<x-shop.data-table");
+  // One line for the page's list, and no search or page number in it.
+  await expect(steps.locator("pre", { hasText: "Route::get" })).not.toContainText(/paginate|request/i);
+  const [zip] = await Promise.all([page.waitForEvent("download"), steps.getByRole("button", { name: /Download all \d+ files/ }).click()]);
+  expect(zip.suggestedFilename()).toBe("data-table-files.zip");
+
+  await steps.locator(".cx-result").scrollIntoViewIfNeeded();
+  const frame = page.frameLocator('iframe[title="Data table on your page"]');
+  await slow(frame.locator("tbody tr:not([hidden])")).toHaveCount(5);
+  // It is wide enough here to be a table, not cards.
+  await expect(frame.locator("thead")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -129,20 +148,12 @@ test("on a phone, a layout choice applies without shrinking the preview or scrol
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test("the phone example works too", async ({ page }) => {
-  const errors = watchErrors(page);
-  const { frame, info } = await open(page, "On a phone");
-  await frame.getByRole("link", { name: "Next page" }).click();
-  await expect(info).toHaveText("Showing 6–10 of 12 orders");
-  expect(errors).toEqual([]);
-});
-
 test.describe("on a page of your own", () => {
   // The site's offline worker would answer for the test page.
   test.use({ serviceWorkers: "block" });
 
-  // The previews don't send forms, so this is where rows per page is checked for real.
-  test("choosing rows per page sends the table's form", async ({ page }) => {
+  // A table made before 2.14 has neither "client" nor "server": it still sends its form.
+  test("choosing rows per page sends an older table's form", async ({ page }) => {
     const html = `<!doctype html><link rel="stylesheet" href="/ui.css"><script src="/ui.js" defer></script>
 <div class="ui-dt" id="orders" data-ui-dt>
   <form id="orders-find" action="/probe.html" data-ui-toolbar><input type="hidden" name="sort" value="total"></form>

@@ -1,3 +1,4 @@
+import { BULK_CONTROLLER, PAGED_CONTROLLER } from "../ui-theme/components/data-table";
 import type { ComponentGuides } from "./types";
 
 export const DISPLAY: ComponentGuides = {
@@ -361,14 +362,26 @@ $orders = Order::orderBy($sort, $direction)->paginate(20)->withQueryString();`,
       table: {
         head: ["How many rows", "How to set it up"],
         rows: [
-          ["Up to about 100, all on one page", "`client`, so searching needs no page load"],
-          ["More than that", "`->paginate()`, so only one page of rows is loaded"],
+          ["Up to about 1,000", "`->get()`. Every row is in the page, and the browser does the rest"],
+          ["More than that", "`->paginate()`. Your controller does the search, and one page of rows is loaded at a time"],
         ],
       },
     },
     {
+      h: "Thousands of rows",
+      p: ["The tag stays the same. Only the controller changes, because the search has to happen in your database. Searching, filtering and changing pages still update only the table."],
+      code: { title: "routes/web.php and OrderController.php", code: PAGED_CONTROLLER },
+    },
+    {
+      h: "Buttons for ticked rows",
+      p: ["The bar's form sends the ticked rows as `ids[]`, and the button that was pressed as `action`."],
+      code: { title: "routes/web.php and OrderController.php", code: BULK_CONTROLLER },
+    },
+    {
       h: "Common mistakes",
       list: [
+        "**A filter without a column.** A filter looks in the column with the same key, so `status` needs a `status` column. If you don't show one, put `data-status=\"Paid\"` on each row.",
+        "**Dates like 2 hours ago.** Those can't be put in order. Give the cell the real date: `<td data-sort-value=\"{{ $order->created_at }}\">`.",
         "**Filters by id.** A filter written as `[1 => 'Kedah', 2 => 'Perak']` sends the name, not the number. Use words as keys, like `'kedah' => 'Kedah'`.",
         "**Two tables, one id.** Both would share a form and a list of hidden columns. Give each its own `id`.",
         "**Slow pages.** If each row asks the database for its customer, 50 rows mean 50 extra queries. Load them together with `Order::with('customer')`.",
