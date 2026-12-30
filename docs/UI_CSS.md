@@ -34,7 +34,7 @@ Values that read other variables (the focus ring in the text colour, offset shad
 
 ## Component library (phase B)
 
-`/components` shows 64 components, each as a Blade component (`<x-ui.*>`, saved in `resources/views/components/ui/`) and as plain HTML. They live in `src/lib/ui-theme/components/`.
+`/components` shows 67 components, each as a Blade component (`<x-ui.*>`, saved in `resources/views/components/ui/`) and as plain HTML. They live in `src/lib/ui-theme/components/`.
 
 `ui` is only the folder the library is written with. People type their own name in "Your folder" (`FolderField.tsx`), and every path, tag, copy button and zip follows it (`src/lib/ui-theme/folder.ts`, `useInFolder`). Code that is shown or copied must go through `useInFolder` once, and only once. Until 30 December 2026 the folder was fixed to `pt`; people with those files type `pt`. An older kit also used `ui`, so its files would be replaced.
 

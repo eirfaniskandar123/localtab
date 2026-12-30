@@ -1669,7 +1669,7 @@ export function uiCss(input: UiSettings): string {
       s.bootstrap ? " *  ui- classes, and this theme's colours for Bootstrap's own colour classes (btn-success, bg-success, alert-success)." : " *  Only --ui-* variables and ui- classes, so it never changes your existing Bootstrap styles.",
       s.font === "custom" && s.customFont ? ` *  Your font: save its files in a fonts folder next to this file (${s.customFont.faces.map((f) => `fonts/${f.file}`).join(", ")}).` : "",
       ` *  Components to copy: ${SITE_URL}/components`,
-      ` *  To change this theme, open ${SITE_URL}/theme-builder, choose "Open my ui.css" and drop this file in.`,
+      ` *  To change this theme, open ${SITE_URL}/theme-builder, choose "Update my ui.css" and drop this file in.`,
       ` *  @settings ${settingsLine(asked)}`,
       " */",
     ]

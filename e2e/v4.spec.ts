@@ -54,11 +54,11 @@ test("the Utilities page shows the gradients, and Theme Builder sets the theme g
 
   await page.goto("/theme-builder");
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Colour$/ }).click();
-  await page.locator("#chip-gradient").click();
   await expect(page.getByRole("img", { name: "Your theme gradient" })).toBeVisible();
   await pick(page, "Gradient to", "Success 600");
   await page.getByRole("group", { name: "Gradient direction" }).getByRole("button", { name: "→" }).click();
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
+  await page.getByRole("button", { name: /^Let me pick/ }).click();
   await expect(page.getByRole("checkbox", { name: /Gradient building blocks/ })).toBeChecked();
   await page.waitForTimeout(400);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);

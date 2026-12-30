@@ -204,28 +204,16 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
 
-/* The sheet. It clips its corners without becoming a scroller, so the stage can stay in view. */
-.tb-sheet {
-  display: flex;
-  flex-direction: column;
+/* The sheet: a head, then settings with a hairline between them. */
+.tb-sheet,
+.tb-page {
   overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--round);
   background: var(--card);
 }
-.tb-card {
-  min-width: 0;
-}
-/* These begin with something to do. What it looks like comes after. */
-.tb-cols:is([data-step="start"], [data-step="export"]) .tb-card {
-  order: -1;
-}
-.tb-cols:is([data-step="start"], [data-step="export"]) .tb-preview {
-  position: static;
-  border-top: 1px solid var(--border);
-}
-.tb-cols[data-start="check"] .tb-preview {
-  display: none;
+.tb-page {
+  margin-top: 16px;
 }
 .tb-step {
   animation: tb-in 0.28s var(--motion-ease-out);
@@ -238,202 +226,346 @@
 }
 .tb-step-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
-  align-items: baseline;
-  padding: 20px var(--in) 12px;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--in);
 }
 .tb-step-head h2 {
-  font-size: 25px;
+  font-size: clamp(24px, 2vw, 30px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
 .tb-step-head p {
+  margin-top: 4px;
   color: var(--muted-foreground);
-  font-size: 16px;
+  font-size: 16.5px;
   line-height: 1.45;
 }
-
-/* The settings in a row. The details of the open one come right after it in the page, and below all of them on the screen. */
-.tb-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0 var(--in) 22px;
+.tb-title {
+  padding: 26px var(--in) 14px;
+  border-top: 1px solid var(--border);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
-.tb-chips :is(.tb-group, .tb-group > div, .tb-row) {
-  display: contents;
-}
-.tb-chips h3 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.tb-chips .tb-group > p {
-  flex: 1 0 100%;
-  order: 1;
+/* A line of words under a row of tiles */
+.tb-under {
+  padding: 16px var(--in);
+  border-top: 1px solid var(--border);
   color: var(--muted-foreground);
-  font-size: 15px;
+  font-size: 15.5px;
 }
-.tb-chips .tb-row > button:first-child {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  height: 46px;
-  padding: 0 14px 0 11px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
+.tb :is(.tb-under > button, .tb-bar p button) {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
 }
-.tb-chips .tb-row > button:first-child:hover:not(:disabled) {
-  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
-}
-.tb-chips .tb-row[data-open] > button:first-child {
-  border-color: var(--foreground);
-  background: var(--accent);
-  box-shadow: 0 0 0 1px var(--foreground);
-}
-.tb-chips .tb-turn {
-  display: none;
-}
-.tb-chips .tb-row b {
-  flex: none;
-  font-size: 16px;
-}
-.tb-chips .tb-row > button > small {
-  max-width: 22ch;
-}
-.tb-chips .tb-mark {
-  width: 22px;
-  height: 22px;
-}
-.tb-chips .tb-mark i {
-  width: 22px;
-  height: 22px;
-}
-.tb-chips .tb-fold {
-  flex: 0 0 100%;
-  order: 2;
-  min-width: 0;
-}
-
-.tb-group {
-  padding: 14px 0 6px;
+.tb-foot {
+  display: flex;
+  gap: 10px;
+  padding: 16px var(--in);
   border-top: 1px solid var(--border);
 }
-.tb-group > :is(h3, p) {
-  padding-inline: var(--in);
+.tb-done {
+  padding: 0 var(--in) 18px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
 }
-.tb-group > h3 {
+.tb :is(.tb-step, .tb-files) code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Settings beside each other. Each one shows what it does, below its choices. */
+.tb-cells {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--border);
+  background: var(--border);
+}
+/* Its words, its choices and its example each share a line with the cells beside it. */
+.tb-cell {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 3;
+  grid-column: span 6;
+  row-gap: 0;
+  min-width: 0;
+  background: var(--card);
+}
+.tb-cell[data-span="4"] {
+  grid-column: span 4;
+}
+.tb-cell[data-span="12"] {
+  grid-column: 1 / -1;
+}
+.tb-cell[data-side] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tb-cell-words {
+  padding: 22px var(--in) 0;
+}
+.tb-cell-set {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px var(--in) 22px;
+}
+.tb-cell-head {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+.tb-cell h3,
+.tb-part h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tb-cell output {
+  color: var(--muted-foreground);
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.tb-cell-head + p {
+  max-width: 70ch;
+  margin-top: 5px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.tb-cell-live {
+  display: grid;
+  min-height: 172px;
+  border-top: 1px solid var(--border);
+}
+.tb-cell[data-side] > .tb-cell-live {
+  grid-row: 1 / 4;
+  grid-column: 2;
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+.tb-example {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+.tb-cell-live iframe {
+  height: 100% !important;
+}
+
+/* A row of choices. The mark slides to the one you pick. */
+.tb-choose {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline: -11px;
+}
+.tb-choose > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  transition: transform 0.3s var(--motion-ease-out), width 0.3s var(--motion-ease-out);
+}
+.tb-choose button {
+  position: relative;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tb-choose button:hover {
+  color: var(--foreground);
+}
+.tb-choose button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
   font-weight: 500;
 }
-.tb-group > :is(h3:only-child, h3),
-.tb-group > p {
+.tb .tb-choose[data-marked] button {
+  background: none;
+}
+.tb .tb-choose button:focus-visible {
+  outline-offset: -2px;
+}
+.tb-lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 26px;
+  align-items: center;
+}
+.tb-lines > span {
   color: var(--muted-foreground);
+  font-size: 15.5px;
 }
-.tb-group > p {
-  margin-top: 2px;
-  font-size: 14.5px;
-}
-.tb-group > div {
-  padding: 4px 6px 0;
-}
-.tb-tick > label {
+.tb-switch {
   display: flex;
   gap: 12px;
   align-items: center;
-  width: 100%;
-  min-height: 48px;
-  padding: 4px 12px;
-  border-radius: 10px;
-  text-align: left;
+  font-size: 16px;
+  line-height: 1.35;
   cursor: pointer;
 }
-.tb-tick > label:hover {
-  background: var(--accent);
-}
-.tb .tb-row > button:focus-visible {
-  outline-offset: -2px;
-}
-.tb-row b {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 16.5px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tb-row > button:first-child > small,
-.tb-tick label > small {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+.tb-switch small {
+  display: block;
   color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.tb-hard {
+  color: var(--destructive);
+  font-size: 15px;
 }
 
-.tb-mark {
+/* All shades of a colour in one strip. The one you pick stands out of it. */
+.tb-strip {
   display: grid;
-  flex: none;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  font-size: 16px;
+  flex: 1 1 380px;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  min-width: 0;
+}
+.tb-strip button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 44px;
+  background: var(--shade);
+  color: var(--on);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: height 0.32s var(--motion-ease-out), transform 0.25s var(--motion-ease-out), border-radius 0.25s, box-shadow 0.25s;
+}
+.tb-strip b {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.tb-strip small {
+  display: none;
+}
+.tb-strip button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+.tb-strip button:last-child {
+  border-radius: 0 9px 9px 0;
+}
+.tb-strip button[data-yours]::after {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: "";
+}
+.tb-strip button:hover {
+  z-index: 1;
+  transform: scaleY(1.1);
+}
+.tb-strip button[aria-pressed="true"] {
+  z-index: 2;
+  border-radius: 9px;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+}
+.tb-strip button[aria-pressed="true"] b {
   font-weight: 600;
 }
-.tb-mark i {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
-}
-.tb-mark svg {
-  width: 20px;
-}
-.tb-row > [data-add] {
-  color: var(--muted-foreground);
-}
-.tb-row > button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.tb-turn {
-  flex: none;
-  width: 18px;
-  color: var(--muted-foreground);
-  transition: transform 0.22s var(--motion-ease-out);
-}
-[data-open] > button > .tb-turn {
-  transform: rotate(180deg);
+.tb .tb-strip button:focus-visible {
+  z-index: 3;
 }
 
-/* The details fold out. When another setting takes their place, only what is in them comes in. */
+/* Colours: a row each. The one you open grows, with the code of every shade. */
+.tb-colour {
+  border-top: 1px solid var(--border);
+}
+.tb-colour-row {
+  display: grid;
+  grid-template-columns: clamp(150px, 15vw, 230px) auto minmax(0, 1fr) 40px;
+  gap: 12px clamp(14px, 1.8vw, 28px);
+  align-items: center;
+  padding: 14px 10px 14px var(--in);
+}
+.tb-colour h3 {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.tb-colour h3 small {
+  display: block;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tb-colour[data-open] .tb-strip button {
+  height: 84px;
+}
+.tb-colour[data-open] .tb-strip button:hover {
+  transform: none;
+}
+.tb-colour[data-open] .tb-strip b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.tb-colour[data-open] .tb-strip small {
+  display: block;
+  font-size: clamp(10.5px, 0.85vw, 13.5px);
+  animation: tb-show 0.3s 0.12s backwards;
+}
+.tb-open {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.tb-open:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.tb-open svg {
+  width: 19px;
+  transition: transform 0.24s var(--motion-ease-out);
+}
+.tb-open[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@keyframes tb-show {
+  from {
+    opacity: 0;
+  }
+}
 .tb-fold {
   display: grid;
   grid-template-rows: 1fr;
-  animation: tb-open 0.24s var(--motion-ease-out);
-}
-.tb-fold[data-out] {
-  animation: tb-open 0.22s var(--motion-ease-out) reverse forwards;
+  animation: tb-open 0.28s var(--motion-ease-out);
 }
 .tb-fold > div {
+  display: grid;
+  gap: 16px;
   min-width: 0;
   min-height: 0;
-  animation: tb-clip 0.24s;
-}
-.tb-fold[data-swapped] {
-  animation: none;
-}
-.tb-fold[data-swapped] .tb-details {
-  animation: tb-in 0.24s var(--motion-ease-out);
+  padding: 2px var(--in) 20px;
 }
 @keyframes tb-open {
   from {
@@ -441,276 +573,500 @@
     opacity: 0;
   }
 }
-@keyframes tb-clip {
-  from,
-  to {
-    overflow: hidden;
-  }
+.tb-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  align-items: center;
+  justify-content: space-between;
 }
-.tb-fold[data-out] > div {
-  overflow: hidden;
-}
-.tb-details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-  gap: 18px clamp(20px, 3vw, 44px);
-  align-items: start;
-  padding: 16px 0 6px;
-}
-.tb-details > p:first-child,
-.tb-details > div:first-child + p {
-  grid-column: 1 / -1;
+.tb-codes p {
+  flex: 1 1 340px;
+  max-width: 78ch;
   color: var(--muted-foreground);
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.45;
 }
-.tb-details > div:first-child:not([role]) {
-  max-width: 420px;
-}
-.tb-details h4 {
-  font-size: 15.5px;
+.tb-codes p b {
+  color: var(--foreground);
   font-weight: 600;
 }
-/* A list of choices uses the width it has. */
-.tb-details > div[role="group"]:has(> .tb-choice),
-.tb-plain > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  grid-column: 1 / -1;
+.tb-codes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.tb-codes button {
+  display: inline-flex;
   gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
 }
-.tb-plain {
-  display: grid;
-  flex: 1 0 100%;
-  grid-column: 1 / -1;
-  gap: 14px;
+.tb-codes svg {
+  width: 14px;
+  color: var(--muted-foreground);
 }
-
-/* A shade, a code, or automatic */
-.tb-details section > [role="group"] {
-  align-self: start;
-}
-.tb-details section > .tb-pickshade {
-  width: 100%;
-}
-.tb-pickshade {
-  display: grid;
+.tb-own {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  justify-items: start;
+  align-items: flex-start;
 }
-.tb-pickshade > button {
-  height: 36px;
-  padding: 0 13px;
+.tb-own > button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: 9px;
   font-size: 15px;
   cursor: pointer;
 }
-.tb-pickshade > div:first-of-type {
-  display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 3px;
-  width: 100%;
-  max-width: 620px;
-}
-.tb-pickshade > div:first-of-type > button {
-  height: 40px;
-  border-radius: 7px;
-  background: var(--shade);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-  color: var(--on);
-  font-size: clamp(10.5px, 2.7vw, 14px);
-  cursor: pointer;
-}
-.tb-pickshade button[aria-pressed="true"] {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
-}
-.tb-words {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-.tb-hard {
-  color: var(--destructive);
-  font-size: 15px;
-}
-.tb-colours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  padding: 0 calc(var(--in) - 8px) 14px;
-}
-.tb-colours button {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  height: 42px;
-  padding: 0 11px 0 8px;
-  border-radius: 10px;
-  font-size: 16px;
-  cursor: pointer;
-}
-.tb-colours button:hover,
-.tb-colours button[aria-pressed="true"] {
+.tb-own > button:hover {
   background: var(--accent);
 }
-.tb-colours button[aria-pressed="true"] {
-  font-weight: 600;
+.tb-own svg {
+  width: 15px;
 }
-.tb-colours i {
+.tb-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 200px);
+  gap: 4px 12px;
+  align-items: center;
+  font-size: 15px;
+}
+.tb-name > span {
+  color: var(--muted-foreground);
+}
+.tb-name input {
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  font-size: 16px;
+}
+.tb-name input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+.tb-name small {
+  grid-column: 1 / -1;
+  color: var(--destructive);
+}
+.tb-read {
+  display: grid;
+  gap: 6px;
+}
+.tb-colour > .tb-read {
+  padding: 0 var(--in) 14px;
+}
+.tb-read li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.tb-read svg {
+  flex: none;
+  width: 16px;
+  color: var(--success);
+}
+.tb-read li[data-hard] :is(svg, span) {
+  color: var(--destructive);
+}
+.tb-read button {
+  flex: none;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  font-size: 14px;
+  cursor: pointer;
+}
+.tb-read button:hover {
+  background: var(--accent);
+}
+.tb-add {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: 58px;
+  padding: 0 var(--in);
+  border-top: 1px solid var(--border);
+  font-size: 16.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tb-add:hover:not(:disabled) {
+  background: var(--accent);
+}
+.tb .tb-add:focus-visible {
+  outline-offset: -3px;
+}
+.tb-add:disabled {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+.tb-add svg {
+  width: 18px;
+}
+.tb-greys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+}
+.tb-greys button {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  cursor: pointer;
+}
+.tb-greys button:hover {
+  color: var(--foreground);
+}
+.tb-greys button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.tb-greys span {
+  display: flex;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.tb-greys i {
+  flex: 1;
+}
+.tb-from-to {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  width: 100%;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+}
+.tb-gradient {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.3);
+}
+.tb-both {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+/* Slanted hairlines stand for what isn't there. */
+.tb-none,
+.tb-lists li[data-out],
+.tb-screen {
+  background-image: repeating-linear-gradient(315deg, color-mix(in oklab, var(--foreground) 10%, transparent) 0 1px, transparent 0 50%);
+  background-size: 9px 9px;
+}
+.tb-none {
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+
+/* Buttons: a name and its choices, with a line between each */
+.tb-rows > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 72px;
+  padding: 13px var(--in);
+  border-top: 1px solid var(--border);
+}
+.tb-rows dt {
+  color: var(--muted-foreground);
+  font-size: 16px;
+}
+.tb-rows dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  align-items: center;
+  min-width: 0;
+  font-size: 16px;
+}
+.tb-rows dd > :is(p, small) {
+  color: var(--muted-foreground);
+}
+.tb-rows dd > .tb-hard {
+  color: var(--destructive);
+}
+.tb-dots-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline: -8px;
+}
+.tb-dots-row button {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.tb-dots-row button:hover {
+  color: var(--foreground);
+}
+.tb-dots-row button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.tb-dots-row i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
-.tb-colours svg {
-  width: 15px;
+.tb-dots-row svg {
+  width: 14px;
 }
-.tb-extra {
-  display: grid;
-  gap: 14px;
-  padding: 18px var(--in);
+.tb-board {
   border-top: 1px solid var(--border);
+  background: var(--card);
 }
-.tb-extra > p {
-  font-size: 16px;
+.tb-board iframe {
+  height: 300px !important;
 }
-.tb-extra > p button {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.tb-extra .tb-small > span {
-  max-width: 78ch;
-}
-.tb-extra code {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-}
-.tb .tb-choice {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  text-align: left;
-  cursor: pointer;
-}
-.tb-choice > span:last-child {
-  display: grid;
-  min-width: 0;
-}
-.tb-choice b {
-  overflow: visible;
-  font-size: 16px;
-  font-weight: 600;
-  white-space: normal;
-}
-.tb-choice small {
-  color: var(--muted-foreground);
-}
-.tb-choice:hover {
-  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
-}
-.tb-choice[aria-pressed="true"],
-.tb-ways > button[aria-pressed="true"],
-.tb-starters button[aria-pressed="true"] {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 1px var(--foreground);
-}
-
-/* Ticks: what goes in the file */
-.tb-tick {
+.tb-bar {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px 14px;
   align-items: center;
+  padding: 10px 12px 10px var(--in);
+  border-bottom: 1px solid var(--border);
 }
-.tb-tick > label {
+.tb-bar > :is(h2, p) {
   flex: 1;
-  width: auto;
 }
-.tb-tick > button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  cursor: pointer;
+.tb-bar h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-.tb-tick > button:hover {
-  background: var(--accent);
-}
-.tb-tick[data-off] label {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.tb input[type="checkbox"] {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  accent-color: var(--foreground);
-}
-.tb-each {
-  display: grid;
-  width: 100%;
-  padding: 2px 12px 14px 43px;
-}
-.tb-each label {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 40px;
-  cursor: pointer;
-}
-.tb-each b {
+.tb-bar p {
+  color: var(--muted-foreground);
   font-size: 15.5px;
-  font-weight: 400;
 }
 
-/* Start */
-.tb-ways {
+/* Tiles to pick from: the fonts, the styles and the motions */
+.tb-fonts,
+.tb-looks {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding: 0 var(--in) 18px;
-}
-.tb-ways > button {
-  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
+  border-top: 1px solid var(--border);
+  background: var(--border);
+}
+.tb-looks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tb-looks[data-three] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:is(.tb-fonts, .tb-looks) > button {
+  position: relative;
+  display: grid;
+  align-content: start;
+  background: var(--card);
   text-align: left;
   cursor: pointer;
 }
-.tb-ways > button:hover,
-.tb-starters button:hover {
-  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+:is(.tb-fonts, .tb-looks) > button::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--foreground);
+  opacity: 0;
+  transition: opacity 0.18s;
+  content: "";
+  pointer-events: none;
+}
+:is(.tb-fonts, .tb-looks) > button:hover::after {
+  opacity: 0.25;
+}
+:is(.tb-fonts, .tb-looks) > button[aria-pressed="true"]::after {
+  opacity: 1;
+}
+.tb :is(.tb-fonts, .tb-looks) > button:focus-visible {
+  outline-offset: -5px;
+}
+:is(.tb-fonts, .tb-looks) b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+:is(.tb-fonts, .tb-looks) small {
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+.tb-fonts > button {
+  padding: 18px var(--in) 20px;
+}
+.tb-fonts i {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  font-size: 42px;
+  font-style: normal;
+  letter-spacing: -0.03em;
+}
+.tb-fonts svg {
+  width: 30px;
+  color: var(--muted-foreground);
+}
+.tb-looks > button {
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+  align-content: stretch;
+  padding-bottom: 18px;
+}
+.tb-looks .tb-example {
+  min-height: 172px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+.tb-looks > button > :is(b, small) {
+  padding-inline: var(--in);
+}
+
+/* The screen sizes on a line */
+.tb-ruler {
+  position: relative;
+  width: 100%;
+  height: 26px;
+  border-bottom: 1px solid var(--foreground);
+}
+.tb-ruler i {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  width: 1px;
+  height: 18px;
+  background: var(--foreground);
+  transition: left 0.35s var(--motion-ease-out);
+}
+.tb-widths {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 120px));
+  gap: 10px;
+  width: 100%;
+}
+.tb-widths label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.tb-widths input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.tb-widths input:disabled {
+  border-color: transparent;
+  background: var(--accent);
+}
+
+/* Start, and what goes in the file */
+.tb-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border-top: 1px solid var(--border);
+  background: var(--border);
+}
+.tb-ways > button {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 18px var(--in);
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+.tb-ways > button::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s var(--motion-ease-out);
+  content: "";
+}
+.tb-ways > button[aria-pressed="true"]::after {
+  transform: none;
+}
+.tb-ways > button:hover {
+  background: color-mix(in oklab, var(--accent) 55%, var(--card));
+}
+.tb .tb-ways > button:focus-visible {
+  outline-offset: -3px;
 }
 .tb-ways > button b {
-  font-size: 16.5px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 .tb-ways > button small {
   color: var(--muted-foreground);
+  line-height: 1.4;
 }
 .tb-way {
   grid-column: 1 / -1;
   order: 1;
-  padding: 10px 0 4px;
-  animation: tb-in 0.25s var(--motion-ease-out);
+  padding: 24px var(--in);
+  background: var(--card);
+  animation: tb-show 0.25s;
 }
 .tb-starters {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr));
+  gap: 12px;
 }
 .tb-starters button {
   display: grid;
@@ -722,9 +1078,16 @@
   text-align: left;
   cursor: pointer;
 }
+.tb-starters button:hover {
+  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+.tb-starters button[aria-pressed="true"] {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
 .tb-starters b {
   margin-top: 6px;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 600;
 }
 .tb-starters small {
@@ -737,7 +1100,7 @@
   gap: 4px;
   align-items: center;
   justify-content: center;
-  min-height: 176px;
+  min-height: 210px;
   padding: 16px;
   border: 1.5px dashed color-mix(in oklab, var(--foreground) 30%, transparent);
   border-radius: 12px;
@@ -749,367 +1112,283 @@
   border-color: var(--back);
   background: color-mix(in oklab, var(--front) 12%, transparent);
 }
-.tb-good {
+.tb-good,
+.tb-report {
   display: grid;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid color-mix(in oklab, var(--success) 40%, transparent);
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--success) 9%, transparent);
+  gap: 16px;
 }
-.tb-good[data-new] {
-  border-color: color-mix(in oklab, var(--back) 50%, transparent);
-  background: color-mix(in oklab, var(--front) 12%, transparent);
+.tb-report {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
-/* Export: what to do in one column, what to leave out in the other */
-.tb-list {
+/* Export: three parts, the number and what to do on the left, the work on the right */
+.tb-part {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(240px, 3fr) minmax(0, 8fr);
   border-top: 1px solid var(--border);
 }
-.tb-list > .tb-todo {
-  grid-row: 1 / span 9;
+.tb-part > div {
   min-width: 0;
-  border-right: 1px solid var(--border);
 }
-.tb-list .tb-do {
-  border-top: 0;
+.tb-part > div:first-child {
+  padding: 24px var(--in);
 }
-.tb-list > .tb-todo + .tb-group {
-  border-top: 0;
+.tb-part > div:last-child {
+  border-left: 1px solid var(--border);
 }
-.tb-list > :is(.tb-group, .tb-whole) {
-  grid-column: 2;
-}
-.tb-list > .tb-whole:has([aria-expanded="true"]) {
-  grid-column: 1 / -1;
-}
-.tb-do {
+.tb-part > div > i {
   display: grid;
-  border-top: 1px solid var(--border);
-}
-.tb-do > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  padding: 16px var(--in);
-}
-.tb-do > li + li {
-  border-top: 1px solid var(--border);
-}
-.tb-do > li > p:first-child {
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  background: var(--front);
+  color: var(--on);
   font-size: 16px;
-  line-height: 1.45;
-}
-.tb-do > li > p:first-child b {
+  font-style: normal;
   font-weight: 600;
 }
-.tb-do p code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-}
-.tb-do + p,
-.tb-do + p + p {
-  padding: 0 var(--in) 14px;
-}
-.tb-small {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  cursor: pointer;
-}
-.tb-small > span {
-  display: grid;
-  flex: 1;
-}
-.tb-small b {
+.tb-part > div > h3 + p {
+  margin-top: 5px;
+  color: var(--muted-foreground);
   font-size: 16px;
+  line-height: 1.5;
+}
+.tb-part .tb-ways {
+  border-top: 0;
+}
+.tb-part .tb-way {
+  border-top: 1px solid var(--border);
+}
+.tb-get {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  align-items: center;
+  padding: 24px var(--in);
+}
+.tb-get > [data-slot="button"] + [data-slot="button"],
+.tb-get > button + button,
+.tb-get > a + button {
+  margin-left: -12px;
+}
+.tb-say {
+  max-width: 82ch;
+  padding: 0 var(--in) 22px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.tb-say b {
+  color: var(--foreground);
   font-weight: 500;
 }
-.tb-small small {
+.tb-files + .tb-say {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.tb-files li {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 290px;
+  gap: 4px 20px;
+  align-items: center;
+  min-height: 58px;
+  padding: 8px 14px 8px var(--in);
+  border-top: 1px solid var(--border);
+}
+.tb-files code {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.tb-files small {
   color: var(--muted-foreground);
   line-height: 1.4;
 }
-.tb-whole {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  justify-items: start;
-  padding: 16px var(--in);
-  border-top: 1px solid var(--border);
-}
-.tb-whole > div {
-  width: 100%;
-}
-
-.tb-done {
-  padding: 0 var(--in) 18px;
-  color: var(--muted-foreground);
-  font-size: 15px;
-}
-.tb-foot {
+.tb-files li > span {
   display: flex;
-  gap: 10px;
-  padding: 14px var(--in);
-  border-top: 1px solid var(--border);
-}
-
-/* The stage */
-.tb-preview {
-  position: sticky;
-  z-index: 4;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--card);
-}
-.tb-view {
-  display: flex;
-  flex: none;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
-  padding: 7px 8px;
-  border-bottom: 1px solid var(--border);
+  justify-content: flex-end;
 }
-.tb-pick {
-  display: flex;
-  gap: 2px;
-}
-.tb-pick + .tb-pick {
-  margin-left: auto;
-}
-.tb-pick + .tb-pick + .tb-pick {
-  margin-left: 0;
-  padding-left: 6px;
-  border-left: 1px solid var(--border);
-}
-.tb-pick button {
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 11px;
-  border-radius: 8px;
-  color: var(--muted-foreground);
+.tb-files li > span > button:last-child:not(:first-child),
+.tb-files li > span > button:only-child:not([aria-label]) {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
   font-size: 15px;
   white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+  text-underline-offset: 4px;
   cursor: pointer;
 }
-.tb-pick button:has(svg) {
-  padding: 0;
-}
-.tb-pick svg {
-  width: 18px;
-}
-.tb-pick button:hover {
-  color: var(--foreground);
-}
-.tb-pick button[aria-pressed="true"] {
+.tb-files li > span > button:hover {
   background: var(--accent);
-  color: var(--foreground);
-  font-weight: 500;
 }
-.tb-pick button:disabled {
-  opacity: 0.4;
+.tb-add-lines {
+  display: grid;
+  gap: 8px;
+  padding: 24px var(--in) 0;
+}
+.tb-total {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 18px var(--in);
+  border-top: 1px solid var(--border);
+}
+/* While you pick, the size stays in view. */
+.tb-lists + .tb-total {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--card);
+}
+.tb-total p {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 16px;
+}
+.tb-total b {
+  color: var(--foreground);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tb-total span {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.tb-total i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--front);
+  transform-origin: left;
+  transition: transform 0.45s var(--motion-ease-out);
+}
+
+/* The list to pick from. What you leave out gets slanted hairlines. */
+.tb-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  animation: tb-show 0.25s;
+}
+.tb-lists > div + div {
+  border-left: 1px solid var(--border);
+}
+.tb-lists h4 {
+  padding: 18px var(--in) 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.tb-lists li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+.tb-lists label {
+  display: flex;
+  flex: 1;
+  gap: 13px;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+.tb-lists li > label {
+  min-height: 66px;
+  padding: 9px 14px 9px var(--in);
+}
+.tb-lists label:has(:disabled) {
+  color: var(--muted-foreground);
   cursor: not-allowed;
 }
-.tb .tb-pick button:focus-visible {
-  outline-offset: -2px;
+.tb-lists label > span {
+  flex: 1;
+  min-width: 0;
 }
-.tb-stage {
-  position: relative;
-  height: clamp(270px, 41svh, 480px);
-  overflow: hidden;
+.tb-lists b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 500;
 }
+.tb-lists small {
+  display: block;
+  color: var(--muted-foreground);
+  line-height: 1.35;
+}
+.tb-lists output {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+.tb-lists .tb-open {
+  margin-right: 8px;
+}
+.tb-each {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  flex: 1 0 100%;
+  gap: 0 24px;
+  padding: 2px 18px 14px calc(var(--in) + 32px);
+  background: var(--card);
+}
+.tb-each label {
+  min-height: 42px;
+  font-size: 15.5px;
+}
+.tb input[type="checkbox"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--foreground);
+}
+
+/* Your theme on a page */
 .tb-screen {
-  height: 100%;
+  max-height: 760px;
   overflow: auto;
-  /* Beside a narrow screen */
-  background-image: repeating-linear-gradient(315deg, color-mix(in oklab, var(--foreground) 11%, transparent) 0 1px, transparent 0 50%);
-  background-size: 10px 10px;
 }
 .tb-screen .tb-paper {
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--border);
 }
-.tb-layer {
-  position: absolute;
-  inset: 0;
-  background: var(--card);
-  animation: tb-show 0.24s;
-}
-.tb-states iframe {
-  height: 100% !important;
-}
-@keyframes tb-show {
-  from {
-    opacity: 0;
-  }
-}
 
-/* Every colour in every shade. The one you open grows and the others make room. */
-.tb-board {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.tb-shades {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  overflow: auto;
-}
-.tb-shades > div {
-  display: grid;
-  flex: 1 0 24px;
-  grid-template-columns: clamp(90px, 11vw, 150px) repeat(11, minmax(0, 1fr));
-  min-height: 0;
-  overflow: hidden;
-  transition: flex 0.38s var(--motion-ease-out), opacity 0.2s;
-}
-.tb-board[data-one] .tb-shades {
-  overflow: hidden;
-}
-.tb-board[data-one] .tb-shades > div:not([data-on]) {
-  flex: 0 0 0px;
-  opacity: 0;
-}
-.tb-shades > div[data-on] {
-  grid-template-columns: 0 repeat(11, minmax(0, 1fr));
-}
-.tb-shades span {
-  align-self: center;
-  overflow: hidden;
-  padding-left: var(--in);
-  font-size: clamp(13.5px, 1.2vw, 16px);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tb-shades > div[data-on] > span {
-  padding: 0;
-}
-.tb-shades button {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  background: var(--shade);
-  color: var(--on);
-  cursor: pointer;
-}
-.tb-shades button:focus-visible {
-  outline-color: var(--on);
-  outline-offset: -4px;
-}
-.tb-shades b {
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.tb-shades > div:hover b,
-.tb-shades > div[data-on] b {
-  opacity: 1;
-}
-.tb-shades small {
+/* On a small screen the state you are changing stays in view under the choices. */
+.tb-now {
   display: none;
 }
-.tb-shades > div:not([data-on]) button:has(i) b {
-  display: none;
-}
-/* A dot on the shade that is exactly your colour */
-.tb-shades i {
-  width: 8px;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--on);
-  color: transparent;
-  font-size: 0;
-}
-.tb-shades > div[data-on] b {
-  font-size: clamp(17px, 1.7vw, 24px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.tb-shades > div[data-on] small {
-  display: block;
-  font-size: clamp(11.5px, 1vw, 14.5px);
-}
-.tb-shades > div[data-on] i {
-  position: absolute;
-  top: 12px;
-  width: auto;
-  height: auto;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--on);
-  color: var(--shade);
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 600;
-}
-.tb-shades button[aria-pressed="true"]::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 5px;
-  background: var(--on);
-  content: "";
-}
-.tb-shade {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px var(--in);
-  animation: tb-show 0.3s 0.1s backwards;
-}
-.tb-shade p {
-  flex: 1 1 340px;
-  color: var(--muted-foreground);
-  font-size: 15.5px;
-  line-height: 1.4;
-}
-.tb-shade p b {
-  color: var(--foreground);
-  font-weight: 600;
-}
-.tb-shade ul {
-  display: flex;
-  gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tb-shade ul button {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--accent);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.tb-shade ul button:focus-visible {
-  outline-offset: -2px;
-}
-.tb-shade code {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-}
-.tb-shade svg {
-  width: 14px;
-  color: var(--muted-foreground);
+@media (max-width: 759.98px), (max-height: 639.98px) {
+  .tb-now {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    height: 60px;
+    padding-inline: var(--in) 12px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 -6px 16px -10px rgb(0 0 0 / 0.25);
+  }
+  .tb-now small {
+    flex: none;
+    width: 62px;
+    color: var(--muted-foreground);
+  }
+  .tb-now .tb-example {
+    flex: 1;
+  }
 }
 
 /* A tablet */
@@ -1123,25 +1402,70 @@
   .tb-steps small {
     font-size: 13.5px;
   }
-  .tb-ways {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .tb-files li {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .tb-list {
+  .tb-files li > small {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .tb-files li > span {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+  .tb-cell[data-span="4"] {
+    grid-column: span 6;
+  }
+  .tb-cell[data-span="4"]:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .tb-colour-row {
+    grid-template-columns: minmax(0, 1fr) auto 40px;
+  }
+  .tb-colour-row .tb-strip {
+    grid-column: 1 / -1;
+    order: 1;
+    margin-right: calc(var(--in) - 10px);
+  }
+  .tb-part {
     grid-template-columns: minmax(0, 1fr);
   }
-  .tb-list > .tb-todo {
-    border-right: 0;
+  .tb-part > div:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+    padding-block: 20px;
   }
-  .tb-list > .tb-todo + .tb-group {
+  .tb-part > div > i {
+    margin: 0;
+  }
+  .tb-part > div > h3 + p {
+    grid-column: 2;
+  }
+  .tb-part > div:last-child {
     border-top: 1px solid var(--border);
+    border-left: 0;
   }
-  .tb-list > :is(.tb-todo, .tb-group, .tb-whole) {
-    grid-row: auto;
-    grid-column: 1;
+  .tb-looks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* A phone: the names of the steps in one row, and a lower stage */
+/* The third of three stands alone on its line there: its example goes beside it. */
+@media (min-width: 760px) and (max-width: 1099.98px) {
+  .tb-cell[data-span="4"]:nth-child(3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-cell[data-span="4"]:nth-child(3) > .tb-cell-live {
+    grid-row: 1 / 4;
+    grid-column: 2;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* A phone */
 @media (max-width: 759.98px) {
   .tb-theme {
     flex: 1 1 100%;
@@ -1164,136 +1488,130 @@
   .tb-steps small {
     display: none;
   }
-  .tb-stage {
-    height: clamp(230px, 34svh, 320px);
+  .tb-step-head {
+    align-items: flex-start;
+    padding-block: 18px;
   }
-  /* Room for all six states */
-  .tb-preview[data-view="states"] .tb-stage {
-    min-height: 288px;
-  }
-  .tb-view {
-    padding: 4px 6px;
-  }
-  .tb-pick button {
-    height: 34px;
-    padding: 0 9px;
-  }
-  .tb-pick button:has(svg) {
-    min-width: 34px;
-  }
-  .tb-ways {
+  .tb-cells > .tb-cell {
     grid-template-columns: minmax(0, 1fr);
+    grid-column: 1 / -1;
+  }
+  .tb-cell[data-side] > .tb-cell-live {
+    grid-row: 3;
+    grid-column: 1;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+  .tb-colour h3 small {
+    display: none;
+  }
+  .tb-strip {
+    flex-basis: 100%;
+  }
+  .tb-strip b {
+    font-size: 12.5px;
+  }
+  /* The one that is open: four in a row, so its codes can be read */
+  .tb-colour[data-open] .tb-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tb-colour[data-open] .tb-strip button {
+    height: 58px;
+    border-radius: 0;
+  }
+  .tb-colour[data-open] .tb-strip small {
+    font-size: 12px;
+  }
+  .tb-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-height: 0;
+    padding-block: 11px;
+  }
+  .tb-rows dt {
+    font-size: 15px;
+  }
+  .tb-dots-row button {
+    height: 36px;
+    padding: 0 9px 0 6px;
+    font-size: 15px;
+  }
+  .tb-dots-row i {
+    width: 20px;
+    height: 20px;
+  }
+  .tb-choose button {
+    padding: 0 11px;
+  }
+  .tb-board iframe {
+    height: 288px !important;
+  }
+  .tb-fonts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-fonts > button {
+    padding-block: 12px 14px;
+  }
+  .tb-looks[data-three],
+  .tb-ways,
+  .tb-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tb-looks > button > :is(b, small) {
+    padding-inline: 14px;
   }
   .tb-way {
     order: 0;
+    padding-block: 18px;
   }
-  /* Two in a row, with what it is set to below its name */
-  .tb-chips {
+  .tb-part .tb-way {
+    order: 1;
+  }
+  .tb-lists > div + div {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+  .tb-files li {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 12px;
+  }
+  .tb-files li > :is(small, span) {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .tb-files li > span {
+    justify-content: flex-start;
+    margin-left: -8px;
+  }
+  .tb-get > button,
+  .tb-get > a {
+    flex: 1 1 100%;
+    margin: 0 !important;
+  }
+  .tb-total {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  /* The title and light or dark on one line, the screens below them */
+  .tb-page .tb-bar > :nth-child(2) {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .tb-widths {
     gap: 6px;
   }
-  .tb-chips .tb-row > button:first-child {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 9px;
-    align-content: center;
-    width: 100%;
-    height: auto;
-    min-height: 50px;
-    padding: 5px 10px;
-    text-align: left;
-  }
-  .tb-chips .tb-mark {
-    grid-row: 1 / span 2;
-  }
-  .tb-chips .tb-row > button:not(:has(small)) b {
-    grid-row: 1 / span 2;
-  }
-  /* A long name takes two lines, never cut off */
-  .tb-chips .tb-row b {
-    overflow: visible;
+  .tb-widths input {
+    padding: 0 8px;
     font-size: 15px;
-    line-height: 1.25;
-    white-space: normal;
-  }
-  .tb-chips .tb-row > button > small {
-    max-width: none;
-    font-size: 13px;
-    line-height: 1.25;
-  }
-  .tb-chips :is(.tb-fold, .tb-group > p) {
-    grid-column: 1 / -1;
-  }
-  /* The one that is open: twelve places, so its codes can be read */
-  .tb-shades > div[data-on] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, 1fr);
-  }
-  .tb-shades > div[data-on] > span {
-    display: grid;
-    order: 1;
-    place-content: center;
-    font-size: 14px;
-  }
-  .tb-shades > div[data-on] b {
-    font-size: 16px;
-    line-height: 1.2;
-  }
-  .tb-shades > div[data-on] small {
-    font-size: 12px;
-    line-height: 1.2;
-  }
-  .tb-shades > div[data-on] i {
-    top: auto;
-    right: 4px;
-    bottom: 4px;
-    padding: 0 5px;
-    font-size: 11px;
-  }
-  .tb-shade {
-    flex-wrap: nowrap;
-    padding: 6px 8px;
-  }
-  .tb-shade p {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  /* There is a page to see only when you pick a theme. */
-  .tb-cols[data-step="start"]:not([data-start="pick"]) .tb-preview {
-    display: none;
-  }
-}
-
-/* Held sideways there is no height for a stage that stays: it scrolls away. */
-@media (max-height: 559.98px) {
-  .tb-preview {
-    position: static;
-  }
-  .tb-stage {
-    height: 230px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tb-step,
-  .tb-way,
-  .tb-fold,
-  .tb-fold > div,
-  .tb-fold[data-swapped] .tb-details,
-  .tb-layer,
-  .tb-shade {
+  .tb :is(.tb-step, .tb-way, .tb-fold, .tb-lists, .tb-strip small) {
     animation: none;
   }
-  .tb-fold[data-out] {
-    display: none;
-  }
   .tb-steps::before,
-  .tb-shades > div,
-  .tb-turn {
+  .tb :is(.tb-choose > i, .tb-strip button, .tb-open svg, .tb-ruler i, .tb-total i, .tb-ways > button::after) {
     transition: none;
   }
 }

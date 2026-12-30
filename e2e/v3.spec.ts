@@ -274,6 +274,7 @@ test("the docs: charts draw in the previews, and the page says to add ui.js", as
 test("Theme Builder: ui.js in the steps, and charts can be left out", async ({ page }) => {
   await page.goto("/theme-builder");
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
+  await page.getByRole("button", { name: /^Let me pick/ }).click();
   await expect(page.getByRole("button", { name: /^Download ui\.js\s*·/ })).toBeVisible();
   const charts = page.getByRole("checkbox", { name: /^Charts/ });
   await expect(charts).toBeChecked();

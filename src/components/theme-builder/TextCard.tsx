@@ -1,150 +1,94 @@
 "use client";
 
-import { useEffect } from "react";
-import { UI_FONTS, fontLabel, fontStack, type UiFontId } from "@/lib/ui-theme/settings";
-import { Chip } from "./card/Chip";
-import { ChipGroup } from "./card/ChipGroup";
-import { Choice, Section } from "./card/Parts";
-import { ThemeCard, type CardDetails } from "./card/ThemeCard";
-import { FontUpload, usePageFont } from "./FontUpload";
-import { Hint } from "./controls";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { UI_FONTS, type UiFontId, fontStack } from "@/lib/ui-theme/settings";
+import { Example } from "./Example";
+import { FontUpload } from "./FontUpload";
+import { Cell, Cells, Choose, Step } from "./parts";
 import type { Builder } from "./useBuilder";
-import { useSetting } from "./view";
 
 const FONT_NOTE: Partial<Record<UiFontId, string>> = {
-  inherit: "Whatever font your page already has",
-  system: "The device's own font, nothing to download",
+  inherit: "What your page has",
+  system: "The device's own font",
   geist: "Clean and technical",
-  inter: "Neutral and very readable",
+  inter: "Neutral, very readable",
   "dm-sans": "Friendly and geometric",
-  "plus-jakarta-sans": "Modern, a little rounded",
-  "ibm-plex-sans": "Sturdy and a little serious",
-  nunito: "Soft and rounded",
+  "plus-jakarta-sans": "Modern, a little round",
+  "ibm-plex-sans": "Sturdy, a little serious",
+  nunito: "Soft and round",
   figtree: "Warm and clear",
 };
-const SIZES: [number, string, string][] = [
-  [14, "14px", "Compact, fits more on screen"],
-  [15, "15px", "Comfortable for most apps"],
-  [16, "16px", "Bootstrap's own size"],
-];
-const WEIGHTS: [number, string, string][] = [
-  [600, "Semibold", "Clear headings"],
-  [700, "Bold", "Strong headings"],
-  [800, "Extra bold", "Very strong headings"],
-];
+const SIZES = [[14, "14px"], [15, "15px"], [16, "16px"]] as const;
+const SIZE_NOTE: Record<number, string> = { 14: "Compact. More fits on a screen.", 15: "Comfortable for most apps.", 16: "The same as Bootstrap's own text." };
+const WEIGHTS = [[600, "Semibold"], [700, "Bold"], [800, "Extra bold"]] as const;
 
-/** Step 4. Fonts and sizes, one row each. */
+const line = (times: number, words: string, head = false) =>
+  `<p style="font-size:calc(var(--ui-text-base) * ${times});line-height:1.3${head ? ";font-weight:var(--ui-head-weight);letter-spacing:var(--ui-tracking)" : ""}">${words}</p>`;
+const TEXT = `<div style="display:grid;gap:9px;align-content:center;padding:22px;height:100%">${line(1.75, "Page title", true)}${line(1.125, "Card title", true)}${line(1, "Body text and fields")}${line(0.875, "Labels and badges")}${line(0.8, "Helper text")}</div>`;
+const HEADING = `<div style="display:grid;align-content:center;padding:22px;height:100%"><p style="font-size:calc(var(--ui-text-base) * 2);line-height:1.15;font-weight:var(--ui-head-weight);letter-spacing:var(--ui-tracking);margin-bottom:8px">Orders this week</p><p>12 orders are waiting for you.</p></div>`;
+
+/** Step 4. The font, its size and the weight of headings. */
 export function TextCard({ b }: { b: Builder }) {
   const s = b.settings;
-  const { open: sel, setOpen: setSel } = useSetting();
-  const toggle = (k: string) => setSel(sel === k ? null : k);
-  usePageFont(s.font === "custom" ? b.fontFiles : null);
-  // The site's own copies of the fonts, so the list can show each one in its own face.
-  useEffect(() => {
-    if (document.getElementById("pt-fonts")) return;
-    const l = document.createElement("link");
-    l.id = "pt-fonts";
-    l.rel = "stylesheet";
-    l.href = "/vendor/fonts/fonts.css";
-    document.head.appendChild(l);
-  }, []);
-  const stack = fontStack(s) ?? "var(--font-sans, ui-sans-serif, system-ui, sans-serif)";
-  const ids = (Object.keys(UI_FONTS) as UiFontId[]).filter((id) => id !== "custom" || s.customFont);
-
-  let details: CardDetails | null = null;
-  if (sel === "font") {
-    details = {
-      key: sel,
-      title: "Body font",
-      sub: "One font for the whole interface.",
-      body: (
-        <>
-          <div role="group" aria-label="Body font" className="flex flex-col gap-2">
-            {ids.map((id) => (
-              <Choice
-                key={id}
-                selected={s.font === id}
-                onClick={() => b.update({ font: id })}
-                title={id === "custom" && s.customFont ? `${s.customFont.family} (your font)` : UI_FONTS[id].label}
-                desc={id === "custom" ? "Uploaded from your computer" : FONT_NOTE[id]}
-                titleStyle={{ fontFamily: fontStack({ ...s, font: id }) ?? undefined }}
-              />
-            ))}
-          </div>
-          <Hint>
-            {s.font === "inherit"
-              ? "Components use whatever font your page already has, and nothing is downloaded."
-              : s.font === "custom"
-                ? "Your font's files stay on your computer. ui.css loads them from a fonts folder next to it; the Export step shows where they go."
-                : UI_FONTS[s.font].google
-                  ? "The file loads the font from Google Fonts with one @import at the top."
-                  : "Uses the device's own font, so nothing is downloaded."}
-          </Hint>
-        </>
-      ),
-    };
-  } else if (sel === "own") {
-    details = {
-      key: sel,
-      title: "Your own font",
-      sub: "Use a font that isn't in the list.",
-      body: <FontUpload b={b} />,
-    };
-  } else if (sel === "size") {
-    const rows: [string, number, string][] = [["xs", 0.8, "Helper text"], ["sm", 0.875, "Labels and badges"], ["base", 1, "Body text and fields"], ["lg", 1.125, "Card titles"], ["2xl", 1.75, "Page titles"]];
-    details = {
-      key: sel,
-      title: "Base size",
-      sub: "Every text size grows from this one.",
-      body: (
-        <>
-          <div role="group" aria-label="Base size" className="flex flex-col gap-2">
-            {SIZES.map(([v, t, d]) => (
-              <Choice key={v} selected={s.base === v} onClick={() => b.update({ base: v })} title={t} desc={d} />
-            ))}
-          </div>
-          <Section title="How it looks">
-            <div className="flex flex-col gap-1 overflow-hidden rounded-xl bg-white p-3 text-zinc-900" style={{ fontFamily: stack }}>
-              {rows.map(([k, f, t]) => (
-                <div key={k} className="flex items-baseline gap-3 whitespace-nowrap">
-                  <span className="w-16 shrink-0 font-mono text-[11px] text-zinc-500">
-                    {k} · {Math.round(s.base * f)}px
-                  </span>
-                  <span className="truncate" style={{ fontSize: s.base * f, fontWeight: f >= 1.125 ? s.headWeight : 400 }}>
-                    {t}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Section>
-        </>
-      ),
-    };
-  } else if (sel === "weight") {
-    details = {
-      key: sel,
-      title: "Heading weight",
-      sub: "How heavy headings look.",
-      body: (
-        <div role="group" aria-label="Heading weight" className="flex flex-col gap-2">
-          {WEIGHTS.map(([v, t, d]) => (
-            <Choice key={v} selected={s.headWeight === v} onClick={() => b.update({ headWeight: v })} title={t} desc={d} titleStyle={{ fontWeight: v, fontFamily: stack }} />
-          ))}
-        </div>
-      ),
-    };
-  }
-
+  const [adding, setAdding] = useState(false);
+  const own = s.font === "custom";
+  const stackOf = (font: UiFontId) => fontStack({ ...s, font }) ?? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const why =
+    s.font === "inherit"
+      ? "Components use the font your page already has. Nothing is downloaded."
+      : own
+        ? "ui.css loads your font from a fonts folder next to it. The Export step puts both in one ZIP."
+        : UI_FONTS[s.font].google
+          ? "The file loads this font from Google Fonts, with one line at the top."
+          : "Every device has its own. Nothing is downloaded.";
   return (
-    <ThemeCard label="Text" lead="The font, its size and the weight of headings." details={details} onClose={() => setSel(null)}>
-      <ChipGroup title="Font">
-        <Chip id="font" label="Body font" value={fontLabel(s)} lead={<span style={{ fontFamily: stack }}>Aa</span>} selected={sel === "font"} onClick={() => toggle("font")} />
-        <Chip id="own" add selected={sel === "own"} label="Add your own font" onClick={() => toggle("own")} />
-      </ChipGroup>
-      <ChipGroup title="Size and weight">
-        <Chip id="size" label="Base size" value={`${s.base}px`} lead={s.base} selected={sel === "size"} onClick={() => toggle("size")} />
-        <Chip id="weight" label="Heading weight" value={WEIGHTS.find((w) => w[0] === s.headWeight)?.[1] ?? String(s.headWeight)} lead={<span style={{ fontWeight: s.headWeight }}>H</span>} selected={sel === "weight"} onClick={() => toggle("weight")} />
-      </ChipGroup>
-    </ThemeCard>
+    <Step label="Text" lead="Pick a font, then how large and how heavy it is.">
+      <div className="tb-fonts" role="group" aria-label="Body font" data-setting="font">
+        {(Object.keys(UI_FONTS) as UiFontId[])
+          .filter((id) => id !== "custom")
+          .map((id) => (
+            <button key={id} type="button" aria-pressed={s.font === id} onClick={() => (b.update({ font: id }), setAdding(false))}>
+              <i style={{ fontFamily: stackOf(id) }} aria-hidden="true">
+                Aa
+              </i>
+              <b>{UI_FONTS[id].label}</b>
+              <small>{FONT_NOTE[id]}</small>
+            </button>
+          ))}
+        {s.customFont ? (
+          <button type="button" aria-pressed={own} onClick={() => (b.update({ font: "custom" }), setAdding(true))}>
+            <i style={{ fontFamily: stackOf("custom") }} aria-hidden="true">
+              Aa
+            </i>
+            <b>{s.customFont.family}</b>
+            <small>Your own font</small>
+          </button>
+        ) : (
+          <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <i aria-hidden="true">
+              <Plus />
+            </i>
+            <b>Your own font</b>
+            <small>Add its files</small>
+          </button>
+        )}
+      </div>
+      {adding || own ? (
+        <div className="tb-under">
+          <FontUpload b={b} />
+        </div>
+      ) : (
+        <p className="tb-under">{why}</p>
+      )}
+      <Cells>
+        <Cell id="size" title="Base size" value={`${s.base}px`} note={SIZE_NOTE[s.base] ?? "Every other size grows from it."} live={<Example html={TEXT} />}>
+          <Choose label="Base size" value={s.base} options={SIZES} onPick={(base) => b.update({ base })} />
+        </Cell>
+        <Cell id="weight" title="Heading weight" value={s.headWeight} note="How heavy titles are." live={<Example html={HEADING} />}>
+          <Choose label="Heading weight" value={s.headWeight} options={WEIGHTS} onPick={(headWeight) => b.update({ headWeight })} />
+        </Cell>
+      </Cells>
+    </Step>
   );
 }

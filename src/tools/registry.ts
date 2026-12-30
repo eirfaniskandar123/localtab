@@ -2200,9 +2200,10 @@ const ALL_TOOLS: ToolDef[] = [
     description:
       "Pick your colours, button colours, font, corners and motion in seven short steps, and see every shade and state as you go. Download one ui.css file, and every component in the LocalTab library takes on your theme.",
     howTo: [
-      "Start from what you have: plain Bootstrap, a Bootstrap template's CSS, your own CSS, or a ui.css you made before.",
-      "Choose your colours (each gets shades from 50 to 950), text, shape and screen sizes, and how things react to hover, focus and taps. The preview shows a real page at phone, tablet and desktop width.",
-      "Download ui.css, add one line after Bootstrap, and copy components from the library.",
+      "Start with your Bootstrap template's CSS, a ready-made theme, or a ui.css you made before.",
+      "Go through the steps for colour, buttons, text, shape and motion. Every setting shows what it does right beside it, and your theme on a whole page is below.",
+      "In the last step, choose what goes in the file: everything, only what your page uses, or your own picks.",
+      "Download the ZIP, add its lines after Bootstrap, and copy components from the library.",
     ],
     details: [
       "ui.css adds --ui-* variables and ui- classes, so your existing Bootstrap pages don't change unless you ask for it. Use the new components page by page.",
@@ -2223,13 +2224,13 @@ const ALL_TOOLS: ToolDef[] = [
   },  {
     slug: "components",
     name: "Components",
-    short: "64 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
+    short: "67 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
     category: "code",
     icon: Blocks,
     status: "live",
     badge: "new",
     kind: "custom",
-    title: "Components: 64 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
+    title: "Components: 67 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
     description:
       "Buttons, forms, tables, menus, pop-ups, charts and more for Bootstrap, as Laravel Blade components or plain HTML. They all follow one theme file, ui.css, and don't change your existing pages.",
     howTo: [

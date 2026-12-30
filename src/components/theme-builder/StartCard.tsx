@@ -9,19 +9,18 @@ import { uiCss } from "@/lib/ui-theme/css";
 import { DEFAULT_THEME, STARTER_THEMES } from "@/lib/ui-theme/library";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { LOOKS, fontLabel, type UiSettings } from "@/lib/ui-theme/settings";
-import { CheckPage } from "./CheckPage";
+import { Step } from "./parts";
 import { DropZone, Facts, linkBtn, readText } from "./StartParts";
 import type { Builder } from "./useBuilder";
 import { useHold } from "./view";
 
-export type StartTab = "template" | "pick" | "update" | "check";
+export type StartTab = "template" | "pick" | "update";
 type UiReport = Exclude<UiFileReport, { error: string }>;
 
 const TABS: [StartTab, string, string][] = [
   ["template", "Use my Bootstrap template", "Read its colours, font and corners"],
   ["pick", "Pick a theme", "Start from a ready-made one"],
   ["update", "Update my ui.css", "Bring an older file up to date"],
-  ["check", "Check my page", "See what a Blade or HTML page needs"],
 ];
 
 /** The little thumbnail of a starter theme: its brand colour in light and dark. */
@@ -41,7 +40,7 @@ function Thumb({ s }: { s: UiSettings }) {
   );
 }
 
-/** Step 1. Four ways in: read a Bootstrap template, pick a ready-made theme, bring an older ui.css up to date, or check a page. */
+/** Step 1. Three ways in: read a Bootstrap template, pick a ready-made theme, or bring an older ui.css up to date. */
 export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) => void; onState: (s: { tab: StartTab; ready: boolean; updateOnly: boolean }) => void }) {
   const [tab, setTab] = useState<StartTab>("template");
   const [tpl, setTpl] = useState<{ name: string; settings: UiSettings } | null>(null);
@@ -211,12 +210,8 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
   );
 
   return (
-    <section aria-label="Start" className="tb-step">
-      <div className="tb-step-head">
-        <h2>How do you want to start?</h2>
-        <p>Choose one. You can change everything later.</p>
-      </div>
-      <div role="group" aria-label="Start from" className="tb-ways">
+    <Step label="Start" title="How do you want to start?" lead="Choose one. You can change everything later." plain>
+      <div role="group" aria-label="Start from" className="tb-ways" data-three="">
         {TABS.map(([id, title, text]) => (
           <Fragment key={id}>
             <button type="button" aria-pressed={tab === id} onClick={(e) => (hold(e.currentTarget), changeTab(id))}>
@@ -230,13 +225,13 @@ export function StartCard({ b, onGo, onState }: { b: Builder; onGo: (n: number) 
                     {err}
                   </p>
                 )}
-                {id === "template" ? template : id === "pick" ? pick : id === "update" ? update : <CheckPage b={b} onGo={onGo} onError={setErr} />}
+                {id === "template" ? template : id === "pick" ? pick : update}
               </div>
             )}
           </Fragment>
         ))}
       </div>
-    </section>
+    </Step>
   );
 }
 

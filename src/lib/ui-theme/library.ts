@@ -6,7 +6,8 @@ import { radii, withKit, type StudioTheme } from "@/lib/theme-studio/kit/model";
 import type { SavedTheme } from "@/lib/theme-studio/storage";
 import { uiCss } from "./css";
 import { UI_VERSION } from "./versions";
-import { DEFAULT_UI, cleanSettings, withLook, type UiSettings } from "./settings";
+import { COMPONENT_IDS } from "./parts";
+import { DEFAULT_UI, UTILITY_GROUPS, cleanSettings, fontStack, withLook, type UiSettings } from "./settings";
 
 /** Themes made in Theme Builder: [{ id, settings, updatedAt }]. Only Theme Builder lists and saves them. */
 export const UI_THEMES_KEY = "purpletab:ui-themes";
@@ -154,4 +155,41 @@ export function forcedStatesCss(css: string): string {
     rules.push(`${selector} {${m[2]}}`);
   }
   return rules.join("\n");
+}
+
+/** What the small examples beside a setting are made of. */
+const IN_EXAMPLES: readonly string[] = ["button", "card", "badge", "input", "alert", "switch"];
+
+/**
+ * Only the part of a theme's CSS that Theme Builder's small examples use, so it can be made again on every change.
+ * An example says itself if it is light or dark, so a theme that follows the device doesn't here.
+ */
+export function smallCss(s: UiSettings): string {
+  return uiCss({
+    ...s,
+    dark: s.dark === "device" ? "attribute" : s.dark,
+    leaveOut: COMPONENT_IDS.filter((id) => !IN_EXAMPLES.includes(id)),
+    utilities: Object.fromEntries(UTILITY_GROUPS.map((g) => [g, false])) as UiSettings["utilities"],
+    charts: false,
+    datatables: false,
+  })
+    .replace(/^@import url\([^)]*\);\n/m, "")
+    .replace(/@font-face \{[^}]*\}\n*/g, "");
+}
+
+/** The same for an example that stands in the page itself, in a shadow root. It has no Bootstrap there, so it brings the few basics it needs. */
+export function exampleCss(s: UiSettings): string {
+  const css = smallCss({ ...s, bootstrap: false });
+  return `*, *::before, *::after { box-sizing: border-box; }
+h3, p { margin: 0; }
+button, input { margin: 0; font-family: inherit; }
+.ground {
+  height: 100%;
+  color: var(--ui-text);
+  background-color: var(--ui-bg);
+  font: 400 ${s.base}px/1.5 ${fontStack(s) ?? 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'};
+  -webkit-text-size-adjust: 100%;
+  transition: background-color .2s, color .2s;
+}
+${`${css}\n${forcedStatesCss(css)}`.replace(/:root/g, ":host")}`;
 }

@@ -3,14 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 
 const open = async (page: Page) => {
   await page.goto("/theme-builder");
-  await page.getByRole("group", { name: "Start from" }).getByRole("button", { name: /^Check my page/ }).click();
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
+  await page.getByRole("button", { name: /^Only what my page uses/ }).click();
   await expect(page.getByLabel("Paste your Blade or HTML page")).toBeVisible();
 };
 
 test("Check my page: an example page lists what is wrong and what it needs", async ({ page }) => {
   await open(page);
-  // No next button until there is something to carry on with.
-  await expect(page.getByRole("button", { name: /^Next/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Try an example page" }).click();
   await expect(page.getByTestId("check-summary")).toContainText("ui- classes");
   await expect(page.getByText("is not in any ui.css").or(page.getByText("are not in any ui.css")).first()).toBeVisible();
@@ -33,11 +32,11 @@ test("Check my page: a dropped file is read in the browser", async ({ page }) =>
   await expect(page.getByTestId("check-summary")).toContainText("1 ui- class and 1 component found");
 });
 
-test("Check my page: 'Keep only what this page uses' goes to Export with a smaller file", async ({ page }) => {
+test("Check my page: 'Keep only what this page uses' shows the picks, with a smaller file", async ({ page }) => {
   await open(page);
   await page.getByLabel("Paste your Blade or HTML page").fill(`<x-ui.button>Save</x-ui.button><span class="ui-badge">x</span>`);
   await page.getByRole("button", { name: /^Keep only what this page uses/ }).click();
-  await expect(page.getByRole("heading", { name: "Components" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
   await page.waitForTimeout(300);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download ui\.css\s*·/ }).click()]);
   const css = readFileSync((await download.path())!, "utf8");

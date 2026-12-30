@@ -1,22 +1,22 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { changedAgo } from "@/lib/time-ago";
 import { ButtonsCard } from "./ButtonsCard";
 import { ColourCard } from "./ColourCard";
 import { ExportCard } from "./ExportCard";
-import { usePreviewFont } from "./FontUpload";
+import { usePageFont, usePreviewFont } from "./FontUpload";
 import { MotionCard } from "./MotionCard";
-import { Preview } from "./Preview";
+import { OnAPage } from "./OnAPage";
 import { ShapeCard } from "./ShapeCard";
 import { StartCard, type StartTab } from "./StartCard";
 import { STEPS, Stepper } from "./Stepper";
 import { TextCard } from "./TextCard";
 import { useBuilder, type Builder } from "./useBuilder";
-import { Settings } from "./view";
+import { Shown, useMode, useSheet } from "./view";
 
 /** The theme's name, the other themes in this browser, and a way to delete it. */
 function YourTheme({ b }: { b: Builder }) {
@@ -63,14 +63,30 @@ function YourTheme({ b }: { b: Builder }) {
   );
 }
 
-/** The Theme Builder: the steps in a row, and one sheet with a stage that shows your theme and the settings of the step below it. */
+/** The Theme Builder: the steps in a row, one sheet with the settings of a step and an example beside each, and your theme on a page below it. */
 export function ThemeBuilder() {
   const b = useBuilder();
   const [step, setStep] = useState(0);
   const [start, setStart] = useState<{ tab: StartTab; ready: boolean; updateOnly: boolean }>({ tab: "template", ready: false, updateOnly: false });
-  const [open, setOpen] = useState<string | null>(null);
+  const [at, setAt] = useState<string | null>(null);
   const [colour, setColour] = useState("primary");
-  const setting = useMemo(() => ({ open, setOpen, colour, setColour }), [open, colour]);
+  const [mode, pickMode] = useMode();
+  // The examples are made again on every change. Typing and dragging stay smooth while they catch up.
+  const shown = useDeferredValue(b.settings);
+  const sheet = useSheet(shown);
+  const darkOff = b.settings.dark === "off";
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- pickMode does the same every time
+  const view = useMemo(() => ({ at, setAt, colour, setColour, mode, pickMode, darkOff, sheet }), [at, colour, mode, darkOff, sheet]);
+  // The fonts, for the examples in the page itself.
+  usePageFont(b.settings.font === "custom" ? b.fontFiles : null);
+  useEffect(() => {
+    if (document.getElementById("pt-fonts")) return;
+    const l = document.createElement("link");
+    l.id = "pt-fonts";
+    l.rel = "stylesheet";
+    l.href = "/vendor/fonts/fonts.css";
+    document.head.appendChild(l);
+  }, []);
   // A theme made from Color palette opens on its colours, ready to trim and change.
   useEffect(() => {
     if (b.fromPalette) setStep(1);
@@ -85,9 +101,13 @@ export function ThemeBuilder() {
   const last = step === STEPS.length - 1;
   const canGoOn = !last && !(step === 0 && (!start.ready || updateOnly));
   const goStep = (n: number) => {
-    setOpen(null);
+    setAt(null);
     setStep(Math.max(0, Math.min(STEPS.length - 1, n)));
   };
+
+  const name = STEPS[step];
+  // Your theme on a page: once there is a theme to see, and not beside the files.
+  const onPage = name === "Export" ? false : name === "Start" ? start.ready : true;
 
   // A new step starts at its top, also after scrolling down in the one before.
   const cols = useRef<HTMLDivElement>(null);
@@ -106,19 +126,17 @@ export function ThemeBuilder() {
         <YourTheme b={b} />
       </div>
 
-      <div ref={cols} className="tb-cols" data-step={STEPS[step].toLowerCase()} data-start={step === 0 ? start.tab : undefined}>
+      <div ref={cols} className="tb-cols">
         <Stepper step={step} onStep={goStep} settings={b.settings} dimFrom={updateOnly ? 1 : undefined} />
-        <Settings.Provider value={setting}>
-          <div className="tb-sheet">
-          <Preview step={STEPS[step]} settings={b.settings} font={font} />
-          <div key={step} className="tb-card">
-            {step === 0 && <StartCard b={b} onGo={goStep} onState={setStart} />}
-            {step === 1 && <ColourCard b={b} />}
-            {step === 2 && <ButtonsCard b={b} />}
-            {step === 3 && <TextCard b={b} />}
-            {step === 4 && <ShapeCard b={b} />}
-            {step === 5 && <MotionCard b={b} />}
-            {step === 6 && <ExportCard b={b} />}
+        <Shown.Provider value={view}>
+          <div key={step} className="tb-sheet">
+            {name === "Start" && <StartCard b={b} onGo={goStep} onState={setStart} />}
+            {name === "Colour" && <ColourCard b={b} />}
+            {name === "Buttons" && <ButtonsCard b={b} shown={shown} font={font} />}
+            {name === "Text" && <TextCard b={b} />}
+            {name === "Shape" && <ShapeCard b={b} shown={shown} />}
+            {name === "Motion" && <MotionCard b={b} shown={shown} />}
+            {name === "Export" && <ExportCard b={b} />}
             {updateOnly && <p className="tb-done">You&apos;re done if you only wanted to update. The other steps are only for changing your theme.</p>}
             {(step > 0 || canGoOn) && (
               <div className="tb-foot">
@@ -135,8 +153,8 @@ export function ThemeBuilder() {
               </div>
             )}
           </div>
-          </div>
-        </Settings.Provider>
+          {onPage && <OnAPage s={shown} font={font} />}
+        </Shown.Provider>
       </div>
     </>
   );

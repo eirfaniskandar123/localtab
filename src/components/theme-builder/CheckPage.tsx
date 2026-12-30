@@ -6,7 +6,6 @@ import { MAX_PAGE_BYTES, checkPage, settingsFor, type PageReport } from "@/lib/u
 import { SCRIPT_MODULE_LABEL } from "@/lib/ui-theme/parts";
 import { Button } from "@/components/ui/button";
 import { DropZone, linkBtn, readText } from "./StartParts";
-import { STEPS } from "./Stepper";
 import type { Builder } from "./useBuilder";
 
 const EXAMPLE = `<!doctype html>
@@ -42,10 +41,10 @@ function Item({ ok, children }: { ok: boolean; children: ReactNode }) {
   );
 }
 
-function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) => void }) {
+function Report({ r, b, onDone }: { r: PageReport; b: Builder; onDone: () => void }) {
   const apply = (mode: "add" | "only") => {
     b.update(settingsFor(b.settings, r, mode));
-    onGo(STEPS.indexOf("Export"));
+    onDone();
   };
   const names = (xs: string[]) => (
     <>
@@ -60,7 +59,7 @@ function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) =
   );
   const modules = r.script.modules.map((m) => SCRIPT_MODULE_LABEL[m]);
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5" aria-live="polite">
+    <div className="tb-report" aria-live="polite">
       <p className="text-[15px] font-semibold" data-testid="check-summary">
         {r.classes === 0 && r.components.length === 0
           ? "No ui- classes or components found in this page."
@@ -100,10 +99,9 @@ function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) =
       </ul>
       {(r.missing.length > 0 || r.classes + r.components.length > 0) && (
         <div className="flex flex-col gap-2 border-t border-border pt-4">
-          <p className="text-[13px] text-muted-foreground">Then go to Export with a file that fits this page.</p>
           <div className="flex flex-wrap gap-2">
             {r.missing.length > 0 && (
-              <Button onClick={() => apply("add")}>
+              <Button variant="outline" onClick={() => apply("add")}>
                 Add what this page needs <ArrowRight aria-hidden="true" />
               </Button>
             )}
@@ -118,8 +116,9 @@ function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) =
   );
 }
 
-/** The fourth way in. Paste or drop a Blade or HTML page and see what ui.css and ui.js it needs. Everything stays in the browser. */
-export function CheckPage({ b, onGo, onError }: { b: Builder; onGo: (n: number) => void; onError: (e: string) => void }) {
+/** Paste or drop a Blade or HTML page and see what ui.css and ui.js it needs. Everything stays in the browser. */
+export function CheckPage({ b, onDone }: { b: Builder; /** The file fits the page now. */ onDone: () => void }) {
+  const [problem, onError] = useState("");
   const [source, setSource] = useState("");
   const shown = useDeferredValue(source);
   const report = useMemo(() => (shown.trim() ? checkPage(shown, b.settings) : null), [shown, b.settings]);
@@ -137,6 +136,11 @@ export function CheckPage({ b, onGo, onError }: { b: Builder; onGo: (n: number) 
 
   return (
     <div className="flex flex-col gap-4">
+      {problem && (
+        <p role="alert" className="tb-hard">
+          {problem}
+        </p>
+      )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-2">
           <label htmlFor="check-page-source" className="text-[13.5px] font-medium">
@@ -147,9 +151,9 @@ export function CheckPage({ b, onGo, onError }: { b: Builder; onGo: (n: number) 
             value={source}
             onChange={(e) => take(e.target.value)}
             spellCheck={false}
-            rows={10}
+            rows={7}
             placeholder={'<div class="ui-card">…</div>'}
-            className="min-h-[200px] w-full resize-y rounded-xl border border-border bg-surface p-3 font-mono text-[12.5px] leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-[150px] w-full resize-y rounded-xl border border-border bg-surface p-3 font-mono text-[12.5px] leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <DropZone compact title="Drop a page here" text="A .blade.php or .html file. It is read in your browser and never uploaded." accept=".php,.html,.htm,text/html" label="Choose a Blade or HTML file" onFile={onFile} />
@@ -170,7 +174,7 @@ export function CheckPage({ b, onGo, onError }: { b: Builder; onGo: (n: number) 
         )}
         .
       </p>
-      {report && <Report r={report} b={b} onGo={onGo} />}
+      {report && <Report r={report} b={b} onDone={onDone} />}
     </div>
   );
 }

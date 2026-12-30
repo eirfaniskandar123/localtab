@@ -1,116 +1,89 @@
 "use client";
 
-import { Check as CheckIcon, Moon, Star, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check as CheckIcon, ChevronDown, Copy, Plus, Star, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ColourField, type Swatch } from "@/components/ui/colour-picker";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { darkerShade, readability, type Check } from "@/lib/ui-theme/builder";
-import { themeSurfaces } from "@/lib/ui-theme/css";
+import { useCopy } from "@/components/ui-library/Code";
+import { type Check, darkerShade, readability } from "@/lib/ui-theme/builder";
+import { textShade, themeSurfaces } from "@/lib/ui-theme/css";
 import { freeName, hueName, isHueName } from "@/lib/ui-theme/from-palette";
 import { buildScale } from "@/lib/ui-theme/scale";
-import {
-  DEFAULT_UI,
-  GRADIENT_ANGLES,
-  MAX_EXTRA_COLORS,
-  SHADES,
-  colorHex,
-  colorNameProblem,
-  colorNames,
-  makeMain,
-  renameColour,
-  withColor,
-  type UiColor,
-  type UiSettings,
-} from "@/lib/ui-theme/settings";
-import { cn } from "@/lib/utils";
-import { Chip } from "./card/Chip";
-import { Choice, Section } from "./card/Parts";
-import { ChipGroup } from "./card/ChipGroup";
-import { ThemeCard, type CardDetails } from "./card/ThemeCard";
-import { Hint, Seg } from "./controls";
+import { DEFAULT_UI, GRADIENT_ANGLES, MAX_EXTRA_COLORS, SHADES, type UiColor, type UiSettings, colorHex, colorNameProblem, colorNames, makeMain, renameColour, withColor } from "@/lib/ui-theme/settings";
+import { Example } from "./Example";
 import { nameOf } from "./names";
+import { Cell, Cells, Choose, Step, Strip } from "./parts";
 import type { Builder } from "./useBuilder";
-import { useSetting } from "./view";
+import { useHold, useShown } from "./view";
+
+type Shade = (typeof SHADES)[number];
 
 const NOTES: Record<UiColor, string> = {
-  primary: "Main buttons, active items and focus rings.",
-  secondary: "Badges, highlights and quieter buttons.",
-  success: "Done and good news.",
-  warning: "Heads up.",
-  danger: "Errors and delete buttons.",
-  info: "Neutral notes.",
+  primary: "Main buttons and links",
+  secondary: "Quieter buttons",
+  success: "Done and good news",
+  warning: "Heads up",
+  danger: "Errors and delete",
+  info: "Neutral notes",
 };
-const GREYS = {
-  gray: ["Gray", "Plain grey"],
-  cool: ["Cool", "A little blue"],
-  warm: ["Warm", "A little sand"],
-  brand: ["Tinted", "A little of your brand colour"],
-} as const;
+const GREYS = [["gray", "Plain"], ["cool", "Cool"], ["warm", "Warm"], ["brand", "Tinted"]] as const;
 const DARK_MODES = {
-  attribute: ["Bootstrap's switch", "Follows data-bs-theme"],
-  device: ["Also the device", "Follows Bootstrap and the device"],
-  off: ["Off", "Light only"],
+  attribute: ["Bootstrap's switch", 'Components turn dark inside data-bs-theme="dark", the switch Bootstrap uses.'],
+  device: ["Also the device", 'Also dark when the device is set to dark, unless the page says data-bs-theme="light".'],
+  off: ["Off", "Components always stay light."],
 } as const;
 const ARROWS: Record<number, string> = { 0: "↑", 45: "↗", 90: "→", 135: "↘", 180: "↓", 225: "↙", 270: "←", 315: "↖" };
 const ADD_POOL = ["#db2777", "#0d9488", "#ca8a04", "#9333ea", "#2563eb", "#65a30d", "#ea580c"];
-const PRESETS = ["#4f46e5", "#7c3aed", "#2563eb", "#0369a1", "#0d9488", "#16a34a", "#d97706", "#ea580c", "#e11d48", "#be185d", "#475569", "#18181b"];
 
 /** A colour by name ("primary", "primary-800") as a hex code. */
 function hexOfRef(s: UiSettings, ref: string): string {
-  const name = colorNames(s).find((n) => ref === n || (ref.startsWith(`${n}-`) && SHADES.includes(Number(ref.slice(n.length + 1)) as (typeof SHADES)[number])));
+  const name = colorNames(s).find((n) => ref === n || (ref.startsWith(`${n}-`) && SHADES.includes(Number(ref.slice(n.length + 1)) as Shade)));
   if (!name) return "#000000";
   const shade = ref.slice(name.length + 1);
-  return shade ? buildScale(colorHex(s, name)).shades[Number(shade) as (typeof SHADES)[number]] : colorHex(s, name);
+  return shade ? buildScale(colorHex(s, name)).shades[Number(shade) as Shade] : colorHex(s, name);
 }
-const gradientCss = (s: UiSettings) => `linear-gradient(${s.gradient.angle}deg, ${[s.gradient.from, s.gradient.via, s.gradient.to].filter(Boolean).map((r) => hexOfRef(s, r)).join(", ")})`;
 
 /** The theme's own colours, offered as swatches in every colour picker of the step. */
 const themeSwatches = (s: UiSettings): Swatch[] => colorNames(s).map((c) => ({ name: c, hex: colorHex(s, c) }));
 
-/** The greys a setting gives, as a few colours side by side. */
-const greyStops = (s: UiSettings, neutral: UiSettings["neutral"]) => {
-  const l = themeSurfaces({ ...s, neutral }).light;
-  return [l.surface, l.border, l.strong, l.muted];
-};
-const GreyStrip = ({ stops, className }: { stops: string[]; className?: string }) => (
-  <span className={cn("flex shrink-0 overflow-hidden rounded-md ring-1 ring-inset ring-black/10", className)} aria-hidden="true">
-    {stops.map((c, i) => (
-      <i key={i} className="block flex-1" style={{ background: c }} />
-    ))}
-  </span>
-);
-
 /** One line about readability: green when it reads well, red with a fix when it doesn't. */
-function ReadBox({ c, onFix }: { c: Check; onFix?: () => void }) {
+function ReadLine({ c, onFix }: { c: Check; onFix?: () => void }) {
   const ok = c.ratio >= 4.5;
   const what = c.label.startsWith("Text on") ? `${c.fg === "#ffffff" ? "White" : "Dark"} text on this colour` : c.label === "Grey helper text" ? "Grey helper text on the page" : "Links in this colour on the page";
   return (
-    <li className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2.5 text-[13.5px]", ok ? "border-success/30 bg-success/10" : "border-destructive/30 bg-destructive/10")}>
-      <span className="flex min-w-0 flex-1 items-start gap-2">
-        {ok ? <CheckIcon className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" /> : <X className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />}
-        <span>
-          {what} {what.startsWith("Links") ? "are" : "is"} {ok ? "easy" : "hard"} to read ({c.ratio.toFixed(1)} to 1).
-        </span>
+    <li data-hard={ok ? undefined : ""}>
+      {ok ? <CheckIcon aria-hidden="true" /> : <X aria-hidden="true" />}
+      <span>
+        {what} {what.startsWith("Links") ? "are" : "is"} {ok ? "easy" : "hard"} to read ({c.ratio.toFixed(1)} to 1).
       </span>
       {!ok && onFix && (
-        <button type="button" onClick={onFix} className="h-7 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium hover:bg-muted">
+        <button type="button" onClick={onFix}>
           Use a darker shade
         </button>
       )}
     </li>
   );
 }
+const ReadList = ({ checks, onFix }: { checks: Check[]; onFix: (c: Check) => (() => void) | undefined }) =>
+  checks.length > 0 && (
+    <ul className="tb-read" aria-label="Can people read it?">
+      {checks.map((c) => (
+        <ReadLine key={c.label} c={c} onFix={onFix(c)} />
+      ))}
+    </ul>
+  );
 
-/** The name of a colour of your own, above its details. A name that can't be used yet stays as you type it. */
+/** The name of a colour of your own. A name that can't be used yet stays as you type it. */
 function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was just added: start with its name. */ focus: boolean }) {
   const list = b.settings.extraColors;
   const c = list[index];
   const [draft, setDraft] = useState<string | null>(null);
-  const { setColour } = useSetting();
+  const { setColour } = useShown();
   const others = list.filter((_, j) => j !== index).map((x) => x.name);
   const problem = draft !== null ? colorNameProblem(draft, others) : null;
   return (
-    <div className="flex flex-col gap-1">
+    <label className="tb-name">
+      <span>Name</span>
       <input
         autoFocus={focus}
         value={draft ?? c.name}
@@ -129,91 +102,154 @@ function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was 
           }
         }}
         onBlur={() => setDraft(null)}
-        className={cn("h-10 w-full rounded-lg border border-border bg-card px-3 text-[15px] font-medium outline-none focus:border-ring", problem && "border-destructive focus:border-destructive")}
       />
       {problem && (
-        <p id="extra-colour-problem" role="alert" className="text-xs text-destructive">
+        <small id="extra-colour-problem" role="alert">
           {problem} Until then it stays “{c.name}”.
-        </p>
+        </small>
       )}
-    </div>
+    </label>
   );
 }
 
-/** The details of one colour: presets, an exact code, whether text on it reads well, and its shades. */
-function ColourDetails({ b, name, extraIndex, onGone }: { b: Builder; name: string; extraIndex: number | null; onGone: () => void }) {
+/** What a shade is for, in one line. */
+function saysOf(name: string, shade: Shade, anchor: Shade, words: boolean): string {
+  if (shade === anchor) return `This is the colour you chose. ui-btn-${name} is exactly this one.`;
+  if (words) return "Soft and outline buttons, badges and coloured text use this one for their words, so they are easy to read.";
+  return `Made from your colour. ${shade < anchor ? "Lighter" : "Darker"} than what you chose.`;
+}
+
+/** One colour: change it here, and see all its shades. Open it for the codes. */
+function ColourRow({ b, id, name, checks, ground, open, added, onOpen }: { b: Builder; id: string; name: string; checks: Check[]; ground: string; open: boolean; added: boolean; onOpen: (open: boolean, el: HTMLElement) => void }) {
   const s = b.settings;
+  const { setAt, setColour } = useShown();
+  const { copied, copy } = useCopy();
   const hex = colorHex(s, name);
-  const checks = useMemo(() => readability(s).filter((c) => c.fix === name), [s, name]);
+  const scale = useMemo(() => buildScale(hex), [hex]);
+  const [picked, setPicked] = useState<Shade | null>(null);
+  const shade = picked ?? scale.anchor;
+  const extra = id.startsWith("x:") ? Number(id.slice(2)) : null;
+  const usual = extra === null ? DEFAULT_UI.colors[name as UiColor] : hex;
   const set = (h: string) => b.update(withColor(s, name, h));
-  const builtIn = extraIndex === null ? (name as UiColor) : null;
-  const changed = builtIn !== null && hex.toLowerCase() !== DEFAULT_UI.colors[builtIn].toLowerCase();
+  const touch = () => {
+    setAt(id);
+    setColour(name);
+  };
   return (
-    <>
-      <Section title="Pick a colour">
-        <div role="group" aria-label={`${nameOf(name)} presets`} className="flex flex-wrap gap-2">
-          {PRESETS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => set(c)}
-              aria-label={c}
-              aria-pressed={c === hex.toLowerCase()}
-              className={cn("size-[34px] cursor-pointer rounded-[10px] border-2 shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", c === hex.toLowerCase() ? "border-foreground" : "border-transparent hover:border-foreground/40")}
-              style={{ background: c }}
-            />
-          ))}
-        </div>
-      </Section>
-      <Section title="Or type an exact colour">
-        <div className="flex flex-wrap items-center gap-3">
-          <ColourField value={hex} onChange={set} label={`${nameOf(name)} colour`} swatches={themeSwatches(s)} />
-          {changed && (
-            <button type="button" onClick={() => set(DEFAULT_UI.colors[builtIn])} className="text-[13px] text-primary underline underline-offset-2">
-              Back to default
-            </button>
-          )}
-        </div>
-      </Section>
-      <ul className="flex flex-col gap-2" aria-label="Can people read it?">
-        {checks.map((c) => (
-          <ReadBox key={c.label} c={c} onFix={() => set(darkerShade(hex))} />
-        ))}
-      </ul>
-      {extraIndex !== null && (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              // Swap with the main colour. A name made from the colour's hue follows the new colour.
-              const c = s.extraColors[extraIndex];
-              const others = s.extraColors.filter((_, j) => j !== extraIndex).map((x) => x.name);
-              const newName = isHueName(c.name, c.hex) ? freeName(hueName(s.colors.primary), others) : c.name;
-              b.update(makeMain(s, c.name, newName));
-              onGone();
-            }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-medium hover:bg-muted"
-          >
-            <Star className="size-3.5" aria-hidden="true" /> Make this the main colour
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              b.update({ extraColors: s.extraColors.filter((_, j) => j !== extraIndex) });
-              onGone();
-            }}
-            className="h-8 rounded-lg border border-destructive/40 px-3 text-[13px] font-medium text-destructive hover:bg-destructive/10"
-          >
-            Remove this colour
-          </button>
+    <li className="tb-colour" data-open={open ? "" : undefined} onPointerDown={touch} onFocus={touch}>
+      <div className="tb-colour-row">
+        <h3>
+          {nameOf(name)}
+          <small>{extra === null ? NOTES[name as UiColor] : "Your own colour"}</small>
+        </h3>
+        <ColourField value={hex} onChange={set} label={`${nameOf(name)} colour`} swatches={themeSwatches(s)} />
+        <Strip
+          label={`${nameOf(name)} shades`}
+          name={name}
+          scale={scale}
+          value={open ? String(shade) : undefined}
+          onPick={(sh) => {
+            setPicked(sh);
+            if (!open) onOpen(true, document.activeElement as HTMLElement);
+          }}
+        />
+        <button type="button" id={`colour-${id}`} className="tb-open" aria-expanded={open} aria-label={`${nameOf(name)}: codes and more`} onClick={(e) => onOpen(!open, e.currentTarget)}>
+          <ChevronDown aria-hidden="true" />
+        </button>
+      </div>
+      <ReadList checks={open ? checks : checks.filter((c) => c.ratio < 4.5)} onFix={() => () => set(darkerShade(hex))} />
+      {open && (
+        <div className="tb-fold">
+          <div role="region" aria-label={nameOf(name)}>
+            <div className="tb-codes">
+              <p>
+                <b>
+                  {name}-{shade}
+                </b>{" "}
+                {saysOf(name, shade, scale.anchor, scale.shades[shade] === textShade(scale, ground, "light"))}
+              </p>
+              <ul aria-label="Copy">
+                {[scale.shades[shade], `ui-btn-${name}${shade === scale.anchor ? "" : `-${shade}`}`, `ui-bg-${name}-${shade}`, `ui-text-${name}-${shade}`].map((code) => (
+                  <li key={code}>
+                    <button type="button" aria-label={`Copy ${code}`} onClick={() => copy(code, code)}>
+                      <code>{code}</code>
+                      {copied === code ? <CheckIcon aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {extra !== null ? (
+              <div className="tb-own">
+                <ExtraName index={extra} b={b} focus={added} />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    // Swap with the main colour. A name made from the colour's hue follows the new colour.
+                    const c = s.extraColors[extra];
+                    const others = s.extraColors.filter((_, j) => j !== extra).map((x) => x.name);
+                    b.update(makeMain(s, c.name, isHueName(c.name, c.hex) ? freeName(hueName(s.colors.primary), others) : c.name));
+                    onOpen(false, e.currentTarget);
+                  }}
+                >
+                  <Star aria-hidden="true" /> Make this the main colour
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    onOpen(false, e.currentTarget);
+                    b.update({ extraColors: s.extraColors.filter((_, j) => j !== extra) });
+                  }}
+                >
+                  Remove this colour
+                </button>
+              </div>
+            ) : (
+              hex.toLowerCase() !== usual.toLowerCase() && (
+                <div className="tb-own">
+                  <button type="button" onClick={() => set(usual)}>
+                    Back to default
+                  </button>
+                </div>
+              )
+            )}
+          </div>
         </div>
       )}
-    </>
+    </li>
+  );
+}
+
+const PAGE = `<div style="padding:20px;height:100%;background:var(--ui-surface)"><div class="ui-card"><h3 class="ui-card-title">Order #1042</h3><p class="ui-card-text" style="margin-bottom:12px">3 items, RM 248.00</p><input class="ui-input" value="Aisyah Rahman" aria-label="Name"></div></div>`;
+const BOTH = `<div style="display:grid;gap:12px;align-content:center;justify-items:start;padding:20px;height:100%"><span class="ui-badge ui-badge-success">Paid</span><b style="font-weight:600">Order #1042</b><button type="button" class="ui-btn ui-btn-sm">Save</button></div>`;
+
+/** The greys, with the two readability checks that depend on them. */
+function Greys({ b, checks }: { b: Builder; checks: Check[] }) {
+  const s = b.settings;
+  return (
+    <Cell id="greys" title="Greys" note="Backgrounds, borders and helper text." live={<Example html={PAGE} />}>
+      <div role="group" aria-label="Greys" className="tb-greys">
+        {GREYS.map(([k, name]) => {
+          const l = themeSurfaces({ ...s, neutral: k }).light;
+          return (
+            <button key={k} type="button" aria-pressed={s.neutral === k} onClick={() => b.update({ neutral: k })}>
+              <span aria-hidden="true">
+                {[l.surface, l.border, l.strong, l.muted].map((c, i) => (
+                  <i key={i} style={{ background: c }} />
+                ))}
+              </span>
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <ReadList checks={checks.filter((c) => c.ratio < 4.5)} onFix={(c) => (c.fix ? () => b.update(withColor(s, c.fix!, darkerShade(colorHex(s, c.fix!)))) : undefined)} />
+    </Cell>
   );
 }
 
 /** The theme gradient (ui-bg-gradient, ui-text-gradient): from, an optional middle, to, and a direction. */
-function GradientControls({ b }: { b: Builder }) {
+function Gradient({ b }: { b: Builder }) {
   const s = b.settings;
   const g = s.gradient;
   const groups = colorNames(s).map((n) => ({
@@ -221,133 +257,117 @@ function GradientControls({ b }: { b: Builder }) {
     items: [{ value: n, label: nameOf(n), dot: colorHex(s, n) }, ...SHADES.map((sh) => ({ value: `${n}-${sh}`, label: `${nameOf(n)} ${sh}`, dot: hexOfRef(s, `${n}-${sh}`) }))],
   }));
   const set = (part: Partial<typeof g>) => b.update({ gradient: { ...g, ...part } });
+  const css = `linear-gradient(${g.angle}deg, ${[g.from, g.via, g.to].filter(Boolean).map((r) => hexOfRef(s, r)).join(", ")})`;
   return (
-    <>
-      <div className="flex h-16 items-center justify-center rounded-xl text-lg font-semibold text-white ring-1 ring-white/10" style={{ backgroundImage: gradientCss(s) }} role="img" aria-label="Your theme gradient">
-        <span className="drop-shadow">Big sale</span>
-      </div>
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-[13px] text-muted-foreground">
+    <Cell
+      id="gradient"
+      title="Gradient"
+      note={
+        <>
+          For headers, with <code>ui-bg-gradient</code>. For words, <code>ui-text-gradient</code>.
+        </>
+      }
+      span={12}
+      side
+      live={
+        <div className="tb-gradient" style={{ backgroundImage: css }} role="img" aria-label="Your theme gradient">
+          Big sale
+        </div>
+      }
+    >
+      <div className="tb-from-to">
         <span aria-hidden="true">From</span>
-        <SelectMenu label="Gradient from" size="sm" search="Find a colour" value={g.from} onChange={(from) => set({ from })} groups={groups} className="w-full" />
+        <SelectMenu label="Gradient from" search="Find a colour" value={g.from} onChange={(from) => set({ from })} groups={groups} className="w-full" />
         <span aria-hidden="true">Middle</span>
-        <SelectMenu label="Gradient middle" size="sm" search="Find a colour" value={g.via || "none"} onChange={(via) => set({ via: via === "none" ? "" : via })} groups={[{ items: [{ value: "none", label: "No middle colour" }] }, ...groups]} className="w-full" />
+        <SelectMenu label="Gradient middle" search="Find a colour" value={g.via || "none"} onChange={(via) => set({ via: via === "none" ? "" : via })} groups={[{ items: [{ value: "none", label: "No middle colour" }] }, ...groups]} className="w-full" />
         <span aria-hidden="true">To</span>
-        <SelectMenu label="Gradient to" size="sm" search="Find a colour" value={g.to} onChange={(to) => set({ to })} groups={groups} className="w-full" />
+        <SelectMenu label="Gradient to" search="Find a colour" value={g.to} onChange={(to) => set({ to })} groups={groups} className="w-full" />
       </div>
-      <Seg label="Gradient direction" full value={g.angle} options={GRADIENT_ANGLES.map((a): [number, string] => [a, ARROWS[a]])} onChange={(angle) => set({ angle })} />
-      <Hint>
-        One class for heroes and headers: <code>ui-bg-gradient</code>, or <code>ui-text-gradient</code> for gradient text. <code>ui-bg-gradient-{s.extraColors[0]?.name ?? "success"}</code> works for any colour.
-      </Hint>
-    </>
+      <Choose label="Gradient direction" value={g.angle} options={GRADIENT_ANGLES.map((a) => [a, ARROWS[a]] as const)} onPick={(angle) => set({ angle })} />
+    </Cell>
   );
 }
 
-/** Greys, with the two readability checks that depend on them. */
-function GreysDetails({ b }: { b: Builder }) {
-  const s = b.settings;
-  const checks = useMemo(() => readability(s).filter((c) => c.label === "Grey helper text" || c.label === "Brand links on the background"), [s]);
-  return (
-    <>
-      <div role="group" aria-label="Greys" className="flex flex-col gap-2">
-        {(Object.keys(GREYS) as (keyof typeof GREYS)[]).map((k) => (
-          <Choice key={k} selected={s.neutral === k} onClick={() => b.update({ neutral: k })} lead={<GreyStrip stops={greyStops(s, k)} className="h-6 w-[70px]" />} title={GREYS[k][0]} desc={GREYS[k][1]} />
-        ))}
-      </div>
-      <ul className="flex flex-col gap-2" aria-label="Can people read it?">
-        {checks.map((c) => (
-          <ReadBox key={c.label} c={c} onFix={c.fix ? () => b.update(withColor(s, c.fix!, darkerShade(colorHex(s, c.fix!)))) : undefined} />
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function DarkDetails({ b }: { b: Builder }) {
+function Dark({ b }: { b: Builder }) {
   const s = b.settings;
   return (
-    <>
-      <div role="group" aria-label="Dark mode" className="flex flex-col gap-2">
-        {(Object.keys(DARK_MODES) as (keyof typeof DARK_MODES)[]).map((k) => (
-          <Choice key={k} selected={s.dark === k} onClick={() => b.update({ dark: k })} title={DARK_MODES[k][0]} desc={DARK_MODES[k][1]} />
-        ))}
-      </div>
-      <Hint>
-        {s.dark === "attribute"
-          ? 'Components turn dark inside data-bs-theme="dark", the switch Bootstrap uses. A light page stays light, even on a computer set to dark mode.'
-          : s.dark === "device"
-            ? 'Also dark when the device is set to dark mode, unless the page says data-bs-theme="light".'
-            : "Components always stay light."}
-      </Hint>
-    </>
+    <Cell
+      id="dark"
+      title="Dark mode"
+      note={DARK_MODES[s.dark][1]}
+      live={
+        <div className="tb-both" data-off={s.dark === "off" ? "" : undefined}>
+          <Example html={BOTH} mode="light" />
+          {s.dark === "off" ? <span className="tb-none">No dark mode</span> : <Example html={BOTH} mode="dark" />}
+        </div>
+      }
+    >
+      <Choose label="Dark mode" value={s.dark} options={(Object.keys(DARK_MODES) as (keyof typeof DARK_MODES)[]).map((k) => [k, DARK_MODES[k][0]] as const)} onPick={(dark) => b.update({ dark })} />
+    </Cell>
   );
 }
 
-const MAIN: UiColor[] = ["primary", "secondary"];
-const STATUS: UiColor[] = ["success", "warning", "danger", "info"];
-
-/** Step 2. Your colours, one row each. */
+/** Step 2. Every colour in a row of its own, with all its shades. */
 export function ColourCard({ b }: { b: Builder }) {
   const s = b.settings;
-  const { open: picked, setOpen: setPicked, setColour } = useSetting();
+  const { setAt, setColour } = useShown();
+  const [open, setOpen] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
-  // A colour that's gone (another theme, or removed) leaves nothing open.
-  const sel = picked && (picked.startsWith("x:") ? Number(picked.slice(2)) < s.extraColors.length : true) ? picked : null;
-  const toggle = (key: string, name?: string) => {
-    if (name) setColour(name);
-    setPicked(sel === key ? null : key);
-  };
-  const extraIndex = sel?.startsWith("x:") ? Number(sel.slice(2)) : null;
+  const hold = useHold(open);
+  const checks = useMemo(() => readability(s), [s]);
+  const ground = useMemo(() => themeSurfaces(s).light.bg, [s]);
+  const list = useRef<HTMLUListElement>(null);
+  // A colour you just added is at the end of the list.
+  useEffect(() => {
+    if (added) list.current?.querySelector(`[id="colour-${added}"]`)?.closest("li")?.scrollIntoView({ block: "nearest" });
+  }, [added]);
 
-  const addColour = () => {
-    const list = s.extraColors;
-    if (list.length >= MAX_EXTRA_COLORS) return;
+  const add = () => {
+    const own = s.extraColors;
+    if (own.length >= MAX_EXTRA_COLORS) return;
     let k = 1;
-    while (list.some((c) => c.name === `colour-${k}`)) k++;
-    b.update({ extraColors: [...list, { name: `colour-${k}`, hex: ADD_POOL.find((h) => !list.some((c) => c.hex === h)) ?? ADD_POOL[0] }] });
+    while (own.some((c) => c.name === `colour-${k}`)) k++;
+    const id = `x:${own.length}`;
+    b.update({ extraColors: [...own, { name: `colour-${k}`, hex: ADD_POOL.find((h) => !own.some((c) => c.hex === h)) ?? ADD_POOL[0] }] });
     setColour(`colour-${k}`);
-    setPicked(`x:${list.length}`);
-    setAdded(`x:${list.length}`);
+    setAt(id);
+    setOpen(id);
+    setAdded(id);
   };
-
-  let details: CardDetails | null = null;
-  if (sel) {
-    if (extraIndex !== null) {
-      const c = s.extraColors[extraIndex];
-      details = {
-        key: sel,
-        title: c.name,
-        head: <ExtraName key={extraIndex} index={extraIndex} b={b} focus={added === sel} />,
-        sub: "A colour you added. It gets its own shades, buttons and badges.",
-        body: <ColourDetails b={b} name={c.name} extraIndex={extraIndex} onGone={() => setPicked(null)} />,
-      };
-    } else if (sel === "greys") details = { key: sel, title: "Greys", sub: "Backgrounds, borders and lines.", body: <GreysDetails b={b} /> };
-    else if (sel === "gradient") details = { key: sel, title: "Gradient", sub: "For heroes, headers and gradient text.", body: <GradientControls b={b} /> };
-    else if (sel === "dark") details = { key: sel, title: "Dark mode", sub: "Your colours get a dark version, made for you.", body: <DarkDetails b={b} /> };
-    else details = { key: sel, title: nameOf(sel), sub: NOTES[sel as UiColor], body: <ColourDetails b={b} name={sel} extraIndex={null} onGone={() => setPicked(null)} /> };
-  }
-
-  const chip = (c: UiColor) => <Chip key={c} id={c} label={nameOf(c)} value={s.colors[c]} dot={s.colors[c]} selected={sel === c} onClick={() => toggle(c, c)} />;
+  const ids: [id: string, name: string][] = colorNames(s).map((n) => {
+    const i = s.extraColors.findIndex((c) => c.name === n);
+    return [i < 0 ? n : `x:${i}`, n];
+  });
+  const full = s.extraColors.length >= MAX_EXTRA_COLORS;
   return (
-    <ThemeCard label="Colour" title="Colours" lead="Pick one to change it. A dot marks the exact shade you chose." details={details} onClose={() => setPicked(null)}>
-      <ChipGroup title="Main colours">
-        {MAIN.map(chip)}
-      </ChipGroup>
-      <ChipGroup title="Status colours">
-        {STATUS.map(chip)}
-      </ChipGroup>
-      <ChipGroup title="Greys and gradient">
-        <Chip id="greys" label="Greys" value={GREYS[s.neutral][0]} dot={`linear-gradient(90deg, ${greyStops(s, s.neutral).join(", ")})`} selected={sel === "greys"} onClick={() => toggle("greys")} />
-        <Chip id="gradient" label="Gradient" dot={gradientCss(s)} selected={sel === "gradient"} onClick={() => toggle("gradient")} />
-      </ChipGroup>
-      <ChipGroup title="Your own colours">
-        {s.extraColors.map((c, i) => (
-          <Chip key={i} id={`x:${i}`} label={c.name} value={c.hex} dot={c.hex} selected={sel === `x:${i}`} onClick={() => toggle(`x:${i}`, c.name)} />
+    <Step label="Colour" title="Colours" lead="Change a colour and its shades follow. The dot marks the one you chose.">
+      <ul ref={list} className="tb-colours">
+        {ids.map(([id, name]) => (
+          <ColourRow
+            key={id}
+            b={b}
+            id={id}
+            name={name}
+            checks={checks.filter((c) => c.fix === name)}
+            ground={ground}
+            open={open === id}
+            added={added === id}
+            onOpen={(on, el) => {
+              hold(el);
+              setOpen(on ? id : null);
+              setAdded(null);
+            }}
+          />
         ))}
-        <Chip id="add" add label={s.extraColors.length >= MAX_EXTRA_COLORS ? `Up to ${MAX_EXTRA_COLORS} colours` : "Add new colour"} disabled={s.extraColors.length >= MAX_EXTRA_COLORS} onClick={addColour} />
-      </ChipGroup>
-      <ChipGroup title="Light and dark">
-        <Chip id="dark" label="Dark mode" value={DARK_MODES[s.dark][0]} lead={<Moon />} selected={sel === "dark"} onClick={() => toggle("dark")} />
-      </ChipGroup>
-    </ThemeCard>
+      </ul>
+      <button type="button" className="tb-add" disabled={full} onClick={add}>
+        <Plus aria-hidden="true" /> {full ? `Up to ${MAX_EXTRA_COLORS} colours of your own` : "Add new colour"}
+      </button>
+      <Cells>
+        <Greys b={b} checks={checks.filter((c) => c.label === "Grey helper text" || c.label === "Brand links on the background")} />
+        <Dark b={b} />
+        <Gradient b={b} />
+      </Cells>
+    </Step>
   );
 }

@@ -165,6 +165,7 @@ test("Utilities: drawn by the real ui.css, and screen sizes switch with the widt
 test("Theme Builder: choose the utilities, see what each adds, and an old ui.css says so", async ({ page }) => {
   await page.goto("/theme-builder");
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
+  await page.getByRole("button", { name: /^Let me pick/ }).click();
   const hover = page.getByRole("checkbox", { name: /Hover and focus versions/ });
   await expect(hover).toBeChecked();
   await expect(page.getByText(/^\+\d+\.\d KB$/).first()).toBeVisible();

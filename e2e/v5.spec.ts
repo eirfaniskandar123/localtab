@@ -218,6 +218,7 @@ test("the DataTables page and the Table examples show the new looks, and Theme B
 
   await page.goto("/theme-builder");
   await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: /Export$/ }).click();
+  await page.getByRole("button", { name: /^Let me pick/ }).click();
   const box = page.getByRole("checkbox", { name: /DataTables look/ });
   await expect(box).toBeChecked();
   await box.uncheck();

@@ -9,11 +9,10 @@ const INTER = join(__dirname, "..", "public", "vendor", "fonts", "inter.woff2");
 
 const preview = (page: Page) => page.frameLocator('iframe[title="Theme preview"]');
 const step = (page: Page, name: string) => page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name: new RegExp(`${name}$`) }).click();
-const chip = (page: Page, id: string) => page.locator(`#chip-${id}`);
-/** Opens a setting (its details open below it). */
-const open = async (page: Page, id: string) => {
-  if ((await chip(page, id).getAttribute("aria-expanded")) !== "true") await chip(page, id).click();
-};
+/** The button that opens a colour's codes. */
+const more = (page: Page, id: string) => page.locator(`[id="colour-${id}"]`);
+/** The files of your own font are asked for below the fonts. */
+const ownFont = (page: Page) => page.getByRole("button", { name: /^Your own font/ }).click();
 const download = (page: Page) => page.getByRole("button", { name: /^Download ui\.css\s*·/ });
 /** Start, "Update my ui.css": drop a file, then carry on to change the theme. */
 const updateWith = async (page: Page, file: { name: string; mimeType: string; buffer: Buffer }, adjust = true) => {
@@ -32,12 +31,11 @@ test("the preview follows the primary colour, and md: sizes switch at tablet wid
   const errors = watchErrors(page);
   await page.goto("/theme-builder");
   await step(page, "Colour");
-  await open(page, "primary");
   await page.getByLabel("Primary colour code").fill("#0f766e");
   const save = preview(page).getByRole("button", { name: "Save order" });
   await expect.poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(15, 118, 110)");
 
-  await step(page, "Export");
+  await step(page, "Shape");
   const newOrder = preview(page).getByRole("button", { name: "New order" });
   await page.getByRole("group", { name: "Screen width" }).getByRole("button", { name: "Phone" }).click();
   await expect.poll(() => newOrder.evaluate((el) => el.getBoundingClientRect().height)).toBe(32);
@@ -49,7 +47,6 @@ test("the preview follows the primary colour, and md: sizes switch at tablet wid
 test("Buttons shows every state at once, including the focus ring", async ({ page }) => {
   await page.goto("/theme-builder");
   await step(page, "Buttons");
-  await open(page, "focus");
   await page.getByRole("group", { name: "Ring width" }).getByRole("button", { name: "4px" }).click();
   const focused = page.frameLocator('iframe[title="All states"]').locator("button.is-focus").first();
   await expect.poll(() => focused.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("0px 0px 0px 6px");
@@ -59,10 +56,8 @@ test("the downloaded ui.css has the settings and custom screen sizes", async ({ 
   await page.goto("/theme-builder");
   await page.getByLabel("Theme name").fill("Teal shop");
   await step(page, "Colour");
-  await open(page, "primary");
   await page.getByLabel("Primary colour code").fill("#0f766e");
   await step(page, "Shape");
-  await open(page, "screens");
   await page.getByRole("group", { name: "Screen sizes" }).getByRole("button", { name: /^Custom/ }).click();
   await page.getByLabel("md width in pixels").fill("700");
   await step(page, "Export");
@@ -93,7 +88,7 @@ test("Bootstrap only: no Tailwind start or format, and an old Tailwind ui.css co
   await step(page, "Export");
   await expect(page.getByRole("group", { name: "Your project uses" })).toHaveCount(0);
   await expect(page.getByText("Other frameworks")).toHaveCount(0);
-  await expect(page.getByText("Add one line after Bootstrap, in your layout.")).toBeVisible();
+  await expect(page.getByText("Put these two lines in the head of your layout, after Bootstrap.")).toBeVisible();
   const [d] = await Promise.all([page.waitForEvent("download"), download(page).click()]);
   const css = readFileSync((await d.path())!, "utf8");
   expect(css).toMatch(/^\/\*! ui\.css · Wind shop · version \d+\.\d+\.\d+ ·/);
@@ -138,7 +133,6 @@ test("Start: a template, a theme to pick, an older ui.css to update, and a Theme
   await step(page, "Start");
   const json = JSON.stringify({ name: "Rose shop", brand: "#e11d48", neutral: "slate", radius: 0.75, font: "inter" });
   await updateWith(page, { name: "purpletab-theme.json", mimeType: "application/json", buffer: Buffer.from(json) });
-  await open(page, "primary");
   await expect(page.getByLabel("Primary colour code")).toHaveValue("#e11d48");
 });
 
@@ -146,7 +140,6 @@ test("a theme made here shows in the component library", async ({ page }) => {
   await page.goto("/theme-builder");
   await page.getByLabel("Theme name").fill("Library test");
   await step(page, "Colour");
-  await open(page, "primary");
   await page.getByLabel("Primary colour code").fill("#b45309");
   await page.waitForTimeout(500); // saved a moment after the last change
   await step(page, "Export");
@@ -158,27 +151,23 @@ test("a theme made here shows in the component library", async ({ page }) => {
   await expect.poll(() => article.frameLocator("iframe").locator(".ui-btn").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(180, 83, 9)");
 });
 
-test("settings: details open below their row, one at a time, with the mouse and the keyboard", async ({ page }) => {
+test("a colour opens below its row, one at a time, with the mouse and the keyboard", async ({ page }) => {
+  // A laptop: tall screens show every row at once, and the page has nowhere to scroll back to.
+  await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto("/theme-builder");
   await step(page, "Colour");
-  const primary = chip(page, "primary");
+  const primary = more(page, "primary");
   await expect(primary).toHaveAttribute("aria-expanded", "false");
   await primary.click();
   await expect(primary).toHaveAttribute("aria-expanded", "true");
   const details = page.getByRole("region", { name: "Primary" });
   await expect(details).toBeVisible();
-  // The details come after the row, so Tab goes into them. Escape closes them and gives focus back.
+  // The details come after the button, so Tab goes into them.
   await expect(primary).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(details.locator(":focus")).toHaveCount(1);
-  await page.keyboard.press("Escape");
-  await expect(primary).toHaveAttribute("aria-expanded", "false");
-  await expect(primary).toBeFocused();
-  await expect(details).toHaveCount(0);
-  // Clicking the same item again closes it; another item switches.
-  await primary.click();
   // Another one opens. What was clicked stays where it was, though the long details above it are gone.
-  const info = chip(page, "info");
+  const info = more(page, "info");
   await info.scrollIntoViewIfNeeded();
   // Measured at the click itself: Playwright may scroll the row into view first.
   await info.evaluate((el) => addEventListener("click", () => (el.dataset.at = String(el.getBoundingClientRect().top)), { capture: true, once: true }));
@@ -186,38 +175,67 @@ test("settings: details open below their row, one at a time, with the mouse and 
   await expect(primary).toHaveAttribute("aria-expanded", "false");
   await expect(info).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("region", { name: "Info" })).toBeVisible();
-  expect(await info.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.at)))).toBeLessThan(2);
+  await expect(details).toHaveCount(0);
+  // The row grows while it opens, so the button in its middle moves by half of that.
+  expect(await info.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.at)))).toBeLessThan(24);
   await info.click();
   await expect(info).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the preview stays in view, points at what a setting changes, and shows every state for hover and focus", async ({ page }) => {
+/** A look inside the example of a setting: it is drawn in the page itself, in a shadow root. */
+const example = (page: Page, setting: string) => page.locator(`[data-setting="${setting}"] .tb-example`).first();
+
+test("every setting shows what it does right beside it", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/theme-builder");
+  await step(page, "Shape");
+  const look = (setting: string, part: string, prop: string) =>
+    example(page, setting)
+      .locator(part)
+      .first()
+      .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+  await expect.poll(() => look("borders", ".ui-card", "border-top-width")).toBe("1px");
+  await page.getByRole("group", { name: "Borders" }).getByRole("button", { name: "Heavy" }).click();
+  await expect.poll(() => look("borders", ".ui-card", "border-top-width")).toBe("3px");
+  await expect(example(page, "borders")).toBeInViewport();
+  const slider = page.getByRole("slider", { name: "Corner size in pixels" });
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(() => look("corners", ".ui-btn", "border-top-left-radius")).toBe("0px");
+  // The site's own look stays out of the examples, and theirs out of the site.
+  await expect(page.getByRole("button", { name: "Back to Modern" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to Modern" }).click();
+  await expect.poll(() => look("borders", ".ui-card", "border-top-width")).toBe("1px");
+
+  // Light or dark is one choice for every example.
+  const light = await look("borders", ".ui-card", "background-color");
+  await page.getByRole("group", { name: "Light or dark settings" }).getByRole("button", { name: "Dark" }).click();
+  await expect.poll(() => look("borders", ".ui-card", "background-color")).not.toBe(light);
+  await step(page, "Text");
+  await page.getByRole("group", { name: "Base size" }).getByRole("button", { name: "14px" }).click();
+  await expect.poll(() => look("size", "p:nth-child(3)", "font-size")).toBe("14px");
+  expect(errors).toEqual([]);
+});
+
+test("the page below the settings points at what one changes, and Export goes without it", async ({ page }) => {
   await page.goto("/theme-builder");
   const pane = page.getByRole("region", { name: "Preview", exact: true });
   await step(page, "Colour");
-  await pane.getByRole("button", { name: "On a page" }).click();
-  await open(page, "warning");
+  await more(page, "warning").click();
   const outline = (selector: string) => preview(page).locator(selector).first().evaluate((el) => getComputedStyle(el).outlineStyle);
   await expect.poll(() => outline(".ui-badge-warning")).toBe("dashed");
   expect(await outline(".ui-badge-info")).toBe("none");
-  // The gradient has a place on the page while you change it.
-  await open(page, "gradient");
-  await expect(preview(page).getByText("Year-end sale")).toBeVisible();
-  await expect(pane).toBeInViewport({ ratio: 0.9 });
-  await step(page, "Buttons");
-  await expect(preview(page).getByText("Year-end sale")).toHaveCount(0);
-  await open(page, "hover");
-  await expect(page.locator('iframe[title="All states"]')).toBeVisible();
-  await pane.getByRole("button", { name: "On a page" }).click();
-  await expect(page.locator('iframe[title="All states"]')).toHaveCount(0);
   await step(page, "Motion");
   await page.getByRole("group", { name: "Motion" }).getByRole("button", { name: /^Lively/ }).click();
   await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("Lively");
   // Dark mode off in the theme: nothing dark to look at.
   await step(page, "Colour");
-  await open(page, "dark");
   await page.getByRole("group", { name: "Dark mode" }).getByRole("button", { name: /^Off/ }).click();
   await expect(pane.getByRole("button", { name: "Dark" })).toBeDisabled();
+  await expect(page.getByText("No dark mode", { exact: true })).toBeVisible();
+  await step(page, "Export");
+  await expect(pane).toHaveCount(0);
 });
 
 test("each step shows what you have chosen in it, and the page has its help", async ({ page }) => {
@@ -235,7 +253,7 @@ test("each step shows what you have chosen in it, and the page has its help", as
   await expect(page.locator("#main").getByRole("link", { name: /^Add ui\.css to your project/ })).toHaveAttribute("href", "/components/install");
 });
 
-test("on a phone: one column, the preview stays at the top, and no sideways scroll", async ({ page }) => {
+test("on a phone: one column, no sideways scroll, and the button you change stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/theme-builder");
   await expect(page.getByRole("region", { name: "Start" })).toBeVisible();
@@ -245,11 +263,16 @@ test("on a phone: one column, the preview stays at the top, and no sideways scro
     expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(390);
   }
   await step(page, "Colour");
-  await chip(page, "primary").click();
+  await more(page, "primary").click();
   await expect(page.getByRole("region", { name: "Primary" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await chip(page, "info").scrollIntoViewIfNeeded();
-  await expect(page.getByRole("region", { name: "Preview", exact: true })).toBeInViewport({ ratio: 0.95 });
+  await step(page, "Buttons");
+  const strip = page.getByRole("group", { name: "Hover background", exact: true });
+  await strip.getByRole("button", { name: "900", exact: true }).click();
+  await expect(strip).toBeInViewport({ ratio: 0.9 });
+  const now = page.locator(".tb-now");
+  await expect(now).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(() => now.locator(".ui-btn").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(42, 36, 134)");
 });
 
 test("your own font: upload, preview, kept after a reload, and the ZIP with the files", async ({ page }) => {
@@ -257,7 +280,7 @@ test("your own font: upload, preview, kept after a reload, and the ZIP with the 
   const woff2 = readFileSync(INTER);
   await page.goto("/theme-builder");
   await step(page, "Text");
-  await open(page, "own");
+  await ownFont(page);
   await page.getByLabel("Upload your font files").setInputFiles([
     { name: "Satoshi-Bold.woff2", mimeType: "font/woff2", buffer: woff2 },
     { name: "Satoshi-Regular.woff2", mimeType: "font/woff2", buffer: woff2 },
@@ -266,7 +289,7 @@ test("your own font: upload, preview, kept after a reload, and the ZIP with the 
   await expect(page.getByLabel("Font name")).toHaveValue("Satoshi");
   await expect(page.getByText("Not added: notes.woff2: not a woff2 font file.")).toBeVisible();
   await expect(page.getByLabel("Weight of Satoshi-Bold.woff2")).toHaveAttribute("data-value", "700");
-  await expect(chip(page, "font")).toContainText("Satoshi");
+  await expect(page.getByRole("group", { name: "Body font" }).getByRole("button", { pressed: true })).toContainText("Satoshi");
 
   // The preview uses it, under its own ui- name.
   const frameFont = () =>
@@ -280,26 +303,24 @@ test("your own font: upload, preview, kept after a reload, and the ZIP with the 
   await page.waitForTimeout(500);
   await page.reload();
   await step(page, "Text");
-  await open(page, "own");
   await expect(page.getByLabel("Font name")).toHaveValue("Satoshi");
   await expect.poll(frameFont).toEqual({ family: "ui-Satoshi, ui-sans-serif, system-ui, sans-serif", loaded: true });
 
   await step(page, "Export");
-  await expect(page.getByText("2. Save your font files in a fonts folder next to ui.css, in public/css/fonts.")).toBeVisible();
-  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download ui.css with the fonts (ZIP)" }).click()]);
+  await expect(page.getByText("public/css/fonts/Satoshi-Bold.woff2")).toBeVisible();
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download everything (ZIP)" }).click()]);
   const JSZip = (await import("jszip")).default;
   const z = await JSZip.loadAsync(readFileSync((await zip.path())!));
-  expect(Object.keys(z.files).sort()).toEqual(["fonts/", "fonts/Satoshi-Bold.woff2", "fonts/Satoshi-Regular.woff2", "ui.css"]);
-  const css = await z.file("ui.css")!.async("string");
+  expect(Object.values(z.files).filter((f) => !f.dir).map((f) => f.name).sort()).toEqual(["css/fonts/Satoshi-Bold.woff2", "css/fonts/Satoshi-Regular.woff2", "css/ui.css", "js/ui.js"]);
+  const css = await z.file("css/ui.css")!.async("string");
   expect(css).toContain('font-family: "ui-Satoshi";');
   expect(css).toContain('src: url("fonts/Satoshi-Bold.woff2") format("woff2");');
-  expect((await z.file("fonts/Satoshi-Bold.woff2")!.async("uint8array")).byteLength).toBe(woff2.byteLength);
+  expect((await z.file("css/fonts/Satoshi-Bold.woff2")!.async("uint8array")).byteLength).toBe(woff2.byteLength);
 
   // Removing it goes back to the page's font.
   await step(page, "Text");
-  await open(page, "own");
   await page.getByRole("button", { name: "Remove the uploaded font" }).click();
-  await expect(chip(page, "font")).toContainText("Your page's font");
+  await expect(page.getByRole("group", { name: "Body font" }).getByRole("button", { pressed: true })).toContainText("Your page's font");
   expect(errors).toEqual([]);
 });
 
@@ -309,7 +330,6 @@ test("a ui.css with an uploaded font, opened where its files aren't, says so", a
   await page.goto("/theme-builder");
   await updateWith(page, { name: "ui.css", mimeType: "text/css", buffer: Buffer.from(css) });
   await step(page, "Text");
-  await open(page, "own");
   await expect(page.getByText(/This theme uses Satoshi, but its files aren.t in this browser/)).toBeVisible();
   await page.getByLabel("Upload your font files").setInputFiles({ name: "Satoshi-Regular.woff2", mimeType: "font/woff2", buffer: readFileSync(INTER) });
   await expect(page.getByLabel("Font name")).toHaveValue("Satoshi");
@@ -319,7 +339,7 @@ test("the component library shows a theme's uploaded font", async ({ page }) => 
   await page.goto("/theme-builder");
   await page.getByLabel("Theme name").fill("Font test");
   await step(page, "Text");
-  await open(page, "own");
+  await ownFont(page);
   await page.getByLabel("Upload your font files").setInputFiles({ name: "Satoshi-Regular.woff2", mimeType: "font/woff2", buffer: readFileSync(INTER) });
   await expect(page.getByLabel("Font name")).toHaveValue("Satoshi");
   await page.waitForTimeout(500); // saved a moment after the last change
@@ -333,23 +353,14 @@ test("the component library shows a theme's uploaded font", async ({ page }) => 
     .toBe(true);
 });
 
-test("on a phone held sideways the preview leaves room for the settings", async ({ page }) => {
-  for (const [width, height] of [[667, 375], [740, 360], [568, 320]]) {
+test("on a phone held sideways everything fits the width", async ({ page }) => {
+  for (const [width, height] of [[667, 375], [568, 320]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/theme-builder");
-    await step(page, "Colour");
-    await page.getByRole("group", { name: "What to preview" }).getByRole("button", { name: "On a page" }).click();
-    await open(page, "primary");
-    const swatches = page.getByRole("region", { name: "Primary" });
-    await expect(swatches).toBeVisible();
-    await swatches.evaluate((el) => el.scrollIntoView({ block: "start" }));
-    const preview = (await page.getByRole("region", { name: "Preview", exact: true }).boundingBox())!;
-    const details = (await swatches.boundingBox())!;
-    // Beside the settings, or scrolled away above them: never on top of them.
-    expect(preview.x >= details.x + details.width || preview.y + preview.height <= details.y + 1, `${width}x${height}`).toBe(true);
-    const dark = (await page.getByRole("group", { name: "Light or dark examples" }).getByRole("button", { name: "Dark" }).boundingBox())!;
-    expect(dark.x + dark.width, `${width}x${height}`).toBeLessThanOrEqual(preview.x + preview.width);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    for (const name of ["Colour", "Buttons", "Shape", "Export"]) {
+      await step(page, name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} ${width}x${height}`).toBeLessThanOrEqual(0);
+    }
   }
 });
 
@@ -362,7 +373,7 @@ test("Colour: every shade with its code, which one is yours, and the classes to 
   await expect(all).toHaveCount(6);
   // A shade opens its colour, in the settings too.
   await all.filter({ has: page.getByRole("button", { name: /^success-700/ }) }).getByRole("button", { name: /^success-700/ }).click();
-  await expect(chip(page, "success")).toHaveAttribute("aria-expanded", "true");
+  await expect(more(page, "success")).toHaveAttribute("aria-expanded", "true");
   const green = page.getByRole("group", { name: "Success shades" });
   await expect(green.getByRole("button", { name: "success-500, #16a34a, your colour" })).toBeVisible();
   await expect(page.getByText(/are easy to read\.|so they are easy to read/)).toBeVisible();
@@ -384,12 +395,12 @@ test("Buttons: a colour's own hover and selected look, back to automatic, and Bo
   const states = page.frameLocator('iframe[title="All states"]');
   const look = (selector: string, prop: "backgroundColor" | "color") => states.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
   await expect.poll(() => look("button.ui-btn-success", "backgroundColor")).toBe("rgb(22, 163, 74)");
-  await open(page, "hover");
-  await page.getByRole("group", { name: "Hover background" }).getByRole("button", { name: "800", exact: true }).click();
+  const hover800 = page.getByRole("group", { name: "Hover background", exact: true }).getByRole("button", { name: "800", exact: true });
+  await hover800.click();
   await expect.poll(() => look("button.is-hover:not(.is-active)", "backgroundColor")).toBe("rgb(0, 87, 34)");
   expect(await look("button.is-hover:not(.is-active)", "color")).toBe("rgb(255, 255, 255)");
-  await expect(chip(page, "hover")).toContainText("success-800");
-  await open(page, "selected");
+  await expect(hover800).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("group", { name: "State", exact: true }).getByRole("button", { name: "Selected" }).click();
   await page.getByLabel("Selected background of your own code").fill("#111827");
   await expect.poll(() => look('button[aria-pressed="true"]', "backgroundColor")).toBe("rgb(17, 24, 39)");
   await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("1 set by you");
@@ -406,18 +417,40 @@ test("Buttons: a colour's own hover and selected look, back to automatic, and Bo
   await updateWith(page, { name: "ui.css", mimeType: "text/css", buffer: Buffer.from(css) });
   await step(page, "Buttons");
   await page.getByRole("group", { name: "Button colours" }).getByRole("button", { name: "Success" }).click();
-  await expect(chip(page, "hover")).toContainText("success-800");
+  await expect(hover800).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Make them automatic" }).click();
-  await expect(chip(page, "hover")).not.toContainText("success-800");
+  await expect(hover800).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("Automatic");
   expect(errors).toEqual([]);
 });
 
-test("a setting that opens below the screen comes into view", async ({ page }) => {
+test("a colour opened from a shade stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/theme-builder");
   await step(page, "Colour");
-  await chip(page, "danger").click();
+  await page.getByRole("group", { name: "Danger shades" }).getByRole("button", { name: /^danger-300/ }).click();
   await expect(page.getByLabel("Danger colour code")).toBeInViewport();
   await expect(page.getByRole("group", { name: "Danger shades" })).toBeInViewport();
+  await expect(page.getByText("ui-btn-danger-300", { exact: true })).toBeVisible();
+});
+
+test("Export: everything in one ZIP, each file in its place", async ({ page }) => {
+  await page.goto("/theme-builder");
+  await step(page, "Export");
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download everything (ZIP)" }).click()]);
+  expect(zip.suggestedFilename()).toBe("ui-files.zip");
+  const JSZip = (await import("jszip")).default;
+  const z = await JSZip.loadAsync(readFileSync((await zip.path())!));
+  expect(Object.values(z.files).filter((f) => !f.dir).map((f) => f.name).sort()).toEqual(["css/ui.css", "js/ui.js"]);
+  expect(await z.file("js/ui.js")!.async("string")).toMatch(/^\/\*! ui\.js/);
+
+  // "Everything" puts back what was left out, and "Let me pick" remembers it.
+  const way = (name: string) => page.getByRole("group", { name: "What goes in the file" }).getByRole("button", { name: new RegExp(`^${name}`) });
+  await way("Let me pick").click();
+  await page.getByRole("checkbox", { name: /^Charts/ }).uncheck();
+  await expect(page.getByRole("status").filter({ hasText: "of 67 components" })).toBeVisible();
+  await way("Everything").click();
+  await expect(page.getByRole("status").filter({ hasText: "with all 67 components" })).toBeVisible();
+  await way("Let me pick").click();
+  await expect(page.getByRole("checkbox", { name: /^Charts/ })).not.toBeChecked();
 });

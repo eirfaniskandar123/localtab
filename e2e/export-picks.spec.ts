@@ -5,7 +5,8 @@ const step = (page: Page, name: string) => page.getByRole("navigation", { name: 
 const exportStep = async (page: Page) => {
   await page.goto("/theme-builder");
   await step(page, "Export");
-  await expect(page.getByRole("heading", { name: "Components" })).toBeVisible();
+  await page.getByRole("button", { name: /^Let me pick/ }).click();
+  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
 };
 const save = async (page: Page, name: RegExp) => {
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name }).click()]);
@@ -106,7 +107,6 @@ test("Export: a minified ui.css opens again in Theme Builder with its picks", as
 
 test("Export: a starting layout file with the chosen files in it", async ({ page }) => {
   await exportStep(page);
-  await page.getByText("Or start from a layout file").click();
   const layout = await save(page, /^Download app\.blade\.php/);
   expect(layout).toContain("{{ asset('css/ui.css') }}");
   expect(layout).toContain("{{ asset('js/ui.js') }}");
