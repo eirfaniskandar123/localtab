@@ -180,13 +180,13 @@ test("settings: details open below their row, one at a time, with the mouse and 
   // Another one opens. What was clicked stays where it was, though the long details above it are gone.
   const info = chip(page, "info");
   await info.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  const before = (await info.boundingBox())!.y;
+  // Measured at the click itself: Playwright may scroll the row into view first.
+  await info.evaluate((el) => addEventListener("click", () => (el.dataset.at = String(el.getBoundingClientRect().top)), { capture: true, once: true }));
   await info.click();
   await expect(primary).toHaveAttribute("aria-expanded", "false");
   await expect(info).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("region", { name: "Info" })).toBeVisible();
-  expect(Math.abs((await info.boundingBox())!.y - before)).toBeLessThan(2);
+  expect(await info.evaluate((el) => Math.abs(el.getBoundingClientRect().top - Number(el.dataset.at)))).toBeLessThan(2);
   await info.click();
   await expect(info).toHaveAttribute("aria-expanded", "false");
 });
@@ -327,4 +327,23 @@ test("the component library shows a theme's uploaded font", async ({ page }) => 
   await expect
     .poll(() => article.frameLocator("iframe").locator(".ui-btn").first().evaluate((el) => el.ownerDocument.fonts.check('600 16px "ui-Satoshi"') && getComputedStyle(el).fontFamily.startsWith("ui-Satoshi")), { timeout: 20_000 })
     .toBe(true);
+});
+
+test("on a phone held sideways the preview leaves room for the settings", async ({ page }) => {
+  for (const [width, height] of [[667, 375], [740, 360], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/theme-builder");
+    await step(page, "Colour");
+    await open(page, "primary");
+    const swatches = page.getByRole("region", { name: "Primary" });
+    await expect(swatches).toBeVisible();
+    await swatches.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const preview = (await page.getByRole("region", { name: "Preview", exact: true }).boundingBox())!;
+    const details = (await swatches.boundingBox())!;
+    // Beside the settings, or scrolled away above them: never on top of them.
+    expect(preview.x >= details.x + details.width || preview.y + preview.height <= details.y + 1, `${width}x${height}`).toBe(true);
+    const dark = (await page.getByRole("group", { name: "Preview mode" }).getByRole("button", { name: "Dark" }).boundingBox())!;
+    expect(dark.x + dark.width, `${width}x${height}`).toBeLessThanOrEqual(preview.x + preview.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
 });

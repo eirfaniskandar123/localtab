@@ -736,7 +736,7 @@
 /* The steps as a row on top, the names under the numbers */
 @media (max-width: 1179.98px) {
   .tb-cols {
-    grid-template-columns: clamp(340px, 42vw, 440px) minmax(0, 1fr);
+    grid-template-columns: clamp(min(340px, 47vw), 42vw, 440px) minmax(0, 1fr);
   }
   .tb-steps {
     position: static;
@@ -774,8 +774,9 @@
   }
 }
 
-/* On a phone the preview is a strip that stays at the top, with the settings below it. */
-@media (max-width: 759.98px) {
+/* On a phone the preview is a strip that stays at the top, with the settings below it.
+   Held sideways there is no height for that: they stay side by side, or the strip scrolls away. */
+@media (max-width: 599.98px), (max-width: 759.98px) and (min-height: 500px) {
   .tb {
     --in: 16px;
   }
@@ -827,6 +828,35 @@
     order: 3;
     height: auto;
     box-shadow: none;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .tb-pick button {
+    padding: 0 6px;
+  }
+  .tb-pick button:has(svg) {
+    min-width: 32px;
+  }
+}
+/* A narrow preview beside the settings: less room for its buttons */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  .tb-pick button {
+    padding: 0 8px;
+  }
+}
+@media (min-width: 600px) and (max-width: 759.98px) and (max-height: 499.98px) {
+  .tb-pick[aria-label="Preview width"] {
+    display: none;
+  }
+  .tb-pick + .tb-pick + .tb-pick {
+    margin-left: auto;
+    border: 0;
+  }
+}
+@media (max-width: 599.98px) and (max-height: 499.98px) {
+  .tb-preview {
+    position: static;
   }
 }
 

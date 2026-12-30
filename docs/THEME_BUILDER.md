@@ -4,7 +4,7 @@
 
 ## The page
 
-The steps are on the left with what you have chosen in each. The open step is one card in the middle (`card/ThemeCard.tsx`), and the preview of your theme stays in view on the right. Under 1180px the steps are a row on top. Under 760px everything is one column, and the preview is a strip that stays at the top.
+The steps are on the left with what you have chosen in each. The open step is one card in the middle (`card/ThemeCard.tsx`), and the preview of your theme stays in view on the right. Under 1180px the steps are a row on top. Under 760px everything is one column, and the preview is a strip that stays at the top. A phone held sideways has the settings and the preview side by side from 600px.
 
 - A setting is a row (`card/Chip.tsx`). A click opens its details right below it, one setting at a time. `useHold` in `view.tsx` keeps the row you clicked under the pointer when the details above it close.
 - Rows use `aria-expanded` and `aria-controls="details-<id>"`. Escape closes the details and gives focus back to the row (`#chip-<id>`). A list or dialog inside the details keeps its own Escape.
