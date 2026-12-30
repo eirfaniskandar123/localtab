@@ -4,17 +4,24 @@ import { Monitor, Moon, Smartphone, Sun, Tablet } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { BootstrapFrame, type PreviewFont } from "@/components/ui-library/BootstrapFrame";
 import { DeviceFrame } from "@/components/ui-library/DeviceFrame";
-import { STATES_SCREEN, themeScreen } from "@/lib/ui-theme/builder";
+import { statesScreen, themeScreen } from "@/lib/ui-theme/builder";
 import { forcedStatesCss, previewCss } from "@/lib/ui-theme/library";
-import type { UiSettings } from "@/lib/ui-theme/settings";
-import { partsOf, pointCss } from "./points";
+import { colorNames, type UiSettings } from "@/lib/ui-theme/settings";
+import { partsOf, pointCss, stateCss } from "./points";
+import { ShadeBoard } from "./ShadeBoard";
+import type { StepName } from "./Stepper";
+import { useSetting } from "./view";
 
 const WIDTHS = { desktop: 1040, tablet: 768, phone: 375 } as const;
 type Device = keyof typeof WIDTHS;
 const DEVICES: [Device, string, typeof Monitor][] = [["desktop", "Desktop", Monitor], ["tablet", "Tablet", Tablet], ["phone", "Phone", Smartphone]];
 const MODES: ["light" | "dark", string, typeof Sun][] = [["light", "Light", Sun], ["dark", "Dark", Moon]];
-/** The settings you can only see in a state: hover, pressed, focus and disabled. */
-const STATES = ["hover", "press", "focus", "disabled"];
+
+/** What a step shows first. Every step can show your theme on a page too. */
+type View = "shades" | "states" | "page";
+const OWN: Partial<Record<StepName, [View, string]>> = { Colour: ["shades", "Shades"], Buttons: ["states", "All states"] };
+/** Settings of the Colour step that only show on a page. */
+const ON_PAGE = ["greys", "gradient", "dark"];
 
 /** Light or dark: the same as the site until you pick one. */
 function useMode() {
@@ -37,33 +44,33 @@ function useMode() {
   ] as const;
 }
 
-/** Your theme on a page, beside every step. It opens at the widest screen that still reads well here, and shows which parts the open setting changes. */
-export function Preview({ settings, open, font }: { settings: UiSettings; /** The setting that is open. */ open: string | null; font?: PreviewFont | null }) {
+/** The stage: the shades of your colours, a button in every state, or your theme on a page. It follows the step and the setting that is open. */
+export function Preview({ step, settings, font }: { step: StepName; settings: UiSettings; font?: PreviewFont | null }) {
+  const { open, setOpen, colour, setColour } = useSetting();
   // The file is rebuilt on every change; let typing and dragging stay smooth while it catches up.
   const s = useDeferredValue(settings);
   const [picked, pickMode] = useMode();
   const [device, setDevice] = useState<Device | null>(null);
-  const [fits, setFits] = useState<Device>("tablet");
-  const [view, setView] = useState<"page" | "states">("page");
+  const [room, setRoom] = useState<number>(WIDTHS.tablet);
+  const [chosen, setChosen] = useState<{ step: StepName; view: View } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const darkOff = settings.dark === "off";
   const mode = darkOff ? "light" : picked;
-
-  useEffect(() => setView(open && STATES.includes(open) ? "states" : "page"), [open]);
+  const own = OWN[step];
+  const view: View = !own || (step === "Colour" && open && ON_PAGE.includes(open)) ? "page" : chosen?.step === step ? chosen.view : own[0];
 
   useEffect(() => {
     const el = box.current!;
-    const ro = new ResizeObserver(() => {
-      const room = el.clientWidth;
-      if (room) setFits(room >= WIDTHS.desktop * 0.8 ? "desktop" : room >= WIDTHS.tablet * 0.76 ? "tablet" : "phone");
-    });
+    const ro = new ResizeObserver(() => el.clientWidth && setRoom(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const now = device ?? (room >= WIDTHS.desktop * 0.8 ? "desktop" : room >= WIDTHS.tablet * 0.76 ? "tablet" : "phone");
+  const width = now === "desktop" ? Math.min(Math.max(room, WIDTHS.desktop), 1280) : WIDTHS[now];
 
   // Bring the part a setting changes into view.
   useEffect(() => {
-    const parts = open && partsOf(open, settings);
+    const parts = view === "page" && open && partsOf(open, settings);
     if (!parts) return;
     const t = setTimeout(() => {
       const el = box.current;
@@ -77,50 +84,72 @@ export function Preview({ settings, open, font }: { settings: UiSettings; /** Th
       if (top < 0 || top + Math.min(r.height * scale, el.clientHeight / 2) > el.clientHeight) el.scrollBy({ top: top - 24, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }, 120);
     return () => clearTimeout(t);
-    // Only when another setting opens.
+    // Only when another setting opens, or the page comes back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, view]);
 
-  const states = view === "states";
   const theme = useMemo(() => previewCss(s), [s]);
-  const css = useMemo(() => (states ? `${theme}\n${forcedStatesCss(theme)}` : theme), [theme, states]);
-  const body = useMemo(() => (states ? STATES_SCREEN : themeScreen(s, open === "gradient")), [states, s, open]);
-  const now = device ?? fits;
+  const names = colorNames(s);
+  const c = names.includes(colour) ? colour : "primary";
+  const states = view === "states";
+  const statesTheme = useMemo(() => (states ? `${theme}\n${forcedStatesCss(theme)}` : ""), [theme, states]);
+  const page = useMemo(() => themeScreen(s, open === "gradient"), [s, open]);
+  const openName = open?.startsWith("x:") ? (s.extraColors[Number(open.slice(2))]?.name ?? null) : open && names.includes(open) ? open : null;
 
   return (
-    <section aria-label="Preview" className="tb-preview">
+    <section aria-label="Preview" className="tb-preview" data-view={view}>
       <div className="tb-view">
         <div role="group" aria-label="What to preview" className="tb-pick">
-          {(
-            [
-              ["page", "Page"],
-              ["states", "All states"],
-            ] as const
-          ).map(([v, name]) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+          {(own ? [own, ["page", "On a page"] as [View, string]] : [["page", "On a page"] as [View, string]]).map(([v, name]) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setChosen({ step, view: v })}>
               {name}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="Preview width" className="tb-pick">
-          {DEVICES.map(([d, name, Icon]) => (
-            <button key={d} type="button" aria-pressed={now === d} aria-label={name} title={name} onClick={() => setDevice(d)}>
-              <Icon aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label="Preview mode" className="tb-pick">
-          {MODES.map(([m, name, Icon]) => (
-            <button key={m} type="button" aria-pressed={mode === m} aria-label={name} title={m === "dark" && darkOff ? "Dark mode is off in this theme" : name} disabled={m === "dark" && darkOff} onClick={() => pickMode(m)}>
-              <Icon aria-hidden="true" />
-            </button>
-          ))}
-        </div>
+        {view === "page" && (
+          <div role="group" aria-label="Preview width" className="tb-pick">
+            {DEVICES.map(([d, name, Icon]) => (
+              <button key={d} type="button" aria-pressed={now === d} aria-label={name} title={name} onClick={() => setDevice(d)}>
+                <Icon aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+        {view !== "shades" && (
+          <div role="group" aria-label="Preview mode" className="tb-pick">
+            {MODES.map(([m, name, Icon]) => (
+              <button key={m} type="button" aria-pressed={mode === m} aria-label={name} title={m === "dark" && darkOff ? "Dark mode is off in this theme" : name} disabled={m === "dark" && darkOff} onClick={() => pickMode(m)}>
+                <Icon aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      <div ref={box} className="tb-screen" data-mode={mode}>
-        <DeviceFrame width={WIDTHS[now]} className="tb-paper">
-          <BootstrapFrame title={states ? "All states" : "Theme preview"} body={body} themeCss={open && !states ? css + pointCss(open, s) : css} mode={mode} font={font} fit minHeight={280} />
-        </DeviceFrame>
+      <div className="tb-stage">
+        {/* The page is always there, so going back to it is instant. */}
+        <div ref={box} className="tb-screen" data-mode={mode} inert={view !== "page"}>
+          <DeviceFrame width={width} className="tb-paper">
+            <BootstrapFrame title="Theme preview" body={page} themeCss={open && view === "page" ? theme + pointCss(open, s) : theme} mode={mode} font={font} fit minHeight={280} />
+          </DeviceFrame>
+        </div>
+        {states && (
+          <div className="tb-layer tb-states">
+            <BootstrapFrame title="All states" body={statesScreen(c)} themeCss={statesTheme + stateCss(open)} mode={mode} font={font} minHeight={0} />
+          </div>
+        )}
+        {view === "shades" && (
+          <div className="tb-layer">
+            <ShadeBoard
+              s={s}
+              open={openName}
+              onOpen={(name) => {
+                setColour(name);
+                const i = s.extraColors.findIndex((x) => x.name === name);
+                setOpen(i < 0 ? name : `x:${i}`);
+              }}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

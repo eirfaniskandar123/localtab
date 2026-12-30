@@ -227,45 +227,47 @@ export function themeScreen(s: UiSettings, gradient = false): string {
 const STATE_COLS: [string, string][] = [
   ["Normal", ""],
   ["Hover", "is-hover"],
-  ["Focus", "is-focus"],
   ["Pressed", "is-hover is-active"],
+  ["Selected", "selected"],
+  ["Focus", "is-focus"],
   ["Disabled", "disabled"],
-  ["Loading", "loading"],
 ];
+/** Which column a setting of the Buttons step changes. */
+export const STATE_OF: Record<string, number> = { normal: 0, hover: 1, press: 2, selected: 3, focus: 4, disabled: 5 };
+const STATE_ROWS = ["", "soft", "outline", "ghost"];
 
-/** Every button style in every state at once, plus fields and brand shades. Uses forced-state classes. */
-export const STATES_SCREEN = `<div class="ui-shell p-3 d-grid gap-4" style="min-height: 0">
-  <div class="ui-table-wrap">
-    <table class="ui-table">
-      <thead><tr><th scope="col"></th>${STATE_COLS.map(([t]) => `<th scope="col">${t}</th>`).join("")}</tr></thead>
-      <tbody>
-${["", "soft", "outline", "ghost"]
-  .map((v) => {
-    const base = `ui-btn${v ? ` ui-btn-${v}` : ""}`;
-    const cells = STATE_COLS.map(([, s]) =>
-      s === "disabled"
-        ? `<td><button type="button" class="${base}" disabled>Save</button></td>`
-        : s === "loading"
-          ? `<td><button type="button" class="${base}" disabled aria-busy="true" style="opacity: 1"><span class="ui-spinner" aria-hidden="true"></span>Saving</button></td>`
-          : `<td><button type="button" class="${s ? `${s} ` : ""}${base}" tabindex="-1">Save</button></td>`,
-    ).join("");
-    return `        <tr><th scope="row">${v ? v[0].toUpperCase() + v.slice(1) : "Solid"}</th>${cells}</tr>`;
-  })
-  .join("\n")}
-      </tbody>
-    </table>
-  </div>
-  <div class="row g-3">
-    <div class="col-sm-6 col-md-3"><div class="ui-field"><label class="ui-label" for="st-1">Normal</label><input class="ui-input" id="st-1" value="Aisyah"></div></div>
-    <div class="col-sm-6 col-md-3"><div class="ui-field"><label class="ui-label" for="st-2">Focus</label><input class="ui-input is-focus" id="st-2" value="Aisyah"></div></div>
-    <div class="col-sm-6 col-md-3"><div class="ui-field"><label class="ui-label" for="st-3">Error</label><input class="ui-input is-invalid" id="st-3" value="012-34"></div></div>
-    <div class="col-sm-6 col-md-3"><div class="ui-field"><label class="ui-label" for="st-4">Disabled</label><input class="ui-input" id="st-4" value="Aisyah" disabled></div></div>
-  </div>
-  <div>
-    <p class="ui-label mb-2">Brand shades</p>
-    <div class="d-flex flex-wrap gap-2">${[400, 500, 600, 700, 800].map((n) => `<button type="button" class="ui-btn ui-btn-primary-${n}" tabindex="-1">${n}</button>`).join("")}</div>
-  </div>
-</div>`;
+/** Where everything goes. On a narrow screen the states go down and the styles across. */
+export const STATES_CSS = `
+body{display:grid;min-height:100vh;align-content:safe center}
+.tb-all{position:relative;display:grid;grid-template-columns:auto repeat(6,minmax(max-content,1fr));gap:clamp(8px,5vh,24px) 12px;align-items:center;justify-items:center;width:100%;max-width:1040px;margin:0 auto;padding:16px 24px;font-size:16px}
+.tb-all>*{grid-column:calc(var(--s) + 2);grid-row:calc(var(--v) + 2)}
+.tb-all>span{color:var(--ui-muted)}
+.tb-all>span.tb-style{justify-self:start;padding-right:12px}
+.tb-all>i{align-self:stretch;justify-self:stretch;grid-row:1/span 5;margin:-8px 0;border-radius:10px;background:color-mix(in srgb,var(--ui-text) 7%,transparent);opacity:0}
+@media(max-width:679px){
+.tb-all{grid-template-columns:auto repeat(4,minmax(max-content,1fr));gap:7px 6px;padding:8px 10px;font-size:13px}
+.tb-all>*{grid-column:calc(var(--v) + 2);grid-row:calc(var(--s) + 2)}
+.tb-all>span{justify-self:center}
+.tb-all>span:not(.tb-style){justify-self:start;padding-right:6px}
+.tb-all>span.tb-style{padding:0}
+.tb-all>i{grid-row:calc(var(--s) + 2);grid-column:1/-1;margin:-3px 0}
+.tb-all .ui-btn{--ui-h-md:34px;min-height:0;padding-block:4px;padding-inline:10px;font-size:14px}
+}`;
+
+/** Every button style of one colour, in every state at once. Uses forced-state classes. */
+export function statesScreen(colour: string): string {
+  const at = (s: number, v: number) => `style="--s:${s};--v:${v}"`;
+  const own = colour === "primary" ? "" : ` ui-btn-${escapeHtml(colour)}`;
+  const cells = STATE_ROWS.flatMap((v, row) =>
+    STATE_COLS.map(([, state], col) => {
+      const cls = `ui-btn${v ? ` ui-btn-${v}` : ""}${own}`;
+      if (state === "disabled") return `<button type="button" class="${cls}" ${at(col, row)} disabled>Save</button>`;
+      if (state === "selected") return `<button type="button" class="${cls}" ${at(col, row)} aria-pressed="true">Save</button>`;
+      return `<button type="button" class="${state ? `${state} ` : ""}${cls}" ${at(col, row)}>Save</button>`;
+    }),
+  );
+  return `<div class="tb-all"><i ${at(0, 0)}></i>${STATE_COLS.map(([t], i) => `<span ${at(i, -1)}>${t}</span>`).join("")}${STATE_ROWS.map((v, i) => `<span class="tb-style" ${at(-1, i)}>${v ? v[0].toUpperCase() + v.slice(1) : "Solid"}</span>`).join("")}${cells.join("")}</div>`;
+}
 
 /* ---------- Update my ui.css ---------- */
 

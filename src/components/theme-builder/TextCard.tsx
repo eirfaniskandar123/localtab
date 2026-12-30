@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { UI_FONTS, fontLabel, fontStack, type UiFontId } from "@/lib/ui-theme/settings";
 import { Chip } from "./card/Chip";
 import { ChipGroup } from "./card/ChipGroup";
@@ -9,6 +9,7 @@ import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { FontUpload, usePageFont } from "./FontUpload";
 import { Hint } from "./controls";
 import type { Builder } from "./useBuilder";
+import { useSetting } from "./view";
 
 const FONT_NOTE: Partial<Record<UiFontId, string>> = {
   inherit: "Whatever font your page already has",
@@ -32,10 +33,10 @@ const WEIGHTS: [number, string, string][] = [
   [800, "Extra bold", "Very strong headings"],
 ];
 
-/** Step 3. Fonts and sizes, one row each. */
+/** Step 4. Fonts and sizes, one row each. */
 export function TextCard({ b }: { b: Builder }) {
   const s = b.settings;
-  const [sel, setSel] = useState<string | null>(null);
+  const { open: sel, setOpen: setSel } = useSetting();
   const toggle = (k: string) => setSel(sel === k ? null : k);
   usePageFont(s.font === "custom" ? b.fontFiles : null);
   // The site's own copies of the fonts, so the list can show each one in its own face.

@@ -81,7 +81,7 @@ test("Export: a file without anything that needs ui.js has no script step", asyn
   await exportStep(page);
   await expect(page.getByRole("button", { name: /^Download ui\.js\s*·/ })).toBeVisible();
   for (const g of GROUPS) await page.getByRole("checkbox", { name: new RegExp(`^${g}`) }).uncheck();
-  await expect(page.getByText("Nothing you kept needs ui.js, so there is no script to add.").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Nothing you kept needs ui.js.").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Download ui\.js\s*·/ })).toHaveCount(0);
   const css = await save(page, /^Download ui\.css\s*·/);
   expect(css).toContain("/* Colours ---");

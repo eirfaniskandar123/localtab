@@ -2198,20 +2198,20 @@ const ALL_TOOLS: ToolDef[] = [
     kind: "custom",
     title: "Theme Builder: one ui.css theme file for Laravel and Bootstrap components",
     description:
-      "Pick your colours, font, corners, hover and focus states and motion in six short steps, with a live preview. Download one ui.css file, and every component in the LocalTab library takes on your theme.",
+      "Pick your colours, button colours, font, corners and motion in seven short steps, and see every shade and state as you go. Download one ui.css file, and every component in the LocalTab library takes on your theme.",
     howTo: [
       "Start from what you have: plain Bootstrap, a Bootstrap template's CSS, your own CSS, or a ui.css you made before.",
       "Choose your colours (each gets shades from 50 to 950), text, shape and screen sizes, and how things react to hover, focus and taps. The preview shows a real page at phone, tablet and desktop width.",
       "Download ui.css, add one line after Bootstrap, and copy components from the library.",
     ],
     details: [
-      "ui.css only adds --ui-* variables and ui- classes, so your existing Bootstrap pages don't change. Use the new components page by page.",
+      "ui.css adds --ui-* variables and ui- classes, so your existing Bootstrap pages don't change unless you ask for it. Use the new components page by page.",
       "Every colour gets a full scale from 50 to 950, and the readability checks show which text is hard to read and fix it with a darker shade.",
       "The settings are saved inside the file. To change the theme later, open the same ui.css here, change what you need and replace the file. Your component code stays the same.",
     ],
     faq: [
       { q: "Do I need a theme to use the components?", a: "No. The default ui.css already works. Theme Builder makes a personalised version of the same file." },
-      { q: "Will it change my existing pages?", a: "No. It only adds ui- classes and --ui-* variables. Bootstrap's own classes, like .btn and .card, stay as they are." },
+      { q: "Will it change my existing pages?", a: "Not unless you want it to. The file adds ui- classes and --ui-* variables, and Bootstrap's own classes, like .btn and .card, stay as they are. In the Buttons step you can switch on your colours for Bootstrap's own classes, like .btn-success." },
       { q: "Which file do I load for my Bootstrap template?", a: "The template's main CSS file, the one your layout links to, for example public/assets/css/styles.css. It's read in your browser and never uploaded." },
       { q: "I made a theme in Theme Studio. Can I keep it?", a: "Yes. Your saved Theme Studio themes are listed under Your themes, and you can open your purpletab-theme.json file in Update my ui.css on the first step." },
       { q: "How do I change the theme later?", a: "On the first step, choose Update my ui.css and drop your file. Then change what you need and download it again." },

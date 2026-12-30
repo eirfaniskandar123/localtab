@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { changedAgo } from "@/lib/time-ago";
+import { ButtonsCard } from "./ButtonsCard";
 import { ColourCard } from "./ColourCard";
 import { ExportCard } from "./ExportCard";
 import { usePreviewFont } from "./FontUpload";
@@ -15,7 +16,7 @@ import { StartCard, type StartTab } from "./StartCard";
 import { STEPS, Stepper } from "./Stepper";
 import { TextCard } from "./TextCard";
 import { useBuilder, type Builder } from "./useBuilder";
-import { OpenSetting } from "./view";
+import { Settings } from "./view";
 
 /** The theme's name, the other themes in this browser, and a way to delete it. */
 function YourTheme({ b }: { b: Builder }) {
@@ -62,12 +63,14 @@ function YourTheme({ b }: { b: Builder }) {
   );
 }
 
-/** The Theme Builder: the steps at the left, the settings of the open step, and your theme on a page that stays in view. */
+/** The Theme Builder: the steps in a row, and one sheet with a stage that shows your theme and the settings of the step below it. */
 export function ThemeBuilder() {
   const b = useBuilder();
   const [step, setStep] = useState(0);
   const [start, setStart] = useState<{ tab: StartTab; ready: boolean; updateOnly: boolean }>({ tab: "template", ready: false, updateOnly: false });
   const [open, setOpen] = useState<string | null>(null);
+  const [colour, setColour] = useState("primary");
+  const setting = useMemo(() => ({ open, setOpen, colour, setColour }), [open, colour]);
   // A theme made from Color palette opens on its colours, ready to trim and change.
   useEffect(() => {
     if (b.fromPalette) setStep(1);
@@ -81,7 +84,10 @@ export function ThemeBuilder() {
   const updateOnly = step === 0 && start.updateOnly;
   const last = step === STEPS.length - 1;
   const canGoOn = !last && !(step === 0 && (!start.ready || updateOnly));
-  const goStep = (n: number) => setStep(Math.max(0, Math.min(STEPS.length - 1, n)));
+  const goStep = (n: number) => {
+    setOpen(null);
+    setStep(Math.max(0, Math.min(STEPS.length - 1, n)));
+  };
 
   // A new step starts at its top, also after scrolling down in the one before.
   const cols = useRef<HTMLDivElement>(null);
@@ -95,21 +101,24 @@ export function ThemeBuilder() {
       <div className="tb-head">
         <div>
           <h1>Theme Builder</h1>
-          <p>Choose your colours, text and shape. Download them as one CSS file for all your components.</p>
+          <p>Set your colours, buttons, text and shape. Download them as one CSS file for all your components.</p>
         </div>
         <YourTheme b={b} />
       </div>
 
       <div ref={cols} className="tb-cols" data-step={STEPS[step].toLowerCase()} data-start={step === 0 ? start.tab : undefined}>
         <Stepper step={step} onStep={goStep} settings={b.settings} dimFrom={updateOnly ? 1 : undefined} />
-        <OpenSetting.Provider value={setOpen}>
+        <Settings.Provider value={setting}>
+          <div className="tb-sheet">
+          <Preview step={STEPS[step]} settings={b.settings} font={font} />
           <div key={step} className="tb-card">
             {step === 0 && <StartCard b={b} onGo={goStep} onState={setStart} />}
             {step === 1 && <ColourCard b={b} />}
-            {step === 2 && <TextCard b={b} />}
-            {step === 3 && <ShapeCard b={b} />}
-            {step === 4 && <MotionCard b={b} />}
-            {step === 5 && <ExportCard b={b} />}
+            {step === 2 && <ButtonsCard b={b} />}
+            {step === 3 && <TextCard b={b} />}
+            {step === 4 && <ShapeCard b={b} />}
+            {step === 5 && <MotionCard b={b} />}
+            {step === 6 && <ExportCard b={b} />}
             {updateOnly && <p className="tb-done">You&apos;re done if you only wanted to update. The other steps are only for changing your theme.</p>}
             {(step > 0 || canGoOn) && (
               <div className="tb-foot">
@@ -126,8 +135,8 @@ export function ThemeBuilder() {
               </div>
             )}
           </div>
-        </OpenSetting.Provider>
-        <Preview settings={b.settings} open={open} font={font} />
+          </div>
+        </Settings.Provider>
       </div>
     </>
   );

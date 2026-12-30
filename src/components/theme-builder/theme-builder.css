@@ -1,10 +1,10 @@
 /*
- * Theme Builder (ThemeBuilder.tsx), on top of folder-page.css: the title on the squares of Bootstrap+, the steps at the left, the
- * settings in a white card, and your theme on a page that stays in view. Everything starts with tb-, because this stays loaded
- * when someone goes on to another page.
+ * Theme Builder (ThemeBuilder.tsx), on top of folder-page.css: the title on the squares of Bootstrap+, the steps in a row, and one
+ * white sheet. The stage at the top of the sheet shows your theme and stays in view; the settings of the step are below it.
+ * Everything starts with tb-, because this stays loaded when someone goes on to another page.
  */
 .tb {
-  --in: 18px;
+  --in: clamp(16px, 2vw, 30px);
   --round: 14px;
 }
 .fp-top.tb-top {
@@ -21,10 +21,10 @@
 .tb-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px clamp(24px, 4vw, 64px);
+  gap: 18px clamp(24px, 3vw, 48px);
   align-items: flex-end;
   justify-content: space-between;
-  padding: clamp(10px, 3svh, 36px) 0 clamp(20px, 3.4svh, 36px);
+  padding: clamp(10px, 3svh, 36px) 0 clamp(16px, 2.6svh, 28px);
 }
 .tb-head h1 {
   font-size: clamp(42px, min(5vw, 9.5svh), 80px);
@@ -33,7 +33,7 @@
   letter-spacing: -0.045em;
 }
 .tb-head h1 + p {
-  max-width: 54ch;
+  max-width: 84ch;
   margin-top: 12px;
   color: var(--muted-foreground);
   font-size: clamp(16px, 1.25vw, 19px);
@@ -137,52 +137,40 @@
   color: var(--destructive);
 }
 
-/* The steps, the settings and the preview */
-.tb-cols {
-  display: grid;
-  grid-template-columns: clamp(186px, 14.5vw, 260px) clamp(364px, 29vw, 480px) minmax(0, 1fr);
-  gap: 16px clamp(16px, 1.6vw, 30px);
-  align-items: start;
-}
+/* The steps in a row. The mark slides to the one you are on. */
 .tb-steps {
-  position: sticky;
-  top: 16px;
-  /* The numbers are in line with the title. */
-  margin-left: -12px;
+  position: relative;
+  margin-bottom: 12px;
+}
+.tb-steps::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w, 0);
+  height: 100%;
+  border-radius: 12px;
+  background: var(--front);
+  transform: translateX(var(--x, 0));
+  transition: transform 0.36s var(--motion-ease-out), width 0.36s var(--motion-ease-out);
+  content: "";
 }
 .tb-steps ol {
+  position: relative;
   display: grid;
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .tb-steps button {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+  display: block;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 12px;
+  height: 62px;
+  padding: 0 16px;
   border-radius: 12px;
   text-align: left;
   cursor: pointer;
 }
-.tb-steps button > i {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 34%, transparent);
-  border-radius: 50%;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-}
-.tb-steps button > span {
-  min-width: 0;
-}
 .tb-steps b {
   display: block;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -196,17 +184,10 @@
 .tb-steps button:not([aria-current]):hover {
   background: color-mix(in oklab, var(--front) 26%, transparent);
 }
-.tb-steps button[aria-current] {
-  background: var(--front);
-  color: var(--on);
-}
+.tb-steps button[aria-current],
 .tb-steps button[aria-current] small {
-  color: inherit;
-}
-.tb-steps button[aria-current] > i {
-  border-color: var(--on);
-  background: var(--on);
-  color: #fff;
+  color: var(--on);
+  transition: color 0.2s;
 }
 .tb-steps button[data-dim] {
   opacity: 0.5;
@@ -217,18 +198,34 @@
   padding: 5px 0 2px;
 }
 .tb-dots i {
-  width: 13px;
-  height: 13px;
+  flex: 0 1 13px;
+  aspect-ratio: 1;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
 
-.tb-card {
-  min-width: 0;
+/* The sheet. It clips its corners without becoming a scroller, so the stage can stay in view. */
+.tb-sheet {
+  display: flex;
+  flex-direction: column;
   overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--round);
   background: var(--card);
+}
+.tb-card {
+  min-width: 0;
+}
+/* These begin with something to do. What it looks like comes after. */
+.tb-cols:is([data-step="start"], [data-step="export"]) .tb-card {
+  order: -1;
+}
+.tb-cols:is([data-step="start"], [data-step="export"]) .tb-preview {
+  position: static;
+  border-top: 1px solid var(--border);
+}
+.tb-cols[data-start="check"] .tb-preview {
+  display: none;
 }
 .tb-step {
   animation: tb-in 0.28s var(--motion-ease-out);
@@ -240,7 +237,11 @@
   }
 }
 .tb-step-head {
-  padding: 18px var(--in) 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  align-items: baseline;
+  padding: 20px var(--in) 12px;
 }
 .tb-step-head h2 {
   font-size: 25px;
@@ -249,13 +250,77 @@
   letter-spacing: -0.035em;
 }
 .tb-step-head p {
-  margin-top: 5px;
   color: var(--muted-foreground);
   font-size: 16px;
   line-height: 1.45;
 }
 
-/* Some settings under one name */
+/* The settings in a row. The details of the open one come right after it in the page, and below all of them on the screen. */
+.tb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--in) 22px;
+}
+.tb-chips :is(.tb-group, .tb-group > div, .tb-row) {
+  display: contents;
+}
+.tb-chips h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tb-chips .tb-group > p {
+  flex: 1 0 100%;
+  order: 1;
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+.tb-chips .tb-row > button:first-child {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.tb-chips .tb-row > button:first-child:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+}
+.tb-chips .tb-row[data-open] > button:first-child {
+  border-color: var(--foreground);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+.tb-chips .tb-turn {
+  display: none;
+}
+.tb-chips .tb-row b {
+  flex: none;
+  font-size: 16px;
+}
+.tb-chips .tb-row > button > small {
+  max-width: 22ch;
+}
+.tb-chips .tb-mark {
+  width: 22px;
+  height: 22px;
+}
+.tb-chips .tb-mark i {
+  width: 22px;
+  height: 22px;
+}
+.tb-chips .tb-fold {
+  flex: 0 0 100%;
+  order: 2;
+  min-width: 0;
+}
+
 .tb-group {
   padding: 14px 0 6px;
   border-top: 1px solid var(--border);
@@ -278,7 +343,6 @@
 .tb-group > div {
   padding: 4px 6px 0;
 }
-.tb-row > button:first-child,
 .tb-tick > label {
   display: flex;
   gap: 12px;
@@ -290,7 +354,6 @@
   text-align: left;
   cursor: pointer;
 }
-.tb-row > button:first-child:hover,
 .tb-tick > label:hover {
   background: var(--accent);
 }
@@ -316,9 +379,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tb-row > button:first-child:has(small) b {
-  flex: 1 0 auto;
-}
+
 .tb-mark {
   display: grid;
   flex: none;
@@ -353,11 +414,8 @@
 [data-open] > button > .tb-turn {
   transform: rotate(180deg);
 }
-.tb-row[data-open] > button:first-child b {
-  font-weight: 600;
-}
 
-/* The details, folding out below their row */
+/* The details fold out. When another setting takes their place, only what is in them comes in. */
 .tb-fold {
   display: grid;
   grid-template-rows: 1fr;
@@ -370,6 +428,12 @@
   min-width: 0;
   min-height: 0;
   animation: tb-clip 0.24s;
+}
+.tb-fold[data-swapped] {
+  animation: none;
+}
+.tb-fold[data-swapped] .tb-details {
+  animation: tb-in 0.24s var(--motion-ease-out);
 }
 @keyframes tb-open {
   from {
@@ -388,19 +452,144 @@
 }
 .tb-details {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  padding: 6px 12px 22px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 18px clamp(20px, 3vw, 44px);
+  align-items: start;
+  padding: 16px 0 6px;
 }
 .tb-details > p:first-child,
 .tb-details > div:first-child + p {
+  grid-column: 1 / -1;
   color: var(--muted-foreground);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.45;
 }
+.tb-details > div:first-child:not([role]) {
+  max-width: 420px;
+}
 .tb-details h4 {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
+}
+/* A list of choices uses the width it has. */
+.tb-details > div[role="group"]:has(> .tb-choice),
+.tb-plain > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+.tb-plain {
+  display: grid;
+  flex: 1 0 100%;
+  grid-column: 1 / -1;
+  gap: 14px;
+}
+
+/* A shade, a code, or automatic */
+.tb-details section > [role="group"] {
+  align-self: start;
+}
+.tb-details section > .tb-pickshade {
+  width: 100%;
+}
+.tb-pickshade {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.tb-pickshade > button {
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.tb-pickshade > div:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  max-width: 620px;
+}
+.tb-pickshade > div:first-of-type > button {
+  height: 40px;
+  border-radius: 7px;
+  background: var(--shade);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  color: var(--on);
+  font-size: clamp(10.5px, 2.7vw, 14px);
+  cursor: pointer;
+}
+.tb-pickshade button[aria-pressed="true"] {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+}
+.tb-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.tb-hard {
+  color: var(--destructive);
+  font-size: 15px;
+}
+.tb-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 0 calc(var(--in) - 8px) 14px;
+}
+.tb-colours button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 42px;
+  padding: 0 11px 0 8px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.tb-colours button:hover,
+.tb-colours button[aria-pressed="true"] {
+  background: var(--accent);
+}
+.tb-colours button[aria-pressed="true"] {
+  font-weight: 600;
+}
+.tb-colours i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.tb-colours svg {
+  width: 15px;
+}
+.tb-extra {
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--in);
+  border-top: 1px solid var(--border);
+}
+.tb-extra > p {
+  font-size: 16px;
+}
+.tb-extra > p button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.tb-extra .tb-small > span {
+  max-width: 78ch;
+}
+.tb-extra code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
 }
 .tb .tb-choice {
   display: flex;
@@ -487,6 +676,7 @@
 /* Start */
 .tb-ways {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 0 var(--in) 18px;
 }
@@ -513,12 +703,13 @@
 }
 .tb-way {
   grid-column: 1 / -1;
-  padding: 4px 0 10px;
+  order: 1;
+  padding: 10px 0 4px;
   animation: tb-in 0.25s var(--motion-ease-out);
 }
 .tb-starters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
   gap: 10px;
 }
 .tb-starters button {
@@ -571,7 +762,29 @@
   background: color-mix(in oklab, var(--front) 12%, transparent);
 }
 
-/* Export */
+/* Export: what to do in one column, what to leave out in the other */
+.tb-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+.tb-list > .tb-todo {
+  grid-row: 1 / span 9;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+}
+.tb-list .tb-do {
+  border-top: 0;
+}
+.tb-list > .tb-todo + .tb-group {
+  border-top: 0;
+}
+.tb-list > :is(.tb-group, .tb-whole) {
+  grid-column: 2;
+}
+.tb-list > .tb-whole:has([aria-expanded="true"]) {
+  grid-column: 1 / -1;
+}
 .tb-do {
   display: grid;
   border-top: 1px solid var(--border);
@@ -642,17 +855,15 @@
   border-top: 1px solid var(--border);
 }
 
-/* Your theme on a page */
+/* The stage */
 .tb-preview {
   position: sticky;
-  top: 16px;
+  z-index: 4;
+  top: 0;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-height: calc(100svh - 32px);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--round);
+  border-bottom: 1px solid var(--border);
   background: var(--card);
 }
 .tb-view {
@@ -708,155 +919,362 @@
 .tb .tb-pick button:focus-visible {
   outline-offset: -2px;
 }
+.tb-stage {
+  position: relative;
+  height: clamp(270px, 41svh, 480px);
+  overflow: hidden;
+}
 .tb-screen {
-  min-height: 0;
+  height: 100%;
   overflow: auto;
   /* Beside a narrow screen */
   background-image: repeating-linear-gradient(315deg, color-mix(in oklab, var(--foreground) 11%, transparent) 0 1px, transparent 0 50%);
   background-size: 10px 10px;
 }
-.tb-paper {
+.tb-screen .tb-paper {
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--border);
 }
-
-/* Checking a page needs the room of the preview. */
-.tb-cols[data-start="check"] .tb-card {
-  grid-column: 2 / -1;
+.tb-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  animation: tb-show 0.24s;
 }
-.tb-cols[data-start="check"] .tb-preview {
+.tb-states iframe {
+  height: 100% !important;
+}
+@keyframes tb-show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Every colour in every shade. The one you open grows and the others make room. */
+.tb-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.tb-shades {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.tb-shades > div {
+  display: grid;
+  flex: 1 0 24px;
+  grid-template-columns: clamp(90px, 11vw, 150px) repeat(11, minmax(0, 1fr));
+  min-height: 0;
+  overflow: hidden;
+  transition: flex 0.38s var(--motion-ease-out), opacity 0.2s;
+}
+.tb-board[data-one] .tb-shades {
+  overflow: hidden;
+}
+.tb-board[data-one] .tb-shades > div:not([data-on]) {
+  flex: 0 0 0px;
+  opacity: 0;
+}
+.tb-shades > div[data-on] {
+  grid-template-columns: 0 repeat(11, minmax(0, 1fr));
+}
+.tb-shades span {
+  align-self: center;
+  overflow: hidden;
+  padding-left: var(--in);
+  font-size: clamp(13.5px, 1.2vw, 16px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tb-shades > div[data-on] > span {
+  padding: 0;
+}
+.tb-shades button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--shade);
+  color: var(--on);
+  cursor: pointer;
+}
+.tb-shades button:focus-visible {
+  outline-color: var(--on);
+  outline-offset: -4px;
+}
+.tb-shades b {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tb-shades > div:hover b,
+.tb-shades > div[data-on] b {
+  opacity: 1;
+}
+.tb-shades small {
   display: none;
 }
-@media (min-width: 760px) {
-  .tb-cols[data-start="check"] .tb-ways {
+.tb-shades > div:not([data-on]) button:has(i) b {
+  display: none;
+}
+/* A dot on the shade that is exactly your colour */
+.tb-shades i {
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--on);
+  color: transparent;
+  font-size: 0;
+}
+.tb-shades > div[data-on] b {
+  font-size: clamp(17px, 1.7vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.tb-shades > div[data-on] small {
+  display: block;
+  font-size: clamp(11.5px, 1vw, 14.5px);
+}
+.tb-shades > div[data-on] i {
+  position: absolute;
+  top: 12px;
+  width: auto;
+  height: auto;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--on);
+  color: var(--shade);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+}
+.tb-shades button[aria-pressed="true"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--on);
+  content: "";
+}
+.tb-shade {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px var(--in);
+  animation: tb-show 0.3s 0.1s backwards;
+}
+.tb-shade p {
+  flex: 1 1 340px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.tb-shade p b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.tb-shade ul {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tb-shade ul button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tb-shade ul button:focus-visible {
+  outline-offset: -2px;
+}
+.tb-shade code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+.tb-shade svg {
+  width: 14px;
+  color: var(--muted-foreground);
+}
+
+/* A tablet */
+@media (max-width: 1099.98px) {
+  .tb-steps button {
+    padding: 0 10px;
+  }
+  .tb-steps b {
+    font-size: 16.5px;
+  }
+  .tb-steps small {
+    font-size: 13.5px;
+  }
+  .tb-ways {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tb-list > .tb-todo {
+    border-right: 0;
+  }
+  .tb-list > .tb-todo + .tb-group {
+    border-top: 1px solid var(--border);
+  }
+  .tb-list > :is(.tb-todo, .tb-group, .tb-whole) {
+    grid-row: auto;
+    grid-column: 1;
   }
 }
 
-/* The steps as a row on top, the names under the numbers */
-@media (max-width: 1179.98px) {
-  .tb-cols {
-    grid-template-columns: clamp(min(340px, 47vw), 42vw, 440px) minmax(0, 1fr);
+/* A phone: the names of the steps in one row, and a lower stage */
+@media (max-width: 759.98px) {
+  .tb-theme {
+    flex: 1 1 100%;
   }
   .tb-steps {
-    position: static;
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .tb-steps ol {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-inline: -6px;
   }
   .tb-steps button {
-    flex-direction: column;
-    gap: 6px;
-    min-height: 0;
-    padding: 8px 2px;
+    height: 42px;
+    padding: 0;
+    border-radius: 10px;
     text-align: center;
   }
+  .tb-steps::before {
+    border-radius: 10px;
+  }
   .tb-steps b {
-    font-size: clamp(12.5px, 3.4vw, 16px);
+    font-size: clamp(12px, 3.35vw, 16px);
   }
   .tb-steps small {
     display: none;
   }
-  .tb-steps button[aria-current],
-  .tb-steps button:not([aria-current]):hover {
-    background: none;
-    color: inherit;
+  .tb-stage {
+    height: clamp(230px, 34svh, 320px);
   }
-  .tb-steps button[aria-current] > i {
-    border-color: var(--front);
-    background: var(--front);
-    color: var(--on);
-  }
-  .tb-cols[data-start="check"] .tb-card {
-    grid-column: 1 / -1;
-  }
-}
-
-/* On a phone the preview is a strip that stays at the top, with the settings below it.
-   Held sideways there is no height for that: they stay side by side, or the strip scrolls away. */
-@media (max-width: 599.98px), (max-width: 759.98px) and (min-height: 500px) {
-  .tb {
-    --in: 16px;
-  }
-  .tb-theme {
-    flex: 1 1 100%;
-  }
-  .tb-cols {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .tb-preview {
-    z-index: 5;
-    top: 6px;
-    order: 1;
-    height: clamp(230px, 38svh, 340px);
-    max-height: none;
-    box-shadow: 0 10px 24px -14px rgb(15 17 21 / 0.4);
-  }
-  .tb-card {
-    order: 2;
-  }
-  .tb-steps {
-    margin-inline: -8px;
-  }
-  .tb-steps ol {
-    gap: 0;
+  /* Room for all six states */
+  .tb-preview[data-view="states"] .tb-stage {
+    min-height: 288px;
   }
   .tb-view {
-    padding: 5px 6px;
+    padding: 4px 6px;
   }
   .tb-pick button {
+    height: 34px;
     padding: 0 9px;
   }
   .tb-pick button:has(svg) {
     min-width: 34px;
   }
-  .tb-screen {
-    flex: 1;
+  .tb-ways {
+    grid-template-columns: minmax(0, 1fr);
   }
-  /* These have their own work to show first. */
-  .tb-cols[data-step="start"] .tb-preview {
-    display: none;
+  .tb-way {
+    order: 0;
   }
-  .tb-cols[data-start="pick"] .tb-preview {
-    display: flex;
+  /* Two in a row, with what it is set to below its name */
+  .tb-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
-  .tb-cols[data-step="export"] .tb-preview {
-    position: static;
-    order: 3;
+  .tb-chips .tb-row > button:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 9px;
+    align-content: center;
+    width: 100%;
     height: auto;
-    box-shadow: none;
+    min-height: 50px;
+    padding: 5px 10px;
+    text-align: left;
+  }
+  .tb-chips .tb-mark {
+    grid-row: 1 / span 2;
+  }
+  .tb-chips .tb-row > button:not(:has(small)) b {
+    grid-row: 1 / span 2;
+  }
+  /* A long name takes two lines, never cut off */
+  .tb-chips .tb-row b {
+    overflow: visible;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .tb-chips .tb-row > button > small {
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .tb-chips :is(.tb-fold, .tb-group > p) {
+    grid-column: 1 / -1;
+  }
+  /* The one that is open: twelve places, so its codes can be read */
+  .tb-shades > div[data-on] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .tb-shades > div[data-on] > span {
+    display: grid;
+    order: 1;
+    place-content: center;
+    font-size: 14px;
+  }
+  .tb-shades > div[data-on] b {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .tb-shades > div[data-on] small {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .tb-shades > div[data-on] i {
+    top: auto;
+    right: 4px;
+    bottom: 4px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  .tb-shade {
+    flex-wrap: nowrap;
+    padding: 6px 8px;
+  }
+  .tb-shade p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* There is a page to see only when you pick a theme. */
+  .tb-cols[data-step="start"]:not([data-start="pick"]) .tb-preview {
+    display: none;
   }
 }
 
-@media (max-width: 379.98px) {
-  .tb-pick button {
-    padding: 0 6px;
-  }
-  .tb-pick button:has(svg) {
-    min-width: 32px;
-  }
-}
-/* A narrow preview beside the settings: less room for its buttons */
-@media (min-width: 600px) and (max-width: 819.98px) {
-  .tb-pick button {
-    padding: 0 8px;
-  }
-}
-@media (min-width: 600px) and (max-width: 759.98px) and (max-height: 499.98px) {
-  .tb-pick[aria-label="Preview width"] {
-    display: none;
-  }
-  .tb-pick + .tb-pick + .tb-pick {
-    margin-left: auto;
-    border: 0;
-  }
-}
-@media (max-width: 599.98px) and (max-height: 499.98px) {
+/* Held sideways there is no height for a stage that stays: it scrolls away. */
+@media (max-height: 559.98px) {
   .tb-preview {
     position: static;
+  }
+  .tb-stage {
+    height: 230px;
   }
 }
 
@@ -864,12 +1282,17 @@
   .tb-step,
   .tb-way,
   .tb-fold,
-  .tb-fold > div {
+  .tb-fold > div,
+  .tb-fold[data-swapped] .tb-details,
+  .tb-layer,
+  .tb-shade {
     animation: none;
   }
   .tb-fold[data-out] {
     display: none;
   }
+  .tb-steps::before,
+  .tb-shades > div,
   .tb-turn {
     transition: none;
   }

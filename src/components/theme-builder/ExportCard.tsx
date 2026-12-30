@@ -69,7 +69,7 @@ function FontFilesStep({ b, css, name, n }: { b: Builder; css: string; name: str
   );
 }
 
-/** Step 6. The file and how to add it, then what to leave out of it. */
+/** Step 7. The file and how to add it, then what to leave out of it. */
 export function ExportCard({ b }: { b: Builder }) {
   const s = b.settings;
   const [unfold, setUnfold] = useState(false);
@@ -129,7 +129,7 @@ export function ExportCard({ b }: { b: Builder }) {
   ];
 
   const panel = (
-    <>
+    <div className="tb-todo">
       <ol className="tb-do">
         <li>
           <p>
@@ -191,15 +191,15 @@ export function ExportCard({ b }: { b: Builder }) {
           </Link>
         </li>
       </ol>
-      {!script.needed && <Hint>Nothing you kept needs ui.js, so there is no script to add.</Hint>}
+      {!script.needed && <Hint>Nothing you kept needs ui.js. Add it only if you write a colour code in a class, like <code>ui-btn-[#0f766e]</code>.</Hint>}
       <Hint>
         To change it later, choose <b>Update my ui.css</b> in step 1. Your settings are inside the file.
       </Hint>
-    </>
+    </div>
   );
 
   return (
-    <ThemeCard label="Export" lead="Your ui.css is ready. Save it, add one line, and you're done." details={null} onClose={() => undefined}>
+    <ThemeCard label="Export" lead="Your ui.css is ready. Save it, add one line, and you're done." details={null} onClose={() => undefined} list>
       {panel}
       <ComponentPicks leaveOut={s.leaveOut} onChange={(leaveOut) => b.update({ leaveOut })} measure={measureLeaveOut} kb={(bytes) => sizeLabel(Math.max(100, bytes))} />
       <ChipGroup title="Utilities and DataTables" note="Leave out what you don't use. The size updates.">

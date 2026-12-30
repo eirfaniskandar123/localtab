@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { useCard } from "./ThemeCard";
 
 export const chipId = (key: string) => `chip-${key}`;
-const detailsId = (key: string) => `details-${key}`;
+export const detailsId = (key: string) => `details-${key}`;
 
 /**
- * One setting of a step, as a row with what it is set to. A click opens its details below it.
+ * One setting of a step, with what it is set to. A click opens its details, which come right after it here and below all the settings on the screen.
  * `dot` is a colour or a CSS background (a gradient), shown as a round swatch.
  */
 export function Chip({
@@ -60,7 +60,7 @@ export function Chip({
         {opens && <ChevronDown className="tb-turn" aria-hidden="true" />}
       </button>
       {details && (
-        <div id={detailsId(id)} role="region" aria-label={details.title} inert={!open} className="tb-fold" data-out={open ? undefined : ""}>
+        <div id={detailsId(id)} role="region" aria-label={details.title} inert={!open} className="tb-fold" data-out={open ? undefined : ""} data-swapped={open && card.swapped ? "" : undefined}>
           <div>
             <div className="tb-details">
               {details.head}

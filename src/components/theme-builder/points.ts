@@ -1,3 +1,4 @@
+import { STATES_CSS, STATE_OF } from "@/lib/ui-theme/builder";
 import { colorNames, type UiSettings } from "@/lib/ui-theme/settings";
 
 /** The buttons with an edge you can see. */
@@ -29,6 +30,9 @@ export function partsOf(key: string, s: UiSettings): string | null {
   }
   return PARTS[key] ?? null;
 }
+
+/** The look of the board with every state, and a mark behind the state that is open. */
+export const stateCss = (key: string | null) => (key && key in STATE_OF ? `${STATES_CSS}\n.tb-all>i{--s:${STATE_OF[key]}!important;opacity:1}` : STATES_CSS);
 
 /** An outline around those parts that shows for a moment. The name changes with the setting, so it plays again for the next one. */
 export function pointCss(key: string, s: UiSettings): string {

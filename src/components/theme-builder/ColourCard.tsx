@@ -4,10 +4,10 @@ import { Check as CheckIcon, Moon, Star, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ColourField, type Swatch } from "@/components/ui/colour-picker";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { colorLabel, darkerShade, readability, type Check } from "@/lib/ui-theme/builder";
+import { darkerShade, readability, type Check } from "@/lib/ui-theme/builder";
 import { themeSurfaces } from "@/lib/ui-theme/css";
 import { freeName, hueName, isHueName } from "@/lib/ui-theme/from-palette";
-import { buildScale, contrast } from "@/lib/ui-theme/scale";
+import { buildScale } from "@/lib/ui-theme/scale";
 import {
   DEFAULT_UI,
   GRADIENT_ANGLES,
@@ -28,7 +28,9 @@ import { Choice, Section } from "./card/Parts";
 import { ChipGroup } from "./card/ChipGroup";
 import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { Hint, Seg } from "./controls";
+import { nameOf } from "./names";
 import type { Builder } from "./useBuilder";
+import { useSetting } from "./view";
 
 const NOTES: Record<UiColor, string> = {
   primary: "Main buttons, active items and focus rings.",
@@ -52,9 +54,6 @@ const DARK_MODES = {
 const ARROWS: Record<number, string> = { 0: "↑", 45: "↗", 90: "→", 135: "↘", 180: "↓", 225: "↙", 270: "←", 315: "↖" };
 const ADD_POOL = ["#db2777", "#0d9488", "#ca8a04", "#9333ea", "#2563eb", "#65a30d", "#ea580c"];
 const PRESETS = ["#4f46e5", "#7c3aed", "#2563eb", "#0369a1", "#0d9488", "#16a34a", "#d97706", "#ea580c", "#e11d48", "#be185d", "#475569", "#18181b"];
-
-/** "primary" is called Primary here; your own colours keep their name. */
-const nameOf = (c: string) => (c === "primary" ? "Primary" : colorLabel(c));
 
 /** A colour by name ("primary", "primary-800") as a hex code. */
 function hexOfRef(s: UiSettings, ref: string): string {
@@ -102,30 +101,12 @@ function ReadBox({ c, onFix }: { c: Check; onFix?: () => void }) {
   );
 }
 
-/** Every shade from 50 to 950 in one strip. */
-function Shades({ hex, name }: { hex: string; name: string }) {
-  const scale = useMemo(() => buildScale(hex), [hex]);
-  return (
-    <Section title="Shades, made from it">
-      <div className="flex overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
-        {SHADES.map((sh) => {
-          const h = scale.shades[sh];
-          return (
-            <span key={sh} title={`${name}-${sh} ${h}`} className="grid h-[34px] flex-1 place-items-center text-[9px] font-semibold" style={{ background: h, color: contrast(h, "#ffffff") >= contrast(h, "#111111") ? "#fff" : "#111" }}>
-              {sh}
-            </span>
-          );
-        })}
-      </div>
-    </Section>
-  );
-}
-
 /** The name of a colour of your own, above its details. A name that can't be used yet stays as you type it. */
 function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was just added: start with its name. */ focus: boolean }) {
   const list = b.settings.extraColors;
   const c = list[index];
   const [draft, setDraft] = useState<string | null>(null);
+  const { setColour } = useSetting();
   const others = list.filter((_, j) => j !== index).map((x) => x.name);
   const problem = draft !== null ? colorNameProblem(draft, others) : null;
   return (
@@ -144,6 +125,7 @@ function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was 
           else {
             setDraft(null);
             b.update(renameColour(b.settings, c.name, v));
+            setColour(v);
           }
         }}
         onBlur={() => setDraft(null)}
@@ -198,7 +180,6 @@ function ColourDetails({ b, name, extraIndex, onGone }: { b: Builder; name: stri
           <ReadBox key={c.label} c={c} onFix={() => set(darkerShade(hex))} />
         ))}
       </ul>
-      <Shades hex={hex} name={name} />
       {extraIndex !== null && (
         <div className="flex flex-wrap gap-2">
           <button
@@ -307,11 +288,14 @@ const STATUS: UiColor[] = ["success", "warning", "danger", "info"];
 /** Step 2. Your colours, one row each. */
 export function ColourCard({ b }: { b: Builder }) {
   const s = b.settings;
-  const [picked, setPicked] = useState<string | null>(null);
+  const { open: picked, setOpen: setPicked, setColour } = useSetting();
   const [added, setAdded] = useState<string | null>(null);
   // A colour that's gone (another theme, or removed) leaves nothing open.
   const sel = picked && (picked.startsWith("x:") ? Number(picked.slice(2)) < s.extraColors.length : true) ? picked : null;
-  const toggle = (key: string) => setPicked(sel === key ? null : key);
+  const toggle = (key: string, name?: string) => {
+    if (name) setColour(name);
+    setPicked(sel === key ? null : key);
+  };
   const extraIndex = sel?.startsWith("x:") ? Number(sel.slice(2)) : null;
 
   const addColour = () => {
@@ -320,6 +304,7 @@ export function ColourCard({ b }: { b: Builder }) {
     let k = 1;
     while (list.some((c) => c.name === `colour-${k}`)) k++;
     b.update({ extraColors: [...list, { name: `colour-${k}`, hex: ADD_POOL.find((h) => !list.some((c) => c.hex === h)) ?? ADD_POOL[0] }] });
+    setColour(`colour-${k}`);
     setPicked(`x:${list.length}`);
     setAdded(`x:${list.length}`);
   };
@@ -341,9 +326,9 @@ export function ColourCard({ b }: { b: Builder }) {
     else details = { key: sel, title: nameOf(sel), sub: NOTES[sel as UiColor], body: <ColourDetails b={b} name={sel} extraIndex={null} onGone={() => setPicked(null)} /> };
   }
 
-  const chip = (c: UiColor) => <Chip key={c} id={c} label={nameOf(c)} value={s.colors[c]} dot={s.colors[c]} selected={sel === c} onClick={() => toggle(c)} />;
+  const chip = (c: UiColor) => <Chip key={c} id={c} label={nameOf(c)} value={s.colors[c]} dot={s.colors[c]} selected={sel === c} onClick={() => toggle(c, c)} />;
   return (
-    <ThemeCard label="Colour" title="Colours" lead="Pick one to change it. The preview shows where it is used." details={details} onClose={() => setPicked(null)}>
+    <ThemeCard label="Colour" title="Colours" lead="Pick one to change it. A dot marks the exact shade you chose." details={details} onClose={() => setPicked(null)}>
       <ChipGroup title="Main colours">
         {MAIN.map(chip)}
       </ChipGroup>
@@ -356,7 +341,7 @@ export function ColourCard({ b }: { b: Builder }) {
       </ChipGroup>
       <ChipGroup title="Your own colours">
         {s.extraColors.map((c, i) => (
-          <Chip key={i} id={`x:${i}`} label={c.name} value={c.hex} dot={c.hex} selected={sel === `x:${i}`} onClick={() => toggle(`x:${i}`)} />
+          <Chip key={i} id={`x:${i}`} label={c.name} value={c.hex} dot={c.hex} selected={sel === `x:${i}`} onClick={() => toggle(`x:${i}`, c.name)} />
         ))}
         <Chip id="add" add label={s.extraColors.length >= MAX_EXTRA_COLORS ? `Up to ${MAX_EXTRA_COLORS} colours` : "Add new colour"} disabled={s.extraColors.length >= MAX_EXTRA_COLORS} onClick={addColour} />
       </ChipGroup>

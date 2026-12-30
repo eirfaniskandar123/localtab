@@ -10,6 +10,7 @@ import { Choice, Section } from "./card/Parts";
 import { ThemeCard, type CardDetails } from "./card/ThemeCard";
 import { Hint } from "./controls";
 import type { Builder } from "./useBuilder";
+import { useSetting } from "./view";
 
 const LOOK_NOTE: Record<LookId, string> = {
   classic: "Square-ish, plain lines",
@@ -24,8 +25,8 @@ const SPACING: [UiSettings["density"], string, string][] = [["compact", "Compact
 /** The sample box for a look: its corners, border and shadow. */
 function LookDemo({ id }: { id: LookId }) {
   return (
-    <span className="flex h-8 w-[88px] shrink-0 flex-col justify-center gap-1.5 rounded-lg bg-surface p-1.5" aria-hidden="true">
-      <i className="block h-3 bg-primary" style={{ borderRadius: LOOKS[id].radius, border: LOOKS[id].border > 1 ? "2px solid currentColor" : undefined, boxShadow: id === "bold" ? "3px 3px 0 currentColor" : id === "soft" ? "0 6px 12px -4px var(--glow)" : undefined }} />
+    <span className="grid h-14 w-[84px] shrink-0 place-items-center rounded-lg bg-surface text-foreground" aria-hidden="true">
+      <i className="block h-8 w-14 bg-card" style={{ borderRadius: LOOKS[id].radius, border: id === "soft" ? 0 : `${LOOKS[id].border > 1 ? 2 : 1}px solid ${id === "bold" ? "currentColor" : "var(--muted-foreground)"}`, boxShadow: id === "bold" ? "4px 4px 0 currentColor" : id === "soft" ? "0 6px 14px -4px rgb(0 0 0 / 0.35)" : id === "modern" ? "0 2px 5px -1px rgb(0 0 0 / 0.2)" : undefined }} />
     </span>
   );
 }
@@ -89,10 +90,10 @@ function Breakpoints_({ b }: { b: Builder }) {
   );
 }
 
-/** Step 4. The shape of components, one row for each part of it. */
+/** Step 5. The shape of components, one row for each part of it. */
 export function ShapeCard({ b }: { b: Builder }) {
   const s = b.settings;
-  const [sel, setSel] = useState<string | null>(null);
+  const { open: sel, setOpen: setSel } = useSetting();
   const toggle = (k: string) => setSel(sel === k ? null : k);
   const L = LOOKS[s.look];
   const sample = { borderRadius: s.radius };
@@ -117,7 +118,6 @@ export function ShapeCard({ b }: { b: Builder }) {
               <Choice key={id} selected={s.look === id} onClick={() => b.replace(withLook(s, id))} lead={<LookDemo id={id} />} title={LOOKS[id].label} desc={LOOK_NOTE[id]} />
             ))}
           </div>
-          <Hint>Pick a style first, then fine-tune corners, borders, shadows and spacing in the other items.</Hint>
         </>
       ),
     };

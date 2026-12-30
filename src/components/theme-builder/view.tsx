@@ -2,9 +2,17 @@
 
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
 
-/** Tells the page which setting is open, so the preview can point at the parts it changes. */
-export const OpenSetting = createContext<(key: string | null) => void>(() => undefined);
-export const useOpenSetting = () => useContext(OpenSetting);
+interface Setting {
+  /** The setting that is open, like "corners" or "x:0". */
+  open: string | null;
+  setOpen: (key: string | null) => void;
+  /** The colour you looked at last. The Buttons step starts with it. */
+  colour: string;
+  setColour: (name: string) => void;
+}
+/** Which setting is open. The stage above the settings shows what it changes. */
+export const Settings = createContext<Setting>({ open: null, setOpen: () => undefined, colour: "primary", setColour: () => undefined });
+export const useSetting = () => useContext(Settings);
 
 /** When a click opens one part and closes a long one above it, the page scrolls along, so what was clicked stays under the pointer. Call the result with the button, before the change. */
 export function useHold(open: string | null) {

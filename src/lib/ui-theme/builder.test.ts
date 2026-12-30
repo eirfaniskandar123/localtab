@@ -3,7 +3,7 @@ import { join } from "node:path";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { parseTemplate } from "@/lib/theme-studio/kit/template";
-import { SAMPLE_SCREEN, STATES_SCREEN, SURPRISE_BRANDS, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability, themeScreen } from "./builder";
+import { SAMPLE_SCREEN, SURPRISE_BRANDS, checkUiFile, darkerShade, exampleStartFile, fontFromName, randomTheme, readStartFile, readability, statesScreen, themeScreen } from "./builder";
 import { defaultUiCss, uiCss } from "./css";
 import { RELEASES, UI_RELEASE } from "./versions";
 import { contrast } from "./scale";
@@ -74,7 +74,7 @@ describe("the preview pages", () => {
     postcss.parse(defaultUiCss()).walkRules((r) => {
       for (const m of r.selector.matchAll(/\.((?:[a-z]+\\:)?ui-[a-z0-9-]+)/g)) defined.add(m[1].replace("\\:", ":"));
     });
-    const used = [...(SAMPLE_SCREEN + STATES_SCREEN).matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => /^([a-z]+:)?ui-/.test(c));
+    const used = [...(SAMPLE_SCREEN + statesScreen("primary") + statesScreen("success")).matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => /^([a-z]+:)?ui-/.test(c));
     expect([...new Set(used)].filter((c) => !defined.has(c))).toEqual([]);
   });
 });

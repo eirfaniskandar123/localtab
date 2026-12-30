@@ -95,9 +95,13 @@ test("your own colours: add, name, colour, and they reach ui.css and the library
   await page.getByLabel("accent colour code").fill("#db2777");
 
   // It gets its own shades and a readability check.
-  await expect(page.locator('[title^="accent-700"]')).toBeVisible();
+  await expect(page.getByRole("group", { name: "accent shades" }).getByRole("button", { name: /^accent-700, #/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "Can people read it?" })).toContainText("text on this colour");
   await expect(chip(page, "x:0")).toContainText("accent");
+
+  // The Buttons step goes on with the colour you just made, under its new name.
+  await step(page, "Buttons");
+  await expect(page.getByRole("group", { name: "Button colours" }).getByRole("button", { pressed: true })).toHaveText(/accent/i);
 
   await page.waitForTimeout(500); // saved a moment after the last change
   await step(page, "Export");

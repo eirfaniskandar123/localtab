@@ -28,7 +28,7 @@ export function Seg<T extends string | number>({
           disabled={disabled?.(v)}
           onClick={() => onChange(v)}
           className={cn(
-            "h-7 rounded-md px-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40",
+            "h-9 rounded-md px-3 text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-40",
             full && "flex-1",
             value === v ? "bg-muted text-foreground shadow-[0_0_0_1px_var(--border)]" : "text-muted-foreground hover:text-foreground",
           )}
@@ -41,7 +41,7 @@ export function Seg<T extends string | number>({
 }
 
 export function Hint({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-xs text-muted-foreground [&_b]:font-medium [&_b]:text-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.95em] [&_code]:text-foreground", className)}>{children}</p>;
+  return <p className={cn("text-[14.5px] leading-normal text-muted-foreground [&_b]:font-medium [&_b]:text-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.95em] [&_code]:text-foreground", className)}>{children}</p>;
 }
 
 export const selectCls = "h-9 min-w-0 rounded-lg border border-border bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

@@ -46,9 +46,9 @@ test("the preview follows the primary colour, and md: sizes switch at tablet wid
   expect(errors).toEqual([]);
 });
 
-test("Motion shows every state at once, including the focus ring", async ({ page }) => {
+test("Buttons shows every state at once, including the focus ring", async ({ page }) => {
   await page.goto("/theme-builder");
-  await step(page, "Motion");
+  await step(page, "Buttons");
   await open(page, "focus");
   await page.getByRole("group", { name: "Ring width" }).getByRole("button", { name: "4px" }).click();
   const focused = page.frameLocator('iframe[title="All states"]').locator("button.is-focus").first();
@@ -195,6 +195,7 @@ test("the preview stays in view, points at what a setting changes, and shows eve
   await page.goto("/theme-builder");
   const pane = page.getByRole("region", { name: "Preview", exact: true });
   await step(page, "Colour");
+  await pane.getByRole("button", { name: "On a page" }).click();
   await open(page, "warning");
   const outline = (selector: string) => preview(page).locator(selector).first().evaluate((el) => getComputedStyle(el).outlineStyle);
   await expect.poll(() => outline(".ui-badge-warning")).toBe("dashed");
@@ -203,12 +204,15 @@ test("the preview stays in view, points at what a setting changes, and shows eve
   await open(page, "gradient");
   await expect(preview(page).getByText("Year-end sale")).toBeVisible();
   await expect(pane).toBeInViewport({ ratio: 0.9 });
-  await step(page, "Motion");
+  await step(page, "Buttons");
   await expect(preview(page).getByText("Year-end sale")).toHaveCount(0);
   await open(page, "hover");
   await expect(page.locator('iframe[title="All states"]')).toBeVisible();
-  await open(page, "motion");
-  await expect(page.locator('iframe[title="Theme preview"]')).toBeVisible();
+  await pane.getByRole("button", { name: "On a page" }).click();
+  await expect(page.locator('iframe[title="All states"]')).toHaveCount(0);
+  await step(page, "Motion");
+  await page.getByRole("group", { name: "Motion" }).getByRole("button", { name: /^Lively/ }).click();
+  await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("Lively");
   // Dark mode off in the theme: nothing dark to look at.
   await step(page, "Colour");
   await open(page, "dark");
@@ -235,7 +239,7 @@ test("on a phone: one column, the preview stays at the top, and no sideways scro
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/theme-builder");
   await expect(page.getByRole("region", { name: "Start" })).toBeVisible();
-  for (const name of ["Start", "Colour", "Text", "Shape", "Motion", "Export"]) {
+  for (const name of ["Start", "Colour", "Buttons", "Text", "Shape", "Motion", "Export"]) {
     await step(page, name);
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(390);
@@ -334,6 +338,7 @@ test("on a phone held sideways the preview leaves room for the settings", async 
     await page.setViewportSize({ width, height });
     await page.goto("/theme-builder");
     await step(page, "Colour");
+    await page.getByRole("group", { name: "What to preview" }).getByRole("button", { name: "On a page" }).click();
     await open(page, "primary");
     const swatches = page.getByRole("region", { name: "Primary" });
     await expect(swatches).toBeVisible();
@@ -346,4 +351,73 @@ test("on a phone held sideways the preview leaves room for the settings", async 
     expect(dark.x + dark.width, `${width}x${height}`).toBeLessThanOrEqual(preview.x + preview.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test("Colour: every shade with its code, which one is yours, and the classes to copy", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = watchErrors(page);
+  await page.goto("/theme-builder");
+  await step(page, "Colour");
+  const all = page.getByRole("group", { name: / shades$/ });
+  await expect(all).toHaveCount(6);
+  // A shade opens its colour, in the settings too.
+  await all.filter({ has: page.getByRole("button", { name: /^success-700/ }) }).getByRole("button", { name: /^success-700/ }).click();
+  await expect(chip(page, "success")).toHaveAttribute("aria-expanded", "true");
+  const green = page.getByRole("group", { name: "Success shades" });
+  await expect(green.getByRole("button", { name: "success-500, #16a34a, your colour" })).toBeVisible();
+  await expect(page.getByText(/are easy to read\.|so they are easy to read/)).toBeVisible();
+  await green.getByRole("button", { name: /your colour$/ }).click();
+  await expect(page.getByText("ui-btn-success is exactly this one.")).toBeVisible();
+  await page.getByRole("button", { name: "Copy ui-btn-success", exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("ui-btn-success");
+  // Another colour changes them all at once.
+  await page.getByLabel("Success colour code").fill("#0f766e");
+  await expect(green.getByRole("button", { name: /#0f766e, your colour$/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("Buttons: a colour's own hover and selected look, back to automatic, and Bootstrap's own buttons", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/theme-builder");
+  await step(page, "Buttons");
+  await page.getByRole("group", { name: "Button colours" }).getByRole("button", { name: "Success" }).click();
+  const states = page.frameLocator('iframe[title="All states"]');
+  const look = (selector: string, prop: "backgroundColor" | "color") => states.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+  await expect.poll(() => look("button.ui-btn-success", "backgroundColor")).toBe("rgb(22, 163, 74)");
+  await open(page, "hover");
+  await page.getByRole("group", { name: "Hover background" }).getByRole("button", { name: "800", exact: true }).click();
+  await expect.poll(() => look("button.is-hover:not(.is-active)", "backgroundColor")).toBe("rgb(0, 87, 34)");
+  expect(await look("button.is-hover:not(.is-active)", "color")).toBe("rgb(255, 255, 255)");
+  await expect(chip(page, "hover")).toContainText("success-800");
+  await open(page, "selected");
+  await page.getByLabel("Selected background of your own code").fill("#111827");
+  await expect.poll(() => look('button[aria-pressed="true"]', "backgroundColor")).toBe("rgb(17, 24, 39)");
+  await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("1 set by you");
+  await page.getByRole("switch", { name: /Bootstrap's own buttons/ }).click();
+
+  await step(page, "Export");
+  const [file] = await Promise.all([page.waitForEvent("download"), download(page).click()]);
+  const css = readFileSync((await file.path())!, "utf8");
+  expect(css).toContain('"buttons":{"success":{"hover":"800","selected":"#111827"}}');
+  expect(css).toMatch(/\.btn-success \{/);
+
+  // It all comes back from the file, and goes back to automatic.
+  await step(page, "Start");
+  await updateWith(page, { name: "ui.css", mimeType: "text/css", buffer: Buffer.from(css) });
+  await step(page, "Buttons");
+  await page.getByRole("group", { name: "Button colours" }).getByRole("button", { name: "Success" }).click();
+  await expect(chip(page, "hover")).toContainText("success-800");
+  await page.getByRole("button", { name: "Make them automatic" }).click();
+  await expect(chip(page, "hover")).not.toContainText("success-800");
+  await expect(page.getByRole("navigation", { name: "Steps" })).toContainText("Automatic");
+  expect(errors).toEqual([]);
+});
+
+test("a setting that opens below the screen comes into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto("/theme-builder");
+  await step(page, "Colour");
+  await chip(page, "danger").click();
+  await expect(page.getByLabel("Danger colour code")).toBeInViewport();
+  await expect(page.getByRole("group", { name: "Danger shades" })).toBeInViewport();
 });

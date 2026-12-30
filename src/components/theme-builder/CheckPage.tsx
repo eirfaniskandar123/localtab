@@ -6,6 +6,7 @@ import { MAX_PAGE_BYTES, checkPage, settingsFor, type PageReport } from "@/lib/u
 import { SCRIPT_MODULE_LABEL } from "@/lib/ui-theme/parts";
 import { Button } from "@/components/ui/button";
 import { DropZone, linkBtn, readText } from "./StartParts";
+import { STEPS } from "./Stepper";
 import type { Builder } from "./useBuilder";
 
 const EXAMPLE = `<!doctype html>
@@ -44,7 +45,7 @@ function Item({ ok, children }: { ok: boolean; children: ReactNode }) {
 function Report({ r, b, onGo }: { r: PageReport; b: Builder; onGo: (n: number) => void }) {
   const apply = (mode: "add" | "only") => {
     b.update(settingsFor(b.settings, r, mode));
-    onGo(5);
+    onGo(STEPS.indexOf("Export"));
   };
   const names = (xs: string[]) => (
     <>
