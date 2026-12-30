@@ -16,7 +16,7 @@ test("Components: the field narrows the list, and the names of the groups follow
   const cells = main.locator(".cp-grid li:visible");
   const groups = main.getByRole("group", { name: "Groups" }).getByRole("button");
   await expect(groups).toHaveCount(10);
-  await expect(cells).toHaveCount(73);
+  await expect(cells).toHaveCount(77);
 
   await field.fill("time picker");
   // What is found shows at once, without drawing itself first.
@@ -31,7 +31,7 @@ test("Components: the field narrows the list, and the names of the groups follow
   await expect(cells).toHaveCount(0);
   await expect(main.getByText("Nothing matches “zebra”.")).toBeVisible();
   await main.getByRole("button", { name: "Show all components" }).click();
-  await expect(cells).toHaveCount(73);
+  await expect(cells).toHaveCount(77);
   await expect(field).toHaveValue("");
 
   // Enter opens the first one.

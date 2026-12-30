@@ -125,7 +125,7 @@ test("each utility has its own page: the overview lists them, the sidebar marks 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/components/utilities");
   const cards = page.locator("#pages li a");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(9);
   await cards.filter({ hasText: "Corners and shadows" }).click();
   await expect(page).toHaveURL(/\/components\/utilities\/corners-and-shadows$/);
   await expect(page.getByRole("heading", { name: "Corners and shadows", level: 1 })).toBeVisible();
