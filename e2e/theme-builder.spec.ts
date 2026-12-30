@@ -308,7 +308,7 @@ test("your own font: upload, preview, kept after a reload, and the ZIP with the 
 
   await step(page, "Export");
   await expect(page.getByText("public/css/fonts/Satoshi-Bold.woff2")).toBeVisible();
-  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download everything (ZIP)" }).click()]);
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download your files (ZIP)" }).click()]);
   const JSZip = (await import("jszip")).default;
   const z = await JSZip.loadAsync(readFileSync((await zip.path())!));
   expect(Object.values(z.files).filter((f) => !f.dir).map((f) => f.name).sort()).toEqual(["css/fonts/Satoshi-Bold.woff2", "css/fonts/Satoshi-Regular.woff2", "css/ui.css", "js/ui.js"]);
@@ -437,7 +437,7 @@ test("a colour opened from a shade stays in view", async ({ page }) => {
 test("Export: everything in one ZIP, each file in its place", async ({ page }) => {
   await page.goto("/theme-builder");
   await step(page, "Export");
-  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download everything (ZIP)" }).click()]);
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download your files (ZIP)" }).click()]);
   expect(zip.suggestedFilename()).toBe("ui-files.zip");
   const JSZip = (await import("jszip")).default;
   const z = await JSZip.loadAsync(readFileSync((await zip.path())!));
@@ -451,6 +451,18 @@ test("Export: everything in one ZIP, each file in its place", async ({ page }) =
   await expect(page.getByRole("status").filter({ hasText: "of 67 components" })).toBeVisible();
   await way("Everything").click();
   await expect(page.getByRole("status").filter({ hasText: "with all 67 components" })).toBeVisible();
+  // Also when you look at the page check on the way.
+  await way("Only what my page uses").click();
   await way("Let me pick").click();
   await expect(page.getByRole("checkbox", { name: /^Charts/ })).not.toBeChecked();
+});
+
+test("Buttons: on a laptop, a changed state shows without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/theme-builder");
+  await step(page, "Buttons");
+  await expect(page.locator(".tb-now")).toBeInViewport({ ratio: 0.9 });
+  await page.getByRole("group", { name: "Hover background", exact: true }).getByRole("button", { name: "900", exact: true }).click();
+  await expect(page.locator(".tb-now")).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(() => page.locator(".tb-now .ui-btn").first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(42, 36, 134)");
 });

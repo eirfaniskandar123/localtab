@@ -91,7 +91,10 @@ export function ExportCard({ b }: { b: Builder }) {
     if (to === "all" && !hasAll(s)) {
       before = { id: b.id, picks: { leaveOut: s.leaveOut, utilities: s.utilities, datatables: s.datatables } };
       b.update(EVERYTHING);
-    } else if (to === "pick" && way === "all" && before?.id === b.id) b.update(before.picks);
+    } else if (to === "pick" && hasAll(s) && before?.id === b.id) {
+      b.update(before.picks);
+      before = null;
+    }
     setWay(to);
   };
 
@@ -153,7 +156,7 @@ export function ExportCard({ b }: { b: Builder }) {
         <div className="tb-get">
           {zipped ? (
             <Button size="lg" disabled={busy || (script.needed && !js)} onClick={saveAll}>
-              <Download aria-hidden="true" /> {busy ? "Making the ZIP…" : "Download everything (ZIP)"}
+              <Download aria-hidden="true" /> {busy ? "Making the ZIP…" : "Download your files (ZIP)"}
             </Button>
           ) : (
             <Button size="lg" onClick={saveCss}>
