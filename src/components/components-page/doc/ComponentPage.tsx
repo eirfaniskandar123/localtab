@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Ground } from "@/components/folder/Ground";
 import { type Place, OnThisPage } from "@/components/tool/page/OnThisPage";
 import { Sidebar } from "@/components/ui-library/Nav";
 import { GROUPS, UI_COMPONENTS, type UiComponent } from "@/lib/ui-theme/components";
@@ -9,7 +10,8 @@ import { ButtonStage } from "./ButtonStage";
 import { Examples } from "./Examples";
 import { LibraryProvider } from "./library";
 import { Files, SetUp } from "./SetUp";
-import { ShowIn } from "./ShowIn";
+import { LookChoice, Notes } from "./ShowIn";
+import "@/components/folder/folder-page.css";
 import "./component-page.css";
 
 /** The components with a part of their own to try them in, above everything else. */
@@ -68,8 +70,14 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
             </h1>
             <p>{c.lede}</p>
           </div>
-          <ShowIn name={c.name} since={c.since ?? 1} />
-          {Stage && <Stage />}
+          <Notes name={c.name} since={c.since ?? 1} />
+          {Stage ? (
+            <Stage />
+          ) : (
+            <div className="cx-card">
+              <LookChoice />
+            </div>
+          )}
           <div className="cx-body">
             <div className="cx-read">
               <Part id="setup" title="Before you start">
@@ -80,7 +88,7 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
               </Part>
               <div className="cx-guide">{guide}</div>
               <Part id="options" title="Options">
-                <table className="cx-options">
+                <table className="cx-card cx-options">
                   <thead>
                     <tr>
                       <th scope="col">Option</th>
@@ -127,6 +135,9 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
             {after && <Beside c={after} name="Next" />}
           </nav>
         </main>
+        <div className="cx-ground">
+          <Ground id="bootstrap" />
+        </div>
       </div>
     </LibraryProvider>
   );

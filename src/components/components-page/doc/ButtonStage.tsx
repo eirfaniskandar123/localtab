@@ -11,6 +11,7 @@ import { UI_COLORS, colorHex, colorNames } from "@/lib/ui-theme/settings";
 import { Code } from "./Code";
 import { useLib } from "./library";
 import { Pick, PickColour } from "./Pick";
+import { CodeChoice, LookChoice } from "./ShowIn";
 
 const STYLES = [["solid", "Solid"], ["soft", "Soft"], ["outline", "Outline"], ["ghost", "Ghost"], ["link", "Link"]] as const;
 const SIZES = [["sm", "Small"], ["md", "Normal"], ["lg", "Large"]] as const;
@@ -132,7 +133,10 @@ export function ButtonStage() {
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   return (
     <section id="playground" ref={all} aria-label="Try the button" className="cx-try">
-      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} style={{ backgroundColor: lib.ground }}>
+      <div className="cx-card cx-tryer">
+      <LookChoice />
+      {/* The lines around the button are in its own colour. */}
+      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} style={{ backgroundColor: lib.ground, "--draw": p.shade === "base" ? hex : scale[Number(p.shade) as (typeof SHADES)[number]] } as CSSProperties}>
         <BootstrapFrame title="Playground preview" body={`<div class="cx-b">${btnHtml({ label: "Save order" })}</div>`} themeCss={css} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
         {box && (
           <div className="cx-dims" aria-hidden="true" style={{ "--x": `${box.x}px`, "--y": `${box.y}px`, "--w": `${box.w}px`, "--h": `${box.h}px`, "--p": `${box.pad}px` } as CSSProperties}>
@@ -171,19 +175,23 @@ export function ButtonStage() {
           </dd>
         </div>
         <div>
-          <dt>Colour</dt>
-          <dd>
-            <PickColour label="Colour" value={color} options={[...UI_COLORS, ...theme.extraColors.map((c) => c.name)].map((c) => [c, c, colorHex(theme, c)] as const)} onPick={(c) => set({ color: c })} />
-          </dd>
-        </div>
-        <div>
           <dt>Icon</dt>
           <dd>
             <Pick label="Icon" value={p.icon} options={ICONS} onPick={(icon) => set({ icon })} />
           </dd>
         </div>
         <div>
-          <dt>Shade</dt>
+          <dt>
+            Colour <span aria-hidden="true">{color}</span>
+          </dt>
+          <dd>
+            <PickColour label="Colour" value={color} options={[...UI_COLORS, ...theme.extraColors.map((c) => c.name)].map((c) => [c, c, colorHex(theme, c)] as const)} onPick={(c) => set({ color: c })} />
+          </dd>
+        </div>
+        <div>
+          <dt>
+            Shade <span aria-hidden="true">{p.shade === "base" ? "" : p.shade}</span>
+          </dt>
           <dd>
             <PickColour label="Shade" value={p.shade} options={[["base", "your colour", hex], ...SHADES.map((s) => [String(s), String(s), scale[s]] as const)]} onPick={(shade) => set({ shade })} />
           </dd>
@@ -195,7 +203,8 @@ export function ButtonStage() {
           </dd>
         </div>
       </dl>
-      <Code name={lang} code={lib.lang === "blade" ? btnBlade(btn) : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
+      </div>
+      <Code name={<CodeChoice label="Code to show" />} code={lib.lang === "blade" ? btnBlade(btn) : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
     </section>
   );
 }

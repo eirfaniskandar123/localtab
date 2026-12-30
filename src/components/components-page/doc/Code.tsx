@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { CopyButton, highlight } from "@/components/ui-library/Code";
 
 const words = (s: string) => s.split(/[\s"=<>]+/).filter((w) => w && w.length < 40);
@@ -19,7 +19,7 @@ function mark(html: string, fresh: string[]) {
 const short = (html: string) => html.replace(/(>d<\/span>=<span class=")/g, "$1cx-long ");
 
 /** Code on a dark ground, in light mode too. */
-export function Code({ name, code, copy, id, marks }: { name: string; code: string; copy: string; id?: string; marks?: boolean }) {
+export function Code({ name, code, copy, id, marks }: { name: ReactNode; code: string; copy: string; id?: string; marks?: boolean }) {
   const was = useRef(code);
   const html = useMemo(() => {
     const before = words(was.current);
@@ -31,7 +31,7 @@ export function Code({ name, code, copy, id, marks }: { name: string; code: stri
   return (
     <div className="cx-win" id={id}>
       <div className="cx-win-top">
-        <span>{name}</span>
+        <div>{name}</div>
         <CopyButton text={code} label={copy} className="cx-copy" />
       </div>
       <pre>

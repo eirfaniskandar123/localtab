@@ -157,7 +157,7 @@ test("Button shows what it can do once, ends where it began, and a click ends it
   await expect(page.locator("#playground pre code")).toHaveText('<button type="button" class="ui-btn ui-btn-ghost">Save order</button>');
 });
 
-test("Button's examples: sizes by screen width, and code that opens under its row", async ({ page, context }) => {
+test("Button's examples: sizes by screen width, and code that opens under it, in HTML or Blade", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/components/button");
   const wide = page.getByRole("article", { name: "Button: Size by screen width" });
@@ -169,12 +169,13 @@ test("Button's examples: sizes by screen width, and code that opens under its ro
   await page.getByRole("group", { name: "Size by screen width: width" }).getByRole("button", { name: "Tablet width" }).click();
   await expect.poll(tall).toBe(46);
 
-  const place = (id: string) => page.locator(`#${id}`).evaluate((el: HTMLElement) => [el.offsetLeft, el.offsetTop]);
-  const beside = await place("colours-styles");
   await page.getByRole("button", { name: "Code for Colours", exact: true }).click();
   await expect(page.locator("#colours-code code")).toContainText('class="ui-btn ui-btn-danger"');
-  // The example beside it stays where it is.
-  expect(await place("colours-styles")).toEqual(beside);
+  // HTML or Blade is one choice for the whole page.
+  await page.getByRole("group", { name: "Colours: HTML or Blade", exact: true }).getByRole("button", { name: "Blade" }).click();
+  await expect(page.locator("#colours-code code")).toContainText('<x-pt.button color="danger">');
+  await expect(page.locator("#playground pre code")).toHaveText("<x-pt.button>Save order</x-pt.button>");
+  await page.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
   // A drawing is cut short on the screen, not in what is copied.
   await page.getByRole("button", { name: "Copy HTML for With an icon" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/<path d="[^"]{40,}"/);

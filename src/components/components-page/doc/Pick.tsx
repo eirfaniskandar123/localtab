@@ -13,7 +13,7 @@ export function Pick<T extends string>({ label, value, options, onPick }: { labe
   );
 }
 
-/** The same with colours: the name of the one that is on stands after them. */
+/** The same with colours. */
 export function PickColour({ label, value, options, onPick }: { label: string; value: string; options: readonly (readonly [value: string, name: string, hex: string])[]; onPick: (v: string) => void }) {
   return (
     <div role="group" aria-label={label} className="cx-pick cx-colours">
@@ -22,7 +22,6 @@ export function PickColour({ label, value, options, onPick }: { label: string; v
           <i style={{ background: hex }} />
         </button>
       ))}
-      <span aria-hidden="true">{options.find(([v]) => v === value)?.[1]}</span>
     </div>
   );
 }
