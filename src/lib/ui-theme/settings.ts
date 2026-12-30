@@ -62,6 +62,42 @@ export function withColor(s: { colors: Record<UiColor, string>; extraColors: Ext
 export type Shade = (typeof SHADES)[number];
 
 /**
+ * How one colour's buttons look, where you want something else than what ui.css works out. Each value is
+ * one of the colour's own shades ("700", so it follows when the colour changes) or a hex code.
+ */
+export interface ButtonColours {
+  /** The words on the solid button. */
+  text?: string;
+  hover?: string;
+  hoverText?: string;
+  press?: string;
+  pressText?: string;
+  selected?: string;
+  selectedText?: string;
+  /** The words of the soft, outline, ghost and link buttons. */
+  quiet?: string;
+}
+export const BUTTON_PARTS = ["text", "hover", "hoverText", "press", "pressText", "selected", "selectedText", "quiet"] as const satisfies readonly (keyof ButtonColours)[];
+
+type Coloured = Pick<UiSettings, "colors" | "extraColors" | "gradient" | "buttons">;
+const renameKey = <T,>(o: Record<string, T>, from: string, to: string): Record<string, T> => Object.fromEntries(Object.entries(o).map(([k, v]) => [k === from ? to : k, v]));
+
+/** One of your own colours under another name. Its button colours and its place in the gradient go with it. */
+export function renameColour(s: Coloured, from: string, to: string): Coloured {
+  const ref = (r: string) => (r === from || (r.startsWith(`${from}-`) && /^\d+$/.test(r.slice(from.length + 1))) ? to + r.slice(from.length) : r);
+  const g = s.gradient;
+  return { colors: s.colors, extraColors: s.extraColors.map((c) => (c.name === from ? { ...c, name: to } : c)), gradient: { ...g, from: ref(g.from), via: ref(g.via), to: ref(g.to) }, buttons: renameKey(s.buttons, from, to) };
+}
+
+/** One of your own colours becomes the main one, and the main one takes its place, under `name`. Each keeps its button colours. */
+export function makeMain(s: Coloured, from: string, name: string): Coloured {
+  const next = renameColour(s, from, name);
+  const { primary, [name]: own, ...rest } = next.buttons;
+  const hex = colorHex(next, name);
+  return { ...next, colors: { ...s.colors, primary: hex }, extraColors: next.extraColors.map((c) => (c.name === name ? { name, hex: s.colors.primary } : c)), buttons: { ...rest, ...(own ? { primary: own } : {}), ...(primary ? { [name]: primary } : {}) } };
+}
+
+/**
  * Fonts ui.css can use. `inherit` keeps the page's own font and loads nothing.
  * `google` is the Google Fonts family name; `max` is its heaviest weight there.
  */
@@ -180,6 +216,10 @@ export interface UiSettings {
   datatables: boolean;
   /** Components left out of the file (their ids, see parts.ts). Anything they are built from stays. */
   leaveOut: string[];
+  /** Button colours of your own, by colour name. A colour that isn't here gets them worked out. */
+  buttons: Record<string, ButtonColours>;
+  /** Bootstrap's own colour classes (btn-success, bg-success, alert-success) take the theme's colours too. */
+  bootstrap: boolean;
   /** The theme gradient (ui-bg-gradient, ui-text-gradient): colours by name, like "primary" or "primary-800". */
   gradient: GradientSetting;
 }
@@ -255,6 +295,8 @@ export const DEFAULT_UI: UiSettings = {
   charts: true,
   datatables: true,
   leaveOut: [],
+  buttons: {},
+  bootstrap: false,
   gradient: { ...DEFAULT_GRADIENT },
 };
 
@@ -332,6 +374,23 @@ function cleanUtilities(v: unknown): UtilityGroups {
   return Object.fromEntries(UTILITY_GROUPS.map((k) => [k, o[k] !== false])) as UtilityGroups;
 }
 
+/** Only colours the theme has, and only shades and hex codes: they end up in CSS. */
+function cleanButtons(v: unknown, names: string[]): Record<string, ButtonColours> {
+  const o = obj(v);
+  const out: Record<string, ButtonColours> = {};
+  for (const name of names) {
+    if (!Object.hasOwn(o, name)) continue;
+    const from = obj(o[name]);
+    const mine: ButtonColours = {};
+    for (const part of BUTTON_PARTS) {
+      const x = from[part];
+      if (typeof x === "string" && (HEX.test(x) || SHADES.some((sh) => String(sh) === x))) mine[part] = x.toLowerCase();
+    }
+    if (Object.keys(mine).length) out[name] = mine;
+  }
+  return out;
+}
+
 /** Only known component ids, once each, in the library's order. */
 function cleanLeaveOut(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
@@ -377,6 +436,8 @@ export function cleanSettings(input: unknown): UiSettings {
     charts: o.charts !== false,
     datatables: o.datatables !== false,
     leaveOut: cleanLeaveOut(o.leaveOut),
+    buttons: cleanButtons(o.buttons, colorNames({ extraColors: cleanExtraColors(o.extraColors) })),
+    bootstrap: o.bootstrap === true,
     gradient: cleanGradient(o.gradient, { extraColors: cleanExtraColors(o.extraColors) }),
   };
 }

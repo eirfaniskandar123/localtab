@@ -1,9 +1,10 @@
-/*! ui.js · LocalTab · version 2.14.0 · the script for ui.css: https://localtab.cc/components/whats-new */
-// Feature number 15 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
+/*! ui.js · LocalTab · version 2.15.0 · the script for ui.css: https://localtab.cc/components/whats-new */
+// Feature number 16 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
 // One script for every component that needs one: select menus (<select data-ui-select>), colour fields
 // (data-ui-colour), date and time pickers (data-ui-date, data-ui-date-range, data-ui-time), charts (<table data-ui-chart>, data-ui-sparkline), tables on phones (data-ui-mobile) and
 // data tables (data-ui-dt: menus, ticking rows, the column picker, and search, filters, sorting and pages). It only adds to what's in the
 // page, so forms, old() and validation work as before, and without it everything still works plainly.
+// It also gives classes with a colour code in them their style: ui-btn-[#0f766e], hover:ui-bg-[#fde68a].
 // Safe to load twice; call uiEnhance(element) again for content added later.
 import { uiCharts } from "./ui-chart.js";
 import { uiTables } from "./ui-table.js";
@@ -992,7 +993,70 @@ export function uiEnhance(root) {
     sync();
   }
 
+  /**
+   * Classes with a colour code: ui-btn-[#0f766e], ui-text-[#be185d], hover:ui-bg-[#fde68a], btn-[#0f766e]. A CSS file can't hold
+   * every colour there is, so each one gets its rule here, once, the first time it is on the page.
+   */
+  function colourCodes(where) {
+    const PARTS = { bg: "background-color", text: "color", border: "border-color" };
+    const store = doc.uiColourCodes || (doc.uiColourCodes = { rules: new Map(), style: null, watching: false });
+    const inkOn = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      // White, or the same near-black as ui.css where white is harder to read.
+      return 1.05 / (light + 0.05) >= (light + 0.05) / 0.059189 ? "#ffffff" : "#111827";
+    };
+    const ruleFor = (cls) => {
+      const m = /^(?:(hover|focus):)?(?:ui-(btn|badge|alert|progress|avatar|toast|timeline-dot|bg|text|border)|(btn|btn-outline))-\[#([0-9a-f]{3}|[0-9a-f]{6})\]$/i.exec(cls);
+      if (!m || (m[1] && !PARTS[m[2]])) return "";
+      const hex = `#${m[4].length === 3 ? m[4].replace(/./g, "$&$&") : m[4]}`.toLowerCase();
+      // A class name in a selector: everything that isn't a letter, a number or a dash gets a backslash.
+      const at = `.${cls.replace(/[^\w-]/g, "\\$&")}${m[1] ? `:${m[1]}` : ""}`;
+      if (PARTS[m[2]]) return `${at}{${PARTS[m[2]]}:${hex}}`;
+      const on = inkOn(hex);
+      if (m[3]) {
+        const less = (n) => `color-mix(in srgb,${hex} ${n}%,#000)`;
+        const line = m[3] === "btn-outline";
+        const all = { color: line ? hex : on, bg: line ? "transparent" : hex, "border-color": hex, "hover-color": on, "hover-bg": line ? hex : less(86), "hover-border-color": line ? hex : less(86), "active-color": on, "active-bg": less(78), "active-border-color": less(78), "disabled-color": line ? hex : on, "disabled-bg": line ? "transparent" : hex, "disabled-border-color": hex };
+        return `${at}{${Object.keys(all).map((k) => `--bs-btn-${k}:${all[k]}`).join(";")}}`;
+      }
+      const words = `color-mix(in oklab,${hex} 62%,var(--ui-text))`;
+      const own = m[2] === "btn" ? ["hover", "press", "selected"].map((k) => `;--c-${k}:initial;--c-${k}-on:initial`).join("") : "";
+      return `${at}{--c:${hex};--c-on:${on};--c-text:${words};--c-ghost:${words}${own}}`;
+    };
+    const read = (els) => {
+      let more = false;
+      for (const el of els) {
+        for (const cls of (el.getAttribute("class") || "").split(/\s+/)) {
+          if (!cls.includes("-[#") || store.rules.has(cls)) continue;
+          const css = ruleFor(cls);
+          store.rules.set(cls, css);
+          if (css) more = true;
+          else if (/^(?:hover:|focus:)?(?:ui-|btn-)/.test(cls)) win.console.warn(`ui.js: there is no style for "${cls}". It needs a colour code of 3 or 6 digits, like ui-btn-[#0f766e].`);
+        }
+      }
+      if (!more) return;
+      if (!store.style) store.style = make("style", "", { "data-ui-colour-codes": "" });
+      // Last in the page's head, so it wins over ui.css. What happens on hover and focus comes after the rest.
+      if (doc.head.lastElementChild !== store.style) doc.head.appendChild(store.style);
+      const all = [...store.rules].filter((r) => r[1]);
+      store.style.textContent = [...all.filter((r) => !/^(hover|focus):/.test(r[0])), ...all.filter((r) => /^hover:/.test(r[0])), ...all.filter((r) => /^focus:/.test(r[0]))].map((r) => r[1]).join("\n");
+    };
+    const within = (el) => [...(el.matches && el.matches('[class*="-[#"]') ? [el] : []), ...el.querySelectorAll('[class*="-[#"]')];
+    read(within(where));
+    if (store.watching || !win.MutationObserver || !doc.documentElement) return;
+    store.watching = true;
+    // Classes that come later: rows added by a script, Livewire, a class that changes.
+    new win.MutationObserver((changes) => {
+      for (const c of changes) {
+        if (c.type === "attributes") read([c.target]);
+        else for (const el of c.addedNodes) if (el.nodeType === 1) read(within(el));
+      }
+    }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+
   const scope = root.querySelectorAll ? root : doc;
+  colourCodes(scope);
   // Charts first: a long one adds a "Rows per page" select, which gets the menu below.
   uiCharts(root);
   for (const s of scope.querySelectorAll("select[data-ui-select]:not([data-ui-ready])")) selectMenu(s);

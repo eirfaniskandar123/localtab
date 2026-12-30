@@ -352,6 +352,8 @@ export const SCRIPT_ATTRIBUTES: readonly (readonly [RegExp, "core" | ScriptModul
   [/data-ui-(?:dt|toolbar|menu|columns?|bulk(?:-count|-clear)?|search|sort|select-all|autosubmit)\b/, "uiDataTables"],
   [/data-ui-colour\b/, "core"],
   [/<select[^>]*data-ui-select/, "core"],
+  // A class with a colour code in it, like ui-btn-[#0f766e].
+  [/(?:ui-[a-z-]+|btn(?:-outline)?)-\[#(?:[0-9a-f]{3}|[0-9a-f]{6})\]/i, "core"],
 ];
 
 /** What each ui.js module is for, in words a person would use. The core is select menus and colour fields. */

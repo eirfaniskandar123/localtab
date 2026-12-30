@@ -153,6 +153,24 @@ export const BUTTON: UiComponent = {
       { label: "700", color: "primary-700" },
       { label: "800", color: "primary-800" },
     ]),
+    {
+      ...btnExample("codes", "Any colour code", 'Put a code in square brackets, and the button takes that colour in every style, with a hover of its own. For a colour you use often, add it to your theme and use its name. This needs ui.js in your layout. It also works on Bootstrap\'s own buttons: <code>class="btn btn-[#0f766e]"</code>.', [
+        { label: "Order", color: "[#0f766e]" },
+        { label: "Order", color: "[#be185d]", variant: "soft" },
+        { label: "Order", color: "[#7c2d12]", variant: "outline" },
+        { label: "Order", color: "[#facc15]" },
+      ]),
+      since: 16,
+    },
+    {
+      ...btnExample("selected", "Selected", 'A button that stays chosen, like a filter. Give it <code>aria-pressed="true"</code>, and screen readers say it is pressed. Choose the colour in Theme Builder\'s Buttons step.', [
+        { label: "Unpaid", variant: "outline", color: "secondary", attrs: 'aria-pressed="false"' },
+        { label: "Paid", variant: "outline", attrs: 'aria-pressed="true"' },
+        { label: "Follow", attrs: 'aria-pressed="false"' },
+        { label: "Following", attrs: 'aria-pressed="true"' },
+      ]),
+      since: 16,
+    },
     btnExample("sizes", "Sizes", "Use <code>sm</code> in tables and toolbars, the normal size in forms, and <code>lg</code> for the main call to action.", [
       { label: "Small", size: "sm" },
       { label: "Normal" },
@@ -189,7 +207,7 @@ export const BUTTON: UiComponent = {
   ],
   options: [
     ["variant", "solid", "<code>solid</code>, <code>soft</code>, <code>outline</code>, <code>ghost</code> or <code>link</code>."],
-    ["color", "primary", "Any theme colour, one of your own from Theme Builder, or a shade like <code>primary-700</code>."],
+    ["color", "primary", "Any theme colour, one of your own from Theme Builder, a shade like <code>primary-700</code>, or a colour code like <code>[#0f766e]</code>, which needs ui.js."],
     ["size", "normal", "<code>sm</code> or <code>lg</code>."],
     ["size-sm, size-md, size-lg, size-xl", "none", 'The size from that screen width up, like <code>size-md="lg"</code>.'],
     ["icon", "none", "An icon before the text, like <code>plus</code>. Needs <code>x-ui.icon</code>, and the name must be in your <code>ui-icons.min.svg</code>."],

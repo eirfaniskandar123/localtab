@@ -1,6 +1,6 @@
 # ui.css
 
-`ui.css` is the one theme file behind LocalTab's component library. It holds `--ui-*` variables and `ui-` classes, nothing else, so adding it to a Bootstrap page changes nothing that is already there. Pages adopt `ui-` components one at a time.
+`ui.css` is the one theme file behind LocalTab's component library. It holds `--ui-*` variables and `ui-` classes, nothing else, so adding it to a Bootstrap page changes nothing that is already there. (One setting, `bootstrap`, is the exception, and it is off unless the reader turns it on. See [Button colours](#button-colours-and-bootstraps-own-buttons).) Pages adopt `ui-` components one at a time.
 
 - Default file: `/ui.css` (route: `src/app/ui.css/route.ts`). It loads no font and needs no setup.
 - Generator: `src/lib/ui-theme/css.ts` (`uiCss(settings)`), settings in `settings.ts`, colour scales in `scale.ts`.
@@ -92,6 +92,18 @@ More classes from phase B: `ui-btn-group`, `ui-menu`, `ui-modal`, `ui-panel`, `u
 | Icon, spinner | `ui-icon`, `ui-spinner` |
 | Text | `ui-text-muted`, `ui-text-{colour}` |
 
+## Button colours and Bootstrap's own buttons
+
+Since 2.15. `settings.buttons` holds, per colour, what a solid button does in each state: `text`, `hover`, `hoverText`, `press`, `pressText`, `selected`, `selectedText`, and `quiet` (the words of soft, outline, ghost and link buttons). Each is a shade (`"700"`) or a colour code. A theme that sets none makes the same rules as before. `renameColour` and `makeMain` in `settings.ts` carry them along when a colour changes its name.
+
+- Selected is `aria-pressed="true"`, or a selected button in a group.
+- Primary's own states sit on `.ui-btn`, so every other colour and shade sets them back (`--c-hover: initial` …).
+- `settings.bootstrap` adds rules for Bootstrap's own classes: `.btn-success`, `.btn-outline-success`, `--bs-success` and the rest, for every theme colour. Without it `btn btn-success` keeps Bootstrap's green, whatever the theme says.
+
+## Colour codes in a class
+
+Since 2.15, `colourCodes` in `ui-script.js`. `ui-btn-[#0f766e]` works on btn, badge, alert, progress, avatar, toast, timeline-dot, bg, text and border (`hover:` and `focus:` on the last three), and as `btn-[#0f766e]` and `btn-outline-[#0f766e]` on Bootstrap's buttons. A code has 3 or 6 digits; anything else gets a warning in the console. ui.js writes one rule per class it finds into `<style data-ui-colour-codes>`, and watches the page for classes added later. It chooses white or dark words the same way as `inkOn` (`e2e/colour-codes.spec.ts` compares them).
+
 ## Variables
 
 - Colours (the six built in, plus any of your own from Theme Builder): `--ui-{colour}`, `--ui-{colour}-50` … `-950`, `--ui-{colour}-on` (text on the solid colour), `--ui-{colour}-text` (coloured text, light and dark).
@@ -120,6 +132,7 @@ Since 2.2 the Blade files no longer paste the script (`@once`); the page layout 
 
 ## Tests
 
+- `src/lib/ui-theme/button-colours.test.ts` and `e2e/colour-codes.spec.ts`: a colour's button states, the Bootstrap switch, and colour codes on a real page.
 - `src/lib/ui-theme/ui-theme.test.ts`: every selector, custom property and keyframe is scoped to `ui-`; the CSS parses; settings survive the header; hostile names and values are cleaned; readable text shades; scales.
 - `src/lib/ui-theme/v3.test.ts` and `e2e/v3.spec.ts`: chart CSS and colours, left out when `charts` is off; charts drawn from tables on a real page with `/ui.js` (hover, keyboard, Show as table, redraw on change, stacked totals, negative columns, sparklines); the segmented bar and meters without a script; the docs previews; Theme Builder's chart switch.
 - `src/lib/ui-theme/v5.test.ts` and `e2e/v5.spec.ts`: the phone layouts and DataTables, outside any layer; every DataTables rule under `.ui-datatables`; the setting and its size; the Table's old options and output unchanged. On real pages at phone width (set before the page loads, never mid-test): cards with ui.js labels and roles, a wide table that stays a table (also in a flex row and a card), scroll with the first column in place, columns with the button and details row (and none with an older ui.css), pagination's count; real DataTables 2 with Bootstrap 5 and Responsive (loaded from `node_modules`), restyled inside `.ui-datatables` and untouched without it; the docs pages and Theme Builder's switch.

@@ -335,10 +335,10 @@ test("component files: parts and icon lines preview too, and a lone file has the
   await files.getByRole("button", { name: "ui-icons.min.svg" }).click();
   await slow(files.frameLocator('iframe[title="File preview: ui-icons.min.svg"]').locator("svg.ui-icon").first()).toBeVisible();
 
-  await page.goto("/components/card");
+  await page.goto("/components/badge");
   await files.scrollIntoViewIfNeeded();
   await expect(files.getByRole("navigation")).toHaveCount(0);
-  await slow(files.frameLocator('iframe[title="File preview: card.blade.php"]').locator(".ui-card").first()).toBeVisible();
+  await slow(files.frameLocator('iframe[title="File preview: badge.blade.php"]').locator(".ui-badge").first()).toBeVisible();
   await files.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(files.locator("pre")).toContainText("ui-card");
+  await expect(files.locator("pre")).toContainText("ui-badge");
 });

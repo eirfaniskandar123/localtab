@@ -119,7 +119,7 @@ export function BootstrapHome() {
               <Card wide="less" title="Blade or HTML" text="In Laravel, use the Blade component. Anywhere else, paste the HTML. Both make the same card.">
                 <LangDemo {...CARD} />
               </Card>
-              <Card wide="full" title="A table for admin pages" text="Search it, filter by status, or tick a few rows. In Laravel it works with the paginator." href={["See the data table", "/components/data-table"]}>
+              <Card wide="full" title="A table for admin pages" text="Search it, filter by status, or tick a few rows. In Laravel it takes your list as it is, with no controller for the pages." href={["See the data table", "/components/data-table"]}>
                 <TableDemo />
               </Card>
             </div>

@@ -3,6 +3,7 @@
 import { Grid3x3 } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShow } from "@/components/bootstrap/motion";
+import { ColourField } from "@/components/ui/colour-picker";
 import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
 import { type Btn, btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { formatHtml } from "@/lib/ui-theme/format-html";
@@ -24,12 +25,14 @@ const SHADES = [400, 500, 600, 700, 800] as const;
 interface Choice {
   variant: (typeof STYLES)[number][0];
   color: string;
+  /** A colour code in place of a theme colour. */
+  code: string | null;
   shade: string;
   size: (typeof SIZES)[number][0];
   icon: (typeof ICONS)[number][0];
   state: (typeof STATES)[number][0];
 }
-const START: Choice = { variant: "solid", color: "primary", shade: "base", size: "md", icon: "none", state: "normal" };
+const START: Choice = { variant: "solid", color: "primary", code: null, shade: "base", size: "md", icon: "none", state: "normal" };
 
 /** The button stands in the middle of the sheet, larger than it is. */
 const STAGE = "body{display:grid;place-items:center;min-height:100vh;overflow:hidden}.cx-b{transform:scale(1.5)}@media(min-width:600px){.cx-b{transform:scale(2.2)}}";
@@ -62,7 +65,7 @@ export function ButtonStage() {
   const btn: Btn = {
     label: "Save order",
     variant: p.variant,
-    color: p.shade === "base" ? color : `${color}-${p.shade}`,
+    color: p.code ? `[${p.code}]` : p.shade === "base" ? color : `${color}-${p.shade}`,
     size: p.size,
     icon: p.icon === "none" ? undefined : "check",
     iconEnd: p.icon === "end",
@@ -145,7 +148,7 @@ export function ButtonStage() {
       <div className="cx-card cx-tryer">
       <LookChoice />
       {/* The lines around the button are in its own colour. */}
-      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} data-grid={grid && box ? "" : undefined} style={{ "--square": box && `${(8 * box.h) / box.tall}px`, "--gx": box && `${box.x}px`, "--gy": box && `${box.y}px`, backgroundColor: lib.ground, "--draw": p.shade === "base" ? hex : scale[Number(p.shade) as (typeof SHADES)[number]] } as CSSProperties}>
+      <div className="cx-stage" data-mode={lib.mode} data-drawn={box ? "" : undefined} data-grid={grid && box ? "" : undefined} style={{ "--square": box && `${(8 * box.h) / box.tall}px`, "--gx": box && `${box.x}px`, "--gy": box && `${box.y}px`, backgroundColor: lib.ground, "--draw": p.code ?? (p.shade === "base" ? hex : scale[Number(p.shade) as (typeof SHADES)[number]]) } as CSSProperties}>
         <BootstrapFrame title="Playground preview" body={`<div class="cx-b">${btnHtml({ label: "Save order" })}</div>`} themeCss={css} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
         {box && (
           <div className="cx-dims" aria-hidden="true" style={{ "--x": `${box.x}px`, "--y": `${box.y}px`, "--w": `${box.w}px`, "--h": `${box.h}px`, "--p": `${box.pad}px` } as CSSProperties}>
@@ -212,18 +215,24 @@ export function ButtonStage() {
         </div>
         <div>
           <dt>
-            Colour <span aria-hidden="true">{color}</span>
+            Colour <span aria-hidden="true">{p.code ? "" : color}</span>
           </dt>
           <dd>
-            <PickColour label="Colour" value={color} options={[...UI_COLORS, ...theme.extraColors.map((c) => c.name)].map((c) => [c, c, colorHex(theme, c)] as const)} onPick={(c) => set({ color: c })} />
+            <PickColour label="Colour" value={p.code ? "" : color} options={[...UI_COLORS, ...theme.extraColors.map((c) => c.name)].map((c) => [c, c, colorHex(theme, c)] as const)} onPick={(c) => set({ color: c, code: null })} />
+          </dd>
+        </div>
+        <div>
+          <dt>Or any code</dt>
+          <dd>
+            <ColourField label="Your own colour" value={p.code ?? hex} onChange={(code) => set({ code })} />
           </dd>
         </div>
         <div>
           <dt>
-            Shade <span aria-hidden="true">{p.shade === "base" ? "" : p.shade}</span>
+            Shade <span aria-hidden="true">{p.code || p.shade === "base" ? "" : p.shade}</span>
           </dt>
           <dd>
-            <PickColour label="Shade" value={p.shade} options={[["base", "your colour", hex], ...SHADES.map((s) => [String(s), String(s), scale[s]] as const)]} onPick={(shade) => set({ shade })} />
+            <PickColour label="Shade" value={p.code ? "" : p.shade} options={[["base", "your colour", hex], ...SHADES.map((s) => [String(s), String(s), scale[s]] as const)]} onPick={(shade) => set({ shade, code: null })} />
           </dd>
         </div>
         <div>

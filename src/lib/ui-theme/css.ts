@@ -27,6 +27,7 @@ import {
   customFamily,
   fontStack,
   type NeutralId,
+  type Shade,
   type UiSettings,
 } from "./settings";
 
@@ -109,9 +110,9 @@ const indent = (block: string) => block.replace(/^(?=.)/gm, "  ");
 
 /** The settings, as one line of JSON that can't end the comment it sits in. */
 export function settingsLine(s: UiSettings): string {
-  // Left out when empty, so a file with every component stays as it always was.
-  const { leaveOut, ...rest } = s;
-  return JSON.stringify(leaveOut.length ? s : rest).replace(/\//g, "\\/");
+  // Left out when empty, so a file without them stays as it always was.
+  const { leaveOut, buttons, bootstrap, ...rest } = s;
+  return JSON.stringify({ ...rest, ...(leaveOut.length ? { leaveOut } : {}), ...(Object.keys(buttons).length ? { buttons } : {}), ...(bootstrap ? { bootstrap } : {}) }).replace(/\//g, "\\/");
 }
 
 /** Read the settings back out of a ui.css. null when the file has none or they can't be read. */
@@ -168,7 +169,7 @@ function colorVars(s: UiSettings, scales: Record<string, Scale>): string[] {
 }
 
 /** The shade used for coloured text: dark enough on the light background, light enough on the dark one. */
-function textShade(scale: Scale, bg: string, mode: "light" | "dark"): string {
+export function textShade(scale: Scale, bg: string, mode: "light" | "dark"): string {
   const order = mode === "light" ? ([700, 800, 900] as const) : ([300, 200, 100] as const);
   return order.map((sh) => scale.shades[sh]).find((hex) => contrast(hex, bg) >= 4.5) ?? scale.shades[order[2]];
 }
@@ -184,6 +185,7 @@ function modeVars(s: UiSettings, m: Mode, mode: "light" | "dark", scales: Record
     `--ui-border-strong: ${m.strong};`,
     `--ui-field: ${s.look === "soft" ? m.surface : m.bg};`,
     ...colorNames(s).map((c) => `--ui-${c}-text: ${textShade(scales[c], m.bg, mode)};`),
+    ...Object.entries(s.buttons).map(([c, b]) => b.quiet && `--ui-btn-${c}-text: ${quietText(b.quiet, scales[c], m.bg, mode)};`),
     `--ui-shadow-sm: ${sm};`,
     `--ui-shadow: ${card};`,
     `--ui-shadow-raised: ${raised};`,
@@ -272,6 +274,86 @@ const SIZE = {
   lg: ["height: var(--ui-h-lg);", "padding: 0 calc(var(--ui-h-lg) * .46);", "font-size: var(--ui-fs-lg);"],
 };
 
+/** A button colour as a hex code: one of the colour's shades, or a code of its own. */
+export const partHex = (v: string, scale: Scale): string => (v.startsWith("#") ? v : scale.shades[Number(v) as Shade]);
+
+/** The words of quiet buttons: exactly the shade you chose in light mode, and its opposite in dark mode, where that one can't be read. */
+export function quietText(v: string, scale: Scale, bg: string, mode: "light" | "dark"): string {
+  if (mode === "light") return partHex(v, scale);
+  if (v.startsWith("#")) return textShade(buildScale(v), bg, mode);
+  return scale.shades[({ 50: 950, 950: 50 } as Record<string, Shade>)[v] ?? ((1000 - Number(v)) as Shade)];
+}
+
+const STATE_VARS = ["--c-hover", "--c-hover-on", "--c-press", "--c-press-on", "--c-selected", "--c-selected-on"];
+
+/** What a colour's buttons do differently, as declarations. The words follow the state's own colour unless they were chosen. */
+function buttonDecls(s: UiSettings, c: string): string[] {
+  const b = s.buttons[c];
+  if (!b) return [];
+  const scale = buildScale(colorHex(s, c));
+  const value = (v: string) => (v.startsWith("#") ? v : `var(--ui-${c}-${v})`);
+  const state = (name: string, bg?: string, on?: string) => [bg && `--c-${name}: ${value(bg)};`, (on || bg) && `--c-${name}-on: ${on ? value(on) : inkOn(partHex(bg!, scale))};`];
+  return [b.text && `--c-on: ${value(b.text)};`, ...state("hover", b.hover, b.hoverText), ...state("press", b.press, b.pressText), ...state("selected", b.selected, b.selectedText)].filter((l): l is string => !!l);
+}
+
+/** A button without a colour class is a primary one. Its own colours for hover and the rest must not reach the other colours. */
+function primaryButton(s: UiSettings): string[] {
+  const own = [...buttonDecls(s, "primary"), s.buttons.primary?.quiet && "--c-text: var(--ui-btn-primary-text);"];
+  if (!own.some(Boolean)) return [];
+  const others = colorNames(s).flatMap((c) => [...(c === "primary" ? [] : [c]), ...SHADES.map((sh) => `${c}-${sh}`)]);
+  return [rule(".ui-btn", own), ...(own.some((d) => d && STATE_VARS.some((v) => d.startsWith(`${v}:`))) ? [rule(others.map((c) => `.ui-btn-${c}`).join(",\n"), STATE_VARS.map((v) => `${v}: initial;`))] : [])];
+}
+
+/** The button colours set in Theme Builder. After the colour classes, which set what these change. */
+function buttonColours(s: UiSettings): string[] {
+  const rules = Object.keys(s.buttons).map((c) => rule(`.ui-btn-${c}`, [...buttonDecls(s, c), ...(s.buttons[c].quiet ? [`--c-text: var(--ui-btn-${c}-text);`, `--c-ghost: var(--ui-btn-${c}-text);`] : [])]));
+  return rules.length ? [heading("Button colours", "Yours, from Theme Builder's Buttons step. What isn't here is worked out from the colour."), ...rules] : [];
+}
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ");
+
+/** Bootstrap's own colour classes in the theme's colours. Only when it is asked for: everything else in ui.css leaves them alone. */
+function bootstrapColours(s: UiSettings, scales: Record<string, Scale>, N: { light: Mode; dark: Mode }): string[] {
+  if (!s.bootstrap) return [];
+  const names = colorNames(s);
+  const out = [
+    heading("Bootstrap's own classes", "btn-success, btn-outline-success, bg-success, text-success, alert-success … in this theme's colours,", "and the same for each colour of your own (btn-accent). Turn it off in Theme Builder's Buttons step."),
+    rule(":root", names.flatMap((c) => [`--bs-${c}: ${colorHex(s, c)};`, `--bs-${c}-rgb: ${rgb(colorHex(s, c))};`])),
+    rule(LIGHT, names.flatMap((c) => [`--bs-${c}-text-emphasis: ${textShade(scales[c], N.light.bg, "light")};`, `--bs-${c}-bg-subtle: ${scales[c].shades[100]};`, `--bs-${c}-border-subtle: ${scales[c].shades[200]};`])),
+  ];
+  if (s.dark !== "off") out.push(rule('[data-bs-theme="dark"]', names.flatMap((c) => [`--bs-${c}-text-emphasis: ${textShade(scales[c], N.dark.bg, "dark")};`, `--bs-${c}-bg-subtle: ${scales[c].shades[950]};`, `--bs-${c}-border-subtle: ${scales[c].shades[800]};`])));
+  for (const c of names) {
+    const hex = colorHex(s, c);
+    const b = s.buttons[c] ?? {};
+    const of = (v: string | undefined, or: string) => (v ? partHex(v, scales[c]) : or);
+    const hover = of(b.hover, mixHex(hex, "#000000", HOVER[s.hover].mix / 100));
+    const press = of(b.press, b.hover ? hover : mixHex(hex, "#000000", (HOVER[s.hover].mix - 8) / 100));
+    const on = of(b.text, inkOn(hex));
+    const hoverOn = of(b.hoverText, b.hover ? inkOn(hover) : on);
+    const pressOn = of(b.pressText, b.press ? inkOn(press) : hoverOn);
+    const vars = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `--bs-btn-${k}: ${v};`);
+    out.push(
+      rule(`.btn-${c}`, vars({ color: on, bg: hex, "border-color": hex, "hover-color": hoverOn, "hover-bg": hover, "hover-border-color": hover, "focus-shadow-rgb": rgb(hex), "active-color": pressOn, "active-bg": press, "active-border-color": press, "disabled-color": on, "disabled-bg": hex, "disabled-border-color": hex })),
+      rule(`.btn-outline-${c}`, vars({ color: hex, "border-color": hex, "hover-color": on, "hover-bg": hex, "hover-border-color": hex, "focus-shadow-rgb": rgb(hex), "active-color": pressOn, "active-bg": press, "active-border-color": press, "disabled-color": hex, "disabled-bg": "transparent", "disabled-border-color": hex })),
+    );
+    if (b.selected || b.selectedText) {
+      const sel = of(b.selected, press);
+      out.push(rule(`.btn-check:checked + :is(.btn-${c}, .btn-outline-${c}),\n:is(.btn-${c}, .btn-outline-${c}).active`, vars({ "active-color": of(b.selectedText, inkOn(sel)), "active-bg": sel, "active-border-color": sel })));
+    }
+    // Bootstrap has these for its own colours. Yours get them here.
+    if (s.extraColors.some((x) => x.name === c)) {
+      out.push(
+        rule(`.bg-${c}`, [`background-color: rgba(var(--bs-${c}-rgb), var(--bs-bg-opacity, 1)) !important;`]),
+        rule(`.text-${c}`, [`color: rgba(var(--bs-${c}-rgb), var(--bs-text-opacity, 1)) !important;`]),
+        rule(`.border-${c}`, [`border-color: rgba(var(--bs-${c}-rgb), var(--bs-border-opacity, 1)) !important;`]),
+        rule(`.text-bg-${c}`, [`color: ${inkOn(hex)} !important;`, `background-color: rgba(var(--bs-${c}-rgb), var(--bs-bg-opacity, 1)) !important;`]),
+        rule(`.alert-${c}`, [`--bs-alert-color: var(--bs-${c}-text-emphasis);`, `--bs-alert-bg: var(--bs-${c}-bg-subtle);`, `--bs-alert-border-color: var(--bs-${c}-border-subtle);`, `--bs-alert-link-color: var(--bs-${c}-text-emphasis);`]),
+      );
+    }
+  }
+  return out;
+}
+
 function buttons(s: UiSettings): string[] {
   return [
     heading("Button", '<button class="ui-btn">, plus a style (ui-btn-soft, -outline, -ghost, -link), a colour', "(ui-btn-danger, ui-btn-primary-700) and a size (ui-btn-sm, ui-btn-lg, md:ui-btn-lg)."),
@@ -305,7 +387,9 @@ function buttons(s: UiSettings): string[] {
       "-webkit-tap-highlight-color: transparent;",
       T(["color", "background-color", "border-color", "box-shadow", "transform"]),
     ]),
-    rule(".ui-btn:hover", ["color: var(--c-on);", "background-color: color-mix(in srgb, var(--c) var(--ui-hover-mix), #000);", "text-decoration: none;"]),
+    ...primaryButton(s),
+    rule(".ui-btn:hover", ["color: var(--c-hover-on, var(--c-on));", "background-color: var(--c-hover, color-mix(in srgb, var(--c) var(--ui-hover-mix), #000));", "text-decoration: none;"]),
+    rule(".ui-btn:active:where(:not(.ui-btn-soft, .ui-btn-outline, .ui-btn-ghost, .ui-btn-link))", ["color: var(--c-press-on, var(--c-hover-on, var(--c-on)));", "background-color: var(--c-press, var(--c-hover, color-mix(in srgb, var(--c) var(--ui-hover-mix), #000)));"]),
     rule(".ui-btn:focus-visible", ["outline: none;", "box-shadow: var(--ui-ring);"]),
     rule('.ui-btn:active:not(:disabled):not([aria-disabled="true"])', ["transform: scale(var(--ui-press));"]),
     rule('.ui-btn:disabled,\n.ui-btn[aria-disabled="true"]', ["opacity: var(--ui-disabled);", "box-shadow: none;", "pointer-events: none;"]),
@@ -320,6 +404,10 @@ function buttons(s: UiSettings): string[] {
     rule(".ui-btn-ghost:hover", ["color: var(--c-ghost, var(--ui-text));", "background-color: color-mix(in srgb, var(--c-ghost, var(--ui-text)) 8%, transparent);"]),
     rule(".ui-btn.ui-btn-link", ["height: auto;", "padding: 0;", "color: var(--c-text);", "background-color: transparent;", "box-shadow: none;", "text-decoration: underline;", "text-underline-offset: .2em;"]),
     rule(".ui-btn.ui-btn-link:hover", ["color: var(--c-text);", "background-color: transparent;", "text-decoration: underline;", "text-decoration-thickness: 2px;"]),
+    '/* Selected: a button that stays chosen, with aria-pressed="true" */',
+    rule('.ui-btn[aria-pressed="true"]', ["color: var(--c-selected-on, var(--c-on));", "background-color: var(--c-selected, color-mix(in srgb, var(--c) 78%, #000));"]),
+    rule('.ui-btn:is(.ui-btn-soft, .ui-btn-outline, .ui-btn-ghost)[aria-pressed="true"]', ["color: var(--c-selected-on, var(--c-text));", "background-color: var(--c-selected, color-mix(in srgb, var(--c) var(--ui-soft-hover), transparent));"]),
+    rule('.ui-btn-outline[aria-pressed="true"]', ["border-color: var(--c);"]),
     "/* Sizes and shapes */",
     rule(".ui-btn-sm", SIZE.sm),
     rule(".ui-btn-md", SIZE.md),
@@ -967,7 +1055,7 @@ function more(s: UiSettings): string[] {
     rule(".ui-btn-group > .ui-btn:last-child", ["border-radius: 0 var(--ui-radius) var(--ui-radius) 0;"]),
     rule(".ui-btn-group > .ui-btn + .ui-btn", [`margin-left: calc(-1 * ${line});`]),
     rule(".ui-btn-group > .ui-btn:hover,\n.ui-btn-group > .ui-btn:focus-visible", ["z-index: 1;"]),
-    rule('.ui-btn-group > .ui-btn[aria-pressed="true"]', ["z-index: 1;", "color: var(--c-text);", "background-color: color-mix(in srgb, var(--c) var(--ui-soft-hover), transparent);", "border-color: var(--c);"]),
+    rule('.ui-btn-group > .ui-btn[aria-pressed="true"]', ["z-index: 1;", "color: var(--c-selected-on, var(--c-text));", "background-color: var(--c-selected, color-mix(in srgb, var(--c) var(--ui-soft-hover), transparent));", "border-color: var(--c);"]),
 
     heading("Menu", 'Bootstrap dropdowns: add ui-menu to the .dropdown-menu. Items stay .dropdown-item.'),
     rule(".dropdown-menu.ui-menu", [
@@ -1521,7 +1609,7 @@ export function uiCss(input: UiSettings): string {
   const parts: string[] = [
     [
       `/*! ui.css · ${s.name} · version ${UI_RELEASE} · made with LocalTab Theme Builder`,
-      " *  Only --ui-* variables and ui- classes, so it never changes your existing Bootstrap styles.",
+      s.bootstrap ? " *  ui- classes, and this theme's colours for Bootstrap's own colour classes (btn-success, bg-success, alert-success)." : " *  Only --ui-* variables and ui- classes, so it never changes your existing Bootstrap styles.",
       s.font === "custom" && s.customFont ? ` *  Your font: save its files in a fonts folder next to this file (${s.customFont.faces.map((f) => `fonts/${f.file}`).join(", ")}).` : "",
       ` *  Components to copy: ${SITE_URL}/components`,
       ` *  To change this theme, open ${SITE_URL}/theme-builder, choose "Open my ui.css" and drop this file in.`,
@@ -1543,11 +1631,11 @@ export function uiCss(input: UiSettings): string {
   }
   parts.push(heading("Text, shape, states and motion"), rule(":root", settingVars(s)), GRADIENT_SPACE);
   const pick = (blocks: string[]) => (asked.leaveOut.length ? dropSections(blocks, included) : blocks);
-  const components = pick([...buttons(s), ...others(s), ...more(s), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s, included), ...lookRules(s), ...responsive(s)]);
+  const components = pick([...buttons(s), ...others(s), ...more(s), ...tableClasses(s), ...dataTableClasses(), ...(s.charts ? charts() : []), heading("Theme gradient", "ui-bg-gradient, ui-text-gradient and ui-bg-gradient-{colour}. Change it in Theme Builder's Colours step."), ...gradientShortcuts(s), ...helpers(), ...tones(s, included), ...(included.has("button") ? buttonColours(s) : []), ...lookRules(s), ...responsive(s)]);
   // What tables do on phones, and the DataTables look. Utilities come last, so they win over a
   // component's own look.
   components.push(...pick(tableModes()), ...(s.datatables ? dataTablesSkin() : []), ...utilities(s));
-  parts.push(...components);
+  parts.push(...components, ...bootstrapColours(s, scales, N));
   parts.push(...KEYFRAMES);
   return `${parts.filter(Boolean).join("\n\n")}\n`;
 }

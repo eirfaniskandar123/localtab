@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 15;
+export const UI_VERSION = 16;
 /** The version people see. */
-export const UI_RELEASE = "2.14.0";
+export const UI_RELEASE = "2.15.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,21 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 16,
+    version: "2.15.0",
+    date: "December 2026",
+    title: "Button colours for every state, and any colour code as a class",
+    adds: "button colours for each state, and classes with a colour code, which also need the new ui.js",
+    items: [
+      { text: "Theme Builder has a Buttons step. Choose how each colour looks on hover, pressed and selected, and the colour of its words.", href: "/theme-builder", isNew: true },
+      { text: "Bootstrap's own btn-success, bg-success and alert-success can take your theme's colours. It is one switch in the Buttons step, and it starts off.", href: "/theme-builder", isNew: true },
+      { text: "Put any colour code in a class: ui-btn-[#0f766e], ui-badge-[#be185d], hover:ui-bg-[#fde68a]. It works for buttons, badges, alerts, progress bars, avatars, toasts, text, backgrounds and borders.", href: "/components/button#codes", isNew: true },
+      { text: "A button with aria-pressed=\"true\" now looks selected, also outside a button group.", href: "/components/button" },
+      { text: "Download ui.css and ui.js again. The component files are the same." },
+    ],
+    highlights: [["Button colours", "Every state, your way", "/theme-builder"], ["Colour codes", "ui-btn-[#0f766e]", "/components/button#codes"]],
+  },
   {
     level: 15,
     version: "2.14.0",

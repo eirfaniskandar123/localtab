@@ -16,6 +16,8 @@ import {
   colorHex,
   colorNameProblem,
   colorNames,
+  makeMain,
+  renameColour,
   withColor,
   type UiColor,
   type UiSettings,
@@ -141,7 +143,7 @@ function ExtraName({ index, b, focus }: { index: number; b: Builder; /** It was 
           if (colorNameProblem(v, others)) setDraft(v);
           else {
             setDraft(null);
-            b.update({ extraColors: list.map((x, j) => (j === index ? { ...x, name: v } : x)) });
+            b.update(renameColour(b.settings, c.name, v));
           }
         }}
         onBlur={() => setDraft(null)}
@@ -206,7 +208,7 @@ function ColourDetails({ b, name, extraIndex, onGone }: { b: Builder; name: stri
               const c = s.extraColors[extraIndex];
               const others = s.extraColors.filter((_, j) => j !== extraIndex).map((x) => x.name);
               const newName = isHueName(c.name, c.hex) ? freeName(hueName(s.colors.primary), others) : c.name;
-              b.update({ colors: { ...s.colors, primary: c.hex }, extraColors: s.extraColors.map((x, j) => (j === extraIndex ? { name: newName, hex: s.colors.primary } : x)) });
+              b.update(makeMain(s, c.name, newName));
               onGone();
             }}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-medium hover:bg-muted"

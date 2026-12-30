@@ -49,8 +49,10 @@ describe("component library data", () => {
 
   it("every ui- class used in examples and Blade files exists in ui.css", () => {
     const missing: string[] = [];
+    // ui.js writes the style for a colour code. The same class with a theme colour has to be in ui.css.
+    const known = (cls: string) => DEFINED.has(cls.replace(/-\[#[0-9a-f]{6}\]$/, "-primary"));
     for (const c of UI_COMPONENTS) {
-      for (const e of c.examples) for (const cls of htmlClasses(e.html + (e.preview ?? ""))) if (!DEFINED.has(cls)) missing.push(`${c.id}/${e.id}: ${cls}`);
+      for (const e of c.examples) for (const cls of htmlClasses(e.html + (e.preview ?? ""))) if (!known(cls)) missing.push(`${c.id}/${e.id}: ${cls}`);
       // ui-icons.min.svg and its ui-i- symbol ids are a file and its parts, not classes.
       for (const cls of bladeClasses(c.source)) if (!DEFINED.has(cls) && !["ui-icons", "ui-i-"].includes(cls)) missing.push(`${c.id}.blade.php: ${cls}`);
     }

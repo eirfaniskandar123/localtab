@@ -68,8 +68,11 @@ test("Bootstrap+: the screen sizes, the fields, the chart and the table work", a
 
   const table = page.frameLocator('iframe[title="A table of orders with search, filters and pages"]');
   await page.getByRole("heading", { name: "A table for admin pages" }).scrollIntoViewIfNeeded();
+  // It filters while you type, and one link brings every row back.
+  await table.getByRole("searchbox", { name: "Search orders" }).fill("Aisyah");
+  await expect(table.getByText("of 12 orders")).toHaveCount(0);
   await table.getByRole("link", { name: "Clear filters" }).click();
-  await expect(table.getByText("Showing 1–5 of 18 orders")).toBeVisible();
+  await expect(table.getByText("Showing 1–5 of 12 orders")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

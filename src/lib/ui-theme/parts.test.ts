@@ -121,7 +121,8 @@ describe("what ui.js each component needs", () => {
   // From the attributes in the markup.
   for (const c of UI_COMPONENTS) {
     it(`${c.id}`, () => {
-      const markup = [c.source, ...c.examples.map((e) => e.html)].join("\n");
+      // A class with a colour code needs ui.js whatever it is on, so it isn't something the component needs.
+      const markup = [c.source, ...c.examples.map((e) => e.html)].join("\n").replace(/-\[#[0-9a-f]{6}\]/g, "");
       const want = SCRIPT_ATTRIBUTES.filter(([re]) => re.test(markup)).map(([, n]) => n);
       const got = scriptFor(COMPONENT_IDS.filter((x) => x !== c.id));
       for (const n of want) {

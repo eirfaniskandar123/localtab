@@ -140,6 +140,22 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
         ),
         parts: [
           { id: "shades", title: "Every shade", body: <Example title="Every shade" html={grid} lib={lib} minHeight={260} /> },
+          {
+            id: "codes",
+            title: "Any colour code",
+            body: (
+              <>
+                <p className={prose}>
+                  A colour that isn&apos;t in your theme goes in square brackets, with 3 or 6 digits. It works on the components too: <code>ui-btn-[#0f766e]</code>, <code>ui-badge-[#be185d]</code>, <code>ui-alert-[#0369a1]</code>. ui.js writes the style for each code it finds, so your page needs ui.js {versionName(16)} or later.
+                </p>
+                <Example
+                  title="Any colour code"
+                  html={`<div class="ui-bg-[#ecfdf5] ui-border ui-border-[#6ee7b7] ui-rounded-xl p-3" style="max-width: 28rem">\n  <p class="ui-text-[#065f46] ui-font-semibold mb-2">Order #1042 shipped <span class="ui-badge ui-badge-[#be185d]">Gift</span></p>\n  <button type="button" class="ui-btn ui-btn-sm ui-btn-[#0f766e]">Track it</button>\n  <a href="#" class="ui-btn ui-btn-sm ui-btn-ghost hover:ui-bg-[#fde68a]">Not now</a>\n</div>`}
+                  lib={lib}
+                />
+              </>
+            ),
+          },
           { id: "one-colour", title: "A note in one colour", body: <Example title="A note in one colour" html={note} lib={lib} /> },
           {
             id: "classes",
