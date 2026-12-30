@@ -184,7 +184,8 @@ export function exampleCss(s: UiSettings): string {
 h3, p { margin: 0; }
 button, input { margin: 0; font-family: inherit; }
 .ground {
-  height: 100%;
+  display: grid;
+  min-width: 0;
   color: var(--ui-text);
   background-color: var(--ui-bg);
   font: 400 ${s.base}px/1.5 ${fontStack(s) ?? 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'};

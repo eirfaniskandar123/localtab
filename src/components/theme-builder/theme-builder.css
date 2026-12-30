@@ -354,8 +354,9 @@
   border-top: 0;
   border-left: 1px solid var(--border);
 }
+/* Grids all the way down: Safari doesn't work out height: 100% inside a stretched button. */
 .tb-example {
-  display: block;
+  display: grid;
   min-width: 0;
   overflow: hidden;
 }
