@@ -255,6 +255,54 @@
   font-size: 15.5px;
   font-variant-numeric: tabular-nums;
 }
+.ic-count > p {
+  margin-right: auto;
+}
+.ic-steps-by {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-right: -10px;
+}
+:is(.ic-steps-by, .ic-pages) button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--foreground);
+  cursor: pointer;
+}
+:is(.ic-steps-by, .ic-pages) button:not([aria-disabled], [aria-current]):hover {
+  background: var(--muted);
+}
+:is(.ic-steps-by, .ic-pages) button[aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+:is(.ic-steps-by, .ic-pages) svg {
+  width: 18px;
+  height: 18px;
+}
+.ic-pages {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ic-pages > span {
+  width: 40px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.ic-pages button[aria-current] {
+  background: var(--foreground);
+  color: var(--card);
+  cursor: default;
+}
 .ic-count > div {
   display: flex;
   flex-wrap: wrap;
@@ -288,6 +336,9 @@
   gap: 4px;
   color: var(--foreground);
   transition: opacity 0.2s;
+}
+.ic .ic-wall:focus {
+  outline: none;
 }
 .ic-wall[aria-busy] {
   opacity: 0.45;
@@ -378,10 +429,6 @@
 :is(.ic-tick, .ic-weights) svg {
   width: 13px;
   height: 13px;
-}
-.ic-rest {
-  display: flex;
-  margin: 24px auto 0;
 }
 .ic-side {
   min-width: 0;
@@ -1065,7 +1112,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Each new weight goes over the icons in view as a wave. Two names for one motion: a new name starts it again. */
+  /* Each new weight or page goes over the icons in view as a wave. Two names for one motion: a new name starts it again. */
   .ic-wall[data-wave] span svg {
     animation: ic-dip 0.45s var(--motion-ease-out) calc(var(--n) * 9ms);
   }
@@ -1230,6 +1277,12 @@
   }
   .ic-wall {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .ic-pages {
+    gap: 2px;
+  }
+  .ic-pages > span {
+    width: 28px;
   }
   .ic-row {
     grid-template-columns: minmax(0, 1fr);

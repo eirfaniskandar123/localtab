@@ -57,8 +57,10 @@ test("categories narrow the grid", async ({ page }) => {
   await page.getByRole("combobox", { name: "Category" }).click();
   await page.getByRole("option", { name: /^Commerce/ }).click();
   await expect(page.getByText(/^\d+ of 1,512 icons$/)).toBeVisible();
-  await expect(page.locator('button[title="shopping-cart"]')).toBeVisible();
   await expect(page.locator('button[title="acorn"]')).toHaveCount(0);
+  // The cart is in it, whichever page that is.
+  await page.getByLabel("Search icons").fill("shopping cart");
+  await expect(page.locator('button[title="shopping-cart"]')).toBeVisible();
 });
 
 test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
@@ -133,8 +135,9 @@ test("scrolling: the search bar stays at the top, with nothing showing above or 
   await page.goto("/icons");
   const bar = page.getByLabel("Search icons").locator("xpath=ancestor::div[1]");
   await expect(page.locator('button[title="acorn"]')).toBeVisible();
-  await page.mouse.wheel(0, 1500);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  // Down the list, and not past its end: a page of icons is about two screens.
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
   const box = (await bar.boundingBox())!;
   expect(Math.round(box.y)).toBe(0);
   // Whatever is at the top of the screen and just under the search box belongs to the bar, not an icon.
@@ -479,6 +482,8 @@ test("a size past the slider's end is kept", async ({ page }) => {
 });
 
 test("every state of the page fits every width", async ({ page }) => {
+  // About forty page loads
+  test.setTimeout(150_000);
   const errors = watchErrors(page);
   for (const [width, height] of [
     [360, 740],
@@ -526,8 +531,9 @@ for (const [width, height] of [
     await page.goto("/icons");
     await expect(page.locator('button[title="acorn"]')).toBeVisible();
     const far = async () => {
-      await page.evaluate(() => window.scrollTo(0, 3000));
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
+      // The end of the list: its first icons are far above.
+      await page.getByRole("navigation", { name: "Pages", exact: true }).scrollIntoViewIfNeeded();
+      await expect(page.locator(".ic-wall > li").first()).not.toBeInViewport();
     };
     await far();
     await page.getByLabel("Search icons").fill("acorn");
@@ -543,6 +549,83 @@ for (const [width, height] of [
     expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
   });
 }
+
+for (const [width, height, slots] of [
+  [360, 740, 5],
+  [820, 1180, 7],
+  [1366, 768, 7],
+  [1920, 1080, 7],
+]) {
+  test(`the icons come in pages, at ${width} px`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.setViewportSize({ width, height });
+    await page.goto("/icons");
+    const pager = page.getByRole("navigation", { name: "Pages", exact: true });
+    const tiles = page.locator(".ic-wall > li");
+    const where = page.getByRole("navigation", { name: "Pages, above the icons" });
+    await expect(where).toContainText(/^Page 1 of \d+$/);
+    const total = Number((await where.innerText()).match(/of (\d+)/)![1]);
+    const per = await tiles.count();
+    expect(per).toBeLessThan(100);
+    expect(Math.ceil(1512 / per)).toBe(total);
+    // Every row of a page is full.
+    const ys = await tiles.evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(ys.filter((y) => y === ys[0]).length).toBe(ys.filter((y) => y === ys.at(-1)).length);
+    await expect(pager.locator("button:not([aria-label$=' page']), span")).toHaveCount(slots);
+    await expect(pager.getByRole("button", { name: "Previous page" })).toHaveAttribute("aria-disabled", "true");
+
+    // Next, from the end of the list, opens at the top of the new icons.
+    await pager.getByRole("button", { name: "Next page" }).click();
+    await expect(where).toContainText(`Page 2 of ${total}`);
+    await expect(page.locator('button[title="acorn"]')).toHaveCount(0);
+    await expect(tiles.first()).toBeInViewport({ ratio: 0.98 });
+    const second = await tiles.first().locator("button").first().getAttribute("title");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    // The last page has the rest, and nothing comes after it.
+    await pager.getByRole("button", { name: `Page ${total}`, exact: true }).click();
+    await expect(tiles).toHaveCount(1512 - per * (total - 1));
+    await expect(pager.getByRole("button", { name: "Next page" })).toHaveAttribute("aria-disabled", "true");
+
+    // The arrows above the icons do the same.
+    await pager.getByRole("button", { name: "Page 1", exact: true }).click();
+    await where.getByRole("button", { name: "Next page" }).click();
+    await expect(tiles.first().locator("button").first()).toHaveAttribute("title", second!);
+
+    // Another weight keeps the page. A search starts at its first page, and one page needs no numbers.
+    await page.getByRole("group", { name: "Icon weight" }).getByRole("button", { name: "Fill" }).click();
+    await expect(tiles.first().locator("button").first()).toHaveAttribute("title", `${second}-fill`);
+    await page.getByLabel("Search icons").fill("arrow");
+    await expect(where).toContainText("Page 1 of");
+    await page.getByLabel("Search icons").fill("acorn");
+    await expect(page.locator('button[title="acorn-fill"]')).toBeVisible();
+    await expect(pager).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("a change of the window keeps your place in the list", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/icons");
+  const pager = page.getByRole("navigation", { name: "Pages", exact: true });
+  await pager.getByRole("button", { name: "Page 5", exact: true }).click();
+  const first = await page.locator(".ic-wall > li > button").first().getAttribute("title");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(`button[title="${first}"]`)).toBeAttached();
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.locator(".ic-wall > li > button").first()).toHaveAttribute("title", first!);
+});
+
+test("ticks on one page are still there from another", async ({ page }) => {
+  await page.goto("/icons");
+  await choose(page);
+  await page.getByRole("button", { name: "Tick acorn", exact: true }).click();
+  await page.getByRole("navigation", { name: "Pages", exact: true }).getByRole("button", { name: "Page 3", exact: true }).click();
+  await page.locator(".ic-tick").first().click();
+  await expect(page.getByRole("status", { name: "Your icons" })).toContainText("2 icons ticked");
+  await page.getByRole("navigation", { name: "Pages", exact: true }).getByRole("button", { name: "Page 1", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Tick acorn", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
 
 test("while you choose icons, the end of the panel is above the bar with what you ticked", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });

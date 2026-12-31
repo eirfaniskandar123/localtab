@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Plus, Search } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Download, Plus, Search } from "lucide-react";
 import { type CSSProperties, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Choose } from "@/components/theme-builder/parts";
@@ -9,6 +9,7 @@ import { ANY_COLOUR, ColourButton } from "@/components/ui/colour-picker";
 import { SelectMenu } from "@/components/ui/select-menu";
 import type { Library } from "@/components/ui-library/useLibrary";
 import { COLORS, searchIcons, type Icon, type IconColor, type IconFormat } from "@/lib/icons/library";
+import { pageNumbers, perPage } from "@/lib/icons/pages";
 import { WEIGHT_LABELS } from "@/lib/icons/phosphor";
 import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { add, isTicked, openFile, startPicks, toggle, type Picks } from "@/lib/icons/picks";
@@ -18,7 +19,6 @@ import { Slide } from "./IconParts";
 import { countText, useFile } from "./IconSet";
 import { IconSvg } from "./shared";
 
-const PAGE = 240;
 const EVERY = "every";
 const WEIGHTS = PHOSPHOR_WEIGHTS.map((w) => [w, WEIGHT_LABELS[w]] as const);
 const COLOR_NAME: Record<(typeof COLORS)[number], string> = { text: "Text", primary: "Primary", success: "Success", danger: "Danger", muted: "Muted" };
@@ -91,6 +91,16 @@ const Tile = memo(function Tile({ icon, n, picked, tick, onPick, onTick }: { ico
   );
 });
 
+/** To the page before or after this one. At either end the button stays, so the keyboard keeps its place. */
+function Step({ to, page, pages, go }: { to: 1 | -1; page: number; pages: number; go: (page: number) => void }) {
+  const off = to < 0 ? page === 1 : page === pages;
+  return (
+    <button type="button" aria-label={to < 0 ? "Previous page" : "Next page"} aria-disabled={off || undefined} onClick={() => !off && go(page + to)}>
+      {to < 0 ? <ChevronLeft aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+    </button>
+  );
+}
+
 export function IconLibrary({
   icons,
   all,
@@ -148,7 +158,11 @@ export function IconLibrary({
     if (seed) setQuery(seed.q);
   }, [seed]);
   const [category, setCategory] = useState<string | null>(null);
-  const [limit, setLimit] = useState(PAGE);
+  /** The first icon in view, not the page: when the window changes, a page holds more or fewer icons and you keep your place. */
+  const [start, setStart] = useState(0);
+  /** How many icons fit side by side, and whether the list is as narrow as on a phone. */
+  const [room, setRoom] = useState({ columns: 8, narrow: false });
+  const wallRef = useRef<HTMLUListElement>(null);
   const [sheet, setSheet] = useState(false);
   const wide = useWide();
   const opener = useRef<HTMLElement | null>(null);
@@ -158,23 +172,51 @@ export function IconLibrary({
   }, []);
   const q = useDeferredValue(query);
   const found = useMemo(() => searchIcons(icons, q, category), [icons, q, category]);
-  const shown = found.slice(0, limit);
+  // A new search or category starts at its first page.
+  const [listed, setListed] = useState({ q, category });
+  if (listed.q !== q || listed.category !== category) {
+    setListed({ q, category });
+    setStart(0);
+  }
+  const per = perPage(room.columns, room.narrow ? 48 : 80);
+  const pages = Math.max(1, Math.ceil(found.length / per));
+  const page = Math.min(pages, Math.floor(start / per) + 1);
+  const shown = found.slice((page - 1) * per, page * per);
   const searchRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const categories = useMemo(() => [{ value: EVERY, label: "All categories" }, ...PHOSPHOR_LIBRARY.categories.map((c) => ({ value: c as string, label: c as string, tag: String(icons.filter((i) => i.categories.includes(c)).length) }))], [icons]);
-  // Each new weight goes over the icons as a wave.
+  // Each new weight, and each new page, goes over the icons as a wave.
   const [wave, setWave] = useState({ weight, n: 0 });
   if (wave.weight !== weight) setWave({ weight, n: wave.n + 1 });
-  // A new search from far down the list starts at the top of what it found, not in the help below it. In the same frame, so nothing flickers.
+  const go = (to: number) => {
+    setStart((to - 1) * per);
+    setWave((w) => ({ ...w, n: w.n + 1 }));
+  };
+  // A new search or page starts at the top of its icons, not in the help below them. In the same frame, so nothing flickers.
   const mainRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const last = useRef({ q, category });
+  const last = useRef({ q, category, start });
   useLayoutEffect(() => {
-    if (last.current.q === q && last.current.category === category) return;
-    last.current = { q, category };
+    if (last.current.q === q && last.current.category === category && last.current.start === start) return;
+    last.current = { q, category, start };
     const top = mainRef.current!.getBoundingClientRect().top - barRef.current!.offsetHeight;
     if (top < 0) window.scrollBy({ top, behavior: "instant" });
-  }, [q, category]);
+  }, [q, category, start]);
+  // Full rows: the number of icons on a page follows the number of columns.
+  const none = found.length === 0;
+  useLayoutEffect(() => {
+    const wall = wallRef.current;
+    if (!wall) return;
+    const measure = () => {
+      const columns = getComputedStyle(wall).gridTemplateColumns.split(" ").length;
+      const narrow = wall.clientWidth < 560;
+      setRoom((r) => (r.columns === columns && r.narrow === narrow ? r : { columns, narrow }));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(wall);
+    return () => watch.disconnect();
+  }, [none]);
 
   // "/" jumps to the search box; Escape closes the sheet on phones.
   useEffect(() => {
@@ -219,10 +261,6 @@ export function IconLibrary({
   /** Undefined for the text colour, which is black or white with the page. */
   const hexOf = (c: IconColor) => (c.startsWith("#") ? c : { text: undefined, muted: "#71717a", primary: theme.primary, success: theme.success, danger: theme.danger }[c as (typeof COLORS)[number]]);
   const colour = hexOf(prefs.color);
-  const setQueryTo = (to: string) => {
-    setQuery(to);
-    setLimit(PAGE);
-  };
 
   const card = (
     <IconCard
@@ -244,17 +282,14 @@ export function IconLibrary({
       <div ref={barRef} className="ic-find">
         <label>
           <Search aria-hidden="true" />
-          <input ref={searchRef} type="search" value={query} onChange={(e) => setQueryTo(e.target.value)} placeholder="Search icons, like cart or delete" aria-label="Search icons" autoComplete="off" />
+          <input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search icons, like cart or delete" aria-label="Search icons" autoComplete="off" />
           <kbd>/</kbd>
         </label>
         <SelectMenu
           label="Category"
           className="ic-category"
           value={category ?? EVERY}
-          onChange={(c) => {
-            setCategory(c === EVERY ? null : c);
-            setLimit(PAGE);
-          }}
+          onChange={(c) => setCategory(c === EVERY ? null : c)}
           items={categories}
         />
         {!picking && (
@@ -294,6 +329,15 @@ export function IconLibrary({
         <div className="ic-list">
           <div className="ic-count">
             <p aria-live="polite">{found.length === icons.length ? `${icons.length.toLocaleString()} icons` : `${found.length.toLocaleString()} of ${icons.length.toLocaleString()} icons`}</p>
+            {pages > 1 && (
+              <nav aria-label="Pages, above the icons" className="ic-steps-by">
+                <Step to={-1} page={page} pages={pages} go={go} />
+                <span aria-live="polite">
+                  Page {page} of {pages}
+                </span>
+                <Step to={1} page={page} pages={pages} go={go} />
+              </nav>
+            )}
             {picking && (
               <div>
                 <Button variant="outline" className="h-9 px-3" onClick={() => setPicks(add(picks, builtIn))}>
@@ -340,7 +384,7 @@ export function IconLibrary({
                 {["user", "arrow", "file"].map((w, i) => (
                   <span key={w}>
                     {i > 0 && ", "}
-                    <button type="button" onClick={() => setQueryTo(w)}>
+                    <button type="button" onClick={() => setQuery(w)}>
                       {w}
                     </button>
                   </span>
@@ -357,16 +401,33 @@ export function IconLibrary({
               </p>
             </div>
           ) : (
-            <ul className="ic-wall" aria-busy={weight !== prefs.weight || undefined} data-wave={wave.n ? (wave.n % 2 ? "odd" : "even") : undefined} style={{ "--s": `${Math.min(prefs.size, 48)}px`, color: colour } as CSSProperties}>
+            <ul ref={wallRef} tabIndex={-1} aria-label="Icons" className="ic-wall" aria-busy={weight !== prefs.weight || undefined} data-wave={wave.n ? (wave.n % 2 ? "odd" : "even") : undefined} style={{ "--s": `${Math.min(prefs.size, 48)}px`, color: colour } as CSSProperties}>
               {shown.map((icon, n) => (
                 <Tile key={icon.base ?? icon.name} icon={icon} n={n} picked={icon === selected} tick={picking ? isTicked(ticked, icon) : undefined} onPick={pick} onTick={flip} />
               ))}
             </ul>
           )}
-          {found.length > limit && (
-            <Button variant="outline" className="ic-rest" onClick={() => setLimit((l) => l + 480)}>
-              Show more ({(found.length - limit).toLocaleString()} left)
-            </Button>
+          {pages > 1 && (
+            <nav
+              aria-label="Pages"
+              className="ic-pages"
+              // The list goes back to its top, so the keyboard goes there too.
+              onClick={(e) => (e.target as HTMLElement).closest("button:not([aria-disabled], [aria-current])") && wallRef.current?.focus({ preventScroll: true })}
+            >
+              <Step to={-1} page={page} pages={pages} go={go} />
+              {pageNumbers(page, pages, room.narrow ? 5 : 7).map((n, i) =>
+                n ? (
+                  <button key={n} type="button" aria-label={`Page ${n}`} aria-current={n === page ? "page" : undefined} onClick={() => n !== page && go(n)}>
+                    {n}
+                  </button>
+                ) : (
+                  <span key={`gap${i}`} aria-hidden="true">
+                    …
+                  </span>
+                ),
+              )}
+              <Step to={1} page={page} pages={pages} go={go} />
+            </nav>
           )}
         </div>
 
