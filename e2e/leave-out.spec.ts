@@ -59,7 +59,8 @@ async function compare(page: Page, keep: (c: { id: string; group: GroupId }) => 
   const examples = UI_COMPONENTS.filter((c) => kept.has(c.id)).flatMap((c) =>
     c.examples
       .filter((e) => [...e.html.matchAll(/(?<![\w-])(ui-[a-z0-9]+(?:-[a-z0-9]+)*)/g)].map((m) => m[1]).filter((t) => FULL_CLASSES.has(t)).every((t) => have.has(t)))
-      .map((e) => `<div data-ex="${c.id}/${e.id}">${e.html}</div>`),
+      // Without its script: a toast would go away between the two reads.
+      .map((e) => `<div data-ex="${c.id}/${e.id}">${e.html.replace(/<script>[^]*?<\/script>/g, "")}</div>`),
   );
   expect(examples.length).toBeGreaterThan(3);
   expect(partial.length).toBeLessThan(FULL.length);
