@@ -216,6 +216,9 @@ test("on a phone, the display keeps its height while it plays, so nothing below 
     const display = stage(page).locator(".cx-table");
     await expect(frame(page).locator("[data-spot] > *").first()).toBeVisible();
     await display.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    // It takes the size of a phone once, as the page loads.
+    const height = () => display.evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    await expect.poll(async () => { const was = await height(); await page.waitForTimeout(400); return (await height()) - was; }).toBe(0);
     const heights = await display.evaluate(async (e) => {
       const seen = new Set<number>();
       for (const end = performance.now() + 5000; performance.now() < end; await new Promise((r) => setTimeout(r, 100))) seen.add(Math.round(e.getBoundingClientRect().height));
