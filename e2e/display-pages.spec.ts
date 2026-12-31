@@ -161,6 +161,13 @@ test("Icon: the words stand in the middle of it at every size, and the gap is me
         await expect(says("Gap")).toHaveText(`${gap} px`);
       }
     }
+    // The lines are in the icon's colour, in light and in dark.
+    for (const mode of ["Dark", "Light"]) {
+      await stage(page).getByRole("button", { name: mode, exact: true }).click();
+      await expect
+        .poll(async () => (await stage(page).locator(".cx-dims").evaluate((e) => (e as HTMLElement).style.getPropertyValue("--draw"))) === (await row.locator("svg").evaluate((e) => getComputedStyle(e).color)), `the lines in ${mode}`)
+        .toBe(true);
+    }
     // On its own there is nothing to keep apart.
     await choice(page, "Beside it", "Nothing").click();
     await expect(says("Gap")).toHaveCount(0);

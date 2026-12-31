@@ -120,6 +120,11 @@ export function TryStage({ id }: { id: string }) {
   );
   useEffect(() => () => seen.current?.disconnect(), []);
   useEffect(draw, [draw, drawn]);
+  // Light, dark or another ui.css can change the colour alone, which isn't a new size.
+  useEffect(() => {
+    const t = requestAnimationFrame(() => measure(doc.current));
+    return () => cancelAnimationFrame(t);
+  }, [measure, lib.mode, lib.exampleCss]);
   useEffect(settle, [settle, open]);
 
   const all = useRef<HTMLElement>(null);
