@@ -1,22 +1,34 @@
 "use client";
 
-import { Download, Grid3x3, WandSparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Choose } from "@/components/theme-builder/parts";
+import { Button } from "@/components/ui/button";
 import { useLibrary } from "@/components/ui-library/useLibrary";
 import { COLORS, DEFAULT_STYLE, type IconColor, type IconFormat } from "@/lib/icons/library";
 import { DEFAULT_MAKER, EXPORT_SIZES, type MakerSettings } from "@/lib/icons/maker";
 import { parsePhosphorName, phosphorName } from "@/lib/icons/phosphor";
-import { PHOSPHOR_LIBRARY, PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
+import { PHOSPHOR_WEIGHTS, type PhosphorWeight } from "@/lib/icons/phosphor-meta";
 import { add, cleanPicks, startPicks, findIcon, type Picks } from "@/lib/icons/picks";
-import { cn } from "@/lib/utils";
 import { IconLibrary, type LibraryPrefs } from "./IconLibrary";
 import { IconMaker } from "./IconMaker";
-import { ExportDialog, GetFile, Steps, UseIt, plainButton, primaryButton, type Step } from "./IconSet";
+import { ExportDialog, GetFile, STEPS, UseIt, type Step } from "./IconSet";
 import { usePhosphorIcons, useStored } from "./shared";
 
 type Tab = "library" | "maker";
+const TABS = [["library", "All icons"], ["maker", "Icon maker"]] as const;
+const LEADS: Record<Step, string> = {
+  pick: "Tick the icons you need. They go in one small file.",
+  get: "Save your icons as one file, or add them to the file you have.",
+  use: "Save the file, then call any icon by its name.",
+};
 const HEX = /^#[0-9a-f]{6}$/i;
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** The icon the address names. The help below the tool has names of its own there (#questions), and those are left alone. */
+const partOfHelp = (hash: string) => !!document.getElementById(hash)?.closest(".tf-help");
+const iconInAddress = () => {
+  const h = decodeURIComponent(location.hash.slice(1));
+  return h !== "library" && h !== "maker" && NAME.test(h) && !partOfHelp(h) ? h : null;
+};
 const oneOf = <T,>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
 const positive = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);
@@ -61,18 +73,21 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   const [exportWeights, setExportWeights] = useState<PhosphorWeight[]>(["regular"]);
 
   // The weight you look at, the regular one (older names point at it), the export weights while that dialog is open, and any weight a ticked icon is in.
+  /** The weight the grid shows. It stays until the one you chose has loaded, so your search and your place in the list stay too. */
+  const [shown, setShown] = useState<PhosphorWeight>("regular");
   const weights = useMemo(() => {
-    const w = new Set<PhosphorWeight>(["regular", prefs.weight]);
+    const w = new Set<PhosphorWeight>(["regular", prefs.weight, shown]);
     if (tab === "maker") w.add(maker.weight);
     if (asking) for (const x of exportWeights) w.add(x);
     for (const n of picks.names) w.add(parsePhosphorName(n)?.weight ?? "regular");
     return PHOSPHOR_WEIGHTS.filter((x) => w.has(x));
-  }, [prefs.weight, picks.names, tab, maker.weight, asking, exportWeights]);
+  }, [prefs.weight, shown, picks.names, tab, maker.weight, asking, exportWeights]);
   const phosphor = usePhosphorIcons(weights);
   /** Everything loaded: what the ticked icons are looked up in. */
   const all = phosphor.icons;
   /** What the grid shows: the one weight. */
-  const grid = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, prefs.weight)), [all, prefs.weight]);
+  const grid = useMemo(() => all.filter((i) => i.name === phosphorName(i.base!, shown)), [all, shown]);
+  if (shown !== prefs.weight && all.some((i) => i.name === phosphorName(i.base!, prefs.weight))) setShown(prefs.weight);
   /** The regular weight: what older names point at. */
   const regular = useMemo(() => all.filter((i) => i.name === i.base), [all]);
   /** What the icon maker offers: the weight it draws in. */
@@ -94,6 +109,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
 
   const fromHash = useCallback(() => {
     const h = decodeURIComponent(location.hash.slice(1));
+    if (partOfHelp(h)) return;
     if (h.startsWith("search=") || NAME.test(h)) setStep((s) => (s === null ? null : "pick"));
     if (h === "maker") setTabState("maker");
     else if (h === "library") setTabState("library");
@@ -134,129 +150,93 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
   // An address that names an icon follows the weight you choose. Otherwise a reload would go back to the old one.
   // The address takes the new weight at once, without waiting for that weight's icons to load. A reload in between would read the old weight from it.
   useEffect(() => {
-    const h = decodeURIComponent(location.hash.slice(1));
-    const named = tab === "library" && h !== "library" && h !== "maker" && NAME.test(h) ? parsePhosphorName(h) : null;
+    const h = tab === "library" ? iconInAddress() : null;
+    const named = h ? parsePhosphorName(h) : null;
     if (named && named.weight !== prefs.weight) history.replaceState(null, "", `#${phosphorName(named.base, prefs.weight)}`);
   }, [prefs.weight, tab]);
   useEffect(() => {
-    const h = decodeURIComponent(location.hash.slice(1));
-    if (tab === "library" && current && NAME.test(h) && h !== "library" && h !== "maker" && h !== current.name && !current.aliases.includes(h)) history.replaceState(null, "", `#${current.name}`);
-  }, [current, tab]);
+    const h = tab === "library" && shown === prefs.weight ? iconInAddress() : null;
+    if (h && current && h !== current.name && !current.aliases.includes(h)) history.replaceState(null, "", `#${current.name}`);
+  }, [current, tab, shown, prefs.weight]);
 
+  const lead = tab === "maker" ? "Put an icon on a shape, and save it as a PNG or an SVG." : step ? LEADS[step] : "Pick an icon to copy its code.";
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-          {[
-            [PHOSPHOR_LIBRARY.count.toLocaleString(), " icons, 6 weights"],
-            ["Phosphor", ` ${PHOSPHOR_LIBRARY.version}, MIT licence, free for any project`],
-            ["ui.css", " buttons and Blade components"],
-          ].map(([b, t]) => (
-            <span key={b} className="rounded-full border border-border bg-card px-2.5 py-0.5">
-              <b className="font-semibold text-foreground tabular-nums">{b}</b>
-              {t}
-            </span>
-          ))}
+    <>
+      <div className="cl-head ic-head">
+        <div>
+          <h1>Icons</h1>
+          <p>{lead}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-        {tab === "library" && step === null && ready && (
-          <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)} className={primaryButton}>
-            <Download className="size-4" aria-hidden="true" /> Export icons
-          </button>
-        )}
-        <div role="group" aria-label="Icons or icon maker" className="inline-flex gap-0.5 rounded-xl border border-border bg-surface p-1">
-          {(
-            [
-              ["library", "Library", Grid3x3],
-              ["maker", "Icon maker", WandSparkles],
-            ] as const
-          ).map(([id, label, Ico]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={tab === id}
-              onClick={() => setTab(id)}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium",
-                tab === id ? "bg-muted text-foreground shadow-[0_0_0_1px_var(--border)]" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Ico className="size-4" aria-hidden="true" />
-              {label}
-            </button>
-          ))}
-        </div>
-        </div>
+        <Choose label="Icons or icon maker" value={tab} options={TABS} onPick={setTab} />
       </div>
+      <div className="cl-sheet ic-sheet">
+        {tab === "library" && step !== null && (
+          <div className="ic-steps">
+            <Choose label="Steps" value={step} options={STEPS} onPick={goTo} />
+            <Button variant="outline" className="h-9" onClick={() => goTo(null)}>
+              Back to the library
+            </Button>
+          </div>
+        )}
+        {asking && ready && (
+          <ExportDialog
+            icons={all}
+            weights={exportWeights}
+            setWeights={setExportWeights}
+            builtIn={builtIn}
+            close={() => setAsking(false)}
+            choose={() => {
+              setAsking(false);
+              setStep("pick");
+            }}
+            howTo={() => {
+              setAsking(false);
+              goTo("use");
+            }}
+          />
+        )}
 
-      {tab === "library" && step !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Steps step={step} onChange={goTo} />
-          <button type="button" onClick={() => goTo(null)} className={plainButton}>
-            Back to the library
-          </button>
-        </div>
-      )}
-      {asking && ready && (
-        <ExportDialog
-          icons={all}
-          weights={exportWeights}
-          setWeights={setExportWeights}
-          builtIn={builtIn}
-          close={() => setAsking(false)}
-          choose={() => {
-            setAsking(false);
-            setStep("pick");
-          }}
-          howTo={() => {
-            setAsking(false);
-            goTo("use");
-          }}
-        />
-      )}
-
-      {phosphor.error ? (
-        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
-          {phosphor.error}
-        </p>
-      ) : tab === "maker" ? (
-        makerIcons.length === 0 ? (
-          <div aria-busy="true" aria-label="Loading icons" className="h-64 animate-pulse rounded-xl bg-card pt-24 motion-reduce:animate-none" />
+        {phosphor.error ? (
+          <p role="alert" className="ic-problem">
+            {phosphor.error}
+          </p>
+        ) : tab === "maker" ? (
+          makerIcons.length === 0 ? (
+            <div aria-busy="true" aria-label="Loading icons" className="ic-wait" />
+          ) : (
+            <IconMaker icons={makerIcons} m={maker} setM={setMaker} size={maker.size} setSize={(size) => setMaker({ size })} lib={lib} />
+          )
+        ) : !current ? (
+          <div aria-busy="true" aria-label="Loading icons" className="ic-wait" />
+        ) : step === "get" ? (
+          <GetFile picks={picks} icons={all} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
+        ) : step === "use" ? (
+          <UseIt />
         ) : (
-          <IconMaker icons={makerIcons} m={maker} setM={setMaker} size={maker.size} setSize={(size) => setMaker({ size })} lib={lib} />
-        )
-      ) : !current ? (
-        <div aria-busy="true" aria-label="Loading icons" className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-1.5 pt-24">
-          {Array.from({ length: 24 }, (_, i) => (
-            <div key={i} className="aspect-[1/0.92] animate-pulse rounded-xl bg-card motion-reduce:animate-none" />
-          ))}
-        </div>
-      ) : step === "get" ? (
-        <GetFile picks={picks} icons={all} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
-      ) : step === "use" ? (
-        <UseIt />
-      ) : (
-        <IconLibrary
-          picks={picks}
-          setPicks={savePicks}
-          builtIn={builtIn}
-          picking={step === "pick"}
-          getFile={() => goTo("get")}
-          seed={seed}
-          icons={grid}
-          all={all}
-          prefs={prefs}
-          setPrefs={setPrefs}
-          selected={current}
-          select={select}
-          lib={lib}
-          openInMaker={(icon) => {
-            setMaker({ icon: icon.base!, weight: parsePhosphorName(icon.name)?.weight ?? "regular" });
-            setTab("maker");
-            window.scrollTo({ top: 0 });
-          }}
-        />
-      )}
-    </div>
+          <IconLibrary
+            picks={picks}
+            setPicks={savePicks}
+            builtIn={builtIn}
+            picking={step === "pick"}
+            getFile={() => goTo("get")}
+            ask={() => setAsking(true)}
+            seed={seed}
+            icons={grid}
+            all={all}
+            prefs={prefs}
+            setPrefs={setPrefs}
+            waiting={shown !== prefs.weight}
+            selected={current}
+            select={select}
+            lib={lib}
+            openInMaker={(icon) => {
+              setMaker({ icon: icon.base!, weight: parsePhosphorName(icon.name)?.weight ?? "regular" });
+              setTab("maker");
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        )}
+      </div>
+    </>
   );
 }

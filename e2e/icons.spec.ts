@@ -7,8 +7,7 @@ test("icon library: search, copy in every format, and download", async ({ page, 
   const errors = watchErrors(page);
   await page.goto("/icons");
   await expect(page.getByRole("heading", { name: "Icons", level: 1 })).toBeVisible();
-  // The count above the grid (the facts line says it too).
-  await expect(page.getByText(/^1,512 icons$/).last()).toBeVisible();
+  await expect(page.getByText(/^1,512 icons$/)).toBeVisible();
 
   // Everyday words find the icon: "delete" finds the bin.
   await page.getByLabel("Search icons").fill("delete");
@@ -23,7 +22,7 @@ test("icon library: search, copy in every format, and download", async ({ page, 
   await expect(code).toHaveText('<x-ui.icon name="trash" />');
 
   // Size and colour go into the code.
-  await page.getByRole("group", { name: "Icon size" }).getByRole("button", { name: "32" }).click();
+  await page.getByLabel("Any size in pixels").fill("32");
   await page.getByRole("group", { name: "Icon colour" }).getByRole("button", { name: "Primary" }).click();
   await expect(code).toHaveText('<x-ui.icon name="trash" size="32" color="primary" />');
   await panel.getByRole("button", { name: "HTML", exact: true }).click();
@@ -34,9 +33,11 @@ test("icon library: search, copy in every format, and download", async ({ page, 
 
   // Remembered on the next visit.
   await page.reload();
-  await expect(page.getByRole("group", { name: "Icon size" }).getByRole("button", { name: "32" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Any size in pixels")).toHaveValue("32");
+  await expect(page.getByRole("slider", { name: "Icon size" })).toHaveAttribute("aria-valuenow", "32");
 
   // The icon in ui.css buttons, previewed in the library's theme.
+  await panel.getByText("In a button", { exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Icon: trash" }).frameLocator("iframe").locator(".ui-btn-icon svg")).toBeVisible();
 
   const [svg] = await Promise.all([page.waitForEvent("download"), page.getByRole("complementary").getByRole("button", { name: "SVG", exact: true }).click()]);
@@ -53,9 +54,11 @@ test("icon library: search, copy in every format, and download", async ({ page, 
 
 test("categories narrow the grid", async ({ page }) => {
   await page.goto("/icons");
-  await page.getByRole("group", { name: "Categories" }).getByRole("button", { name: "Commerce" }).click();
+  await page.getByRole("combobox", { name: "Category" }).click();
+  await page.getByRole("option", { name: /^Commerce/ }).click();
   await expect(page.getByText(/^\d+ of 1,512 icons$/)).toBeVisible();
   await expect(page.locator('button[title="shopping-cart"]')).toBeVisible();
+  await expect(page.locator('button[title="acorn"]')).toHaveCount(0);
 });
 
 test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
@@ -71,13 +74,13 @@ test("icon maker: presets, PNG, and on to Icon Refactor", async ({ page }) => {
   await expect(page.getByText("rocket-bold · Custom")).toBeVisible();
 
   await page.getByRole("group", { name: "Export size" }).getByRole("button", { name: "128" }).click();
-  const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG", exact: true }).click()]);
+  const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PNG" }).click()]);
   expect(png.suggestedFilename()).toBe("rocket-bold-128.png");
   const bytes = readFileSync((await png.path())!);
   expect(bytes.subarray(1, 4).toString()).toBe("PNG");
   expect(bytes.readUInt32BE(16)).toBe(128); // width in the PNG header
 
-  await page.getByRole("button", { name: "Open it in Icon Refactor" }).click();
+  await page.getByRole("button", { name: "open it in Icon Refactor" }).click();
   await expect(page).toHaveURL(/\/icon-refactor$/);
   await expect(page.getByRole("button", { name: "Next →" })).toBeEnabled();
   expect(errors).toEqual([]);
@@ -128,7 +131,7 @@ test("on a phone: details open in a sheet, with no sideways scroll", async ({ pa
 test("scrolling: the search bar stays at the top, with nothing showing above or through it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/icons");
-  const bar = page.getByLabel("Search icons").locator("xpath=ancestor::div[contains(@class,'sticky')][1]");
+  const bar = page.getByLabel("Search icons").locator("xpath=ancestor::div[1]");
   await expect(page.locator('button[title="acorn"]')).toBeVisible();
   await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
@@ -435,4 +438,78 @@ test("your own colour comes from the site's colour picker", async ({ page }) => 
   const code = page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first();
   await expect(code).toHaveText('<x-ui.icon name="anchor" color="#ff0000" />');
   await expect(page.locator('input[type="color"]')).toHaveCount(0);
+});
+
+test("a link to a part of the help leaves the icon maker, and the address, as they are", async ({ page }) => {
+  await page.goto("/icons#maker");
+  await expect(page.getByText("rocket-bold · App icon")).toBeVisible();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Questions" }).click();
+  await expect(page).toHaveURL(/#questions$/);
+  await expect(page.getByRole("region", { name: "Icon maker" })).toBeAttached();
+  await expect(page).toHaveURL(/#questions$/);
+  // An icon's name in the address still opens it.
+  await page.evaluate(() => (location.hash = "anchor"));
+  await expect(page.getByRole("complementary", { name: "Icon: anchor" })).toBeVisible();
+});
+
+test("your search stays while another weight loads", async ({ page }) => {
+  await page.route("**/phosphor-2.1.1-thin.json", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => {});
+  });
+  await page.goto("/icons");
+  await page.getByLabel("Search icons").fill("anchor");
+  await page.getByRole("group", { name: "Icon weight" }).getByRole("button", { name: "Thin" }).click();
+  // The icons you had stay on the page until the new ones are here.
+  await expect(page.locator('button[title="anchor"]')).toBeVisible();
+  await expect(page.locator('button[title="anchor-thin"]')).toBeVisible();
+  await expect(page.getByLabel("Search icons")).toHaveValue("anchor");
+});
+
+test("a size past the slider's end is kept", async ({ page }) => {
+  await page.goto("/icons#anchor");
+  await page.getByLabel("Any size in pixels").fill("96");
+  await expect(page.getByRole("slider", { name: "Icon size" })).toHaveAttribute("aria-valuenow", "48");
+  await page.reload();
+  await expect(page.getByLabel("Any size in pixels")).toHaveValue("96");
+  await expect(page.getByRole("complementary", { name: "Icon: anchor" }).locator("pre code").first()).toHaveText('<x-ui.icon name="anchor" size="96" />');
+});
+
+test("every state of the page fits every width", async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [667, 375],
+    [768, 1024],
+    [960, 700],
+    [1366, 768],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/icons", "/icons#maker", "/icons?add=anchor,heart"]) {
+      await page.goto("/about");
+      await page.goto(path);
+      await expect(page.getByLabel(path.endsWith("maker") ? "Find an icon for the maker" : "Search icons")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}`).toBeLessThanOrEqual(width);
+    }
+    await page.getByRole("button", { name: "Get these icons" }).click();
+    await expect(page.getByRole("button", { name: "Remove heart" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: "Next: use it" }).click();
+    await expect(page.getByText("public/ui-icons.min.svg", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("help text draws code as code, without its marks", async ({ page }) => {
+  for (const [path, code] of [
+    ["/icons", "floppy-disk-bold"],
+    ["/colors", "ui-bg-primary-100"],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator(".tf-help code", { hasText: code }).first()).toBeAttached();
+    expect(await page.locator(".tf-help").innerText(), path).not.toContain("`");
+  }
 });

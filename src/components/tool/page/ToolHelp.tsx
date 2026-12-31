@@ -22,6 +22,9 @@ function othersOf({ slug, next }: ToolDef) {
     .slice(0, 4);
 }
 
+/** Text with `code` in it, as it is written in the registry. */
+const words = (text: string) => text.split("`").map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+
 /** The help below every tool: one column to read, and at the right a list of its parts that follows the reader. */
 export function ToolHelp({ tool, next }: { tool: ToolDef; /** Pages that go with it, in place of the other tools of its section. */ next?: { title: string; links: [href: string, name: string, line: string][] } }) {
   const { slug } = tool;
@@ -48,7 +51,7 @@ export function ToolHelp({ tool, next }: { tool: ToolDef; /** Pages that go with
             <h2 id="how-to">{nameOf("how-to")}</h2>
             <ol className="tf-steps">
               {tool.howTo.map((s) => (
-                <li key={s}>{s}</li>
+                <li key={s}>{words(s)}</li>
               ))}
             </ol>
           </section>
@@ -57,7 +60,7 @@ export function ToolHelp({ tool, next }: { tool: ToolDef; /** Pages that go with
           <section>
             <h2 id="about">{nameOf("about")}</h2>
             {tool.details.map((p) => (
-              <p key={p}>{p}</p>
+              <p key={p}>{words(p)}</p>
             ))}
           </section>
         )}
@@ -93,7 +96,7 @@ export function ToolHelp({ tool, next }: { tool: ToolDef; /** Pages that go with
                     {f.q}
                     <Plus aria-hidden="true" />
                   </summary>
-                  <p>{f.a}</p>
+                  <p>{words(f.a)}</p>
                 </details>
               ))}
             </div>

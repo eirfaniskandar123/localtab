@@ -1,0 +1,1243 @@
+/*
+ * The Icons page (IconsApp.tsx), on top of folder-page.css, colours.css (the title and the sheet) and theme-builder.css (the rows of
+ * choices). Everything starts with ic-, because this stays loaded when someone goes on to another page.
+ */
+.ic-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+/* Icons or icon maker: on the coloured ground, so it has a card of its own. */
+.ic-head > .tb-choose {
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+}
+.ic [data-slot="slider"] > :first-child {
+  background: var(--accent);
+}
+.ic :is(input[type="search"], input[type="number"]) {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--foreground);
+  outline: none;
+}
+.ic :is(input[type="search"], input[type="number"]):focus-visible {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--foreground);
+}
+.ic-wait {
+  height: 480px;
+}
+.ic-problem {
+  padding: 40px var(--in);
+  color: var(--destructive);
+}
+.ic-link,
+.ic-none button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.ic-link:hover,
+.ic-none button:hover {
+  text-decoration-thickness: 2px;
+}
+.ic .ic-warn {
+  color: var(--destructive);
+}
+
+/* The steps, while you choose icons for a file */
+.ic-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px var(--in);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Search, category and export stay in view. */
+.ic-find {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 64px;
+  padding-inline: var(--in);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.ic-find > label,
+.ic-pick-find {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ic-find > label > svg,
+.ic-pick-find > svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+.ic-find input,
+.ic-pick-find input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 40px;
+  font-size: 16px;
+}
+.ic-find kbd {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+.ic-find label:focus-within kbd {
+  display: none;
+}
+.ic-find .ic-category {
+  flex: none;
+  width: 250px;
+  height: 40px;
+  font-size: 15px;
+}
+
+/* How the icons look */
+.ic-look {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(24px, 2.6vw, 48px);
+  align-items: center;
+  padding: 11px var(--in);
+  border-bottom: 1px solid var(--border);
+}
+.ic-slide {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: clamp(250px, 21vw, 340px);
+  font-size: 15.5px;
+}
+.ic-slide > span:first-child:not(:empty) {
+  color: var(--muted-foreground);
+}
+.ic-slide > span:first-child:empty {
+  display: none;
+}
+.ic-slide output {
+  flex: none;
+  width: 48px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.ic-px {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted-foreground);
+}
+.ic-px input {
+  width: 58px;
+  height: 36px;
+  padding: 0 4px;
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+}
+.ic-px input::-webkit-inner-spin-button,
+.ic-px input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.ic-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  margin-inline: -11px;
+}
+.ic-colours > button:not(.ic-own) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.ic-colours > button:not(.ic-own):hover {
+  color: var(--foreground);
+}
+.ic-colours > button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.ic-colours i {
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+}
+.ic-own {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline: 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.ic-own svg {
+  width: 16px;
+  height: 16px;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.8));
+}
+.ic-own-on {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+}
+
+/* The icons, and the picked one beside them */
+.ic-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px);
+}
+.ic-list {
+  min-width: 0;
+  padding: 0 calc(var(--in) - 12px) 28px;
+}
+.ic-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 10px 12px;
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ic-count > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ic-message {
+  padding: 0 12px 12px;
+  color: var(--success);
+  font-size: 15.5px;
+}
+.ic-message[data-bad] {
+  color: var(--destructive);
+}
+.ic-none {
+  padding: 56px 12px 72px;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  text-align: center;
+}
+.ic-none b {
+  color: var(--foreground);
+  font-size: 19px;
+  font-weight: 600;
+}
+.ic-none p {
+  margin-top: 6px;
+}
+.ic-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 4px;
+  color: var(--foreground);
+  transition: opacity 0.2s;
+}
+.ic-wall[aria-busy] {
+  opacity: 0.45;
+}
+.ic-wall > li {
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: 112px 118px;
+}
+.ic-wall > li > button:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 118px;
+  padding: 8px 6px 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ic-wall > li > button:first-child:hover {
+  background: var(--muted);
+}
+.ic-wall > li > button[aria-pressed="true"]:first-child {
+  background: var(--muted);
+  box-shadow: inset 0 0 0 2px var(--back);
+}
+.ic .ic-wall button:focus-visible {
+  outline-offset: -2px;
+}
+.ic-wall span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 62px;
+}
+.ic-wall span svg {
+  width: var(--s);
+  height: var(--s);
+  /* A press belongs to the button: a wave can replace the drawing between the press and the release. */
+  pointer-events: none;
+}
+.ic-wall small {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ic-wall > li > button[aria-pressed="true"]:first-child small {
+  color: var(--foreground);
+}
+/* A tick with room around it for a finger */
+.ic-tick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+.ic-tick i,
+.ic-weights i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--foreground) 45%, transparent);
+  border-radius: 6px;
+  color: transparent;
+}
+.ic-tick:hover i {
+  border-color: var(--foreground);
+}
+:is(.ic-tick, .ic-weights button)[aria-pressed="true"] i {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--card);
+}
+:is(.ic-tick, .ic-weights) svg {
+  width: 13px;
+  height: 13px;
+}
+.ic-rest {
+  display: flex;
+  margin: 24px auto 0;
+}
+.ic-side {
+  min-width: 0;
+  border-left: 1px solid var(--border);
+}
+.ic-side > .ic-card {
+  position: sticky;
+  top: 64px;
+  max-height: calc(100svh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The picked icon */
+.ic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px var(--in) 24px;
+}
+.ic-card > * {
+  flex: none;
+}
+.ic-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+}
+.ic-name h2 {
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ic-name > button:not([data-slot]),
+.ic-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.ic-name > button:not([data-slot]):hover,
+.ic-close:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.ic-name > button:not([data-slot]) svg {
+  width: 17px;
+  height: 17px;
+}
+.ic .ic-close svg {
+  width: 20px;
+  height: 20px;
+}
+.ic-name > .ic-tick-it,
+.ic-name > h2 + button + .ic-close {
+  margin-left: auto;
+}
+.ic-tick-it[aria-pressed="true"] {
+  background: var(--accent);
+}
+.ic-big {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(136px, 20svh, 184px);
+  padding-bottom: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.ic-big > svg {
+  animation: ic-pop 0.4s var(--motion-ease-out);
+}
+@keyframes ic-pop {
+  from {
+    transform: scale(0.7);
+  }
+}
+.ic-big p {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.ic-big p span {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.ic-card .ic-note,
+.ic-more p {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ic-card > .tb-choose {
+  margin-block: -4px;
+}
+.ic-saves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ic-more {
+  border-top: 1px solid var(--border);
+}
+.ic-more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.ic-more summary::-webkit-details-marker {
+  display: none;
+}
+.ic-more summary::after {
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border: solid currentColor;
+  border-width: 0 1.75px 1.75px 0;
+  transition: rotate 0.2s;
+  rotate: 45deg;
+  translate: 0 -2px;
+  content: "";
+}
+.ic-more[open] summary::after {
+  rotate: -135deg;
+  translate: 0 2px;
+}
+.ic-more summary:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.ic-more > div {
+  display: grid;
+  gap: 12px;
+}
+.ic-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+/* A dark window with code in it */
+.ic-win {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #15171c;
+  color: #d4d8de;
+}
+.dark .ic-win {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.ic-win > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 42px;
+  padding: 0 8px 0 18px;
+  border-bottom: 1px solid #2a2e36;
+  color: #a3a9b3;
+  font-size: 14px;
+}
+.ic-win > div > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ic-win .ic-copy {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c3c8d0;
+  font-size: 13.5px;
+}
+.ic-win .ic-copy:hover {
+  background: #2a2e36;
+  color: #fff;
+}
+.ic .ic-win :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.ic-win pre {
+  overflow: auto;
+  max-height: 300px;
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ic-card > .ic-win pre {
+  max-height: 176px;
+}
+/* The code's colours are for a dark ground here; globals.css darkens them in light mode. */
+.ic .ic-win :is(pre, code) {
+  --color-violet-300: #c4b5fd;
+  --color-sky-300: #7dd3fc;
+  --color-emerald-300: #6ee7b7;
+  --color-pink-300: #f9a8d4;
+  --muted-foreground: #a3a9b3;
+}
+
+/* The same card in a sheet from the bottom */
+.ic-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.55);
+}
+.ic-pop > .ic-card {
+  --in: 18px;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 61;
+  max-width: 640px;
+  max-height: 88svh;
+  margin-inline: auto;
+  padding: 12px var(--in) calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px 20px 0 0;
+  background: var(--card);
+}
+.ic-pop .ic-name {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px calc(var(--in) * -1) 0;
+  padding: 12px var(--in) 6px;
+  background: var(--card);
+}
+
+/* What you ticked so far */
+.ic-yours {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--in);
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+.ic-yours p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: baseline;
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ic-yours b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.ic-yours span {
+  color: var(--muted-foreground);
+}
+
+/* The ways to export */
+.ic-export-box {
+  --in: 26px;
+  width: min(500px, calc(100vw - 24px));
+  max-height: calc(100svh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  overscroll-behavior: contain;
+}
+.ic-export-box::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.ic-export-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px var(--in);
+}
+.ic-export-top h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.ic-export-box section {
+  padding: 18px var(--in) 22px;
+  border-top: 1px solid var(--border);
+}
+.ic-export-box h3,
+.ic-row h3,
+.ic-pad h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ic-export-box section p {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.ic-export-box section > [data-slot="button"] {
+  margin-top: 14px;
+}
+.ic-weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px -10px 0;
+}
+.ic-weights button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.ic-weights button:hover {
+  background: var(--muted);
+}
+.ic-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 10px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ic-names li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ic-names span {
+  width: 20px;
+  height: 20px;
+}
+.ic-names code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+.ic-export-box .ic-all {
+  width: 100%;
+  height: auto;
+  min-height: 46px;
+  padding-block: 8px;
+  white-space: normal;
+}
+.ic-all + p {
+  margin-top: 10px;
+}
+.ic-done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+/* Get the file, and use it: parts like the ones where Theme Builder gives you its files */
+.ic-part:first-of-type {
+  border-top: 0;
+}
+.ic-part h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ic-part h2 + p {
+  margin-top: 5px;
+  color: var(--muted-foreground);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ic-part h2 + p :is(b, code) {
+  color: var(--foreground);
+  font-weight: 500;
+}
+/* On smaller screens the name stands above its part: the number beside it, and what it is for below it. */
+@media (max-width: 1099.98px) {
+  .ic .ic-part > div:first-child {
+    align-items: center;
+  }
+  .ic .ic-part[data-plain] > div:first-child {
+    display: block;
+  }
+  .ic .ic-part:not([data-plain]) h2 + p {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+}
+.ic-pad {
+  display: grid;
+  gap: 14px;
+  padding: 24px var(--in);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ic-pad > * {
+  min-width: 0;
+}
+.ic-pad > h3:not(:first-child) {
+  margin-top: 8px;
+}
+.ic-pad > p {
+  color: var(--muted-foreground);
+}
+.ic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 340px;
+  margin: -3px;
+  padding: 3px;
+  overflow-y: auto;
+}
+.ic-chips button {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.ic-chips button:hover {
+  background: var(--muted);
+}
+.ic-chips svg:last-child {
+  width: 15px;
+  color: var(--muted-foreground);
+}
+.ic-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.ic-missing p {
+  color: var(--muted-foreground);
+}
+.ic-files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  justify-content: space-between;
+  padding-block: 11px;
+}
+.ic-files li:first-child {
+  padding-top: 0;
+}
+.ic-files li + li {
+  border-top: 1px solid var(--border);
+}
+.ic-files code,
+.ic-props dt {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+.ic-files span {
+  color: var(--muted-foreground);
+}
+.ic-props > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding-block: 11px;
+}
+.ic-props > div:first-child {
+  padding-top: 0;
+}
+.ic-props > div + div {
+  border-top: 1px solid var(--border);
+}
+
+/* The icon maker: its settings, and what they make beside them */
+.ic-maker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 36vw, 560px);
+}
+.ic-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+  padding: 16px var(--in);
+}
+.ic-row + .ic-row {
+  border-top: 1px solid var(--border);
+}
+.ic-row h3 {
+  padding-top: 7px;
+  font-size: 16px;
+}
+.ic-row > div > p {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+}
+.ic-row .ic-slide {
+  width: min(360px, 100%);
+  min-height: 38px;
+}
+.ic-art,
+.ic-art svg {
+  display: block;
+}
+.ic-starts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-inline: -8px;
+}
+.ic-starts button {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 14px 4px 11px;
+  border-radius: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+:is(.ic-starts, .ic-picks) button:hover {
+  background: var(--muted);
+}
+:is(.ic-starts, .ic-picks) button[aria-pressed="true"] {
+  background: var(--muted);
+  box-shadow: inset 0 0 0 2px var(--back);
+}
+.ic-pick-find {
+  display: block;
+}
+.ic-picks {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  margin: 8px -8px 0;
+}
+.ic-picks button {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ic-inks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.ic-inks > span {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 38px;
+  font-size: 15.5px;
+}
+.ic-row .ic-link {
+  font-size: 15.5px;
+}
+.ic-row > .ic-ink-set {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.ic-row .ic-themes {
+  width: min(320px, 100%);
+}
+.ic-result {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-width: 0;
+}
+.ic-maker > .ic-set {
+  min-width: 0;
+  border-right: 1px solid var(--border);
+}
+.ic-made {
+  display: grid;
+  gap: 18px;
+  place-items: center;
+  padding: clamp(20px, 4svh, 44px) var(--in) 18px;
+}
+.ic-made .ic-art svg {
+  width: clamp(140px, 28svh, 256px);
+  height: clamp(140px, 28svh, 256px);
+}
+.ic-made p {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+}
+.ic-small {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--border);
+}
+.ic-small > div {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 6px 9px;
+  background: #fff;
+  color: #5b6270;
+}
+.ic-small > [data-bg="dark"] {
+  background: #0f1115;
+  color: #a3a9b3;
+}
+.ic-small span:not(.ic-art) {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.ic-small small {
+  font-size: 12px;
+}
+.ic-get {
+  display: grid;
+  gap: 14px;
+  padding: 16px var(--in) 24px;
+  font-size: 15.5px;
+}
+.ic-get > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: center;
+}
+.ic-get > div:first-child > span,
+.ic-get > p {
+  color: var(--muted-foreground);
+}
+.ic-get .ic-link {
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each new weight goes over the icons in view as a wave. Two names for one motion: a new name starts it again. */
+  .ic-wall[data-wave] span svg {
+    animation: ic-dip 0.45s var(--motion-ease-out) calc(var(--n) * 9ms);
+  }
+  .ic-wall[data-wave="even"] span svg {
+    animation-name: ic-dip-again;
+  }
+  @keyframes ic-dip {
+    35% {
+      transform: scale(0.55);
+    }
+  }
+  @keyframes ic-dip-again {
+    35% {
+      transform: scale(0.55);
+    }
+  }
+  .ic-shade {
+    animation: ic-shade 0.2s ease-out;
+  }
+  @keyframes ic-shade {
+    from {
+      opacity: 0;
+    }
+  }
+  .ic-pop > .ic-card {
+    animation: ic-up 0.3s var(--motion-ease-out);
+  }
+  @keyframes ic-up {
+    from {
+      transform: translateY(60px);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ic-big > svg {
+    animation: none;
+  }
+}
+
+/* All three in one row on a laptop */
+@media (min-width: 960px) and (max-width: 1439.98px) {
+  .ic-look {
+    column-gap: 24px;
+  }
+  .ic-look .ic-slide {
+    gap: 10px;
+    width: 236px;
+  }
+  .ic .ic-look .tb-choose button,
+  .ic-colours > button:not(.ic-own) {
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 959.98px) {
+  .ic-main,
+  .ic-maker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ic-find .ic-category {
+    width: 176px;
+  }
+  .ic-find kbd {
+    display: none;
+  }
+  /* The result stays in view above the settings, and its files come after them. */
+  .ic-result {
+    display: contents;
+  }
+  .ic-maker > .ic-set {
+    order: 2;
+    border-right: 0;
+  }
+  .ic-made {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    order: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    padding: 14px var(--in);
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .ic-made .ic-art svg {
+    width: 88px;
+    height: 88px;
+  }
+  .ic-small {
+    order: 3;
+  }
+  .ic-get {
+    order: 4;
+  }
+}
+@media (max-width: 639.98px) {
+  .ic-find {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding-block: 10px;
+  }
+  .ic-find > label {
+    flex-basis: 100%;
+  }
+  .ic-find .ic-category {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .ic-find kbd {
+    display: none;
+  }
+  .ic-look {
+    padding-block: 8px 10px;
+  }
+  .ic-look .ic-slide {
+    width: 100%;
+  }
+  /* Six weights in one row, and the colours without their names */
+  .ic :is(.ic-look, .ic-row) .tb-choose[aria-label="Icon weight"] {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    margin-inline: -7px;
+  }
+  .ic-row .tb-choose[aria-label="Background shape"] {
+    flex-wrap: nowrap;
+  }
+  .ic .tb-choose:is([aria-label="Icon weight"], [aria-label="Background shape"]) button {
+    padding: 0 7px;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .ic-colours {
+    justify-content: space-between;
+  }
+  .ic-colours > button:not(.ic-own) {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  .ic-colours i {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+  .ic-wall {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .ic-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 12px 14px;
+  }
+  .ic-row h3 {
+    padding-top: 0;
+  }
+  .ic-small {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ic-head > .tb-choose {
+    flex: 1;
+  }
+  .ic-head > .tb-choose button {
+    flex: 1;
+  }
+  .ic-weights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ic-get .ic-saves > button {
+    flex: 1;
+  }
+  .ic-get .ic-saves > button:first-child {
+    flex-basis: 100%;
+  }
+  .ic-export-box {
+    --in: 18px;
+  }
+}
+/* A phone held sideways has little height, so less stays in view. */
+@media (max-height: 480px) {
+  .ic-made {
+    position: static;
+  }
+}
+@media (max-width: 379.98px) {
+  .ic .tb-choose:is([aria-label="Icon weight"], [aria-label="Background shape"]) button {
+    padding: 0 5px;
+    font-size: 14px;
+  }
+}
