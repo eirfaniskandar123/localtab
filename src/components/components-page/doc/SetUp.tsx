@@ -119,11 +119,27 @@ function inForm(c: UiComponent): InPage {
     preview: `<div class="d-grid gap-3" style="width:min(100%,22rem)">${html}<div>${SAVE}</div></div>`,
   };
 }
+/** Where a part of a table goes. ui.js looks for the bar and the columns in the box around the table. */
+const YOURS = '<table class="ui-table">\n    …\n</table>';
+const inBox = (code: string, table = YOURS) => `<div class="ui-dt" id="orders" data-ui-dt>\n    ${inside(code, 4)}\n    ${inside(table, 4)}\n</div>`;
+const inRows = (code: string) => `@foreach ($orders as $order)\n    ${inside(code, 4)}\n@endforeach`;
+const inCell = (code: string, cell: string) => `<tr>\n    <td>${isBlade(code) ? "#{{ $order->number }}" : "#1052"}</td>\n    <td${cell}>\n        ${inside(code, 8)}\n    </td>\n</tr>`;
+const AROUND: Record<string, Partial<InPage>> = {
+  "table-toolbar": { page: (code) => inBox(code) },
+  "filter-chips": { page: (code) => `${isBlade(code) ? '<x-ui.table-toolbar id="orders" :filters="…" />' : '<form id="orders-find" class="ui-dt-toolbar">…</form>'}\n${code}\n${YOURS}` },
+  "bulk-actions": { page: (code) => inBox(code) },
+  "row-check": { page: (code) => (code.startsWith("<table") ? code : inRows(code)) },
+  "column-picker": { page: (code) => inBox(code, YOURS.replace("    …", '    <thead>\n        <tr>\n            <th scope="col">Order</th>\n            <th scope="col" data-column="date">Date</th>\n            <th scope="col" data-column="payment">Payment</th>\n        </tr>\n    </thead>\n    …')) },
+  "row-actions": { page: (code) => (isBlade(code) ? inRows(inCell(code, ' class="ui-cell-actions"')) : inCell(code, ' class="ui-cell-actions"')) },
+  person: { page: (code) => (isBlade(code) ? inRows(inCell(code, "")) : inCell(code, "")), blade: `<x-ui.person :name="$order->name" :email="$order->email" />` },
+  "table-footer": { page: (code) => `${YOURS}\n${code}` },
+};
 /** Anything else is as it is in the part to try it in. */
 function asTried(c: UiComponent): InPage {
   const t = TRY[c.id];
   const { html, blade } = t.make(t.start);
-  return { page: (code) => code, blade, html, preview: t.room === "none" ? html : t.middle || c.id === "badge" ? (t.draw?.(html) ?? html) : `<div style="width:min(100%,${t.room ?? "28rem"})">${html}</div>` };
+  const drawn = t.draw?.(html, t.start) ?? html;
+  return { page: (code) => code, blade, html, wide: t.room === "none", preview: t.room === "none" || t.middle || c.id === "badge" ? drawn : `<div style="width:min(100%,${t.room ?? "28rem"})">${drawn}</div>`, ...AROUND[c.id] };
 }
 const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? (c.group === "forms" ? inForm(c) : asTried(c)) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
 /** Menus, pop-ups and the like open with Bootstrap's own JavaScript. */

@@ -9,6 +9,7 @@ interface Box {
   w: number;
   h: number;
   color: string;
+  name: string;
   icon: number;
   text: number;
   /** The room between the two, when there are words. */
@@ -17,15 +18,15 @@ interface Box {
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** Measures the drawn icon and its words, again whenever one of them changes. They can be drawn larger than they are. */
-export function useSizes(on?: boolean) {
+export function useSizes(name?: string) {
   const [box, setBox] = useState<Box | null>(null);
   const seen = useRef<ResizeObserver | null>(null);
   useEffect(() => () => seen.current?.disconnect(), []);
   const measure = useCallback(
     (d: Document | null) => {
-      if (!on || !d?.defaultView) return;
+      if (!name || !d?.defaultView) return;
       const read = () => {
-        const svg = d.querySelector<SVGElement>("[data-spot] svg");
+        const svg = d.querySelector<SVGElement | HTMLElement>("[data-spot] :is(svg, .ui-avatar)");
         // Before its ui.css is there, it has the browser's own size.
         if (!svg || !d.getElementById("pt")?.textContent) return;
         const by = svg.getBoundingClientRect();
@@ -37,14 +38,17 @@ export function useSizes(on?: boolean) {
         const range = d.createRange();
         if (words) range.selectNodeContents(words);
         const text = words ? range.getBoundingClientRect() : null;
+        // A name and an email are taller than the circle beside them. The lines go around both.
+        const [top, end] = text && words!.nodeType === 1 ? [Math.min(by.y, text.y), Math.max(by.bottom, text.bottom)] : [by.y, by.bottom];
         setBox({
           x: by.x,
-          y: by.y,
+          y: top,
           w: (text ? text.right : by.right) - by.x,
-          h: by.height,
+          h: end - top,
           color: style.color,
+          name,
           icon: round(icon),
-          text: round(parseFloat(style.fontSize)),
+          text: round(parseFloat(d.defaultView!.getComputedStyle((words as Element | null)?.firstElementChild ?? svg.parentElement!).fontSize)),
           gap: text && { x: by.right, w: text.x - by.right, size: round((text.x - by.right) / zoom) },
         });
       };
@@ -53,7 +57,7 @@ export function useSizes(on?: boolean) {
       for (const el of [d.body, ...d.querySelectorAll("[data-spot] *")]) seen.current.observe(el);
       read();
     },
-    [on],
+    [name],
   );
   return { box, measure };
 }
@@ -70,7 +74,7 @@ export function SizeLines({ box }: { box: Box }) {
       <b />
       <b />
       <b />
-      <span data-size="corner">Icon {box.icon} px</span>
+      <span data-size="corner">{box.name} {box.icon} px</span>
       {box.gap && (
         <span data-size="gap" style={{ "--at": `${box.gap.x}px`, "--p": `${box.gap.w}px` } as CSSProperties}>
           Gap {box.gap.size} px
@@ -84,7 +88,7 @@ export function SizeLines({ box }: { box: Box }) {
 export function SizeList({ box }: { box: Box }) {
   return (
     <dl className="cx-specs">
-      {[["Icon", box.icon] as const, ...(box.gap ? [["Gap", box.gap.size] as const, ["Text", box.text] as const] : [])].map(([name, n]) => (
+      {[[box.name, box.icon] as const, ...(box.gap ? [["Gap", box.gap.size] as const, ["Text", box.text] as const] : [])].map(([name, n]) => (
         <div key={name}>
           <dt>{name}</dt>
           <dd>{n} px</dd>

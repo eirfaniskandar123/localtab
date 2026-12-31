@@ -202,7 +202,8 @@ export function tableModes(): string[] {
       rule('.ui-dt [data-ui-mobile="columns"] .ui-person-text > b', ["white-space: normal;"]),
       rule('.ui-dt [data-ui-mobile="columns"] .ui-table :is(th, td)', ["padding-inline: .3125rem;"]),
       rule('.ui-dt [data-ui-mobile="columns"] .ui-table :is(th, td):first-child', ["padding-left: .5rem;"]),
-      rule('.ui-dt [data-ui-mobile="columns"] .ui-table :is(th, td):last-child', ["padding-right: 0;"]),
+      rule('.ui-dt [data-ui-mobile="columns"] .ui-table :is(th, td):last-child', ["padding-right: .5rem;"]),
+      rule('.ui-dt [data-ui-mobile="columns"] .ui-table .ui-cell-actions:last-child', ["padding-right: 0;"]),
     ]),
     rule(".ui-table-more", [
       "display: inline-grid;",

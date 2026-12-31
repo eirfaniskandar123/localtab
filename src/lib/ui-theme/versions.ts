@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 17;
 /** The version people see. */
-export const UI_RELEASE = "2.16.2";
+export const UI_RELEASE = "2.16.3";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,17 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 17,
+    version: "2.16.3",
+    date: "December 2026",
+    title: "Room beside the last column on a phone",
+    items: [
+      { text: "In a data table that shows fewer columns on a phone, a number in the last column touched the edge of the table. Now there is room beside it. Download ui.css again.", href: "/components/data-table" },
+      { text: "ui.js and the component files are the same." },
+    ],
+    highlights: [["Data table", "Room beside the last column", "/components/data-table"]],
+  },
   {
     level: 17,
     version: "2.16.2",

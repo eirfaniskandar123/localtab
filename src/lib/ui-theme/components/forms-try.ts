@@ -28,16 +28,18 @@ export interface Try {
   /** Choices that need another one: the state "Error" with an empty first choice, or RM beside a price. */
   fix?: (next: Values, patch: Values) => Values;
   make: (v: Values) => { html: string; blade: string };
-  /** What is drawn, where that can't be what the code says: a photo that is on your site. */
-  draw?: (html: string) => string;
+  /** What is drawn, where that can't be what the code says: a photo that is on your site, or a table around its toolbar. */
+  draw?: (html: string, v: Values) => string;
+  /** A click or a change in the display that is one of its options too: the next page, or a filter that goes. */
+  tap?: (el: Element, v: Values) => Values | undefined;
   /** The page around it, with an empty data-spot where it goes. Without it: a form as wide as `room`. */
   page?: string;
   /** How wide it gets, 28rem without it. */
   room?: string;
   /** Something small, in the middle of the display. */
   middle?: boolean;
-  /** An icon and its words: drawn larger, with their sizes and the gap between them. */
-  sizes?: boolean;
+  /** An icon, or something like it, and its words: drawn larger, with their sizes and the gap between them. This is what to call it. */
+  sizes?: string;
   /** Something to know about the choice. */
   note?: (v: Values) => string | false;
   /** What it shows by itself, once. Then it goes back to the start. */
@@ -47,8 +49,8 @@ export interface Try {
   /** The height of its frame. A calendar or a list needs room below its field. */
   tall: number | ((v: Values) => number);
   tallOnPhone?: number | ((v: Values) => number);
-  /** What opens, for its own option: a list, a calendar. */
-  opens?: string;
+  /** What opens, for its own option: a list, a calendar, a menu. */
+  opens?: string | ((v: Values) => string | false);
   /** That option shares a row with the next one on a phone. */
   opensHalf?: boolean;
   /** It changes with the width of the screen. */

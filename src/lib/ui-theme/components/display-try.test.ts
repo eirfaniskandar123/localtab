@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { UI_COMPONENTS, componentById } from ".";
 import { DISPLAY_TRY } from "./display-try";
+import { PARTS_TRY } from "./parts-try";
 import type { Try, Values } from "./forms-try";
 
 /** Every choice of every option, on its own and after each of the others, as clicks would make it. */
@@ -11,11 +12,13 @@ function each(t: Try): Values[] {
 }
 const optionsOf = (id: string) => componentById(id)!.options.flatMap(([name]) => name.split(/[ ,]+/).map((n) => n.replace(/^:/, "")));
 
-describe("the playgrounds of Data display", () => {
-  it("has one for each of its components, except the data table, which has its own", () => {
-    expect(Object.keys(DISPLAY_TRY).sort()).toEqual(UI_COMPONENTS.filter((c) => c.group === "display" && c.id !== "data-table").map((c) => c.id).sort());
+describe("the playgrounds of Data display and Table parts", () => {
+  it("has one for each of their components, except the data table, which has its own", () => {
+    const ids = (group: string) => UI_COMPONENTS.filter((c) => c.group === group && c.id !== "data-table").map((c) => c.id).sort();
+    expect(Object.keys(DISPLAY_TRY).sort()).toEqual(ids("display"));
+    expect(Object.keys(PARTS_TRY).sort()).toEqual(ids("tables"));
   });
-  for (const [id, t] of Object.entries(DISPLAY_TRY)) {
+  for (const [id, t] of Object.entries({ ...DISPLAY_TRY, ...PARTS_TRY })) {
     const [first] = componentById(id)!.examples;
     // The page leaves the first example out of its list, unless the playground stands apart.
     it(`${id} starts with its first example, or says it stands apart`, () => {
@@ -33,13 +36,13 @@ describe("the playgrounds of Data display", () => {
         const { html, blade } = t.make(v);
         expect(html + blade).not.toMatch(/undefined|\[object/);
         for (const [, name, attrs] of blade.replace(/"[^"]*"/g, '""').matchAll(/<x-ui\.([a-z-]+)([^>]*?)\/?>/g)) {
-          for (const [, a] of attrs.matchAll(/(?:^|\s):?([a-z][a-z-]*)/g)) expect([...optionsOf(name), "style", "class", "aria-label"], `${a} of ${name} in ${blade}`).toContain(a);
+          for (const [, a] of attrs.matchAll(/(?:^|\s):?([a-z][a-z-]*)/g)) expect([...optionsOf(name), "style", "class", "aria-label", ...(name === "button" ? ["name", "value", "onclick"] : [])], `${a} of ${name} in ${blade}`).toContain(a);
         }
         const names = [...html.matchAll(/ id="([^"]+)"/g)].map(([, x]) => x);
         expect(new Set(names).size).toBe(names.length);
         for (const [, of] of html.matchAll(/(?:aria-controls|for)="([^"]+)"/g)) expect(names).toContain(of);
         // What it clicks by itself is there to click.
-        if (v === t.start) for (const [, what] of t.clicks ?? []) expect(html).toContain(what.slice(1, -1));
+        if (v === t.start) for (const [, what] of t.clicks ?? []) expect(t.draw?.(html, v) ?? html).toContain(what.replace(/\[([^\]]*)\]/, "$1"));
       }
     });
 

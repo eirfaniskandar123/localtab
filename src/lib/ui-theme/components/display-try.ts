@@ -353,7 +353,7 @@ const icon: Try = {
   tall: 240,
   tallOnPhone: 150,
   middle: true,
-  sizes: true,
+  sizes: "Icon",
   start: { name: "package", beside: "text", size: "", gap: "2", color: "" },
   options: (v) => [
     { id: "name", name: "Icon", values: Object.entries(NAMES).map(([id, [n]]) => [id, n] as const) },
