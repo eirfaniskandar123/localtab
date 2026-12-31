@@ -350,13 +350,16 @@ const NAMES: Record<string, [name: string, says: string, label: string]> = {
 };
 const icon: Try = {
   apart: "It is as large as the text beside it and takes the text’s colour, until you choose otherwise.",
-  tall: 160,
+  tall: 240,
+  tallOnPhone: 150,
   middle: true,
-  start: { name: "package", beside: "text", size: "", color: "" },
-  options: () => [
+  sizes: true,
+  start: { name: "package", beside: "text", size: "", gap: "2", color: "" },
+  options: (v) => [
     { id: "name", name: "Icon", values: Object.entries(NAMES).map(([id, [n]]) => [id, n] as const) },
     { id: "beside", name: "Beside it", values: [["text", "Text"], ["none", "Nothing"]] },
     { id: "size", name: "Size", values: [["", "The text’s"], ["24", "24px"], ["40", "40px"]] },
+    ...(v.beside === "text" ? [{ id: "gap", name: "Gap", values: [["1", "4px"], ["2", "8px"], ["3", "16px"]] } as const] : []),
     { id: "color", name: "Colour", values: [["", "The text’s"], ["primary", "Primary"], ["success", "Success"], ["danger", "Danger"]] },
   ],
   make: (v) => {
@@ -365,9 +368,11 @@ const icon: Try = {
     const drawn = svg(v.name, `ui-icon${v.color ? ` ui-text-${v.color}` : ""}`)
       .replace(' aria-hidden="true"', `${v.size ? ` style="width: ${v.size}px; height: ${v.size}px"` : ""}${alone ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}`);
     const blade = tag("icon", words(`name="${v.name}"`, v.size && `size="${v.size}"`, v.color && `color="${v.color}"`, alone && `label="${esc(label)}"`));
-    return alone ? { html: drawn, blade } : { html: `<p class="mb-0">${drawn} ${says}</p>`, blade: `<p>${blade} ${says}</p>` };
+    // A flex row keeps the words in the middle of an icon of any size, and sets the room between them.
+    const row = `<p class="d-flex align-items-center gap-${v.gap} mb-0">`;
+    return alone ? { html: drawn, blade } : { html: `${row}${drawn} ${says}</p>`, blade: `${row}${blade} ${says}</p>` };
   },
-  show: [[1300, { name: "check-circle", color: "success" }], [2500, { name: "truck", color: "primary", size: "40" }]],
+  show: [[1300, { name: "check-circle", color: "success" }], [2500, { name: "truck", color: "primary", size: "40" }], [3900, { gap: "3" }]],
 };
 
 // ---- Table ----

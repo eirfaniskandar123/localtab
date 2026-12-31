@@ -135,3 +135,36 @@ test("Data display: a playground shows what it can do once, and ends where it be
   await expect(now).toHaveAttribute("aria-valuenow", "100", { timeout: 20_000 });
   await expect(now).toHaveAttribute("aria-valuenow", "80");
 });
+
+test("Icon: the words stand in the middle of it at every size, and the gap is measured", async ({ page }) => {
+  await calm(page);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/components/icon");
+    const row = frame(page).locator("[data-spot] p");
+    const off = () =>
+      row.evaluate((p) => {
+        const icon = p.querySelector("svg")!.getBoundingClientRect();
+        const words = document.createRange();
+        words.selectNodeContents(p.lastChild!);
+        const text = words.getBoundingClientRect();
+        return Math.abs(icon.y + icon.height / 2 - (text.y + text.height / 2));
+      });
+    const says = (name: string) => stage(page).locator(".cx-specs div").filter({ hasText: name }).locator("dd");
+    await expect(says("Icon")).toHaveText("20 px");
+    for (const [size, icon] of [["The text’s", "20 px"], ["24px", "24 px"], ["40px", "40 px"]]) {
+      await choice(page, "Size", size).click();
+      await expect(says("Icon")).toHaveText(icon);
+      expect(await off(), `${size} at ${width}`).toBeLessThanOrEqual(1.5);
+      for (const gap of ["4", "8", "16"]) {
+        await choice(page, "Gap", `${gap}px`).click();
+        await expect(says("Gap")).toHaveText(`${gap} px`);
+      }
+    }
+    // On its own there is nothing to keep apart.
+    await choice(page, "Beside it", "Nothing").click();
+    await expect(says("Gap")).toHaveCount(0);
+    await expect(stage(page).getByRole("group", { name: "Gap", exact: true })).toHaveCount(0);
+    await expect(says("Icon")).toHaveText("40 px");
+  }
+});

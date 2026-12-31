@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type RefObject, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useState } from "react";
 import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
 import { DEVICE_WIDTHS, type Device, DeviceFrame } from "@/components/ui-library/DeviceFrame";
 import { useLib } from "./library";
@@ -34,13 +34,14 @@ export function useHands() {
 }
 
 /** What a playground shows: a page in a frame of its own, on a ground that goes on around it. */
-export function Sheet({ at, tall, tallOnPhone = tall, page, css = "", wire, display }: { at: ReturnType<typeof useScreen>; tall: number; tallOnPhone?: number; page: string; css?: string; wire: (d: Document) => void; display: RefObject<HTMLDivElement | null> }) {
+export function Sheet({ at, tall, tallOnPhone = tall, page, css = "", wire, display, over }: { at: ReturnType<typeof useScreen>; tall: number; tallOnPhone?: number; page: string; css?: string; wire: (d: Document) => void; display: RefObject<HTMLDivElement | null>; /** Drawn on top of the page. */ over?: ReactNode }) {
   const lib = useLib();
   return (
     <div ref={display} className="cx-table" data-mode={lib.mode} style={{ "--ground": lib.ground } as CSSProperties}>
       <DeviceFrame width={at.width} className="" onRoom={at.setRoom}>
-        <div style={{ height: (at.px ?? 1200) < 576 ? tallOnPhone : tall }}>
+        <div className="relative" style={{ height: (at.px ?? 1200) < 576 ? tallOnPhone : tall }}>
           <BootstrapFrame live title="Playground preview" body={page} themeCss={`${lib.exampleCss}\nbody{overflow:hidden}${css}`} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
+          {over}
         </div>
       </DeviceFrame>
     </div>

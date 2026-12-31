@@ -103,6 +103,13 @@ export const ICON: UiComponent = {
       blade: `<p><x-ui.icon name="package" /> 3 items in this order</p>\n<p class="ui-text-success"><x-ui.icon name="check-circle" /> Paid</p>\n<p class="ui-text-danger"><x-ui.icon name="warning-circle" label="Problem" /> Payment failed</p>`,
       html: `<p>${svg("package")} 3 items in this order</p>\n<p class="ui-text-success">${svg("check-circle")} Paid</p>\n<p class="ui-text-danger"><svg class="ui-icon" viewBox="0 0 256 256" fill="currentColor" role="img" aria-label="Problem">${svg("warning-circle").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg> Payment failed</p>`,
     },
+    {
+      id: "large",
+      title: "A large icon beside text",
+      text: "For an icon larger than the text, make the line a row. <code>align-items-center</code> puts the words in the middle of the icon, and <code>gap-2</code> sets 8px between them. Both come with Bootstrap.",
+      blade: `<p class="d-flex align-items-center gap-2">\n    <x-ui.icon name="package" size="40" />\n    3 items in this order\n</p>`,
+      html: `<p class="d-flex align-items-center gap-2">\n  ${svg("package").replace(' aria-hidden', ' style="width: 40px; height: 40px" aria-hidden')}\n  3 items in this order\n</p>`,
+    },
   ],
   options: [
     ["name", "required", "The icon's name, like <code>check</code> or <code>trash</code>. For another weight, add it to the name, like <code>trash-bold</code> or <code>trash-fill</code>. The icon must be in your <code>ui-icons.min.svg</code>."],

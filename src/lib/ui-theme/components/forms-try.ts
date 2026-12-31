@@ -36,6 +36,8 @@ export interface Try {
   room?: string;
   /** Something small, in the middle of the display. */
   middle?: boolean;
+  /** An icon and its words: drawn larger, with their sizes and the gap between them. */
+  sizes?: boolean;
   /** Something to know about the choice. */
   note?: (v: Values) => string | false;
   /** What it shows by itself, once. Then it goes back to the start. */

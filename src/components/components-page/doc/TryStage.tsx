@@ -16,13 +16,16 @@ import { TWO_MONTHS, noLinks } from "./examples-of";
 import { morph } from "./morph";
 import { Option, Options, Pick, PickColour } from "./Pick";
 import { Sheet, useHands, useScreen } from "./Sheet";
+import { SizeLines, SizeList, useSizes } from "./Sizes";
 import { CodeChoice, LookChoice } from "./ShowIn";
 
 /** A field stands in the middle, as wide as in a form. A form puts what people typed back to the start when a choice changes it. */
 const PAGE = '<form data-spot class="cx-field"></form>';
 /** Below a field stays the same room when its hint or a list shows. Anything else is in the middle from top to bottom too, unless it opens. */
-const cssOf = ({ room = "28rem", middle, opens, clicks }: Try, form: boolean) =>
-  `.cx-field{max-width:${room};margin-inline:auto;padding:36px 16px}.cx-field>*{margin-inline:auto}${middle ? ".cx-field{display:grid;place-items:center;min-height:100vh;padding-block:0}" : form || opens || clicks ? "" : ".cx-field{box-sizing:border-box;min-height:100vh;align-content:center}"}${TWO_MONTHS}`;
+const cssOf = ({ room = "28rem", middle, opens, clicks, sizes }: Try, form: boolean) =>
+  `.cx-field{max-width:${room};margin-inline:auto;padding:36px 16px}.cx-field>*{margin-inline:auto}${middle ? ".cx-field{display:grid;place-items:center;min-height:100vh;padding-block:0}" : form || opens || clicks ? "" : ".cx-field{box-sizing:border-box;min-height:100vh;align-content:center}"}${sizes ? LARGER : ""}${TWO_MONTHS}`;
+/** Something small is drawn larger than it is, like the button on its page. */
+const LARGER = "[data-spot]>*{transform:scale(1.4)}@media(min-width:600px){[data-spot]>*{transform:scale(2)}}";
 const px = (tall: Try["tall"], v: Values) => (typeof tall === "function" ? tall(v) : tall);
 /** The button of a list, a calendar or the counters. */
 const opener = (d: Document | null) => d?.querySelector<HTMLElement>("[aria-haspopup][aria-expanded]") ?? null;
@@ -54,6 +57,7 @@ export function TryStage({ id }: { id: string }) {
   const at = useScreen(screen, true);
   const { html, blade } = useMemo(() => t.make(v), [t, v]);
   const drawn = noLinks(t.draw?.(html) ?? html);
+  const { box, measure } = useSizes(t.sizes);
 
   const doc = useRef<Document | null>(null);
   const now = useRef({ html: drawn, open });
@@ -97,7 +101,8 @@ export function TryStage({ id }: { id: string }) {
     next.innerHTML = now.current.html;
     morph(spot, next);
     if (spot instanceof d.defaultView!.HTMLFormElement) spot.reset();
-  }, [c.script, settle]);
+    measure(d);
+  }, [c.script, settle, measure]);
   const hands = useHands();
   const seen = useRef<MutationObserver | null>(null);
   const wire = useCallback(
@@ -166,7 +171,8 @@ export function TryStage({ id }: { id: string }) {
           ))}
         </Options>
         <LookChoice>{t.screens && <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />}</LookChoice>
-        <Sheet at={at} tall={px(t.tall, v)} tallOnPhone={t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? PAGE} css={cssOf(t, c.group === "forms")} wire={wire} display={display} />
+        <Sheet at={at} tall={px(t.tall, v)} tallOnPhone={t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? PAGE} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
+        {box && <SizeList box={box} />}
         {v.state === "error" && <p className="cx-said">{lib.lang === "blade" ? "After a failed validation, the error shows by itself. You only write it here to show one yourself." : "In Laravel, the error shows by itself after a failed validation. In plain HTML, you add these lines."}</p>}
         {note && <p className="cx-said">{note}</p>}
       </div>
