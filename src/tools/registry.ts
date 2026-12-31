@@ -1,4 +1,5 @@
 import {
+  Pipette,
   ALargeSmall,
   Camera,
   Gauge,
@@ -2224,13 +2225,13 @@ const ALL_TOOLS: ToolDef[] = [
   },  {
     slug: "components",
     name: "Components",
-    short: "67 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
+    short: "66 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
     category: "code",
     icon: Blocks,
     status: "live",
     badge: "new",
     kind: "custom",
-    title: "Components: 67 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
+    title: "Components: 66 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
     description:
       "Buttons, forms, tables, menus, pop-ups, charts and more for Bootstrap, as Laravel Blade components or plain HTML. They all follow one theme file, ui.css, and don't change your existing pages.",
     howTo: [
@@ -2282,7 +2283,37 @@ const ALL_TOOLS: ToolDef[] = [
       PRIVACY_FAQ,
     ],
     next: ["icon-refactor", "theme-builder"],
-  },  {
+  },
+  {
+    slug: "colors",
+    name: "Colour library",
+    short: "22 colours in 11 shades each, and the colours of your theme. Copy any code in one click.",
+    category: "code",
+    icon: Pipette,
+    status: "live",
+    badge: "new",
+    kind: "custom",
+    title: "Colour library: 22 colours in 11 shades with HEX, RGB, HSL and OKLCH",
+    description: "Find a colour and copy its code in one click. 18 colours and 4 greys in 11 shades from 50 to 950, as HEX, RGB, HSL or OKLCH, or as CSS variables. Free.",
+    howTo: [
+      "Choose the kind of code you need: HEX, RGB, HSL or OKLCH.",
+      "Point at a shade to see its name and code. On a phone, tap it.",
+      "Click the shade to copy its code. To take a whole colour, press Copy all 11.",
+    ],
+    details: [
+      "Every colour has 11 shades. 50 is almost white and 950 is almost black. The same number is about as dark in most colours, so you can swap blue for teal and keep the numbers.",
+      "The first rows show a theme: the default one, or the ui.css you opened on the Components page or sent there from Theme Builder. Those colours also have classes, like `ui-bg-primary-100`. For any other colour, with ui.js on the page, put its code in the class: `ui-btn-[#0f766e]`.",
+    ],
+    faq: [
+      { q: "Can I use these colours in my own work?", a: "Yes, in personal and commercial projects. You don't need to name LocalTab." },
+      { q: "Which code should I copy?", a: "HEX works everywhere, also in design and office programs. RGB and HSL are for CSS. OKLCH is a newer way to write colours in CSS. Browsers have read it since 2023." },
+      { q: "What does Copy all 11 give me?", a: "Eleven CSS variables, like --teal-600. Paste them inside :root in your CSS file and use them as var(--teal-600)." },
+      { q: "How do I make shades of my own colour?", a: "Open Theme Builder and choose your colour in the Colour step. It makes the same 11 steps from it." },
+      PRIVACY_FAQ,
+    ],
+    next: ["theme-builder", "contrast-checker"],
+  },
+  {
     slug: "color-palette",
     name: "Color palette",
     short: "Pull the main colours from an image with HEX and RGB codes.",

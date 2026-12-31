@@ -1328,20 +1328,6 @@ function more(s: UiSettings): string[] {
     rule(".ui-empty-title", ["margin: 0;", "font-size: 1.0625em;", "font-weight: 600;", "line-height: 1.2;"]),
     rule(".ui-empty-text", ["max-width: 38ch;", "margin: 0 0 .5rem;", "color: var(--ui-muted);"]),
 
-    heading("Colour shades", 'A row per colour: <div class="ui-shades-row"> with a <span class="ui-shades-cell" style="--c: var(--ui-primary-600)"> for each shade.'),
-    rule(".ui-shades", ["display: grid;", "gap: .25rem;", "width: 100%;", fs(0.875), "color: var(--ui-text);"]),
-    rule(".ui-shades > p", ["margin: 0;"]),
-    rule(".ui-shades-label", ["font-weight: 500;"]),
-    rule(".ui-shades-row", ["display: grid;", "grid-template-columns: repeat(11, minmax(0, 1fr));", "gap: .25rem;", "align-items: center;"]),
-    rule(".ui-shades-name", ["grid-column: 1 / -1;", "padding-top: .25rem;"]),
-    rule(".ui-shades-numbers", ["font-size: .75rem;", "text-align: center;", "color: var(--ui-muted);", "font-variant-numeric: tabular-nums;"]),
-    rule(".ui-shades-cell", ["position: relative;", "display: block;", "height: 2.25rem;", "background-color: var(--c);", "border-radius: min(var(--ui-radius), .5rem);", "box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-text) 8%, transparent);"]),
-    rule(".ui-shades-cell > input", ["position: absolute;", "inset: 0;", "width: 100%;", "height: 100%;", "margin: 0;", "opacity: 0;", "cursor: pointer;"]),
-    rule(".ui-shades-cell:has(input)", ["transition: translate var(--ui-fast) var(--ui-ease);"]),
-    rule(".ui-shades-cell:has(input):hover", ["translate: 0 -2px;"]),
-    rule(".ui-shades-cell:has(:checked)", ["z-index: 1;", "outline: 2px solid var(--ui-text);", "outline-offset: 1px;"]),
-    rule(".ui-shades-cell:has(:focus-visible)", ["z-index: 2;", "box-shadow: var(--ui-ring);"]),
-    `@media (min-width: ${s.breakpoints.sm}px) {\n${indent([rule(".ui-shades-row", ["grid-template-columns: 6rem repeat(11, minmax(0, 1fr));"]), rule(".ui-shades-name", ["grid-column: auto;", "padding-top: 0;"]), rule(".ui-shades-numbers::before", ['content: "";'])].join("\n"))}\n}`,
 
     heading("Avatar", "A picture or initials: <span class=\"ui-avatar\">AR</span> or <img class=\"ui-avatar\" …>."),
     rule(".ui-avatar", [

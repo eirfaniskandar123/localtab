@@ -98,6 +98,9 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.home-plus i {
+  font-style: normal;
+}
 .home-plus a:hover {
   color: var(--foreground);
 }
@@ -158,6 +161,18 @@
   .home-bar:not([data-at="page"]) .home-plus {
     border-bottom: 1px solid var(--border);
     background: var(--background);
+  }
+}
+@media (max-width: 479.98px) {
+  .home-plus a {
+    padding: 0 6px;
+  }
+  .home-plus i {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 @media (max-width: 760px) {

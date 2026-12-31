@@ -63,7 +63,7 @@ export function folderForTypes(types: string[]): number {
 
 /** Shorter lines for the sections whose own line is too long for a folder. */
 const LINES: Record<string, string> = {
-  bootstrap: "A theme, components and icons for Bootstrap 5.",
+  bootstrap: "A theme, components, icons and colours for Bootstrap 5.",
   data: "Combine, split, compare and clean Excel files.",
   text: "Count, convert, compare and clean text.",
   research: "Plan a study, prepare data and write it up.",

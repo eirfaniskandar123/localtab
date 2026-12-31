@@ -69,6 +69,28 @@ export const AI_GUIDE: GuidePart[] = [
 ];
 
 export const GUIDES: Record<string, GuidePart[]> = {
+  colors: [
+    {
+      h: "Which shade for what",
+      table: {
+        head: ["Shades", "Good for"],
+        rows: [
+          ["50 to 200", "Backgrounds and soft tags, with dark words on them"],
+          ["300 and 400", "Borders, and marks on a dark background"],
+          ["500 to 700", "Buttons, links and icons"],
+          ["800 to 950", "Words on a pale background of the same colour"],
+        ],
+      },
+    },
+    {
+      h: "Colours that read well together",
+      list: [
+        "**Words on a pale colour:** 800 on 50, 100 or 200 is easy to read in all 22 colours.",
+        "**White words on a colour:** 700 and darker work for every colour here. On 500 and lighter, use dark words.",
+        "**Two shades close together,** like 500 on 300, are hard to read. Check a pair of your own in the [contrast checker](/contrast-checker).",
+      ],
+    },
+  ],
   "convert-to-webp": [
     {
       h: "How much smaller WebP is",

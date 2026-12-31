@@ -1,0 +1,306 @@
+/*
+ * The colour library (ColourLibrary.tsx), on top of folder-page.css: one white sheet with a row for each colour, and the numbers of the
+ * shades above them, which stay in view. Everything starts with cl-, because this stays loaded when someone goes on to another page.
+ */
+.cl {
+  --in: clamp(16px, 2vw, 30px);
+}
+.fp-top.cl-top {
+  padding-inline: var(--pad);
+}
+.cl :is(a, button):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.cl-head {
+  padding: clamp(10px, 3svh, 36px) 0 clamp(16px, 2.6svh, 28px);
+}
+.cl-head h1 {
+  font-size: clamp(42px, min(5vw, 9.5svh), 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.cl-head p {
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.45;
+}
+/* There is nothing to point with on a phone. */
+.cl-head p > .cl-tap {
+  display: none;
+}
+@media (hover: none) {
+  .cl-head p > .cl-tap {
+    display: inline;
+  }
+  .cl-head p > .cl-point {
+    display: none;
+  }
+}
+
+.cl-sheet {
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+.cl-bar,
+.cl-row {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: center;
+  padding-inline: var(--in);
+}
+.cl-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.cl .tb-choose[data-marked] button {
+  background: none;
+}
+.cl-numbers {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  color: var(--muted-foreground);
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.cl-sheet section + section {
+  border-top: 1px solid var(--border);
+}
+.cl-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 26px var(--in) 12px;
+}
+.cl-group h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  scroll-margin-top: 80px;
+}
+.cl-group p {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+}
+.cl-group a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cl-sheet section ul {
+  padding-bottom: 14px;
+}
+.cl-row {
+  padding-block: 9px;
+}
+.cl-name h3 {
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cl-name button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  margin-left: -7px;
+  padding: 0 7px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  cursor: pointer;
+}
+.cl-name button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.cl-name svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* One strip of eleven. The shade you point at rises out of it and says its code; it slides along as you move. */
+.cl-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  height: 56px;
+  border-radius: 10px;
+  container-type: inline-size;
+}
+.cl-strip > button {
+  cursor: pointer;
+}
+.cl-strip > button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.cl-strip > button:nth-child(11) {
+  border-radius: 0 10px 10px 0;
+}
+.cl .cl-strip > button:focus-visible {
+  outline: none;
+}
+.cl-now {
+  --w: 134px;
+  --wide: max(var(--w), calc(100cqw / 11));
+  --mid: calc((var(--at) + 0.5) * 100cqw / 11);
+  --x: clamp(0px, calc(var(--mid) - var(--wide) / 2), calc(100cqw - var(--wide)));
+  --edge: color-mix(in srgb, var(--foreground) 24%, transparent);
+  position: absolute;
+  top: -5px;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  width: var(--wide);
+  height: 66px;
+  padding: 0 13px;
+  border-radius: 11px;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--edge), 0 8px 22px -6px rgb(0 0 0 / 0.35);
+  font-size: 13.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: var(--x) 0;
+  transition: translate 0.2s var(--motion-ease-out), background-color 0.12s;
+  animation: cl-up 0.16s var(--motion-ease-out);
+}
+@keyframes cl-up {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.cl-now[data-kind="rgb"],
+.cl-now[data-kind="hsl"] {
+  --w: 194px;
+}
+.cl-now[data-kind="oklch"] {
+  --w: 238px;
+}
+/* Above the finger, not under it */
+.cl-now[data-lift] {
+  top: -78px;
+}
+.cl-now[data-lift]::after {
+  position: absolute;
+  bottom: -5px;
+  left: clamp(8px, calc(var(--mid) - var(--x) - 6px), calc(100% - 20px));
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: 45deg;
+  content: "";
+}
+.cl-now span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.cl-now svg {
+  width: 14px;
+  height: 14px;
+}
+.cl-now code {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.cl .cl-strip:has(:focus-visible) .cl-now {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground), 0 8px 22px -6px rgb(0 0 0 / 0.35);
+}
+/* Only when the browser doesn't let the page copy */
+.cl-said {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 40;
+  width: fit-content;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--popover);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35);
+  font-size: 15.5px;
+}
+
+/* The strips draw themselves from the left, one after the other. Only the first screen of them has time to be seen. */
+@media (prefers-reduced-motion: no-preference) {
+  .cl-sheet section:first-of-type .cl-strip {
+    animation: cl-draw 0.6s var(--motion-ease-out) backwards;
+  }
+  .cl-sheet section:first-of-type li:nth-child(2) .cl-strip { animation-delay: 0.05s; }
+  .cl-sheet section:first-of-type li:nth-child(3) .cl-strip { animation-delay: 0.1s; }
+  .cl-sheet section:first-of-type li:nth-child(4) .cl-strip { animation-delay: 0.15s; }
+  .cl-sheet section:first-of-type li:nth-child(5) .cl-strip { animation-delay: 0.2s; }
+  .cl-sheet section:first-of-type li:nth-child(n + 6) .cl-strip { animation-delay: 0.25s; }
+  @keyframes cl-draw {
+    from {
+      clip-path: inset(-80px 100% -20px 0);
+    }
+    to {
+      clip-path: inset(-80px -20px -20px 0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-now {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .cl-bar {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 5px;
+    height: 78px;
+  }
+  .cl-numbers {
+    font-size: 12.5px;
+  }
+  .cl-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .cl-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cl-name button {
+    height: 36px;
+    margin: 0 -8px 0 0;
+    padding: 0 8px;
+    font-size: 14.5px;
+  }
+  .cl-strip {
+    height: 54px;
+  }
+}
+@media (max-width: 419.98px) {
+  .cl-numbers {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+}

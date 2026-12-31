@@ -7,6 +7,7 @@ const LINKS = [
   ["Bootstrap+", "/bootstrap"],
   ["Components", "/components"],
   ["Icons", "/icons"],
+  ["Colours", "/colors"],
   ["Theme Builder", "/theme-builder"],
 ] as const;
 
@@ -17,7 +18,14 @@ export function PlusNav() {
     <nav aria-label="Bootstrap+" className="home-plus">
       {LINKS.map(([name, href]) => (
         <Link key={href} href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>
-          {name}
+          {name === "Theme Builder" ? (
+            // On a narrow phone all five fit only when this one is shorter.
+            <span>
+              Theme<i> Builder</i>
+            </span>
+          ) : (
+            name
+          )}
         </Link>
       ))}
     </nav>

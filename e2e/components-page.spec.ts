@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { watchErrors } from "./helpers";
 
-test("Components: every group and all 67 components are in the page as it is served", async ({ request }) => {
+test("Components: every group and all 66 components are in the page as it is served", async ({ request }) => {
   const html = await (await request.get("/components")).text();
   const cells = (html.match(/<a[^>]*>/g) ?? []).filter((a) => a.includes('class="group cp-cell"')).map((a) => a.match(/href="(\/components\/[a-z-]+)"/)?.[1]);
-  expect(new Set(cells).size).toBe(67);
+  expect(new Set(cells).size).toBe(66);
   for (const id of ["actions", "forms", "display", "tables", "charts", "navigation", "feedback", "layout", "utilities"]) expect(html, id).toContain(`id="${id}"`);
 });
 
@@ -16,7 +16,7 @@ test("Components: the field narrows the list, and the names of the groups follow
   const cells = main.locator(".cp-grid li:visible");
   const groups = main.getByRole("group", { name: "Groups" }).getByRole("button");
   await expect(groups).toHaveCount(10);
-  await expect(cells).toHaveCount(77);
+  await expect(cells).toHaveCount(76);
 
   await field.fill("time picker");
   // What is found shows at once, without drawing itself first.
@@ -31,7 +31,7 @@ test("Components: the field narrows the list, and the names of the groups follow
   await expect(cells).toHaveCount(0);
   await expect(main.getByText("Nothing matches “zebra”.")).toBeVisible();
   await main.getByRole("button", { name: "Show all components" }).click();
-  await expect(cells).toHaveCount(77);
+  await expect(cells).toHaveCount(76);
   await expect(field).toHaveValue("");
 
   // Enter opens the first one.
@@ -115,10 +115,11 @@ test("the parts of Bootstrap+ are in the bar of its own pages, and nowhere else"
     ["/components", "Components"],
     ["/components/badge", "Components"],
     ["/icons", "Icons"],
+    ["/colors", "Colours"],
     ["/theme-builder", "Theme Builder"],
   ]) {
     await page.goto(path);
-    await expect(nav.getByRole("link")).toHaveText(["Bootstrap+", "Components", "Icons", "Theme Builder"]);
+    await expect(nav.getByRole("link")).toHaveText(["Bootstrap+", "Components", "Icons", "Colours", "Theme Builder"]);
     await expect(nav.locator("[aria-current]")).toHaveText(here);
   }
   // On a phone they are in view too, without the menu.

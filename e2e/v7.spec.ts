@@ -1,4 +1,4 @@
-/** ui.css 2.16: motion, layout and effect classes, and the Colour shades component. */
+/** ui.css 2.16: motion, layout and effect classes. */
 import { expect, test, type Page } from "@playwright/test";
 
 const slow = expect.configure({ timeout: 20_000 });
@@ -59,33 +59,9 @@ test("Effects: a ring keeps the shadow, and grey pictures get their colour back"
   await expect.poll(filter).toBe("grayscale(0)");
 });
 
-test("Colour shades: all six or one, with numbers or without, and one to pick", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("/components/shades");
-  const frame = page.frameLocator('iframe[title="Preview of Colour shades"]');
-  const code = page.locator("#playground pre code");
-  const choose = (group: string, name: string) => page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true }).click();
-  await slow(frame.locator(".ui-shades-cell")).toHaveCount(66);
-  const colour = (name: string) => frame.locator(`[title="${name}"]`).evaluate((el) => getComputedStyle(el).backgroundColor);
-  await slow.poll(() => colour("primary-600")).toBe("rgb(79, 70, 229)");
-  await choose("Colour", "success");
-  await expect(frame.locator(".ui-shades-cell")).toHaveCount(11);
-  await choose("Numbers", "Off");
-  await expect(frame.locator(".ui-shades-numbers")).toHaveCount(0);
-  await choose("Use", "Pick one in a form");
-  await choose("Code to show", "Blade");
-  await expect(code).toHaveText('<x-ui.shades name="color" label="Colour" colors="success" value="success-600" :numbers="false" />');
-  // The arrow keys move to the next shade, as in any group of radio buttons.
-  const now = frame.locator(":checked");
-  await expect(now).toHaveValue("success-600");
-  await now.press("ArrowRight");
-  await expect(now).toHaveValue("success-700");
-  expect(errors).toEqual([]);
-});
-
 test("the new pages fit a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/components/shades", "/components/utilities/motion", "/components/utilities/grid-and-space", "/components/utilities/effects", "/components/utilities/text"]) {
+  for (const path of ["/components/utilities/motion", "/components/utilities/grid-and-space", "/components/utilities/effects", "/components/utilities/text"]) {
     await page.goto(path);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

@@ -38,7 +38,7 @@ export function readShownTheme(raw: string | null): ShownTheme | null {
     if (!t || typeof t !== "object" || !t.settings) return null;
     return {
       settings: cleanSettings(t.settings),
-      themeId: typeof t.themeId === "string" && /^[w-]{1,40}$/.test(t.themeId) ? t.themeId : undefined,
+      themeId: typeof t.themeId === "string" && /^[\w-]{1,40}$/.test(t.themeId) ? t.themeId : undefined,
       on: t.on !== false,
       version: typeof t.version === "number" && t.version >= 1 && t.version <= UI_VERSION ? Math.round(t.version) : UI_VERSION,
     };

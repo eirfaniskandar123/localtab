@@ -12,7 +12,6 @@ import { componentFiles } from "@/lib/ui-theme/component-files";
 import { type UiComponent, componentById } from "@/lib/ui-theme/components";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { START_HTML } from "@/lib/ui-theme/components/data-table";
-import { shadesBlade, shadesHtml } from "@/lib/ui-theme/components/shades";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
@@ -56,7 +55,6 @@ const IN_PAGE: Record<string, InPage> = {
     blade: componentById("data-table")!.basic!.code,
     html: START_HTML,
   },
-  shades: { wide: true, page: (code) => code, blade: shadesBlade({ colors: ["primary"] }), html: shadesHtml({ colors: ["primary"] }) },
 };
 const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html };
 

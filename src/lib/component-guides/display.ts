@@ -265,50 +265,6 @@ $events = $order->events()->latest()->limit(20)->get()->map(fn ($event) => [
       after: "The bar stops at 100%, even at 130% of the goal. Write the real numbers under it, or a great month looks like an ordinary one.",
     },
   ],
-  shades: [
-    {
-      h: "When to use",
-      p: ["Show the shades on a style page, so everyone on the project picks from the same colours. Use it as a choice where people colour something of their own, like a label or a calendar."],
-      table: {
-        head: ["People choose", "Use"],
-        rows: [
-          ["A shade of your theme", "These cells"],
-          ["Any colour at all", "[Colour field](/components/colour-field)"],
-          ["One of a few named things", "[Radio group](/components/radio)"],
-        ],
-      },
-    },
-    {
-      h: "Which shade for what",
-      table: {
-        head: ["Shades", "Good for"],
-        rows: [
-          ["50 to 200", "Backgrounds and soft tags, with dark words on them"],
-          ["300 and 400", "Borders, and marks on a dark background"],
-          ["500 to 700", "Buttons and links. One of these is usually your own colour."],
-          ["800 to 950", "Words on a pale background of the same colour"],
-        ],
-      },
-      after: "Shades far apart are easy to read together. `ui-text-success-800` on `ui-bg-success-100` works; 500 on 300 doesn't.",
-    },
-    {
-      h: "Save a label's colour",
-      code: {
-        title: "Laravel",
-        code: `{{-- The form --}}
-<x-ui.shades name="color" label="Colour" :colors="['primary', 'success', 'danger']" :value="$label->color" />
-
-// The controller: accept only shades of these colours
-$request->validate([
-    'color' => ['required', 'regex:/^(primary|success|danger)-(50|[1-9]00|950)$/'],
-]);
-
-{{-- Anywhere the label shows --}}
-<x-ui.badge :color="$label->color">{{ $label->name }}</x-ui.badge>`,
-      },
-      after: "You save the name of the shade, not a colour code. When the theme changes, old labels change with it.",
-    },
-  ],
   empty: [
     {
       h: "When to use",

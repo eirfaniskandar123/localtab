@@ -34,7 +34,7 @@ Values that read other variables (the focus ring in the text colour, offset shad
 
 ## Component library (phase B)
 
-`/components` shows 67 components, each as a Blade component (`<x-ui.*>`, saved in `resources/views/components/ui/`) and as plain HTML. They live in `src/lib/ui-theme/components/`.
+`/components` shows 66 components, each as a Blade component (`<x-ui.*>`, saved in `resources/views/components/ui/`) and as plain HTML. They live in `src/lib/ui-theme/components/`.
 
 `ui` is only the folder the library is written with. People type their own name in "Your folder" (`FolderField.tsx`), and every path, tag, copy button and zip follows it (`src/lib/ui-theme/folder.ts`, `useInFolder`). Code that is shown or copied must go through `useInFolder` once, and only once. Until 30 December 2026 the folder was fixed to `pt`; people with those files type `pt`. An older kit also used `ui`, so its files would be replaced.
 
@@ -71,7 +71,6 @@ The docs pages (December 2026 redesign, text written to [WRITING.md](WRITING.md)
   - A ring is an `outline`, so shadows stay, and it gives way to the focus ring (`:not(:focus-visible)`).
   - `hover:` and `group-hover:` versions sit in `@media (hover: hover)`, because a phone keeps a hover after a tap. They belong to their group, not to `states`; the `sm:` to `xxl:` versions of the layout classes belong to `layout`, not to `screens`.
   - Order decides who wins: all sides, two sides, one side, then screen sizes, then hover. Bootstrap's own utilities are `!important` and beat all of them.
-- **Colour shades** (2.16, `components/shades.ts`): `x-ui.shades` draws a row per colour from `--ui-{colour}-{shade}` (as `--c` on each cell), so it works without the colour utilities. With a `name`, the cells are radio buttons that send `success-600`.
 - Preview frames that grow to fit their content ignore full-screen heights (`ui-shell`, `ui-auth`, `min-vh-100`, `vh-100`) and stop at 2400px, so a page layout example can't grow forever.
 
 - Every `ui-` class used in an example or a Blade file must exist in `ui.css` (unit test).

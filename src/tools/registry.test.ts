@@ -22,7 +22,7 @@ describe("tool registry", () => {
 
   it("names the groups for what people want to do", () => {
     expect(CATEGORIES.map((c) => c.label)).toEqual(["Make smaller", "Change format", "Fix & edit", "Make graphics", "Words & text", "Video & audio", "Data & files", "For developers"]);
-    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["encode-decode", "json-formatter", "regex-tester", "jwt-decoder", "uuid-hash-generator", "time-converter", "theme-builder", "components", "icons", "color-palette", "contrast-checker", "gradient-generator", "shadow-generator", "css-effects", "type-scale", "pattern-generator", "color-blindness-check", "link-preview-image", "svg-optimizer", "image-to-base64"]);
+    expect(TOOLS.filter((t) => t.category === "code").map((t) => t.slug)).toEqual(["encode-decode", "json-formatter", "regex-tester", "jwt-decoder", "uuid-hash-generator", "time-converter", "theme-builder", "components", "icons", "colors", "color-palette", "contrast-checker", "gradient-generator", "shadow-generator", "css-effects", "type-scale", "pattern-generator", "color-blindness-check", "link-preview-image", "svg-optimizer", "image-to-base64"]);
   });
 
   it("only suggests live tools in Continue with", () => {
@@ -52,7 +52,7 @@ describe("tool registry", () => {
     }
   });
 
-  it("ships the current set of 119 tools", () => {
+  it("ships the current set of tools", () => {
     expect(LIVE_TOOLS.map((t) => t.slug).sort()).toEqual(
       [
         "text-from-picture",
@@ -185,6 +185,7 @@ describe("tool registry", () => {
         "gradient-generator",
         "shadow-generator",
         "icons",
+        "colors",
         "components",
       ].sort(),
     );

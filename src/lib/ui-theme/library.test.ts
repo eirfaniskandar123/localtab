@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exampleCss } from "./library";
+import { exampleCss, readShownTheme } from "./library";
 import { DEFAULT_UI } from "./settings";
 
 describe("the look of Theme Builder's small examples", () => {
@@ -15,5 +15,14 @@ describe("the look of Theme Builder's small examples", () => {
     expect(css.length).toBeLessThan(120_000);
     // Bootstrap's own classes are only for its own frame.
     expect(exampleCss({ ...DEFAULT_UI, bootstrap: true })).toBe(css);
+  });
+});
+
+describe("the ui.css shown in the library", () => {
+  it("keeps the id of its theme, which finds the font you uploaded", () => {
+    const shown = (themeId: unknown) => readShownTheme(JSON.stringify({ settings: DEFAULT_UI, themeId, on: true, version: 17 }))?.themeId;
+    expect(shown("t-m3x9_Kq2")).toBe("t-m3x9_Kq2");
+    expect(shown("../x")).toBeUndefined();
+    expect(shown(4)).toBeUndefined();
   });
 });

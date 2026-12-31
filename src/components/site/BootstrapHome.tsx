@@ -104,7 +104,7 @@ export function BootstrapHome() {
               <Card wide="less" title="One theme file" text="Colours, corners, borders and type are variables in ui.css. Change them once and every page follows." href={["Open Theme Builder", "/theme-builder"]}>
                 <LookDemo />
               </Card>
-              <Card wide="more" title="Shades of every colour" text="Pick six colours. Theme Builder makes eleven shades of each, ready as classes for text, borders and backgrounds.">
+              <Card wide="more" title="Shades of every colour" text="Pick six colours. Theme Builder makes eleven shades of each, ready as classes for text, borders and backgrounds." href={["Open the colour library", "/colors"]}>
                 <ShadesDemo ramps={RAMPS} />
               </Card>
               <Card title="Dark mode" text="Set one attribute on the page. Every component has its dark colours already.">

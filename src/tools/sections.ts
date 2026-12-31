@@ -102,9 +102,9 @@ const RAW: Raw[] = [
     title: "Bootstrap+",
     href: "/bootstrap",
     icon: Blocks,
-    line: "A theme, components and icons that work together on Bootstrap 5.",
+    line: "A theme, components, icons and colours that work together on Bootstrap 5.",
     popular: ["Theme Builder", "Components", "Icons"],
-    groups: [["Make and copy", ["theme-builder", "components", "icons"]]],
+    groups: [["Make and copy", ["theme-builder", "components", "icons", "colors"]]],
   },
   {
     id: "design",

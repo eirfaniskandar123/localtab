@@ -12,14 +12,13 @@ import { Examples } from "./Examples";
 import { examplesOf } from "./examples-of";
 import { LibraryProvider } from "./library";
 import { SetUp } from "./SetUp";
-import { ShadesStage } from "./ShadesStage";
 import { TableStage } from "./TableStage";
 import { LookChoice, Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
 
 /** The components with a part of their own to try them in, above everything else. */
-const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage, shades: ShadesStage };
+const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage };
 
 function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
   return (
