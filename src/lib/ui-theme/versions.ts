@@ -13,9 +13,9 @@
  * A new release: add it at the top of RELEASES, set UI_VERSION and UI_RELEASE to match, change the
  * first line of ui-script.js, and give new components `since: UI_VERSION`'s new value.
  */
-export const UI_VERSION = 17;
+export const UI_VERSION = 18;
 /** The version people see. */
-export const UI_RELEASE = "2.16.4";
+export const UI_RELEASE = "2.17.0";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,24 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 18,
+    version: "2.17.0",
+    date: "December 2026",
+    title: "Dropdowns in the sidebar",
+    adds: "dropdowns in the sidebar, and another sign for the breadcrumb",
+    items: [
+      { text: "Nav group: a main item in the sidebar that opens to show the links below it. It opens by itself on their pages, and needs no JavaScript.", href: "/components/nav-group", isNew: true },
+      { text: "The breadcrumb can have another sign than /, like > or →.", href: "/components/breadcrumb", isNew: true },
+      { text: "On Windows, tabs had a small scrollbar at the side, even when they all fit. It is gone. Only a row that is too wide scrolls, sideways. The keyboard's ring is no longer cut off either.", href: "/components/tabs" },
+      { text: "For the breadcrumb's sign, copy its component file again too. ui.js works as before." },
+    ],
+    highlights: [
+      ["Sidebar dropdowns", "A main item with links below it", "/components/nav-group"],
+      ["Breadcrumb", "Pick the sign between the links", "/components/breadcrumb"],
+      ["Tabs", "No more scrollbar at the side", "/components/tabs"],
+    ],
+  },
   {
     level: 17,
     version: "2.16.4",

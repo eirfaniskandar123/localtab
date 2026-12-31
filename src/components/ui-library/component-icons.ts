@@ -119,6 +119,7 @@ export const COMPONENT_ICONS: Record<string, LucideIcon> = {
   sparkline: Activity,
   navbar: PanelTop,
   "nav-link": Link,
+  "nav-group": ListTree,
   sidebar: PanelLeft,
   breadcrumb: ChevronsRight,
   tabs: Folder,

@@ -32,6 +32,8 @@ export interface Try {
   draw?: (html: string, v: Values) => string;
   /** A click or a change in the display that is one of its options too: the next page, or a filter that goes. */
   tap?: (el: Element, v: Values) => Values | undefined;
+  /** The same for a group that opens and closes by itself. */
+  toggled?: (open: boolean) => Values;
   /** The page around it, with an empty data-spot where it goes. Without it: a form as wide as `room`. */
   page?: string;
   /** How wide it gets, 28rem without it. */

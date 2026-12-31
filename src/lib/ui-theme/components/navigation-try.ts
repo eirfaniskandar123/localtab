@@ -1,7 +1,7 @@
 import { btnHtml } from "./button";
 import type { Try, TryOption, Values } from "./forms-try";
 import { svg } from "./icons";
-import { pagesHtml } from "./navigation";
+import { type NavItem, SHOP_MENU, navGroupHtml, navItemsBlade, navItemsHtml, pagesHtml, sidebarBlade, sidebarHtml } from "./navigation";
 
 /** The playgrounds of Navigation. A click on a link in the display makes it the current one, as on your site. */
 const NO_YES = [["no", "None"], ["yes", "Yes"]] as const;
@@ -82,51 +82,78 @@ const navLink: Try = {
   show: [[1300, { now: "no" }], [2300, { icon: "users" }], [3300, { now: "yes" }]],
 };
 
+// ---- Nav group ----
+const GROUPS: Record<string, (typeof SHOP_MENU)[number]> = { package: SHOP_MENU[1], "shopping-cart": SHOP_MENU[2] };
+const navGroup: Try = {
+  room: "18rem",
+  tall: 230,
+  start: { item: "package", open: "yes", now: "yes", icon: "yes" },
+  options: () => [
+    { id: "item", name: "Main item", values: Object.entries(GROUPS).map(([id, g]) => [id, g.text] as const) },
+    { id: "open", name: "Dropdown", values: [["no", "Closed"], ["yes", "Open"]] },
+    { id: "now", name: "Current page", values: [["no", "Another one"], ["yes", "In it"]] },
+    { id: "icon", name: "Icon", values: NO_YES },
+  ],
+  make: (v) => {
+    const g = GROUPS[v.item];
+    const [open, now, icons] = [v.open === "yes", v.now === "yes" ? g.links![0].text : "", v.icon === "yes"];
+    const inside = g.links!.map((l) => `<a href="${l.href}" class="ui-nav-link"${l.text === now ? ' aria-current="page"' : ""}>${l.text}</a>`);
+    // It opens by itself for the current page. Only the other way round has to be said.
+    const say = open === !!now ? "" : open ? " open" : ' :open="false"';
+    return { html: navGroupHtml({ title: g.text, icon: icons ? g.icon : "", open, inside }), blade: navItemsBlade([g], now, { icons }).replace(/>/, `${say}>`) };
+  },
+  draw: (html) => `<nav class="ui-sidebar" aria-label="Sidebar">\n${html}\n</nav>`,
+  toggled: (open) => ({ open: open ? "yes" : "no" }),
+  tap: (el) => (el.closest("a.ui-nav-link") ? { now: "yes" } : undefined),
+  note: (v) => (v.now === "yes" ? (v.open === "no" ? "Closed, it keeps the colour of the current page, so people still see where they are." : "In Blade it opens by itself, because the current page is in it.") : ""),
+  show: [[1300, { open: "no" }], [2600, { open: "yes" }], [3700, { item: "shopping-cart" }]],
+};
+
 // ---- Sidebar ----
-const SHOP = [["Orders", "package"], ["Products", "shopping-cart"], ["Settings", "gear"]] as const;
+const FLAT: NavItem[] = SHOP_MENU.map((i) => ({ ...i, links: undefined }));
+const menuOf = (v: Values) => (v.drop === "yes" ? SHOP_MENU : FLAT);
+const pagesOf = (v: Values) => menuOf(v).flatMap((i) => (i.links ?? [i]).map((l) => l.text));
 const sidebar: Try = {
   room: "none",
   screens: true,
   real: true,
   tall: 270,
-  start: { now: "Orders", title: "yes", icons: "yes" },
-  options: () => [
-    { id: "now", name: "Current page", values: same(SHOP.map(([l]) => l)) },
+  start: { now: "All orders", drop: "yes", one: "no", title: "yes", icons: "yes" },
+  options: (v) => [
+    { id: "now", name: "Current page", wide: v.drop === "yes", values: same(pagesOf(v)) },
+    { id: "drop", name: "Dropdowns", half: true, values: NO_YES },
+    ...(v.drop === "yes" ? [{ id: "one", name: "Open", half: true, values: [["no", "Any"], ["yes", "One"]] } satisfies TryOption] : []),
     { id: "title", name: "Title", half: true, values: NO_YES },
     { id: "icons", name: "Icons", half: true, values: NO_YES },
   ],
-  make: (v) => {
-    const [title, icons] = [v.title === "yes", v.icons === "yes"];
-    return {
-      html: lines(
-        '<div class="row g-3">\n  <div class="col-md-4 col-lg-3">\n    <nav class="ui-sidebar" aria-label="Sidebar">',
-        title && '      <p class="ui-sidebar-title">Shop</p>',
-        ...SHOP.map(([l, i]) => `      <a href="/${l.toLowerCase()}" class="ui-nav-link"${l === v.now ? ' aria-current="page"' : ""}>${icons ? svg(i) : ""}${l}</a>`),
-        '    </nav>\n  </div>\n  <div class="col-md-8 col-lg-9"><div class="ui-card h-100"><p class="ui-card-text">Page content</p></div></div>\n</div>',
-      ),
-      blade: lines(
-        `<div class="row g-3">\n    <div class="col-md-4 col-lg-3">\n        <x-ui.sidebar${title ? ' title="Shop"' : ""}>`,
-        ...SHOP.map(([l, i]) => `            <x-ui.nav-link href="/${l.toLowerCase()}"${icons ? ` icon="${i}"` : ""}${l === v.now ? " active" : ""}>${l}</x-ui.nav-link>`),
-        "        </x-ui.sidebar>\n    </div>",
-        '    <div class="col-md-8 col-lg-9">…</div>\n</div>',
-      ),
-    };
+  // Without dropdowns, a page in one is the main item itself. And back again.
+  fix: (next) => {
+    if (pagesOf(next).includes(next.now)) return next;
+    const main = SHOP_MENU.find((i) => i.text === next.now || i.links?.some((l) => l.text === next.now))!;
+    return { ...next, now: next.drop === "yes" ? main.links![0].text : main.text };
   },
-  draw: (html, v) => html.replace("Page content", `The ${v.now.toLowerCase()} page`),
+  make: (v) => {
+    const [title, how] = [v.title === "yes" ? "Shop" : "", { icons: v.icons === "yes", name: v.one === "yes" ? "menu" : "" }];
+    return { html: sidebarHtml(navItemsHtml(menuOf(v), v.now, how), title), blade: sidebarBlade(navItemsBlade(menuOf(v), v.now, how), title) };
+  },
+  draw: (html, v) => html.replace("Page content", `This is the page ${v.now}.`),
   tap: (el) => {
-    const now = clicked(el, ".ui-nav-link");
+    const now = clicked(el, "a.ui-nav-link");
     return now ? { now } : undefined;
   },
-  show: [[1200, { now: "Products" }], [2200, { now: "Settings" }], [3300, { icons: "no" }]],
+  note: (v) => v.drop === "yes" && (v.one === "yes" ? "Open Products, and Orders closes." : "Click Products to open it. The dropdown with the current page in it is open by itself."),
+  show: [[1300, { now: "Stock" }], [2700, { now: "Dashboard" }], [3900, { drop: "no" }]],
 };
 
 // ---- Breadcrumb ----
 const TRAIL = [["Orders", "/orders"], ["#1042", "/orders/1042"], ["Edit", "/orders/1042/edit"]] as const;
 const TITLES: Record<string, string> = { Home: "Home", Orders: "Orders", "#1042": "Order #1042", Edit: "Edit order #1042" };
+const SIGNS = ["/", ">", "→", "•"] as const;
 const breadcrumb: Try = {
   tall: 210,
-  start: { page: "Edit", home: "no" },
+  start: { sign: "/", page: "Edit", home: "no" },
   options: () => [
+    { id: "sign", name: "Between them", values: same(SIGNS) },
     { id: "page", name: "Current page", values: same(TRAIL.map(([l]) => l)) },
     { id: "home", name: "Starts with", values: [["no", "Orders"], ["yes", "Home"]] },
   ],
@@ -134,9 +161,10 @@ const breadcrumb: Try = {
     const far = TRAIL.findIndex(([l]) => l === v.page) + 1;
     const all: (readonly [string, string])[] = [...(v.home === "yes" ? [["Home", "/"] as const] : []), ...TRAIL.slice(0, far)];
     const last = all.length - 1;
+    const own = v.sign !== "/";
     return {
-      html: `<nav aria-label="Breadcrumb">\n  <ol class="ui-breadcrumb">\n${all.map(([l, to], i) => `    <li>${i === last ? `<span aria-current="page">${l}</span>` : `<a href="${to}">${l}</a>`}</li>`).join("\n")}\n  </ol>\n</nav>`,
-      blade: `<x-ui.breadcrumb :items="[${all.map(([l, to], i) => `'${l}' => ${i === last ? "null" : `'${to}'`}`).join(", ")}]" />`,
+      html: `<nav aria-label="Breadcrumb">\n  <ol class="ui-breadcrumb"${own ? ` style="--ui-crumb: '${v.sign}'"` : ""}>\n${all.map(([l, to], i) => `    <li>${i === last ? `<span aria-current="page">${l}</span>` : `<a href="${to}">${l}</a>`}</li>`).join("\n")}\n  </ol>\n</nav>`,
+      blade: `<x-ui.breadcrumb${own ? ` separator="${v.sign}"` : ""} :items="[${all.map(([l, to], i) => `'${l}' => ${i === last ? "null" : `'${to}'`}`).join(", ")}]" />`,
     };
   },
   draw: (html, v) => onPage(html, `<h2 class="h4 mt-2 mb-0">${TITLES[v.page]}</h2>`),
@@ -145,7 +173,8 @@ const breadcrumb: Try = {
     const page = clicked(el, ".ui-breadcrumb a");
     return page && page !== "Home" ? { page } : undefined;
   },
-  show: [[1200, { page: "Orders" }], [2200, { page: "#1042" }], [3300, { home: "yes" }]],
+  note: (v) => v.sign !== "/" && `For the same sign on every page, add :root { --ui-crumb: '${v.sign}' } to your own CSS.`,
+  show: [[1100, { sign: ">" }], [2000, { sign: "→" }], [3000, { page: "#1042" }], [4000, { home: "yes" }]],
 };
 
 // ---- Tabs ----
@@ -183,7 +212,7 @@ const tabs: Try = {
     const open = clicked(el, ".ui-tab");
     return open ? { open } : undefined;
   },
-  note: (v) => (v.many === "six" ? "On a phone, the row of tabs scrolls sideways." : "Each tab is a page of its own, so it needs no JavaScript and the back button works."),
+  note: (v) => (v.many === "six" ? "Where they don't all fit, like on a phone, the row scrolls sideways." : "Each tab is a page of its own, so it needs no JavaScript and the back button works."),
   show: [[1200, { open: "History" }], [2200, { open: "Details" }], [3300, { look: "pills" }]],
 };
 
@@ -258,4 +287,4 @@ const steps: Try = {
   show: [[1200, { on: "3" }], [2300, { on: "4" }], [3500, { on: "1" }]],
 };
 
-export const NAVIGATION_TRY: Record<string, Try> = { navbar, "nav-link": navLink, sidebar, breadcrumb, tabs, pagination, steps };
+export const NAVIGATION_TRY: Record<string, Try> = { navbar, "nav-link": navLink, "nav-group": navGroup, sidebar, breadcrumb, tabs, pagination, steps };

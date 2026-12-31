@@ -23,7 +23,7 @@ test("Export: leaving out a group takes its parts out of the file, and the file 
   await page.getByRole("checkbox", { name: /^Navigation/ }).uncheck();
   await page.waitForTimeout(300);
   const css = await save(page, /^Download ui\.css\s*·/);
-  expect(css).toContain('"leaveOut":["navbar","nav-link","sidebar","breadcrumb","tabs","pagination","steps"]');
+  expect(css).toContain('"leaveOut":["navbar","nav-link","nav-group","sidebar","breadcrumb","tabs","pagination","steps"]');
   expect(css).not.toContain("/* Tabs ---");
   expect(css).not.toContain("/* Steps ---");
   expect(css).toContain("/* Button ---");

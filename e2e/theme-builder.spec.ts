@@ -448,9 +448,9 @@ test("Export: everything in one ZIP, each file in its place", async ({ page }) =
   const way = (name: string) => page.getByRole("group", { name: "What goes in the file" }).getByRole("button", { name: new RegExp(`^${name}`) });
   await way("Let me pick").click();
   await page.getByRole("checkbox", { name: /^Charts/ }).uncheck();
-  await expect(page.getByRole("status").filter({ hasText: "of 66 components" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "of 67 components" })).toBeVisible();
   await way("Everything").click();
-  await expect(page.getByRole("status").filter({ hasText: "with all 66 components" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "with all 67 components" })).toBeVisible();
   // Also when you look at the page check on the way.
   await way("Only what my page uses").click();
   await way("Let me pick").click();

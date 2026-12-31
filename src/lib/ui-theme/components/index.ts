@@ -11,7 +11,7 @@ import { COLOUR_FIELD, SELECT_MENU } from "./forms-v2";
 import { DATE_PICKER, TIME_PICKER } from "./forms-dates";
 import { DATA_TABLE, TABLE_PARTS } from "./data-table";
 import { AUTH_LAYOUT, DIVIDER, LAYOUT, OFFCANVAS, PAGE_HEADER } from "./layout";
-import { BREADCRUMB, NAVBAR, NAV_LINK, PAGINATION, SIDEBAR, STEPS, TABS } from "./navigation";
+import { BREADCRUMB, NAVBAR, NAV_GROUP, NAV_LINK, PAGINATION, SIDEBAR, STEPS, TABS } from "./navigation";
 import { GROUPS, type UiComponent } from "./types";
 
 export { GROUPS, cap, type GroupId, type UiComponent, type UiExample } from "./types";
@@ -28,7 +28,7 @@ const ALL: UiComponent[] = [
   // Charts
   LINE_CHART, COLUMN_CHART, BAR_CHART, PIE_CHART, SEGMENTED_BAR, METER_LIST, SPARKLINE,
   // Navigation
-  NAVBAR, NAV_LINK, SIDEBAR, BREADCRUMB, TABS, PAGINATION, STEPS,
+  NAVBAR, NAV_LINK, NAV_GROUP, SIDEBAR, BREADCRUMB, TABS, PAGINATION, STEPS,
   // Feedback
   ALERT, FLASH, TOAST, SPINNER, SKELETON, TOOLTIP,
   // Layout

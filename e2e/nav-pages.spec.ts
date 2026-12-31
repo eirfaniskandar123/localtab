@@ -5,7 +5,8 @@ import { watchErrors } from "./helpers";
 const PAGES: [id: string, part: string][] = [
   ["navbar", ".ui-navbar"],
   ["nav-link", ".ui-nav-link"],
-  ["sidebar", ".ui-sidebar"],
+  ["nav-group", ".ui-nav-group"],
+  ["sidebar", ".ui-sidebar .ui-nav-group"],
   ["breadcrumb", ".ui-breadcrumb"],
   ["tabs", ".ui-tabs"],
   ["pagination", ".ui-pagination"],
@@ -95,13 +96,18 @@ test("Navigation: a click in the display goes there, and both codes say so", asy
 
   await page.goto("/components/sidebar");
   await frame(page).getByRole("link", { name: "Settings" }).click();
-  await expect(frame(page).getByText("The settings page")).toBeVisible();
+  await expect(frame(page).getByText("This is the page Settings.")).toBeVisible();
   await both('<a href="/settings" class="ui-nav-link" aria-current="page">', '<x-ui.nav-link href="/settings" icon="gear" active>');
+  await expect(page.locator("#files")).toContainText("nav-group");
 
   await page.goto("/components/breadcrumb");
   await frame(page).getByRole("link", { name: "Orders" }).click();
   await expect(frame(page).getByRole("heading", { name: "Orders" })).toBeVisible();
   await both('<span aria-current="page">Orders</span>', ":items=\"['Orders' => null]\"");
+  await choice(page, "Current page", "Edit").click();
+  await choice(page, "Between them", ">").click();
+  await expect.poll(() => frame(page).locator(".ui-breadcrumb li").nth(1).evaluate((e) => getComputedStyle(e, "::before").content)).toContain('">"');
+  await both(`style="--ui-crumb: '>'"`, 'separator=">"');
 
   await page.goto("/components/nav-link");
   await choice(page, "Icon", "None").click();
@@ -125,6 +131,71 @@ test("Navigation: a click in the display goes there, and both codes say so", asy
   await frame(page).getByRole("button", { name: "Start again" }).click();
   await expect(code(page)).toContainText(':current="1"');
   expect(errors).toEqual([]);
+});
+
+/** The marks of a group: open in the display, in its option, and in the code. */
+const isOpen = (page: Page, name: string) => frame(page).locator(".ui-nav-group", { has: page.locator("summary", { hasText: name }) }).evaluate((e) => (e as HTMLDetailsElement).open);
+
+test("Nav group: a click opens and closes it, and the option and the code follow", async ({ page }) => {
+  const errors = watchErrors(page);
+  await calm(page);
+  await page.goto("/components/nav-group");
+  await lang(page, "Blade");
+  const main = frame(page).locator("summary");
+  const link = frame(page).getByRole("link", { name: "All orders" });
+  await expect(link).toBeVisible();
+  await expect(code(page)).toContainText('<x-ui.nav-group title="Orders" icon="package">');
+  for (let i = 0; i < 2; i++) {
+    await main.click();
+    await expect(link).toBeHidden();
+    await expect(choice(page, "Dropdown", "Closed")).toHaveAttribute("aria-pressed", "true");
+    // The current page is in it, so closed is what has to be said.
+    await expect(code(page)).toContainText(':open="false"');
+    await main.press("Enter");
+    await expect(link).toBeVisible();
+    await expect(choice(page, "Dropdown", "Open")).toHaveAttribute("aria-pressed", "true");
+    await expect(code(page)).not.toContainText("open");
+  }
+  await choice(page, "Current page", "Another one").click();
+  await expect(code(page)).toContainText('icon="package" open>');
+  await choice(page, "Dropdown", "Closed").click();
+  await expect(link).toBeHidden();
+  await expect(code(page)).not.toContainText("open");
+  expect(errors).toEqual([]);
+});
+
+test("Sidebar: the dropdown of the current page is open, others open by hand, or one at a time", async ({ page }) => {
+  await calm(page);
+  await page.goto("/components/sidebar");
+  await expect(frame(page).getByRole("link", { name: "Returns" })).toBeVisible();
+  await expect(frame(page).getByRole("link", { name: "Stock" })).toBeHidden();
+  await frame(page).locator("summary", { hasText: "Products" }).click();
+  // The main item isn't a page: only its links are.
+  await expect(now(page, ".ui-nav-link")).toHaveText("All orders");
+  expect([await isOpen(page, "Orders"), await isOpen(page, "Products")]).toEqual([true, true]);
+  await frame(page).getByRole("link", { name: "Stock" }).click();
+  await expect(frame(page).getByText("This is the page Stock.")).toBeVisible();
+  await expect.poll(() => isOpen(page, "Orders")).toBe(false);
+  await choice(page, "Open", "One").click();
+  await frame(page).locator("summary", { hasText: "Orders" }).click();
+  await expect.poll(async () => [await isOpen(page, "Orders"), await isOpen(page, "Products")]).toEqual([true, false]);
+  await expect(code(page)).toContainText('name="menu"');
+  // Without dropdowns, Stock is Products. And back again.
+  await choice(page, "Dropdowns", "None").click();
+  await expect(now(page, ".ui-nav-link")).toHaveText("Products");
+  await expect(frame(page).locator("summary")).toHaveCount(0);
+});
+
+test("Tabs never scroll up and down, at any zoom, and only sideways when they don't fit", async ({ page }) => {
+  await calm(page);
+  await page.goto("/components/tabs");
+  const row = frame(page).locator(".ui-tabs");
+  const room = () => row.evaluate((e) => [0.9, 1, 1.1, 1.25, 1.5].map((z) => { (e as HTMLElement).style.zoom = String(z); const d = [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]; (e as HTMLElement).style.zoom = ""; return d; }));
+  for (const [option, name] of [["Look", "Underline"], ["Look", "Pills"]]) {
+    await choice(page, option, name).click();
+    await expect(row).toBeVisible();
+    for (const [down, side] of await room()) expect([down, side], name).toEqual([0, 0]);
+  }
 });
 
 test("Tabs: the open one stays in view when the row scrolls on a phone", async ({ page }) => {

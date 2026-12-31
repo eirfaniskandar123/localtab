@@ -46,6 +46,8 @@ const inside = (code: string, by: number) => code.replace(/^(?=.)/gm, " ".repeat
 const isBlade = (code: string) => code.startsWith("<x-");
 const ORDERS_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->get()]));`;
 const PAGED_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->paginate(10)]));`;
+/** Among the other links of a sidebar. */
+const inSidebar = (code: string) => (isBlade(code) ? `<x-ui.sidebar>\n    ${inside(code, 4)}\n    …\n</x-ui.sidebar>` : `<nav class="ui-sidebar" aria-label="Sidebar">\n    ${inside(code, 4)}\n    …\n</nav>`);
 const OLD_BUTTON = `<button type="submit" class="btn btn-primary">Save order</button>`;
 const LOG_OUT = componentById("dropdown-item")!.examples[0].html.match(/<li>\s*<form[^]*?<\/li>/)![0];
 const IN_PAGE: Record<string, InPage> = {
@@ -141,7 +143,8 @@ const AROUND: Record<string, Partial<InPage>> = {
   person: { page: (code) => (isBlade(code) ? inRows(inCell(code, "")) : inCell(code, "")), blade: `<x-ui.person :name="$order->name" :email="$order->email" />` },
   // On every page, so no link is always the current one: each marks itself.
   navbar: { wide: true, view: "layouts/app", blade: componentById("navbar")!.examples[0].blade.replace(" active", ""), page: (code) => `<body>\n    ${inside(code, 4)}\n    <main class="container py-4">${isBlade(code) ? "@yield('content')" : "…"}</main>\n</body>` },
-  "nav-link": { page: (code) => (isBlade(code) ? `<x-ui.sidebar>\n    ${inside(code, 4)}\n    …\n</x-ui.sidebar>` : `<nav class="ui-sidebar" aria-label="Sidebar">\n    ${inside(code, 4)}\n    …\n</nav>`) },
+  "nav-link": { page: inSidebar },
+  "nav-group": { page: inSidebar },
   breadcrumb: { page: (code) => `${code}\n<h1>Edit order #1042</h1>` },
   tabs: { page: (code) => `<h1>Order #1042</h1>\n${code}\n<p>…</p>` },
   steps: { page: (code) => `${code}\n<form method="post" action="/orders">\n    …\n</form>` },

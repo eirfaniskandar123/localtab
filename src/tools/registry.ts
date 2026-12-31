@@ -2225,13 +2225,13 @@ const ALL_TOOLS: ToolDef[] = [
   },  {
     slug: "components",
     name: "Components",
-    short: "66 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
+    short: "67 components, charts, a data table and utility classes to copy for Laravel and Bootstrap. They follow your theme.",
     category: "code",
     icon: Blocks,
     status: "live",
     badge: "new",
     kind: "custom",
-    title: "Components: 66 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
+    title: "Components: 67 copy-paste UI components, charts and a data table for Laravel Blade and Bootstrap",
     description:
       "Buttons, forms, tables, menus, pop-ups, charts and more for Bootstrap, as Laravel Blade components or plain HTML. They all follow one theme file, ui.css, and don't change your existing pages.",
     howTo: [

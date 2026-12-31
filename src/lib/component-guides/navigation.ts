@@ -53,6 +53,24 @@ export const NAVIGATION: ComponentGuides = {
       after: "The pattern covers `orders.index`, `orders.show` and `orders.edit`. Leave it off the home link, or a pattern like `*` marks Home everywhere.",
     },
   ],
+  "nav-group": [
+    {
+      h: "When to use",
+      p: ["Use it in the [Sidebar](/components/sidebar) when one item has a few pages of its own, like Orders with All orders and Returns. Two to six links in each is easy to read. In a [Top bar](/components/navbar), use a [Dropdown](/components/dropdown): there it opens over the page."],
+      after: "The main item only opens and closes. If it has a page too, make that the first link, like All orders.",
+    },
+    {
+      h: "Keep a section open",
+      p: ["It opens by itself when one of its links is the current page. Order 1042 has no link in the menu, so match the section by route name:"],
+      code: {
+        title: "Blade",
+        code: `<x-ui.nav-group title="Orders" icon="package" :open="request()->routeIs('orders.*')">
+    <x-ui.nav-link :href="route('orders.index')">All orders</x-ui.nav-link>
+    <x-ui.nav-link :href="route('orders.returns')">Returns</x-ui.nav-link>
+</x-ui.nav-group>`,
+      },
+    },
+  ],
   sidebar: [
     {
       h: "When to use",
@@ -76,6 +94,10 @@ export const NAVIGATION: ComponentGuides = {
 </div>`,
       },
       after: "One file holds the links, so the two menus never drift apart. With two sidebars on a page, give each its own `label`.",
+    },
+    {
+      h: "More than seven links",
+      p: ["A long list is slow to read. Put links that belong together below one main item with a [Nav group](/components/nav-group). Keep what people open every day outside of it, so it stays one click away."],
     },
   ],
   breadcrumb: [

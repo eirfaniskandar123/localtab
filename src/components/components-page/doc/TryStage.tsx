@@ -169,6 +169,8 @@ export function TryStage({ id }: { id: string }) {
             const to = t.tap!(e.target as Element, now.current.v);
             if (to) set(to);
           });
+      // It tells after it moved, and the event doesn't go up to the page.
+      if (t.toggled && !heard.current.has(d)) d.addEventListener("toggle", (e) => set(t.toggled!((e.target as HTMLDetailsElement).open)), true);
       heard.current.add(d);
       if (!t.opens) return;
       // Its own button, Escape and a click beside it open and close it too.

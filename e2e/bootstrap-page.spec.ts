@@ -180,7 +180,7 @@ test("Bootstrap+: with less motion, everything is in its final state at once", a
 
 test("Bootstrap+: every component is one click away, and nothing is wider than the screen", async ({ page }) => {
   await page.goto("/bootstrap");
-  await expect(page.getByRole("region", { name: "All 66 components" }).getByRole("listitem")).toHaveCount(66);
+  await expect(page.getByRole("region", { name: "All 67 components" }).getByRole("listitem")).toHaveCount(67);
   await expect(page.getByText("Not affiliated with Bootstrap")).toBeVisible();
   for (const width of [360, 390, 820, 1367, 1920]) {
     await page.setViewportSize({ width, height: 900 });

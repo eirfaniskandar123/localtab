@@ -60,6 +60,7 @@ export const SUMMARIES: Record<string, string> = {
   sparkline: "A tiny trend line.",
   navbar: "The bar across the top of the app.",
   "nav-link": "A link in a menu or sidebar.",
+  "nav-group": "A main item with links below it.",
   sidebar: "Navigation down the side.",
   breadcrumb: "Where this page sits.",
   tabs: "Switch between views.",
@@ -232,6 +233,7 @@ export const DRAWINGS: Record<string, string> = {
   sparkline: T(26, 40, 42) + L(26, 54, 60, 54, "t") + HI(P("M76 64l10-8 9 4 10-12 9 3 12-16", "a") + C(126, 35, 2.6, "as")),
   navbar: R(8, 22, 144, 26, 6) + HI(C(22, 35, 6, "as")) + T(36, 35, 22) + T(70, 35, 18) + T(94, 35, 18) + C(138, 35, 6) + rows(16, 64, 90, 2, 12),
   "nav-link": R(28, 22, 104, 56, 8) + T(40, 36, 50) + HI(R(34, 44, 92, 16, 5, "af") + T(42, 52, 44, "ta")) + T(40, 70, 38),
+  "nav-group": R(28, 12, 104, 76, 8) + HI(R(34, 20, 92, 16, 5, "af") + T(42, 28, 40, "ta") + P("M112 26l4 4 4-4", "a")) + L(44, 42, 44, 66) + T(52, 47, 34) + T(52, 61, 44) + T(42, 78, 38) + P("M112 76l4 4 4-4"),
   sidebar:
     R(8, 10, 144, 80, 6) + L(52, 10, 52, 90) + HI(R(14, 30, 32, 12, 4, "af")) + [22, 36, 50, 64].map((y: number, i: number) => T(18, y, 22, i === 1 ? "ta" : "t")).join("") + rows(62, 26, 76, 4, 14),
   breadcrumb: T(20, 50, 24) + P("M52 46l4 4-4 4") + T(64, 50, 28) + P("M100 46l4 4-4 4") + HI(T(112, 50, 30, "ta")),

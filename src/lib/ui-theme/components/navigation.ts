@@ -81,20 +81,99 @@ export const NAV_LINK: UiComponent = {
 `,
 };
 
+export interface NavItem { text: string; href: string; icon?: string; links?: { text: string; href: string }[] }
+/** A menu with main items and dropdowns, as HTML and as Blade. A dropdown with the current page in it is open. */
+export const navItemsHtml = (items: NavItem[], now: string, { icons = true, name = "" } = {}) => {
+  const link = (l: NavItem) => `<a href="${l.href}" class="ui-nav-link"${l.text === now ? ' aria-current="page"' : ""}>${l.icon && icons ? svg(l.icon) : ""}${l.text}</a>`;
+  return items.map((i) => (i.links ? navGroupHtml({ title: i.text, icon: icons ? i.icon : "", open: i.links.some((l) => l.text === now), name, inside: i.links.map(link) }) : link(i))).join("\n");
+};
+export const navGroupHtml = ({ title, icon, open, name, inside }: { title: string; icon?: string; open: boolean; name?: string; inside: string[] }) =>
+  `<details class="ui-nav-group"${name ? ` name="${name}"` : ""}${open ? " open" : ""}>\n  <summary class="ui-nav-link">${icon ? svg(icon) : ""}${title}${svg("caret-down")}</summary>\n  <div class="ui-nav-sub">\n${inside.map((l) => `    ${l}`).join("\n")}\n  </div>\n</details>`;
+export const navItemsBlade = (items: NavItem[], now: string, { icons = true, name = "" } = {}) => {
+  const link = (l: NavItem) => `<x-ui.nav-link href="${l.href}"${l.icon && icons ? ` icon="${l.icon}"` : ""}${l.text === now ? " active" : ""}>${l.text}</x-ui.nav-link>`;
+  return items
+    .map((i) => (i.links ? `<x-ui.nav-group title="${i.text}"${i.icon && icons ? ` icon="${i.icon}"` : ""}${name ? ` name="${name}"` : ""}>\n${i.links.map((l) => `    ${link(l)}`).join("\n")}\n</x-ui.nav-group>` : link(i)))
+    .join("\n");
+};
+export const SHOP_MENU: NavItem[] = [
+  { text: "Dashboard", href: "/dashboard", icon: "house" },
+  { text: "Orders", href: "/orders", icon: "package", links: [{ text: "All orders", href: "/orders" }, { text: "Returns", href: "/orders/returns" }] },
+  { text: "Products", href: "/products", icon: "shopping-cart", links: [{ text: "All products", href: "/products" }, { text: "Stock", href: "/products/stock" }] },
+  { text: "Settings", href: "/settings", icon: "gear" },
+];
+const by = (code: string, n: number) => code.replace(/^(?=.)/gm, " ".repeat(n));
+/** The sidebar in the first column of a row, beside the page. */
+export const sidebarHtml = (menu: string, title?: string) =>
+  `<div class="row g-3">\n  <div class="col-md-4 col-lg-3">\n    <nav class="ui-sidebar" aria-label="Sidebar">\n${title ? `      <p class="ui-sidebar-title">${title}</p>\n` : ""}${by(menu, 6)}\n    </nav>\n  </div>\n  <div class="col-md-8 col-lg-9"><div class="ui-card h-100"><p class="ui-card-text">Page content</p></div></div>\n</div>`;
+export const sidebarBlade = (menu: string, title?: string) =>
+  `<div class="row g-3">\n    <div class="col-md-4 col-lg-3">\n        <x-ui.sidebar${title ? ` title="${title}"` : ""}>\n${by(menu, 12)}\n        </x-ui.sidebar>\n    </div>\n    <div class="col-md-8 col-lg-9">…</div>\n</div>`;
+
+export const NAV_GROUP: UiComponent = {
+  id: "nav-group",
+  name: "Nav group",
+  group: "navigation",
+  tag: "x-ui.nav-group",
+  lede: "A main item in the sidebar that opens to show the links below it.",
+  since: 18,
+  uses: ["icon"],
+  icons: ["caret-down"],
+  examples: [
+    {
+      id: "basic",
+      title: "Two links in a dropdown",
+      text: "Fill it with <code>x-ui.nav-link</code>. It is open when one of its links is the current page. It needs no JavaScript.",
+      blade: navItemsBlade([SHOP_MENU[1]], "All orders"),
+      html: navItemsHtml([SHOP_MENU[1]], "All orders"),
+      preview: `<nav class="ui-sidebar" aria-label="Sidebar" style="width:16rem">\n${navItemsHtml([SHOP_MENU[1]], "All orders")}\n</nav>`,
+    },
+    {
+      id: "one",
+      title: "One open at a time",
+      text: "Give them the same <code>name</code>. When people open one, the browser closes the other.",
+      blade: navItemsBlade([SHOP_MENU[1], SHOP_MENU[2]], "", { name: "menu" }),
+      html: navItemsHtml([SHOP_MENU[1], SHOP_MENU[2]], "", { name: "menu" }),
+      preview: `<nav class="ui-sidebar" aria-label="Sidebar" style="width:16rem">\n${navItemsHtml([SHOP_MENU[1], SHOP_MENU[2]], "", { name: "menu" })}\n</nav>`,
+    },
+  ],
+  options: [
+    ["title", "required", "The words on the main item."],
+    ["icon", "none", "An icon before the words."],
+    ["open", "auto", "Open when the current page is in it. Set it to force it open or closed."],
+    ["name", "none", "Groups with the same name: only one of them is open at a time."],
+  ],
+  a11y: ["<b>Keyboard.</b> It's a <code>&lt;details&gt;</code>, so Tab reaches it, and Enter or Space opens and closes it. Screen readers say if it is open."],
+  source: `{{-- A main item in the sidebar that opens to show its links. Fill it with x-ui.nav-link. Docs: /components/nav-group --}}
+@props(['title', 'icon' => null, 'open' => null])
+
+@php $isOpen = $open ?? str_contains((string) $slot, 'aria-current="page"'); @endphp
+
+<details {{ $attributes->class(['ui-nav-group']) }} @if ($isOpen) open @endif>
+    <summary class="ui-nav-link">
+        @if ($icon) <x-ui.icon :name="$icon" /> @endif
+        {{ $title }}
+        <x-ui.icon name="caret-down" />
+    </summary>
+    <div class="ui-nav-sub">
+        {{ $slot }}
+    </div>
+</details>
+`,
+};
+
 export const SIDEBAR: UiComponent = {
   id: "sidebar",
   name: "Sidebar",
   group: "navigation",
   tag: "x-ui.sidebar",
-  lede: "A side menu for admin pages, filled with nav links.",
-  uses: ["nav-link"],
+  lede: "A side menu for admin pages, with links and dropdowns.",
+  uses: ["nav-link", "nav-group"],
   examples: [
     {
       id: "basic",
       title: "Next to the page",
-      text: "Put it in the first column of a Bootstrap row, beside the content. A <code>title</code> adds a small heading.",
-      blade: `<div class="row g-3">\n    <div class="col-md-4 col-lg-3">\n        <x-ui.sidebar title="Shop">\n            <x-ui.nav-link href="/orders" icon="package" active>Orders</x-ui.nav-link>\n            <x-ui.nav-link href="/products" icon="shopping-cart">Products</x-ui.nav-link>\n            <x-ui.nav-link href="/settings" icon="gear">Settings</x-ui.nav-link>\n        </x-ui.sidebar>\n    </div>\n    <div class="col-md-8 col-lg-9">…</div>\n</div>`,
-      html: `<div class="row g-3">\n  <div class="col-md-4 col-lg-3">\n    <nav class="ui-sidebar" aria-label="Sidebar">\n      <p class="ui-sidebar-title">Shop</p>\n      <a href="/orders" class="ui-nav-link" aria-current="page">${svg("package")}Orders</a>\n      <a href="/products" class="ui-nav-link">${svg("shopping-cart")}Products</a>\n      <a href="/settings" class="ui-nav-link">${svg("gear")}Settings</a>\n    </nav>\n  </div>\n  <div class="col-md-8 col-lg-9"><div class="ui-card h-100"><p class="ui-card-text">Page content</p></div></div>\n</div>`,
+      text: "Put it in the first column of a Bootstrap row, beside the content. For a main item with links below it, use <code>x-ui.nav-group</code>. That needs ui.css 2.17 or later.",
+      blade: sidebarBlade(navItemsBlade(SHOP_MENU, "All orders"), "Shop"),
+      html: sidebarHtml(navItemsHtml(SHOP_MENU, "All orders"), "Shop"),
     },
   ],
   options: [
@@ -128,14 +207,25 @@ export const BREADCRUMB: UiComponent = {
       blade: `<x-ui.breadcrumb :items="['Orders' => '/orders', '#1042' => '/orders/1042', 'Edit' => null]" />`,
       html: `<nav aria-label="Breadcrumb">\n  <ol class="ui-breadcrumb">\n    <li><a href="/orders">Orders</a></li>\n    <li><a href="/orders/1042">#1042</a></li>\n    <li><span aria-current="page">Edit</span></li>\n  </ol>\n</nav>`,
     },
+    {
+      id: "separator",
+      title: "Another sign",
+      text: "Any sign works. For the same one on every page, add <code>:root { --ui-crumb: '&gt;' }</code> to your own CSS.",
+      since: 18,
+      blade: `<x-ui.breadcrumb separator=">" :items="['Orders' => '/orders', 'Edit' => null]" />`,
+      html: `<nav aria-label="Breadcrumb">\n  <ol class="ui-breadcrumb" style="--ui-crumb: '>'">\n    <li><a href="/orders">Orders</a></li>\n    <li><span aria-current="page">Edit</span></li>\n  </ol>\n</nav>`,
+    },
   ],
-  options: [["items", "[]", "<code>text => link</code>, in order."]],
+  options: [
+    ["items", "[]", "<code>text => link</code>, in order."],
+    ["separator", "/", "The sign between the links, like <code>&gt;</code> or <code>→</code>."],
+  ],
   a11y: ['<b>Landmark.</b> It\'s a <code>&lt;nav aria-label="Breadcrumb"&gt;</code>, and the current page is marked.'],
   source: `{{-- Breadcrumb: <x-ui.breadcrumb :items="['Orders' => route('orders.index'), 'Edit' => null]" />. Docs: /components/breadcrumb --}}
-@props(['items' => []])
+@props(['items' => [], 'separator' => null])
 
 <nav aria-label="Breadcrumb" {{ $attributes }}>
-    <ol class="ui-breadcrumb">
+    <ol class="ui-breadcrumb" @if ($separator) style="--ui-crumb: '{{ addslashes($separator) }}'" @endif>
         @foreach ($items as $text => $url)
             @if ($loop->last || ! $url)
                 <li><span @if ($loop->last) aria-current="page" @endif>{{ $text }}</span></li>
