@@ -5,6 +5,7 @@ import { Ground } from "@/components/folder/Ground";
 import { type Place, OnThisPage } from "@/components/tool/page/OnThisPage";
 import { Sidebar } from "@/components/ui-library/Nav";
 import { GROUPS, UI_COMPONENTS, type UiComponent } from "@/lib/ui-theme/components";
+import { TRY } from "@/lib/ui-theme/components/forms-try";
 import { DRAWINGS } from "@/lib/ui-theme/overview";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { ButtonStage } from "./ButtonStage";
@@ -12,6 +13,7 @@ import { ConfirmStage } from "./ConfirmStage";
 import { DropdownStage } from "./DropdownStage";
 import { Examples } from "./Examples";
 import { examplesOf } from "./examples-of";
+import { FieldStage } from "./FieldStage";
 import { FirstLook } from "./FirstLook";
 import { LibraryProvider } from "./library";
 import { PopUpStage } from "./PopUpStage";
@@ -55,9 +57,10 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
   const i = UI_COMPONENTS.indexOf(c);
   const [before, after] = [UI_COMPONENTS[i - 1], UI_COMPONENTS[i + 1]];
   const Stage = STAGES[c.id];
+  const stage = Stage ? <Stage /> : c.id in TRY ? <FieldStage id={c.id} /> : null;
   const examples = examplesOf(c);
   const places: Place[] = [
-    Stage ? { id: "playground", name: "Try it" } : { id: "preview", name: "Preview" },
+    stage ? { id: "playground", name: "Try it" } : { id: "preview", name: "Preview" },
     { id: "setup", name: "Add it to your project" },
     ...(examples.length ? [{ id: "examples", name: "Examples", under: examples.map((e) => ({ id: e.id, name: e.title })) }] : []),
     ...guideToc.map(([id, name]) => ({ id, name })),
@@ -80,7 +83,7 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
             <p>{c.lede}</p>
           </div>
           <Notes name={c.name} since={c.since ?? 1} />
-          {Stage ? <Stage /> : <FirstLook id={c.id} />}
+          {stage ?? <FirstLook id={c.id} />}
           <div className="cx-body">
             <div className="cx-read">
               <Part id="setup" title="Add it to your project">

@@ -1,10 +1,9 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { calm, useShow } from "@/components/bootstrap/motion";
 import { ScreenSwitch } from "@/components/ui/icon-switch";
-import { BootstrapFrame } from "@/components/ui-library/BootstrapFrame";
-import { DEVICE_WIDTHS, type Device, DeviceFrame } from "@/components/ui-library/DeviceFrame";
+import type { Device } from "@/components/ui-library/DeviceFrame";
 import { closeMenus, closeModal, openModal } from "@/components/ui-library/previewInteractions";
 import type { UiComponent } from "@/lib/ui-theme/components";
 import { formatHtml } from "@/lib/ui-theme/format-html";
@@ -12,12 +11,13 @@ import { Code } from "./Code";
 import { useLib } from "./library";
 import { morph } from "./morph";
 import { Option, Options, Pick } from "./Pick";
+import { Sheet, useHands, useScreen } from "./Sheet";
 import { CodeChoice, LookChoice } from "./ShowIn";
 
 const WHAT = ".dropdown-menu,.modal";
 const find = (d: Document | null) => d?.querySelector<HTMLElement>(WHAT) ?? null;
 
-/** Menus and pop-ups open without Bootstrap's JavaScript here: the frame runs no scripts. */
+/** Menus and pop-ups open without Bootstrap's JavaScript here. */
 function show(d: Document, el: HTMLElement, open: boolean) {
   if (el.classList.contains("modal")) return open ? openModal(d, el) : void closeModal(d, el);
   if (!open) return closeMenus(d);
@@ -28,7 +28,7 @@ function show(d: Document, el: HTMLElement, open: boolean) {
 
 /**
  * A part to try something that opens. It stands on a page of its own kind, and its button opens it, as on your site.
- * The option at the top opens it too: an iPhone runs nothing inside a frame like this one.
+ * The option at the top opens it too.
  */
 export function OpenStage({
   c,
@@ -69,17 +69,7 @@ export function OpenStage({
 }) {
   const lib = useLib();
   const [open, setOpen] = useState(false);
-  const [room, setRoom] = useState<number>();
-  // A phone shows the frame at its own width, and there is no width to pick.
-  const [own, setOwn] = useState(false);
-  useEffect(() => {
-    const small = matchMedia("(max-width: 767.98px)");
-    const read = () => setOwn(small.matches);
-    read();
-    small.addEventListener("change", read);
-    return () => small.removeEventListener("change", read);
-  }, []);
-  const real = own || (fills && screen === "desktop") ? undefined : DEVICE_WIDTHS[screen];
+  const at = useScreen(screen, fills);
 
   const doc = useRef<Document | null>(null);
   const now = useRef({ html, open });
@@ -102,10 +92,12 @@ export function OpenStage({
     }
     morph(spot, next);
   }, []);
+  const hands = useHands();
   const seen = useRef<MutationObserver | null>(null);
   const wire = useCallback(
     (d: Document) => {
       doc.current = d;
+      hands.watch(d);
       seen.current?.disconnect();
       draw();
       const el = find(d);
@@ -114,7 +106,7 @@ export function OpenStage({
       seen.current = new MutationObserver(() => setOpen(!!find(d)?.classList.contains("show")));
       seen.current.observe(d.body, { subtree: true, attributeFilter: ["class"] });
     },
-    [draw],
+    [draw, hands],
   );
   useEffect(() => () => seen.current?.disconnect(), []);
   useEffect(draw, [draw, html]);
@@ -128,10 +120,9 @@ export function OpenStage({
   useEffect(() => {
     if (calm()) setOpen(true);
   }, []);
-  useShow(all, [[900, () => setOpen(true)], ...steps], undefined, display);
+  useShow(all, hands.unless([[900, () => setOpen(true)], ...steps]), undefined, display);
 
-  const px = real ?? room ?? 1200;
-  const said = note?.(px);
+  const said = note?.(at.px ?? 1200);
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;
   return (
@@ -145,15 +136,9 @@ export function OpenStage({
           {children}
         </Options>
         <LookChoice>
-          <ScreenSwitch value={screen} onPick={setScreen} px={real ?? room} className="cx-wide-only" />
+          <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />
         </LookChoice>
-        <div ref={display} className="cx-table" data-mode={lib.mode} style={{ "--ground": lib.ground } as CSSProperties}>
-          <DeviceFrame width={real} className="" onRoom={setRoom}>
-            <div style={{ height: px < 576 ? tallOnPhone : tall }}>
-              <BootstrapFrame title="Playground preview" body={page} themeCss={`${lib.exampleCss}\nbody{overflow:hidden}`} mode={lib.mode} font={lib.font} minHeight={0} wire={wire} />
-            </div>
-          </DeviceFrame>
-        </div>
+        <Sheet at={at} tall={tall} tallOnPhone={tallOnPhone} page={page} wire={wire} display={display} />
         {said && <p className="cx-said">{said}</p>}
       </div>
       <Code name={<CodeChoice label="Code to show" />} code={lib.lang === "blade" ? blade : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />

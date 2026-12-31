@@ -60,7 +60,7 @@ export function TableStage() {
         </LookChoice>
         <div className="cx-table" data-mode={lib.mode} style={{ "--ground": lib.ground } as CSSProperties}>
           <DeviceFrame width={own ? undefined : DEVICE_WIDTHS[screen]} className="">
-            <LazyFrame title="Preview of Data table: Orders" html={html} theme={{ css: lib.exampleCss, mode: lib.mode, font: lib.font }} minHeight={440} wire={wireDataTable} />
+            <LazyFrame title="Preview of Data table: Orders" html={html} theme={{ css: lib.exampleCss, mode: lib.mode, font: lib.font }} minHeight={440} wire={wireDataTable} live />
           </DeviceFrame>
         </div>
       </div>

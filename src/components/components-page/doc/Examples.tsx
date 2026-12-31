@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useCallback, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { CopyCode } from "@/components/ui-library/Code";
 import { DEVICE_WIDTHS, type Device, DeviceFrame } from "@/components/ui-library/DeviceFrame";
 import { ScreenSwitch } from "@/components/ui/icon-switch";
@@ -11,7 +12,7 @@ import { type UiComponent, type UiExample, componentById } from "@/lib/ui-theme/
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
-import { MIDDLE, SMALL, examplesOf, noLinks } from "./examples-of";
+import { examplesOf, layoutOf, noLinks } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
 
@@ -21,14 +22,28 @@ const ON_A_PHONE: Record<string, string> = { button: "responsive" };
 function Example({ c, e }: { c: UiComponent; e: UiExample }) {
   const lib = useLib();
   const aboutWidth = ON_A_PHONE[c.id] === e.id;
-  const small = SMALL.includes(c.id);
+  const { css: layout, screens } = layoutOf(c, e);
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState<Device>(aboutWidth ? "phone" : "desktop");
   const code = useMemo(() => exampleCode(e, lib.lang), [e, lib.lang]);
   const copy = `Copy ${lib.lang === "blade" ? "Blade" : "HTML"} for ${e.title}`;
-  const css = small ? `${lib.exampleCss}\n${MIDDLE}` : lib.exampleCss;
+  const css = `${lib.exampleCss}\n${layout}`;
   // Shrunk to fit, a wide example is hard to read. On a desktop it fills the column, unless it is about the width.
-  const [room, setRoom] = useState<number>();
+  const [px, setPx] = useState<number>();
+  // A field with a list or a calendar is as tall as the field. The first touch or Tab makes room below it, before it opens:
+  // it looks for that room to choose between opening down and up.
+  const [used, setUsed] = useState(c.group !== "forms");
+  const wire = useCallback((d: Document) => {
+    const use = () => {
+      if (!d.querySelector("[aria-haspopup]")) return;
+      flushSync(() => setUsed(true));
+      // Reading the size makes the browser give the frame its new height now, not at the next picture.
+      void d.defaultView?.frameElement?.getBoundingClientRect();
+    };
+    for (const type of ["pointerdown", "focusin"]) d.addEventListener(type, use, { capture: true, once: true });
+  }, []);
+  // The field stands lower here than in the small frame its room was measured in.
+  const room = c.group !== "forms" ? e.minHeight : used && e.minHeight ? e.minHeight + 76 : undefined;
   const real = width === "desktop" && !aboutWidth ? undefined : DEVICE_WIDTHS[width];
   return (
     <section id={e.id} className="cx-ex" aria-labelledby={`${e.id}-h`}>
@@ -47,8 +62,8 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
       ) : (
         <div className="cx-card">
           <article aria-label={`${c.name}: ${e.title}`} className="cx-show" data-mode={lib.mode} data-device={real && ""} style={{ "--ground": lib.ground } as CSSProperties}>
-            <DeviceFrame width={real} className="" onRoom={setRoom}>
-              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} />
+            <DeviceFrame width={real} className="" onRoom={setPx}>
+              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={room ?? 96} wire={wire} live />
             </DeviceFrame>
           </article>
           <div className="cx-do">
@@ -57,8 +72,8 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
               <ChevronDown aria-hidden="true" />
             </button>
             {!open && <CopyCode text={code} label={copy} className="cx-plain" />}
-            {(!small || aboutWidth) && (
-              <ScreenSwitch label={`${e.title}: width`} value={width} onPick={setWidth} px={real ?? room} className="cx-screens" />
+            {(screens || aboutWidth) && (
+              <ScreenSwitch label={`${e.title}: width`} value={width} onPick={setWidth} px={real ?? px} className="cx-screens" />
             )}
           </div>
           {open && <Code id={`${e.id}-code`} name={<CodeChoice label={`${e.title}: HTML or Blade`} />} code={code} copy={copy} />}

@@ -32,45 +32,45 @@ test("the component library: index, search, and a component's page", async ({ pa
   await slow(page).toHaveURL(/\/components\/tabs$/);
   await expect(page.getByRole("heading", { name: "Tabs", level: 1 })).toBeVisible();
 
-  await page.goto("/components/input");
-  await expect(page.getByRole("heading", { name: "Text field", level: 1 })).toBeVisible();
-  const example = page.getByRole("article", { name: "Text field: With an error" });
-  await expect(example.frameLocator("iframe").locator(".ui-input.is-invalid")).toBeVisible();
+  await page.goto("/components/card");
+  await expect(page.getByRole("heading", { name: "Card", level: 1 })).toBeVisible();
+  const example = page.getByRole("article", { name: "Card: With something next to the title" });
+  await expect(example.frameLocator("iframe").locator(".ui-card-header")).toBeVisible();
   // Preview first; the code is one click away, HTML first, Blade one more.
   await example.getByRole("button", { name: "Code", exact: true }).click();
   const codeToShow = example.getByRole("group", { name: "Code to show" });
   await expect(codeToShow.getByRole("button")).toHaveText(["HTML", "Blade"]);
-  await expect(example.locator("pre code")).toContainText('class="ui-input is-invalid"');
+  await expect(example.locator("pre code")).toContainText('class="ui-card-header"');
   await codeToShow.getByRole("button", { name: "Blade" }).click();
-  await expect(example.locator("pre code")).toContainText("<x-ui.input");
+  await expect(example.locator("pre code")).toContainText("<x-ui.card");
   await example.getByRole("button", { name: /^Copy Blade/ }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.input");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.card");
   // The choice is remembered for every example.
-  const basic = page.getByRole("article", { name: "Text field: Basic" });
+  const basic = page.getByRole("article", { name: "Card: Title, text and actions" });
   await basic.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(basic.locator("pre code")).toContainText('<x-ui.input');
+  await expect(basic.locator("pre code")).toContainText('<x-ui.card');
   await basic.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
-  await expect(basic.locator("pre code")).toContainText('class="ui-input"');
+  await expect(basic.locator("pre code")).toContainText('class="ui-card"');
   // Back to the preview: it's still there, the same height (it stays in the page while the code shows).
   const frame = basic.locator("iframe");
   await basic.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(frame).toBeVisible();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-input").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-card").length ?? 0)).toBeGreaterThan(0);
   // Tablet and phone widths, and Reload.
   await basic.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(basic.locator("[data-screen-switch]")).toContainText("375 px wide");
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentWindow?.innerWidth)).toBe(375);
   await basic.getByRole("button", { name: /^Reload the preview/ }).click();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-input").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-card").length ?? 0)).toBeGreaterThan(0);
   await basic.getByRole("button", { name: "Desktop", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
-  await expect(page.getByText("resources/views/components/ui/input.blade.php").first()).toBeVisible();
+  await expect(page.getByText("resources/views/components/ui/card.blade.php").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
   await expect(page.getByRole("link", { name: "ui.css (default look)" })).toHaveAttribute("href", "/ui.css");
   // The default look, until you open your own ui.css. No saved themes are offered here.
   await expect(page.getByRole("button", { name: "Use my ui.css…" })).toBeVisible();
   await expect(page.getByLabel("Theme for the examples")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/textarea");
+  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/badge");
   expect(errors).toEqual([]);
 });
 

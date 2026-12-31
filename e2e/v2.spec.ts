@@ -92,11 +92,12 @@ test("an old ui.css: the banner, the sidebar dot, and the updated file with the 
     .replace(/\s*--ui-version: \d+;[^\n]*/, "")
     .replace('"name":"Default"', '"name":"Teal shop"')
     .replace('"primary":"#4f46e5"', '"primary":"#0f766e"');
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/components/select-menu");
   await expect(page.getByRole("heading", { name: /Select menu/, level: 1 })).toBeVisible();
   // The preview runs the same script.
-  const basic = page.getByRole("article", { name: "Select menu: Basic", exact: true });
-  await basic.scrollIntoViewIfNeeded();
+  const basic = page.locator("#playground");
+  await basic.getByRole("group", { name: "List", exact: true }).getByRole("button", { name: "Closed" }).click();
   await slow(basic.frameLocator("iframe").getByRole("button", { name: "Status Pending" })).toBeVisible();
   await basic.frameLocator("iframe").getByRole("button", { name: "Status Pending" }).click();
   await expect(basic.frameLocator("iframe").getByRole("option", { name: "Failed" })).toBeVisible();

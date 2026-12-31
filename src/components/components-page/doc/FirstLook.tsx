@@ -7,7 +7,7 @@ import { LazyFrame } from "@/components/ui-library/LazyFrame";
 import { componentById } from "@/lib/ui-theme/components";
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { Code } from "./Code";
-import { MIDDLE, SMALL, noLinks } from "./examples-of";
+import { layoutOf, noLinks } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice, LookChoice } from "./ShowIn";
 
@@ -24,20 +24,20 @@ export function FirstLook({ id }: { id: string }) {
   const c = componentById(id)!;
   const [e] = c.examples;
   const lib = useLib();
-  const small = SMALL.includes(c.id);
+  const { css: layout, screens } = layoutOf(c, e);
   const [screen, setScreen] = useState<Device>("desktop");
   const [room, setRoom] = useState<number>();
   const real = screen === "desktop" ? undefined : DEVICE_WIDTHS[screen];
-  const css = small ? `${lib.exampleCss}\n${MIDDLE}` : lib.exampleCss;
+  const css = `${lib.exampleCss}\n${layout}`;
   const code = useMemo(() => exampleCode(e, lib.lang), [e, lib.lang]);
   return (
     <section id="preview" aria-label={`${c.name}: ${e.title}`} className="cx-try">
       <span id={e.id} className="cx-spot" />
       <div className="cx-card">
-        <LookChoice>{!small && <ScreenSwitch value={screen} onPick={setScreen} px={real ?? room} className="cx-wide-only" />}</LookChoice>
+        <LookChoice>{screens && <ScreenSwitch value={screen} onPick={setScreen} px={real ?? room} className="cx-wide-only" />}</LookChoice>
         <div className="cx-show cx-first-show" data-mode={lib.mode} data-device={real && ""} style={{ "--ground": lib.ground } as CSSProperties}>
           <DeviceFrame width={real} className="" onRoom={setRoom}>
-            <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} wire={choose} />
+            <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} wire={choose} live />
           </DeviceFrame>
         </div>
       </div>

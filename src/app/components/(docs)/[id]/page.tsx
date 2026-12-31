@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /** The components whose page has the new look. The rest follow one by one. */
-const NEW_LOOK = ["button", "button-group", "dropdown", "dropdown-item", "modal", "confirm-delete", "data-table"];
+const NEW_LOOK = ["button", "button-group", "dropdown", "dropdown-item", "modal", "confirm-delete", "data-table", "checkbox", "colour-field", "date-picker", "file", "input", "radio", "range", "search", "select", "select-menu", "switch", "textarea", "time-picker"];
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

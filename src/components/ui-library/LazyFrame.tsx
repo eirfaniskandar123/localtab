@@ -21,6 +21,7 @@ export function LazyFrame({
   stylesheets,
   replay,
   wire,
+  live,
 }: {
   title: string;
   html: string;
@@ -31,6 +32,8 @@ export function LazyFrame({
   replay?: number;
   /** Makes the example work by itself (see BootstrapFrame). */
   wire?: (d: Document) => void;
+  /** Only for the library's own examples (see BootstrapFrame). */
+  live?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
@@ -43,7 +46,7 @@ export function LazyFrame({
   }, [show]);
   return (
     <div ref={ref} style={{ minHeight }}>
-      {show && <BootstrapFrame title={title} body={previewBody(html)} themeCss={theme.css} mode={theme.mode} font={theme.font} fit minHeight={minHeight} stylesheets={stylesheets} replay={replay} wire={wire} />}
+      {show && <BootstrapFrame title={title} body={previewBody(html)} themeCss={theme.css} mode={theme.mode} font={theme.font} fit minHeight={minHeight} stylesheets={stylesheets} replay={replay} wire={wire} live={live} />}
     </div>
   );
 }

@@ -170,10 +170,11 @@ ${FIELD_END}
 `,
 };
 
-const colourHtml = (o: { id: string; label: string; value: string; swatches?: string[]; error?: string }) =>
+export const colourHtml = (o: { id: string; label: string; value: string; swatches?: string[]; help?: string; error?: string }) =>
   fieldHtml({
     id: o.id,
     label: o.label,
+    help: o.help,
     error: o.error,
     control: (aria) =>
       [

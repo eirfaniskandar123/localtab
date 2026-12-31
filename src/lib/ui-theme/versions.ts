@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 17;
 /** The version people see. */
-export const UI_RELEASE = "2.16.0";
+export const UI_RELEASE = "2.16.1";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,17 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 17,
+    version: "2.16.1",
+    date: "December 2026",
+    title: "Radio buttons fill only when you pick one",
+    items: [
+      { text: "In a group with nothing chosen yet, every radio button looked filled. Now only the one you pick is. Download ui.css again.", href: "/components/radio" },
+      { text: "ui.js and the component files are the same." },
+    ],
+    highlights: [["Radio buttons", "Only your choice fills", "/components/radio"]],
+  },
   {
     level: 17,
     version: "2.16.0",

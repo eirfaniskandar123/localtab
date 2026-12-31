@@ -3,6 +3,20 @@ import { ARIA, ERROR, FIELD_END, FIELD_PHP, HELP, fieldHtml, stack } from "./for
 import { svg } from "./icons";
 import type { UiComponent } from "./types";
 
+/** The picture shows before the form is sent. */
+const SHOW_PICTURE = "const f = this.files[0], img = document.getElementById('photo-preview'); if (f) { img.src = window.URL.createObjectURL(f); img.hidden = false }";
+export const fileHtml = (o: { id: string; label: string; accept: string; preview?: boolean; help?: string; error?: string; off?: boolean }) => {
+  const field = fieldHtml({ ...o, control: (aria) => `<input type="file" id="${o.id}" name="${o.id}" accept="${o.accept}" class="ui-input${o.error ? " is-invalid" : ""}"${o.off ? " disabled" : ""}${aria}${o.preview ? `\n    onchange="${SHOW_PICTURE}"` : ""}>` });
+  return o.preview ? field.replace(/<\/div>$/, `  <img id="${o.id}-preview" alt="" class="ui-file-preview" hidden>\n</div>`) : field;
+};
+export const rangeHtml = (o: { step: string; max: string; value: string; help?: string; off?: boolean }) =>
+  [
+    `<div class="ui-field">\n  <label for="discount" class="ui-label d-flex justify-content-between">Discount (%) <output id="discount-value" for="discount">${o.value}</output></label>`,
+    `  <input type="range" id="discount" name="discount" min="0" max="${o.max}" step="${o.step}" value="${o.value}" class="ui-range"${o.off ? " disabled" : ""}\n    oninput="document.getElementById('discount-value').value = this.value">`,
+    ...(o.help ? [`  <p class="ui-help">${o.help}</p>`] : []),
+    "</div>",
+  ].join("\n");
+
 export const FILE: UiComponent = {
   id: "file",
   name: "File upload",
@@ -16,9 +30,7 @@ export const FILE: UiComponent = {
       text: "<code>accept</code> limits what can be picked, and <code>preview</code> shows the image as soon as it's chosen. Add <code>enctype=\"multipart/form-data\"</code> to the form.",
       column: true,
       blade: `<x-ui.file name="photo" label="Product photo" accept="image/*" preview help="JPG or PNG, up to 2 MB." />`,
-      html: stack(
-        fieldHtml({ id: "photo", label: "Product photo", help: "JPG or PNG, up to 2 MB.", control: (aria) => `<input type="file" id="photo" name="photo" accept="image/*" class="ui-input"${aria}>` }),
-      ),
+      html: stack(fileHtml({ id: "photo", label: "Product photo", accept: "image/*", preview: true, help: "JPG or PNG, up to 2 MB." })),
     },
     {
       id: "error",
@@ -26,7 +38,7 @@ export const FILE: UiComponent = {
       text: "Errors show by themselves, like a file that's too big.",
       column: true,
       blade: `<x-ui.file name="invoice" label="Invoice" accept=".pdf" error="The invoice must be a PDF." />`,
-      html: stack(fieldHtml({ id: "invoice", label: "Invoice", error: "The invoice must be a PDF.", control: (aria) => `<input type="file" id="invoice" name="invoice" accept=".pdf" class="ui-input is-invalid"${aria}>` })),
+      html: stack(fileHtml({ id: "invoice", label: "Invoice", accept: ".pdf", error: "The invoice must be a PDF." })),
     },
   ],
   options: [
@@ -75,9 +87,7 @@ export const RANGE: UiComponent = {
       text: "<code>min</code>, <code>max</code> and <code>step</code> set the range. The slider takes your brand colour.",
       column: true,
       blade: `<x-ui.range name="discount" label="Discount (%)" min="0" max="50" step="5" value="15" />`,
-      html: stack(
-        `<div class="ui-field">\n  <label for="discount" class="ui-label d-flex justify-content-between">Discount (%) <output id="discount-value" for="discount">15</output></label>\n  <input type="range" id="discount" name="discount" min="0" max="50" step="5" value="15" class="ui-range"\n    oninput="document.getElementById('discount-value').value = this.value">\n</div>`,
-      ),
+      html: stack(rangeHtml({ step: "5", max: "50", value: "15" })),
     },
   ],
   options: [

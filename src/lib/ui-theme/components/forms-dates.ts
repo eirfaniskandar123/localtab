@@ -1,8 +1,35 @@
 import { ARIA, ERROR, FIELD_END, FIELD_PHP, HELP, fieldHtml, stack } from "./forms";
 import type { UiComponent } from "./types";
 
-const dateInput = (o: { id: string; value?: string; min?: string; max?: string; invalid?: boolean }) => (aria: string) =>
-  `<input type="date" id="${o.id}" name="${o.id}" value="${o.value ?? ""}"${o.min ? ` min="${o.min}"` : ""}${o.max ? ` max="${o.max}"` : ""} class="ui-input${o.invalid ? " is-invalid" : ""}" data-ui-date${aria}>`;
+interface Dates {
+  value?: string;
+  min?: string;
+  max?: string;
+  invalid?: boolean;
+  off?: boolean;
+}
+interface Said {
+  help?: string;
+  error?: string;
+}
+const limits = (o: Dates) => `${o.min ? ` min="${o.min}"` : ""}${o.max ? ` max="${o.max}"` : ""}`;
+const dateInput = (o: Dates & { id: string }) => (aria: string) =>
+  `<input type="date" id="${o.id}" name="${o.id}" value="${o.value ?? ""}"${limits(o)} class="ui-input${o.invalid ? " is-invalid" : ""}" data-ui-date${o.off ? " disabled" : ""}${aria}>`;
+export const dateHtml = (o: Dates & Said & { id: string; label: string }) => fieldHtml({ ...o, control: dateInput({ ...o, invalid: !!o.error }) });
+export const rangeDatesHtml = (o: Dates & Said & { end: string }) =>
+  fieldHtml({
+    id: "check_in",
+    label: "Stay",
+    help: o.help,
+    error: o.error,
+    control: (aria) =>
+      [
+        '<div class="ui-date-range" data-ui-date-range>',
+        `    <input type="date" id="check_in" name="check_in" value="${o.value ?? ""}"${limits(o)} class="ui-input${o.error ? " is-invalid" : ""}" aria-label="Stay, first day"${aria}>`,
+        `    <input type="date" name="check_out" value="${o.end}"${limits(o)} class="ui-input${o.error ? " is-invalid" : ""}" aria-label="Stay, last day">`,
+        "  </div>",
+      ].join("\n"),
+  });
 
 export const DATE_PICKER: UiComponent = {
   id: "date-picker",
@@ -29,19 +56,7 @@ export const DATE_PICKER: UiComponent = {
       column: true,
       minHeight: 460,
       blade: `<x-ui.date-picker range label="Stay"\n    name="check_in" end-name="check_out"\n    value="2026-12-18" end-value="2026-12-21" />`,
-      html: stack(
-        fieldHtml({
-          id: "check_in",
-          label: "Stay",
-          control: (aria) =>
-            [
-              '<div class="ui-date-range" data-ui-date-range>',
-              `    <input type="date" id="check_in" name="check_in" value="2026-12-18" class="ui-input" aria-label="Stay, first day"${aria}>`,
-              '    <input type="date" name="check_out" value="2026-12-21" class="ui-input" aria-label="Stay, last day">',
-              "  </div>",
-            ].join("\n"),
-        }),
-      ),
+      html: stack(rangeDatesHtml({ value: "2026-12-18", end: "2026-12-21" })),
     },
     {
       id: "limits",
@@ -121,8 +136,9 @@ ${FIELD_END}
 `,
 };
 
-const timeInput = (o: { id: string; value?: string; data?: string; invalid?: boolean }) => (aria: string) =>
-  `<input type="time" id="${o.id}" name="${o.id}" value="${o.value ?? ""}" class="ui-input${o.invalid ? " is-invalid" : ""}" data-ui-time${o.data ?? ""}${aria}>`;
+const timeInput = (o: { id: string; value?: string; data?: string; invalid?: boolean; off?: boolean }) => (aria: string) =>
+  `<input type="time" id="${o.id}" name="${o.id}" value="${o.value ?? ""}" class="ui-input${o.invalid ? " is-invalid" : ""}" data-ui-time${o.data ?? ""}${o.off ? " disabled" : ""}${aria}>`;
+export const timeHtml = (o: Said & { id: string; label: string; value?: string; data?: string; off?: boolean }) => fieldHtml({ ...o, control: timeInput({ ...o, invalid: !!o.error }) });
 
 export const TIME_PICKER: UiComponent = {
   id: "time-picker",

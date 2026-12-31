@@ -168,9 +168,11 @@ test("Calendar event maker: late in the evening, the first event runs to midnigh
 test("Components: the date picker and time picker in ui.js", async ({ page }) => {
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/components/date-picker");
   await expect(page.getByRole("heading", { name: /Date picker/, level: 1 })).toBeVisible();
-  const one = page.frameLocator('iframe[title="Preview of Date picker: Basic"]');
+  const one = page.frameLocator('iframe[title="Playground preview"]');
+  await page.getByRole("group", { name: "Calendar", exact: true }).getByRole("button", { name: "Closed" }).click();
   const button = one.locator(".ui-date-button");
   await expect(button).toContainText("2026");
   await button.click();
@@ -178,8 +180,9 @@ test("Components: the date picker and time picker in ui.js", async ({ page }) =>
   await page.keyboard.press("Enter");
   await expect(one.locator("#due_date")).toHaveValue("2026-12-19");
 
-  const range = page.frameLocator('iframe[title="Preview of Date picker: A range"]');
-  await page.locator('iframe[title="Preview of Date picker: A range"]').scrollIntoViewIfNeeded();
+  const range = one;
+  await page.getByRole("button", { name: "First and last day" }).click();
+  await expect(range.locator("[name=check_out]")).toHaveValue("2026-12-21");
   await range.locator(".ui-date-button").click();
   await range.locator('[data-day="2026-12-22"]').click();
   await range.locator('[data-day="2026-12-28"]').click();
@@ -188,7 +191,8 @@ test("Components: the date picker and time picker in ui.js", async ({ page }) =>
   await expect(range.locator(".ui-date-count")).toHaveText("7 days");
 
   await page.goto("/components/time-picker");
-  const time = page.frameLocator('iframe[title="Preview of Time picker: Basic"]');
+  const time = page.frameLocator('iframe[title="Playground preview"]');
+  await page.getByRole("group", { name: "Counters", exact: true }).getByRole("button", { name: "Closed" }).click();
   await time.locator('.ui-time-field [data-part="h"]').click();
   // "05" "45" then P: 17:45 whether the visitor sees a 12 or 24-hour clock.
   await page.keyboard.type("0545");

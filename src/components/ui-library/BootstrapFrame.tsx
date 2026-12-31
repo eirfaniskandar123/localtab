@@ -14,7 +14,7 @@ export interface PreviewFont {
 /** The tallest a fitted frame gets; past it, the frame scrolls inside. */
 const MAX_FIT = 2400;
 
-/** Puts the page in, then starts its scripts: ui.js (the same one people paste; the frame runs no scripts). */
+/** Puts the page in, then starts its scripts: ui.js (the same one people paste, run from here). */
 function fill(d: Document, html: string, wire?: (d: Document) => void) {
   // The frame can't send a form or run an inline handler. These go before the page does: the browser
   // logs an error for a handler the moment it's inserted.
@@ -26,6 +26,10 @@ function fill(d: Document, html: string, wire?: (d: Document) => void) {
 /**
  * A real Bootstrap 5.3 page (or the user's template CSS) with the theme on top, in a sandboxed frame.
  * The frame runs no scripts; its CSS is updated from here as settings change.
+ *
+ * In Safari a sandboxed frame without scripts doesn't run listeners from the page around it either, so nothing in it reacts on an
+ * iPhone. `live` is for the library's own examples, whose HTML is written in this project: without the sandbox they work there too.
+ * Never set it for a template, a file or any HTML that comes from somewhere else.
  */
 export function BootstrapFrame({
   title,
@@ -40,6 +44,7 @@ export function BootstrapFrame({
   replay = 0,
   stylesheets = [],
   wire,
+  live,
 }: {
   title: string;
   body: string;
@@ -58,6 +63,8 @@ export function BootstrapFrame({
   stylesheets?: string[];
   /** Makes an example work by itself, like the data table's pages. Runs each time the body is put in. */
   wire?: (d: Document) => void;
+  /** Only for HTML that is part of this site: no sandbox, so it also works in Safari. */
+  live?: boolean;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(0);
@@ -159,7 +166,7 @@ export function BootstrapFrame({
       title={title}
       srcDoc={srcDoc}
       onLoad={onLoad}
-      sandbox="allow-same-origin"
+      sandbox={live ? undefined : "allow-same-origin"}
       className="block w-full border-0 bg-white"
       style={{ height: fit ? height : "100%", minHeight }}
     />

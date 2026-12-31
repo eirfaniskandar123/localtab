@@ -13,6 +13,7 @@ import { type UiComponent, componentById } from "@/lib/ui-theme/components";
 import { ORDER_MENU, askHtml, menuBlade, menuHtml, popUpBlade, popUpHtml } from "@/lib/ui-theme/components/actions";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { START_HTML } from "@/lib/ui-theme/components/data-table";
+import { TRY } from "@/lib/ui-theme/components/forms-try";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
@@ -106,7 +107,19 @@ const IN_PAGE: Record<string, InPage> = {
     preview: `<table class="ui-table"><tbody>${["#1042", "#1041", "#1040"].map((n) => `<tr><td>${n}</td><td class="text-end">${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash", iconOnly: true })}</td></tr>`).join("")}</tbody></table>`,
   },
 };
-const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
+const SAVE = btnHtml({ label: "Save", type: "submit" });
+/** A form input goes in a form of your own. */
+function inForm(c: UiComponent): InPage {
+  const { html, blade } = TRY[c.id].make(TRY[c.id].start);
+  const files = c.id === "file" ? ' enctype="multipart/form-data"' : "";
+  return {
+    page: (code) => (isBlade(code) ? `<form method="POST" action="{{ route('orders.store') }}"${files}>\n    @csrf\n    ${inside(code, 4)}\n    <button type="submit" class="ui-btn">Save</button>\n</form>` : `<form method="post" action="/orders"${files}>\n    ${inside(code, 4)}\n    <button type="submit" class="ui-btn">Save</button>\n</form>`),
+    blade,
+    html,
+    preview: `<div class="d-grid gap-3" style="width:min(100%,22rem)">${html}<div>${SAVE}</div></div>`,
+  };
+}
+const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? inForm(c) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
 /** Menus, pop-ups and the like open with Bootstrap's own JavaScript. */
 const opensWithBootstrap = (c: UiComponent) => c.examples.some((e) => /data-bs-(toggle|dismiss)/.test(e.html));
 
@@ -234,9 +247,10 @@ export function SetUp({ id }: { id: string }) {
           </p>
           <div className="cx-result">
             <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
-            <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }}>
+            {/* A calendar has no room to open here. It does in the part to try it in. */}
+            <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }} inert={c.script && c.id in TRY}>
               <span>On your page</span>
-              <LazyFrame title={`${c.name} on your page`} html={noLinks(use.preview ?? use.html)} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
+              <LazyFrame title={`${c.name} on your page`} html={noLinks(use.preview ?? use.html)} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} live />
             </div>
           </div>
         </li>

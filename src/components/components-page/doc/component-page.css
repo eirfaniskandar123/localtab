@@ -193,6 +193,11 @@
   --ink: #e6e8ec;
   color-scheme: dark;
 }
+/* An example makes room before its list opens, so the new height has to be there at once. With less motion, globals.css gives
+   everything a very short transition, and that is one picture too late. */
+.cx-show iframe {
+  transition: none !important;
+}
 .cx [data-mode] iframe {
   position: relative;
   background: none;
@@ -404,6 +409,10 @@
   background: var(--card);
 }
 .cx-choices > div[data-wide] {
+  grid-column: 1 / -1;
+}
+/* The last one of an odd number takes the whole row. On a phone, the rules below decide. */
+:where(.cx-choices:not(:has(> [data-wide]))) > div:where(:last-child:nth-child(odd)) {
   grid-column: 1 / -1;
 }
 .cx-choices dt {

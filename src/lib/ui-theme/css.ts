@@ -749,7 +749,7 @@ function others(s: UiSettings): string[] {
       "border-radius: min(var(--ui-radius), .3125em);",
     ]),
     rule('.ui-check input[type="radio"]', ["border-radius: 50%;"]),
-    rule(".ui-check input:checked,\n.ui-check input:indeterminate", ["background-color: var(--ui-primary);", "border-color: var(--ui-primary);"]),
+    rule(".ui-check input:checked,\n.ui-check input[type=\"checkbox\"]:indeterminate", ["background-color: var(--ui-primary);", "border-color: var(--ui-primary);"]),
     rule('.ui-check input[type="checkbox"]:checked', [`background-image: ${check};`]),
     rule('.ui-check input[type="checkbox"]:indeterminate', [`background-image: ${dash};`]),
     rule('.ui-check input[type="radio"]:checked', ["background-image: radial-gradient(circle, var(--ui-primary-on) 0 30%, transparent 34%);", "background-size: 100%;"]),

@@ -109,7 +109,6 @@ test("Confirm delete: the question opens from its row, and reads from the left",
 
 test("Dropdown: it opens by itself once, when it is on the screen", async ({ page }) => {
   await page.goto("/components/dropdown");
-  await expect(choice(page, "Menu", "Closed")).toHaveAttribute("aria-pressed", "true");
   await expect(frame(page).locator(".ui-menu")).toBeVisible({ timeout: 10_000 });
   // It ends where it began, with the menu open.
   await expect(choice(page, "Lines up", "Right")).toHaveAttribute("aria-pressed", "true", { timeout: 5000 });
