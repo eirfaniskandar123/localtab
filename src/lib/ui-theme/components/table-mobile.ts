@@ -62,7 +62,7 @@ const B = {
 
 const cards = { cols: ["order", "customer", "status", "total"], rows: ROWS, actions: true };
 const wide = { cols: ["order", "customer", "date", "payment", "items", "status", "total"], rows: ROWS };
-const priority = { date: 2, payment: 3, items: 3 };
+const priority = { date: 2, payment: 3, items: 3, status: 2 };
 
 /** The orders with a sort link and an edit button, as the choices on the Table page say. */
 export function phoneTable(o: { mode: string; look: string; compact: boolean; none: boolean }): { html: string; blade: string } {
@@ -117,7 +117,7 @@ export const TABLE_MOBILE: UiExample[] = [
     since: 5,
     title: "On phones: fewer columns",
     text: 'Give the less important columns a priority. <code>data-priority="3"</code> folds away first, below 48rem, then <code>"2"</code>, below 40rem. ui.js adds a button to the first cell that shows the folded values underneath. Don\'t give the first column a priority.',
-    blade: `<x-ui.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" :priority="['Date' => 2, 'Payment' => 3, 'Items' => 3]" mobile="columns">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-ui.table>`,
+    blade: `<x-ui.table :headers="['Order', 'Customer', 'Date', 'Payment', 'Items', 'Status', 'Total']" :priority="['Date' => 2, 'Payment' => 3, 'Items' => 3, 'Status' => 2]" mobile="columns">\n${bladeRows([B.order, B.customer, B.date, B.payment, B.items, B.status, B.total])}\n</x-ui.table>`,
     html: table({ ...wide, mode: "columns", priority }),
     preview: phone(table({ ...wide, mode: "columns", priority })),
   },

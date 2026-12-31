@@ -86,6 +86,8 @@ test("Table: what it does on a phone is shown on a phone", async ({ page }) => {
   await choice(page, "On a phone", "Fewer columns").click();
   const more = frame(page).locator(".ui-table-more");
   await expect(more).toHaveCount(3);
+  // What is left fits without a scroll.
+  await expect.poll(() => frame(page).locator(".ui-table-wrap").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   for (const i of [0, 1, 2]) await more.nth(i).click();
   await expect(frame(page).getByText("3 Dec 2026").filter({ visible: true })).toHaveCount(2);
   await expect.poll(() => frame(page).locator(".ui-table-wrap").evaluate((e) => e.getBoundingClientRect().bottom <= innerHeight)).toBe(true);

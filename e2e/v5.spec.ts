@@ -90,7 +90,7 @@ test("columns: on a phone the less important columns fold away behind a button",
   await expect(more).toHaveAttribute("aria-expanded", "true");
   const details = page.locator("tr.ui-table-details");
   await expect(details).toHaveCount(1);
-  await expect(details.locator("dt")).toHaveText(["Date", "Payment", "Items"]);
+  await expect(details.locator("dt")).toHaveText(["Date", "Payment", "Items", "Status"]);
   await expect(details.locator("dd").first()).toHaveText("3 Dec 2026");
   await expect(more).toHaveAttribute("aria-controls", (await details.getAttribute("id"))!);
   await more.click();

@@ -374,7 +374,7 @@ const icon: Try = {
 const table: Try = {
   tall: 330,
   // With fewer columns, there is room to open every row.
-  tallOnPhone: (v) => (v.rows === "none" ? 250 : ({ scroll: 390, cards: 540, columns: 600 }[v.phone] ?? 330)),
+  tallOnPhone: (v) => (v.rows === "none" ? 250 : ({ scroll: 390, cards: 540, columns: 690 }[v.phone] ?? 330)),
   room: "none",
   screens: true,
   start: { phone: "", look: "hover", height: "normal", rows: "some" },
