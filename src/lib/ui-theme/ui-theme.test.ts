@@ -216,10 +216,19 @@ describe("theme options", () => {
   });
   it("rings have each button's own colour, with the primary one for everything else", () => {
     for (const css of [uiCss(DEFAULT_UI), uiCss(BUSY)]) {
-      expect(vars(css, ".ui-btn")["--ui-ring-color"]).toBe("var(--c)");
+      expect(vars(css, ".ui-btn")["--ui-ring-color"]).toBe("var(--c-ring)");
+      expect(vars(css, ".ui-btn")["--c-ring"]).toBe("var(--c)");
       expect(vars(css, ":root")["--ui-ring-color"]).toBe("var(--ui-primary)");
       expect(css).toMatch(/\.ui-check input\[aria-invalid="true"\] \{[^}]*--ui-ring-color: var\(--ui-danger\)/);
     }
+    // One that would vanish on the page takes the colour of the words instead.
+    const css = uiCss(DEFAULT_UI);
+    const shade = (sh: number) => css.match(new RegExp(`\\.ui-btn-primary-${sh},[^{]*\\{([^}]*)`))![1].includes("--c-ring: var(--c-text)");
+    expect([50, 100, 200, 950].map(shade)).toEqual([true, true, true, true]);
+    expect([500, 600].map(shade)).toEqual([false, false]);
+    const pale = uiCss({ ...DEFAULT_UI, colors: { ...DEFAULT_UI.colors, primary: "#fef9c3" } });
+    expect(vars(pale, ".ui-btn")["--c-ring"]).toBe("var(--c-text)");
+    expect(pale).toMatch(/\.ui-btn-success,[^{]*\{[^}]*--c-ring: var\(--c\)/);
     // Beside a gap it is at full strength. Against the button itself it is lighter.
     expect(vars(uiCss(DEFAULT_UI), ".ui-btn")["--ui-ring"]).not.toContain("color-mix");
     expect(vars(uiCss(BUSY), ".ui-btn")["--ui-ring"]).toContain("60%");

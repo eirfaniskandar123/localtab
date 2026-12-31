@@ -358,6 +358,12 @@ function bootstrapColours(s: UiSettings, scales: Record<string, Scale>, N: { lig
   return out;
 }
 
+/** Too close to the page for a ring: a very pale shade on white, or a very dark one in dark mode. That ring takes the colour of the words, which can be read on both. */
+export function faintRing(s: UiSettings, hex: string): boolean {
+  const { light, dark } = themeSurfaces(s);
+  return contrast(hex, light.bg) < 2.2 || (s.dark !== "off" && contrast(hex, dark.bg) < 2.2);
+}
+
 function buttons(s: UiSettings): string[] {
   return [
     heading("Button", '<button class="ui-btn">, plus a style (ui-btn-soft, -outline, -ghost, -link), a colour', "(ui-btn-danger, ui-btn-primary-700) and a size (ui-btn-sm, ui-btn-lg, md:ui-btn-lg)."),
@@ -365,7 +371,7 @@ function buttons(s: UiSettings): string[] {
       "--c: var(--ui-primary);",
       "--c-on: var(--ui-primary-on);",
       "--c-text: var(--ui-primary-text);",
-      s.ring.color === "match" && "--ui-ring-color: var(--c);",
+      ...(s.ring.color === "match" ? [`--c-ring: var(${faintRing(s, s.colors.primary) ? "--c-text" : "--c"});`, "--ui-ring-color: var(--c-ring);"] : []),
       buttonRing(s),
       "box-sizing: border-box;",
       "display: inline-flex;",
@@ -1399,15 +1405,18 @@ function tones(s: UiSettings, included: ReadonlySet<string>): string[] {
   const out: string[] = [];
   // Each colour variant is written once for every component that has it. A left-out component's go with it.
   const names = (c: string, only?: string[]) => TONE_PREFIX.filter(([p, id]) => included.has(id) && (!only || only.includes(p))).map(([p]) => `.ui-${p}-${c}`);
+  // A button starts with the ring of the primary colour. A colour or shade says so when its own is different.
+  const faint = faintRing(s, s.colors.primary);
+  const ring = (hex: string) => s.ring.color === "match" && included.has("button") && faintRing(s, hex) !== faint && `--c-ring: var(${faint ? "--c" : "--c-text"});`;
   if (names("x").length) out.push(heading("Colours", "ui-btn-success, ui-badge-danger, ui-alert-warning … and any shade: ui-btn-primary-700."));
   for (const c of colorNames(s)) {
-    if (names(c).length) out.push(rule(names(c).join(",\n"), [`--c: var(--ui-${c});`, `--c-on: var(--ui-${c}-on);`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
+    if (names(c).length) out.push(rule(names(c).join(",\n"), [`--c: var(--ui-${c});`, `--c-on: var(--ui-${c}-on);`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`, ring(colorHex(s, c))]));
   }
   for (const c of colorNames(s)) {
     const sc = buildScale(colorHex(s, c));
     for (const sh of SHADES) {
       const list = names(`${c}-${sh}`, ["btn", "badge", "progress"]);
-      if (list.length) out.push(rule(list.join(",\n"), [`--c: var(--ui-${c}-${sh});`, `--c-on: ${inkOn(sc.shades[sh])};`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`]));
+      if (list.length) out.push(rule(list.join(",\n"), [`--c: var(--ui-${c}-${sh});`, `--c-on: ${inkOn(sc.shades[sh])};`, `--c-text: var(--ui-${c}-text);`, `--c-ghost: var(--ui-${c}-text);`, ring(sc.shades[sh])]));
     }
   }
   out.push(heading("Text colours"), rule(".ui-text-muted", ["color: var(--ui-muted);"]));

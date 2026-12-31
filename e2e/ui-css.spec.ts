@@ -115,7 +115,7 @@ test("keyboard focus shows the ring; md: sizes switch at the md width", async ({
 
 test("the focus ring has the button's own colour, in every style, light and dark", async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const colours = ["primary", "secondary", "success", "warning", "danger", "info", "primary-700"];
+  const colours = ["primary", "secondary", "success", "warning", "danger", "info", "primary-600"];
   const buttons = ["", "ui-btn-soft", "ui-btn-outline", "ui-btn-ghost"].flatMap((style) => colours.map((c) => `<button class="ui-btn ${style} ui-btn-${c}">Save</button>`));
   for (const mode of ["light", "dark"]) {
     await page.setContent(doc(baseURL!, true, buttons.join(" "), ` data-bs-theme="${mode}"`));
@@ -131,6 +131,29 @@ test("the focus ring has the button's own colour, in every style, light and dark
         return [colour, getComputedStyle(e).boxShadow];
       });
       expect(ring, `${mode}: ${buttons[i]}`).toContain(own);
+    }
+    // Every shade has a ring that can be seen on the page.
+    const shades = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].flatMap((n) => ["primary", "warning"].map((c) => `${c}-${n}`));
+    await page.setContent(doc(baseURL!, true, shades.map((c) => `<button class="ui-btn ui-btn-${c}">Save</button>`).join(" "), ` data-bs-theme="${mode}"`));
+    await expect.poll(() => page.locator(".ui-btn").first().evaluate((e) => getComputedStyle(e).display)).toBe("inline-flex");
+    for (const shade of shades) {
+      await page.keyboard.press("Tab");
+      const seen = await page.evaluate(() => {
+        const [page2d] = [document.createElement("canvas").getContext("2d", { willReadFrequently: true })!];
+        const light = (value: string) => {
+          const spot = document.body.appendChild(document.createElement("i"));
+          spot.style.color = value;
+          page2d.fillStyle = getComputedStyle(spot).color;
+          spot.remove();
+          page2d.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...page2d.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+        };
+        const style = getComputedStyle(document.activeElement!);
+        const [a, b] = [light(style.getPropertyValue("--ui-ring-color")), light(style.getPropertyValue("--ui-bg"))];
+        return Math.max(a, b) / Math.min(a, b);
+      });
+      expect(seen, `${mode}: ${shade}`).toBeGreaterThan(2.15);
     }
   }
 });

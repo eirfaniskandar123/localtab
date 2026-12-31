@@ -123,8 +123,16 @@ export function TryStage({ id }: { id: string }) {
     if (t.opens && calm()) setOpen(true);
   }, [t.opens]);
   const clicks = t.clicks ?? [];
+  // A click elsewhere can end it halfway through one of its own: then the choices are the same, and only the display is behind.
+  const finish = () => {
+    setV(t.start);
+    if (!clicks.length) return;
+    draw();
+    // A section that was still opening or closing says so at the end of its movement.
+    window.setTimeout(hands.unless([[0, draw]])[0][1], 500);
+  };
   const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms)) + 1500;
-  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), [last, () => setV(t.start)]]), undefined, display);
+  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), [last, finish]]), undefined, display);
 
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;

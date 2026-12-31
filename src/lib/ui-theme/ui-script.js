@@ -1000,12 +1000,14 @@ export function uiEnhance(root) {
   function colourCodes(where) {
     const PARTS = { bg: "background-color", text: "color", border: "border-color" };
     const store = doc.uiColourCodes || (doc.uiColourCodes = { rules: new Map(), style: null, watching: false });
-    const inkOn = (hex) => {
+    const lightOf = (hex) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      // White, or the same near-black as ui.css where white is harder to read.
-      return 1.05 / (light + 0.05) >= (light + 0.05) / 0.059189 ? "#ffffff" : "#111827";
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
     };
+    // White, or the same near-black as ui.css where white is harder to read.
+    const inkOn = (hex) => (1.05 / lightOf(hex) >= lightOf(hex) / 0.059189 ? "#ffffff" : "#111827");
+    // The focus ring: the colour itself, or that of the words when it's too close to a white or a dark page.
+    const ringOf = (hex) => (1.05 / lightOf(hex) < 2.2 || lightOf(hex) / 0.059189 < 2.2 ? "--c-text" : "--c");
     const ruleFor = (cls) => {
       const m = /^(?:(hover|focus):)?(?:ui-(btn|badge|alert|progress|avatar|toast|timeline-dot|bg|text|border)|(btn|btn-outline))-\[#([0-9a-f]{3}|[0-9a-f]{6})\]$/i.exec(cls);
       if (!m || (m[1] && !PARTS[m[2]])) return "";
@@ -1021,7 +1023,7 @@ export function uiEnhance(root) {
         return `${at}{${Object.keys(all).map((k) => `--bs-btn-${k}:${all[k]}`).join(";")}}`;
       }
       const words = `color-mix(in oklab,${hex} 62%,var(--ui-text))`;
-      const own = m[2] === "btn" ? ["hover", "press", "selected"].map((k) => `;--c-${k}:initial;--c-${k}-on:initial`).join("") : "";
+      const own = m[2] === "btn" ? ["hover", "press", "selected"].map((k) => `;--c-${k}:initial;--c-${k}-on:initial`).join("") + `;--c-ring:var(${ringOf(hex)})` : "";
       return `${at}{--c:${hex};--c-on:${on};--c-text:${words};--c-ghost:${words}${own}}`;
     };
     const read = (els) => {

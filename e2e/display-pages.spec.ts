@@ -117,6 +117,18 @@ test("Accordion opens in its frame, the avatar has a picture, and the stat card 
   await expect(frame(page).locator(".ui-sparkline svg")).toBeVisible();
 });
 
+test("Accordion: a click that ends the demo halfway leaves the display as its options say", async ({ page }) => {
+  await page.goto("/components/accordion");
+  const open = frame(page).locator(".ui-accordion-button");
+  // The demo closed the first question and opened the second.
+  await expect(open.nth(1)).toHaveAttribute("aria-expanded", "true", { timeout: 20_000 });
+  await stage(page).locator("dt").first().click();
+  await page.waitForTimeout(700);
+  await expect(choice(page, "Starts with", "First open")).toHaveAttribute("aria-pressed", "true");
+  await expect(open.nth(0)).toHaveAttribute("aria-expanded", "true");
+  await expect(frame(page).locator(".ui-accordion .collapse.show")).toHaveCount(1);
+});
+
 test("Data display: a playground shows what it can do once, and ends where it began", async ({ page }) => {
   await page.goto("/components/progress");
   const now = frame(page).getByRole("progressbar");
