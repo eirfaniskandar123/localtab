@@ -666,7 +666,7 @@ export const METER_LIST: UiComponent = {
 
 /* ---------- Sparkline (ui.js) ---------- */
 
-const sparkLabel = (vals: number[], what: string) => `${what}, from ${nf.format(vals[0])} to ${nf.format(vals[vals.length - 1])}`;
+export const sparkLabel = (vals: number[], what: string) => `${what}, from ${nf.format(vals[0])} to ${nf.format(vals[vals.length - 1])}`;
 const VISITS = [120, 132, 128, 150, 147, 160, 171, 165, 182, 190, 186, 204];
 
 export const SPARKLINE: UiComponent = {

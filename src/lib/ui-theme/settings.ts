@@ -165,7 +165,7 @@ export type DensityId = "compact" | "comfy" | "roomy";
 export type HoverId = "subtle" | "medium" | "strong";
 export type PressId = "none" | "slight" | "deep";
 export type MotionId = "off" | "subtle" | "lively";
-export type RingColor = "brand" | "match" | "text";
+export type RingColor = "match" | "primary" | "text";
 export type BreakpointPreset = "bootstrap" | "custom";
 
 export const BREAKPOINT_NAMES = ["sm", "md", "lg", "xl", "xxl"] as const;
@@ -287,7 +287,7 @@ export const DEFAULT_UI: UiSettings = {
   breakpointPreset: "bootstrap",
   breakpoints: { ...BREAKPOINTS.bootstrap },
   hover: "medium",
-  ring: { width: 2, color: "brand", gap: 2 },
+  ring: { width: 2, color: "match", gap: 2 },
   press: "slight",
   disabled: 55,
   motion: "subtle",
@@ -408,6 +408,7 @@ export function cleanSettings(input: unknown): UiSettings {
   const oldTailwind = o.breakpointPreset === "tailwind";
   const breakpointPreset = oldTailwind ? "custom" : oneOf(o.breakpointPreset, ["bootstrap", "custom"] as const, d.breakpointPreset);
   const breakpoints = oldTailwind ? { ...OLD_TAILWIND } : breakpointPreset === "custom" ? cleanBreakpoints(o.breakpoints, BREAKPOINTS.bootstrap) : { ...BREAKPOINTS.bootstrap };
+  // "brand" is what files before 2.16.2 say. It was the default, so they can't tell whether someone chose it: they get the new default.
   const ring = obj(o.ring);
   return {
     v: 1,
@@ -427,7 +428,7 @@ export function cleanSettings(input: unknown): UiSettings {
     breakpointPreset,
     breakpoints,
     hover: oneOf(o.hover, ["subtle", "medium", "strong"] as const, d.hover),
-    ring: { width: int(ring.width, 1, 4, d.ring.width), color: oneOf(ring.color, ["brand", "match", "text"] as const, d.ring.color), gap: int(ring.gap, 0, 4, d.ring.gap) },
+    ring: { width: int(ring.width, 1, 4, d.ring.width), color: oneOf(ring.color, ["match", "primary", "text"] as const, d.ring.color), gap: int(ring.gap, 0, 4, d.ring.gap) },
     press: oneOf(o.press, ["none", "slight", "deep"] as const, d.press),
     disabled: int(o.disabled, 30, 80, d.disabled),
     motion: oneOf(o.motion, ["off", "subtle", "lively"] as const, d.motion),

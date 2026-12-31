@@ -13,7 +13,7 @@ import { type UiComponent, componentById } from "@/lib/ui-theme/components";
 import { ORDER_MENU, askHtml, menuBlade, menuHtml, popUpBlade, popUpHtml } from "@/lib/ui-theme/components/actions";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { START_HTML } from "@/lib/ui-theme/components/data-table";
-import { TRY } from "@/lib/ui-theme/components/forms-try";
+import { TRY } from "@/lib/ui-theme/components/tries";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
@@ -119,7 +119,13 @@ function inForm(c: UiComponent): InPage {
     preview: `<div class="d-grid gap-3" style="width:min(100%,22rem)">${html}<div>${SAVE}</div></div>`,
   };
 }
-const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? inForm(c) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
+/** Anything else is as it is in the part to try it in. */
+function asTried(c: UiComponent): InPage {
+  const t = TRY[c.id];
+  const { html, blade } = t.make(t.start);
+  return { page: (code) => code, blade, html, preview: t.room === "none" ? html : t.middle || c.id === "badge" ? (t.draw?.(html) ?? html) : `<div style="width:min(100%,${t.room ?? "28rem"})">${html}</div>` };
+}
+const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? (c.group === "forms" ? inForm(c) : asTried(c)) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
 /** Menus, pop-ups and the like open with Bootstrap's own JavaScript. */
 const opensWithBootstrap = (c: UiComponent) => c.examples.some((e) => /data-bs-(toggle|dismiss)/.test(e.html));
 

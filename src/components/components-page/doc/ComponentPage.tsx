@@ -5,7 +5,7 @@ import { Ground } from "@/components/folder/Ground";
 import { type Place, OnThisPage } from "@/components/tool/page/OnThisPage";
 import { Sidebar } from "@/components/ui-library/Nav";
 import { GROUPS, UI_COMPONENTS, type UiComponent } from "@/lib/ui-theme/components";
-import { TRY } from "@/lib/ui-theme/components/forms-try";
+import { TRY } from "@/lib/ui-theme/components/tries";
 import { DRAWINGS } from "@/lib/ui-theme/overview";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { ButtonStage } from "./ButtonStage";
@@ -13,12 +13,12 @@ import { ConfirmStage } from "./ConfirmStage";
 import { DropdownStage } from "./DropdownStage";
 import { Examples } from "./Examples";
 import { examplesOf } from "./examples-of";
-import { FieldStage } from "./FieldStage";
 import { FirstLook } from "./FirstLook";
 import { LibraryProvider } from "./library";
 import { PopUpStage } from "./PopUpStage";
 import { SetUp } from "./SetUp";
 import { TableStage } from "./TableStage";
+import { TryStage } from "./TryStage";
 import { Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
@@ -57,7 +57,7 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
   const i = UI_COMPONENTS.indexOf(c);
   const [before, after] = [UI_COMPONENTS[i - 1], UI_COMPONENTS[i + 1]];
   const Stage = STAGES[c.id];
-  const stage = Stage ? <Stage /> : c.id in TRY ? <FieldStage id={c.id} /> : null;
+  const stage = Stage ? <Stage /> : c.id in TRY ? <TryStage id={c.id} /> : null;
   const examples = examplesOf(c);
   const places: Place[] = [
     stage ? { id: "playground", name: "Try it" } : { id: "preview", name: "Preview" },

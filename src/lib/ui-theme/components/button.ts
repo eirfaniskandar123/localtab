@@ -217,7 +217,7 @@ export const BUTTON: UiComponent = {
   ],
   a11y: [
     "<b>Keyboard.</b> It's a real <code>&lt;button&gt;</code>, or an <code>&lt;a&gt;</code> with <code>href</code>, so Tab, Enter and Space work.",
-    "<b>Focus ring.</b> It shows for keyboard users only, in your theme's ring colour.",
+    "<b>Focus ring.</b> It shows for keyboard users only, in the button's own colour. Theme Builder can give every button the same one.",
     '<b>Loading.</b> The button is disabled and has <code>aria-busy="true"</code>, so screen readers know something is happening.',
     "<b>Icon only.</b> The <code>label</code> becomes the button's <code>aria-label</code> and its tooltip. The tooltip shows on hover and keyboard focus.",
   ],

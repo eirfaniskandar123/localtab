@@ -112,3 +112,25 @@ test("keyboard focus shows the ring; md: sizes switch at the md width", async ({
   // Ring = a 2px gap in the background colour, then 2px of brand colour (4px out in total).
   await expect.poll(() => page.locator("#b").evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(/0px 0px 0px 2px.*0px 0px 0px 4px/);
 });
+
+test("the focus ring has the button's own colour, in every style, light and dark", async ({ page, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const colours = ["primary", "secondary", "success", "warning", "danger", "info", "primary-700"];
+  const buttons = ["", "ui-btn-soft", "ui-btn-outline", "ui-btn-ghost"].flatMap((style) => colours.map((c) => `<button class="ui-btn ${style} ui-btn-${c}">Save</button>`));
+  for (const mode of ["light", "dark"]) {
+    await page.setContent(doc(baseURL!, true, buttons.join(" "), ` data-bs-theme="${mode}"`));
+    await expect.poll(() => page.locator(".ui-btn").first().evaluate((e) => getComputedStyle(e).display)).toBe("inline-flex");
+    for (let i = 0; i < buttons.length; i++) {
+      await page.keyboard.press("Tab");
+      const [own, ring] = await page.evaluate(() => {
+        const e = document.activeElement!;
+        const own = document.body.appendChild(document.createElement("i"));
+        own.style.color = getComputedStyle(e).getPropertyValue("--c");
+        const colour = getComputedStyle(own).color;
+        own.remove();
+        return [colour, getComputedStyle(e).boxShadow];
+      });
+      expect(ring, `${mode}: ${buttons[i]}`).toContain(own);
+    }
+  }
+});

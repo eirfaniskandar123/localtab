@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { UI_COMPONENTS, componentById } from ".";
+import { DISPLAY_TRY } from "./display-try";
+import type { Try, Values } from "./forms-try";
+
+/** Every choice of every option, on its own and after each of the others, as clicks would make it. */
+function each(t: Try): Values[] {
+  const pick = (from: Values) => t.options(from).flatMap((o) => o.values.map(([value]) => ((patch) => t.fix?.({ ...from, ...patch }, patch) ?? { ...from, ...patch })({ [o.id]: value })));
+  const one = pick(t.start);
+  return [t.start, ...one, ...one.flatMap(pick)];
+}
+const optionsOf = (id: string) => componentById(id)!.options.flatMap(([name]) => name.split(/[ ,]+/).map((n) => n.replace(/^:/, "")));
+
+describe("the playgrounds of Data display", () => {
+  it("has one for each of its components, except the data table, which has its own", () => {
+    expect(Object.keys(DISPLAY_TRY).sort()).toEqual(UI_COMPONENTS.filter((c) => c.group === "display" && c.id !== "data-table").map((c) => c.id).sort());
+  });
+  for (const [id, t] of Object.entries(DISPLAY_TRY)) {
+    const [first] = componentById(id)!.examples;
+    // The page leaves the first example out of its list, unless the playground stands apart.
+    it(`${id} starts with its first example, or says it stands apart`, () => {
+      const { html, blade } = t.make(t.start);
+      const same = blade === first.blade && html === first.html;
+      expect(same).toBe(!t.apart);
+      if (!t.apart) {
+        expect(blade).toBe(first.blade);
+        expect(html).toBe(first.html);
+      }
+    });
+
+    it(`${id} writes every choice, and only with options its components have`, () => {
+      for (const v of each(t)) {
+        const { html, blade } = t.make(v);
+        expect(html + blade).not.toMatch(/undefined|\[object/);
+        for (const [, name, attrs] of blade.replace(/"[^"]*"/g, '""').matchAll(/<x-ui\.([a-z-]+)([^>]*?)\/?>/g)) {
+          for (const [, a] of attrs.matchAll(/(?:^|\s):?([a-z][a-z-]*)/g)) expect([...optionsOf(name), "style", "class", "aria-label"], `${a} of ${name} in ${blade}`).toContain(a);
+        }
+        const names = [...html.matchAll(/ id="([^"]+)"/g)].map(([, x]) => x);
+        expect(new Set(names).size).toBe(names.length);
+        for (const [, of] of html.matchAll(/(?:aria-controls|for)="([^"]+)"/g)) expect(names).toContain(of);
+        // What it clicks by itself is there to click.
+        if (v === t.start) for (const [, what] of t.clicks ?? []) expect(html).toContain(what.slice(1, -1));
+      }
+    });
+
+    it(`${id} never keeps a value its options don't have`, () => {
+      for (const v of each(t)) for (const o of t.options(v)) expect(o.values.map(([x]) => x), `${o.id} of ${id}`).toContain(v[o.id]);
+    });
+  }
+});

@@ -294,10 +294,10 @@ export const LIST_GROUP: UiComponent = {
 `,
 };
 
-const accItem = (id: string, title: string, body: string, open: boolean) =>
+export const accItem = (id: string, title: string, body: string, open: boolean) =>
   `  <div class="ui-accordion-item">\n    <h3 class="ui-accordion-heading">\n      <button type="button" class="ui-accordion-button" data-bs-toggle="collapse" data-bs-target="#${id}" aria-expanded="${open}" aria-controls="${id}">${title}${svg("caret-down")}</button>\n    </h3>\n    <div id="${id}" class="collapse${open ? " show" : ""}">\n      <div class="ui-accordion-body">${body}</div>\n    </div>\n  </div>`;
 
-const FAQ: [string, string][] = [
+export const FAQ: [string, string][] = [
   ["When will my order ship?", "Orders placed before 3 pm ship the same day. Later orders ship the next working day."],
   ["Can I change my address?", "Yes, until the order ships. Open the order and choose Change address."],
   ["How do refunds work?", "Refunds go back to the card you paid with, within 5 working days."],

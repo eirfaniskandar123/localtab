@@ -4,7 +4,7 @@ import { fileHtml, rangeHtml } from "./forms-more";
 import { colourHtml } from "./forms-v2";
 import { esc } from "./types";
 
-/** What is chosen in a playground of a form input: a value for each of its options. */
+/** What is chosen in a playground: a value for each of its options. */
 export type Values = Record<string, string>;
 export interface TryOption {
   id: string;
@@ -12,19 +12,39 @@ export interface TryOption {
   values: readonly (readonly [value: string, name: string])[];
   /** Short enough to share a row with its neighbour on a phone. */
   half?: boolean;
+  /** Too many choices for half a row. */
+  wide?: boolean;
+  /** Colours of the theme, picked by eye. */
+  colour?: boolean;
+  /** About what it does on a phone, so picking one shows it on a phone. */
+  onPhone?: boolean;
 }
 export interface Try {
   options: (v: Values) => TryOption[];
   /** What it starts with. It is the first example of the component. */
   start: Values;
+  /** It starts with something else than the first example, which stays in the list. This is said about it instead. */
+  apart?: string;
   /** Choices that need another one: the state "Error" with an empty first choice, or RM beside a price. */
   fix?: (next: Values, patch: Values) => Values;
   make: (v: Values) => { html: string; blade: string };
+  /** What is drawn, where that can't be what the code says: a photo that is on your site. */
+  draw?: (html: string) => string;
+  /** The page around it, with an empty data-spot where it goes. Without it: a form as wide as `room`. */
+  page?: string;
+  /** How wide it gets, 28rem without it. */
+  room?: string;
+  /** Something small, in the middle of the display. */
+  middle?: boolean;
+  /** Something to know about the choice. */
+  note?: (v: Values) => string | false;
   /** What it shows by itself, once. Then it goes back to the start. */
   show: [ms: number, patch: Values][];
+  /** And what it clicks by itself, in the display. */
+  clicks?: [ms: number, selector: string][];
   /** The height of its frame. A calendar or a list needs room below its field. */
-  tall: number;
-  tallOnPhone?: number;
+  tall: number | ((v: Values) => number);
+  tallOnPhone?: number | ((v: Values) => number);
   /** What opens, for its own option: a list, a calendar. */
   opens?: string;
   /** That option shares a row with the next one on a phone. */
@@ -400,4 +420,4 @@ const time: Try = {
 };
 
 /** The form inputs with a playground, by component. The search box has nothing to choose. */
-export const TRY: Record<string, Try> = { input, textarea, select, checkbox, switch: toggle, radio, file, range, "select-menu": selectMenu, "colour-field": colour, "date-picker": date, "time-picker": time };
+export const FORMS_TRY: Record<string, Try> = { input, textarea, select, checkbox, switch: toggle, radio, file, range, "select-menu": selectMenu, "colour-field": colour, "date-picker": date, "time-picker": time };

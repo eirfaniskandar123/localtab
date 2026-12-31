@@ -3,6 +3,7 @@
  * compact rows and a header that stays. The previews are phone width, where the difference shows.
  */
 import { btnHtml } from "./button";
+import { svg } from "./icons";
 import type { UiExample } from "./types";
 
 const ROWS: { n: string; name: string; date: string; pay: string; items: number; status: string; colour: string; total: string }[] = [
@@ -62,6 +63,34 @@ const B = {
 const cards = { cols: ["order", "customer", "status", "total"], rows: ROWS, actions: true };
 const wide = { cols: ["order", "customer", "date", "payment", "items", "status", "total"], rows: ROWS };
 const priority = { date: 2, payment: 3, items: 3 };
+
+/** The orders with a sort link and an edit button, as the choices on the Table page say. */
+export function phoneTable(o: { mode: string; look: string; compact: boolean; none: boolean }): { html: string; blade: string } {
+  const many = o.mode === "scroll" || o.mode === "columns";
+  const keys = o.none ? ["order", "customer", "total"] : many ? wide.cols : cards.cols;
+  const p = (k: string) => (o.mode === "columns" && !o.none && k in priority ? ` data-priority="${priority[k as keyof typeof priority]}"` : "");
+  const head = keys.map((k) => (k === "total" && !o.none ? `<th scope="col" aria-sort="descending"><a href="?sort=total&amp;direction=asc" class="ui-table-sort">Total ${svg("arrow-down")}</a></th>` : `<th scope="col"${p(k)}>${COLS[k].name}</th>`));
+  if (!o.none) head.push('<th scope="col"><span class="visually-hidden">Actions</span></th>');
+  const row = (r: (typeof ROWS)[number]) => [...keys.map((k, i) => `<td${o.mode === "cards" && i ? ` data-label="${COLS[k].name}"` : ""}${p(k)}>${COLS[k].cell(r)}</td>`), `<td class="text-end">${edit(r)}</td>`];
+  const EMPTY = "No orders yet. They'll show here when customers buy.";
+  const body = o.none ? `      <tr><td colspan="3" class="ui-table-empty">${EMPTY}</td></tr>` : ROWS.map((r) => `      <tr>\n${row(r).map((c) => `        ${c}`).join("\n")}\n      </tr>`).join("\n");
+  const names = `ui-table${o.look === "plain" ? "" : ` ui-table-${o.look}`}${o.compact ? " ui-table-compact" : ""}`;
+  const table = `<div class="ui-table-wrap">\n  <table class="${names}">\n    <thead>\n      <tr>\n${head.map((h) => `        ${h}`).join("\n")}\n      </tr>\n    </thead>\n    <tbody>\n${body}\n    </tbody>\n  </table>\n</div>`;
+  const headers = keys.map((k) => (k === "total" && !o.none ? "'total' => 'Total'" : `'${COLS[k].name}'`));
+  if (!o.none) headers.push("''");
+  const attrs = [
+    `:headers="[${headers.join(", ")}]"`,
+    o.none && `empty="${EMPTY}"`,
+    o.look !== "plain" && o.look,
+    o.compact && "compact",
+    o.mode && `mobile="${o.mode}"`,
+    o.mode === "columns" && !o.none && `:priority="[${Object.entries(priority).map(([k, n]) => `'${COLS[k].name}' => ${n}`).join(", ")}]"`,
+  ].filter(Boolean).join(" ");
+  return {
+    html: o.mode ? `<div data-ui-mobile="${o.mode}">\n${table.replace(/^/gm, "  ")}\n</div>` : table,
+    blade: o.none ? `<x-ui.table ${attrs} />` : `<x-ui.table ${attrs}>\n${bladeRows([...keys.map((k) => B[k as keyof typeof B]), B.edit])}\n</x-ui.table>`,
+  };
+}
 
 export const TABLE_MOBILE: UiExample[] = [
   {

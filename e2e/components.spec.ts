@@ -32,45 +32,45 @@ test("the component library: index, search, and a component's page", async ({ pa
   await slow(page).toHaveURL(/\/components\/tabs$/);
   await expect(page.getByRole("heading", { name: "Tabs", level: 1 })).toBeVisible();
 
-  await page.goto("/components/card");
-  await expect(page.getByRole("heading", { name: "Card", level: 1 })).toBeVisible();
-  const example = page.getByRole("article", { name: "Card: With something next to the title" });
-  await expect(example.frameLocator("iframe").locator(".ui-card-header")).toBeVisible();
+  await page.goto("/components/alert");
+  await expect(page.getByRole("heading", { name: "Alert", level: 1 })).toBeVisible();
+  const example = page.getByRole("article", { name: "Alert: With a title and a button" });
+  await expect(example.frameLocator("iframe").locator(".ui-alert-danger")).toBeVisible();
   // Preview first; the code is one click away, HTML first, Blade one more.
   await example.getByRole("button", { name: "Code", exact: true }).click();
   const codeToShow = example.getByRole("group", { name: "Code to show" });
   await expect(codeToShow.getByRole("button")).toHaveText(["HTML", "Blade"]);
-  await expect(example.locator("pre code")).toContainText('class="ui-card-header"');
+  await expect(example.locator("pre code")).toContainText('class="ui-alert ui-alert-danger"');
   await codeToShow.getByRole("button", { name: "Blade" }).click();
-  await expect(example.locator("pre code")).toContainText("<x-ui.card");
+  await expect(example.locator("pre code")).toContainText("<x-ui.alert");
   await example.getByRole("button", { name: /^Copy Blade/ }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.card");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.alert");
   // The choice is remembered for every example.
-  const basic = page.getByRole("article", { name: "Card: Title, text and actions" });
+  const basic = page.getByRole("article", { name: "Alert: Colours" });
   await basic.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(basic.locator("pre code")).toContainText('<x-ui.card');
+  await expect(basic.locator("pre code")).toContainText('<x-ui.alert');
   await basic.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
-  await expect(basic.locator("pre code")).toContainText('class="ui-card"');
+  await expect(basic.locator("pre code")).toContainText('class="ui-alert"');
   // Back to the preview: it's still there, the same height (it stays in the page while the code shows).
   const frame = basic.locator("iframe");
   await basic.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(frame).toBeVisible();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-card").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-alert").length ?? 0)).toBeGreaterThan(0);
   // Tablet and phone widths, and Reload.
   await basic.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(basic.locator("[data-screen-switch]")).toContainText("375 px wide");
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentWindow?.innerWidth)).toBe(375);
   await basic.getByRole("button", { name: /^Reload the preview/ }).click();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-card").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-alert").length ?? 0)).toBeGreaterThan(0);
   await basic.getByRole("button", { name: "Desktop", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
-  await expect(page.getByText("resources/views/components/ui/card.blade.php").first()).toBeVisible();
+  await expect(page.getByText("resources/views/components/ui/alert.blade.php").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
   await expect(page.getByRole("link", { name: "ui.css (default look)" })).toHaveAttribute("href", "/ui.css");
   // The default look, until you open your own ui.css. No saved themes are offered here.
   await expect(page.getByRole("button", { name: "Use my ui.css…" })).toBeVisible();
   await expect(page.getByLabel("Theme for the examples")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/badge");
+  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/flash");
   expect(errors).toEqual([]);
 });
 
@@ -89,7 +89,7 @@ test("examples follow dark mode", async ({ page }) => {
 test("Use my ui.css shows the examples in that file's theme, in this tab only", async ({ page, context, request }) => {
   const css = await (await request.get("/ui.css")).text();
   const mine = css.replace('"name":"Default"', '"name":"Teal shop"').replace('"primary":"#4f46e5"', '"primary":"#0f766e"');
-  await page.goto("/components/badge");
+  await page.goto("/components/breadcrumb");
   // A file without settings is turned down with a message.
   await page.getByLabel("Open a ui.css file").setInputFiles({ name: "other.css", mimeType: "text/css", buffer: Buffer.from("body { color: red }") });
   await expect(page.getByText("That file has no Theme Builder settings.")).toBeVisible();
@@ -175,8 +175,8 @@ test("Button: three steps to add it, and a folder name of your own that all code
   expect(await copied()).toBe('<x-shop.button type="submit">Save order</x-shop.button>');
   await expect(page.locator("#playground pre code")).toHaveText("<x-shop.button>Save order</x-shop.button>");
   // It stays for the other pages, and no folder at all works too.
-  await page.goto("/components/card");
-  await expect(page.locator("#files")).toContainText("resources/views/components/shop/card.blade.php");
+  await page.goto("/components/breadcrumb");
+  await expect(page.locator("#files")).toContainText("resources/views/components/shop/breadcrumb.blade.php");
   await page.goto("/components/button");
   await steps.nth(1).getByLabel("Your folder").fill("");
   await expect(steps.nth(1)).toContainText("<x-button>");

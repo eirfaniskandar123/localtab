@@ -5,20 +5,25 @@ import { calm, useShow } from "@/components/bootstrap/motion";
 import { ScreenSwitch } from "@/components/ui/icon-switch";
 import type { Device } from "@/components/ui-library/DeviceFrame";
 import { componentById } from "@/lib/ui-theme/components";
-import { TRY, type Values } from "@/lib/ui-theme/components/forms-try";
+import type { Try, Values } from "@/lib/ui-theme/components/forms-try";
+import { TRY } from "@/lib/ui-theme/components/tries";
 import { formatHtml } from "@/lib/ui-theme/format-html";
+import { UI_COLORS, colorHex } from "@/lib/ui-theme/settings";
 import { uiEnhance } from "@/lib/ui-theme/ui-script";
 import { Code } from "./Code";
 import { useLib } from "./library";
-import { TWO_MONTHS } from "./examples-of";
+import { TWO_MONTHS, noLinks } from "./examples-of";
 import { morph } from "./morph";
-import { Option, Options, Pick } from "./Pick";
+import { Option, Options, Pick, PickColour } from "./Pick";
 import { Sheet, useHands, useScreen } from "./Sheet";
 import { CodeChoice, LookChoice } from "./ShowIn";
 
-/** The field stands in the middle, as wide as in a form. A form puts what people typed back to the start when a choice changes it. */
+/** A field stands in the middle, as wide as in a form. A form puts what people typed back to the start when a choice changes it. */
 const PAGE = '<form data-spot class="cx-field"></form>';
-const CSS = ".cx-field{max-width:28rem;margin-inline:auto;padding:36px 16px}" + TWO_MONTHS;
+/** Below a field stays the same room when its hint or a list shows. Anything else is in the middle from top to bottom too, unless it opens. */
+const cssOf = ({ room = "28rem", middle, opens, clicks }: Try, form: boolean) =>
+  `.cx-field{max-width:${room};margin-inline:auto;padding:36px 16px}.cx-field>*{margin-inline:auto}${middle ? ".cx-field{display:grid;place-items:center;min-height:100vh;padding-block:0}" : form || opens || clicks ? "" : ".cx-field{box-sizing:border-box;min-height:100vh;align-content:center}"}${TWO_MONTHS}`;
+const px = (tall: Try["tall"], v: Values) => (typeof tall === "function" ? tall(v) : tall);
 /** The button of a list, a calendar or the counters. */
 const opener = (d: Document | null) => d?.querySelector<HTMLElement>("[aria-haspopup][aria-expanded]") ?? null;
 const isOpen = (d: Document | null) => opener(d)?.getAttribute("aria-expanded") === "true";
@@ -38,8 +43,8 @@ function press(d: Document | null, open: boolean) {
   }
 }
 
-/** A part to try a form input: the real one, its options, and the code of what you chose. */
-export function FieldStage({ id }: { id: string }) {
+/** A part to try a component that is only options: the real one, its options, and the code of what you chose. */
+export function TryStage({ id }: { id: string }) {
   const c = componentById(id)!;
   const t = TRY[id];
   const lib = useLib();
@@ -48,10 +53,11 @@ export function FieldStage({ id }: { id: string }) {
   const [screen, setScreen] = useState<Device>("desktop");
   const at = useScreen(screen, true);
   const { html, blade } = useMemo(() => t.make(v), [t, v]);
+  const drawn = noLinks(t.draw?.(html) ?? html);
 
   const doc = useRef<Document | null>(null);
-  const now = useRef({ html, open });
-  now.current = { html, open };
+  const now = useRef({ html: drawn, open });
+  now.current = { html: drawn, open };
   const set = useCallback(
     (patch: Values) => {
       // What is disabled can't open, and an open list would cover the hint or the error.
@@ -79,9 +85,9 @@ export function FieldStage({ id }: { id: string }) {
   /** A plain field takes the new classes, so its colours go over into each other. ui.js makes its own fields again. */
   const draw = useCallback(() => {
     const d = doc.current;
-    const spot = d?.querySelector<HTMLFormElement>("[data-spot]");
+    const spot = d?.querySelector<HTMLElement>("[data-spot]");
     if (!d || !spot) return;
-    if (c.script) {
+    if (c.script || now.current.html.includes("data-ui-")) {
       spot.innerHTML = now.current.html;
       uiEnhance(spot);
       settle();
@@ -90,7 +96,7 @@ export function FieldStage({ id }: { id: string }) {
     const next = d.createElement("div");
     next.innerHTML = now.current.html;
     morph(spot, next);
-    spot.reset();
+    if (spot instanceof d.defaultView!.HTMLFormElement) spot.reset();
   }, [c.script, settle]);
   const hands = useHands();
   const seen = useRef<MutationObserver | null>(null);
@@ -108,7 +114,7 @@ export function FieldStage({ id }: { id: string }) {
     [draw, t.opens, hands],
   );
   useEffect(() => () => seen.current?.disconnect(), []);
-  useEffect(draw, [draw, html]);
+  useEffect(draw, [draw, drawn]);
   useEffect(settle, [settle, open]);
 
   const all = useRef<HTMLElement>(null);
@@ -116,14 +122,16 @@ export function FieldStage({ id }: { id: string }) {
   useEffect(() => {
     if (t.opens && calm()) setOpen(true);
   }, [t.opens]);
-  const last = t.show.at(-1)![0] + 1500;
-  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), [last, () => setV(t.start)]]), undefined, display);
+  const clicks = t.clicks ?? [];
+  const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms)) + 1500;
+  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), [last, () => setV(t.start)]]), undefined, display);
 
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;
+  const note = t.note?.(v);
   return (
     <section id="playground" ref={all} aria-label={`Try the ${c.name.toLowerCase()}`} className="cx-try">
-      <span id={first.id} className="cx-spot" />
+      {!t.apart && <span id={first.id} className="cx-spot" />}
       <div className="cx-card cx-tryer">
         <Options>
           {t.opens && (
@@ -132,18 +140,31 @@ export function FieldStage({ id }: { id: string }) {
             </Option>
           )}
           {t.options(v).map((o) => (
-            <Option key={o.id} name={o.name} half={o.half}>
-              <Pick label={o.name} value={v[o.id]} options={o.values} onPick={(to) => set({ [o.id]: to })} />
+            <Option key={o.id} name={o.name} half={o.half} wide={o.wide}>
+              {o.colour ? (
+                <PickColour label={o.name} value={v[o.id]} options={UI_COLORS.map((name) => [name, o.values.find(([id]) => id === name)![1], colorHex(lib.theme.settings, name)] as const)} onPick={(to) => set({ [o.id]: to })} />
+              ) : (
+                <Pick
+                  label={o.name}
+                  value={v[o.id]}
+                  options={o.values}
+                  onPick={(to) => {
+                    set({ [o.id]: to });
+                    if (o.onPhone) setScreen("phone");
+                  }}
+                />
+              )}
             </Option>
           ))}
         </Options>
         <LookChoice>{t.screens && <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />}</LookChoice>
-        <Sheet at={at} tall={t.tall} tallOnPhone={t.tallOnPhone} page={PAGE} css={CSS} wire={wire} display={display} />
+        <Sheet at={at} tall={px(t.tall, v)} tallOnPhone={t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? PAGE} css={cssOf(t, c.group === "forms")} wire={wire} display={display} />
         {v.state === "error" && <p className="cx-said">{lib.lang === "blade" ? "After a failed validation, the error shows by itself. You only write it here to show one yourself." : "In Laravel, the error shows by itself after a failed validation. In plain HTML, you add these lines."}</p>}
+        {note && <p className="cx-said">{note}</p>}
       </div>
       <Code name={<CodeChoice label="Code to show" />} code={lib.lang === "blade" ? blade : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
       <p className="cx-first">
-        <span dangerouslySetInnerHTML={{ __html: first.text }} /> First time? <a href="#setup">Add it to your project</a>.
+        <span dangerouslySetInnerHTML={{ __html: t.apart ?? first.text }} /> First time? <a href="#setup">Add it to your project</a>.
       </p>
     </section>
   );

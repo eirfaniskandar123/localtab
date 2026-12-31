@@ -139,6 +139,8 @@ test("the docs previews turn pages too", async ({ page }) => {
   await frame.getByRole("button", { name: "Page 3" }).click();
   await expect(frame.locator(".ui-chart-plot svg path")).toHaveCount(2);
   await frame.getByRole("button", { name: /Rows per page/ }).click();
+  // The list slides in. A click in its first moments, faster than any hand, doesn't reach the frame.
+  await frame.locator(".ui-select-pop").evaluate(async (e) => void (await Promise.all(e.getAnimations().map((a) => a.finished))));
   await frame.getByRole("option", { name: "20" }).click();
   await expect(frame.locator(".ui-chart-plot svg path")).toHaveCount(12);
   expect(errors).toEqual([]);

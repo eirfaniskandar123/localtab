@@ -174,7 +174,7 @@ export function ButtonsCard({ b, shown, font }: { b: Builder; /** The settings a
             <span aria-hidden="true">Width</span>
             <Choose label="Ring width" value={s.ring.width} options={[[1, "1px"], [2, "2px"], [3, "3px"], [4, "4px"]]} onPick={(width) => b.update({ ring: { ...s.ring, width } })} />
             <span aria-hidden="true">Colour</span>
-            <Choose label="Ring colour" value={s.ring.color} options={[["brand", "Primary"], ["match", "Button's"], ["text", "Text"]]} onPick={(color) => b.update({ ring: { ...s.ring, color } })} />
+            <Choose label="Ring colour" value={s.ring.color} options={[["match", "Button's"], ["primary", "Primary"], ["text", "Text"]]} onPick={(color) => b.update({ ring: { ...s.ring, color } })} />
             <span aria-hidden="true">Gap</span>
             <Choose label="Ring gap" value={s.ring.gap} options={[[0, "None"], [2, "2px"], [4, "4px"]]} onPick={(gap) => b.update({ ring: { ...s.ring, gap } })} />
           </div>

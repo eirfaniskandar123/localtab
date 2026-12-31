@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 17;
 /** The version people see. */
-export const UI_RELEASE = "2.16.1";
+export const UI_RELEASE = "2.16.2";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,19 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 17,
+    version: "2.16.2",
+    date: "December 2026",
+    title: "The focus ring has the button's own colour",
+    items: [
+      { text: "The ring around a button you reach with the keyboard was always in the primary colour. Now a green button has a green ring, and a red one a red ring. Download ui.css again.", href: "/components/button" },
+      { text: "A checkbox with an error has a red ring too.", href: "/components/checkbox" },
+      { text: "Do you want one colour for every button? Choose it in Theme Builder, under Focus ring.", href: "/theme-builder" },
+      { text: "ui.js and the component files are the same." },
+    ],
+    highlights: [["Focus ring", "The button's own colour", "/components/button"]],
+  },
   {
     level: 17,
     version: "2.16.1",

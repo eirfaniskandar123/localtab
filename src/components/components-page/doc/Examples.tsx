@@ -17,11 +17,11 @@ import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
 
 /** An example that is about the width of the screen starts on a phone. */
-const ON_A_PHONE: Record<string, string> = { button: "responsive" };
+const ON_A_PHONE = ["button/responsive", "table/cards", "table/scroll", "table/columns"];
 
 function Example({ c, e }: { c: UiComponent; e: UiExample }) {
   const lib = useLib();
-  const aboutWidth = ON_A_PHONE[c.id] === e.id;
+  const aboutWidth = ON_A_PHONE.includes(`${c.id}/${e.id}`);
   const { css: layout, screens } = layoutOf(c, e);
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState<Device>(aboutWidth ? "phone" : "desktop");
@@ -63,7 +63,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
         <div className="cx-card">
           <article aria-label={`${c.name}: ${e.title}`} className="cx-show" data-mode={lib.mode} data-device={real && ""} style={{ "--ground": lib.ground } as CSSProperties}>
             <DeviceFrame width={real} className="" onRoom={setPx}>
-              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={room ?? 96} wire={wire} live />
+              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(aboutWidth ? e.html : (e.preview ?? e.html))} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={room ?? 96} wire={wire} live />
             </DeviceFrame>
           </article>
           <div className="cx-do">

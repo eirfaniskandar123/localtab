@@ -249,7 +249,7 @@ function settingVars(s: UiSettings): string[] {
     `--ui-soft-hover: ${H.softHover}%;`,
     `--ui-ring-width: ${s.ring.width}px;  /* keyboard focus ring */`,
     `--ui-ring-gap: ${s.ring.gap}px;`,
-    // "match" buttons use their own colour (set on .ui-btn); everything else falls back to the brand.
+    // "match" buttons use their own colour (set on .ui-btn); everything else uses the primary colour.
     s.ring.color !== "text" && "--ui-ring-color: var(--ui-primary);",
     `--ui-press: ${s.motion === "off" ? 1 : PRESS[s.press]};  /* buttons shrink to this when pressed */`,
     `--ui-disabled: ${s.disabled / 100};  /* opacity of disabled controls */`,
@@ -266,7 +266,10 @@ function settingVars(s: UiSettings): string[] {
 /* ---------- Components ---------- */
 
 const T = (props: string[], speed = "fast") => `transition: ${props.map((p) => `${p} var(--ui-${speed}) var(--ui-ease)`).join(",\n    ")};`;
-const RING = "--ui-ring: 0 0 0 var(--ui-ring-gap) var(--ui-bg), 0 0 0 calc(var(--ui-ring-gap) + var(--ui-ring-width)) color-mix(in srgb, var(--ui-ring-color) 60%, transparent);";
+const ringIn = (colour: string) => `--ui-ring: 0 0 0 var(--ui-ring-gap) var(--ui-bg), 0 0 0 calc(var(--ui-ring-gap) + var(--ui-ring-width)) ${colour};`;
+const RING = ringIn("color-mix(in srgb, var(--ui-ring-color) 60%, transparent)");
+/** In the button's own colour, a gap sets the ring apart, so it can be at full strength. Without one it stays lighter than the button it touches. */
+const buttonRing = (s: UiSettings) => (s.ring.color === "match" && s.ring.gap ? ringIn("var(--ui-ring-color)") : RING);
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${svg.replace(/</g, "%3c").replace(/>/g, "%3e").replace(/#/g, "%23")}")`;
 
 const SIZE = {
@@ -363,7 +366,7 @@ function buttons(s: UiSettings): string[] {
       "--c-on: var(--ui-primary-on);",
       "--c-text: var(--ui-primary-text);",
       s.ring.color === "match" && "--ui-ring-color: var(--c);",
-      RING,
+      buttonRing(s),
       "box-sizing: border-box;",
       "display: inline-flex;",
       "align-items: center;",
@@ -753,7 +756,7 @@ function others(s: UiSettings): string[] {
     rule('.ui-check input[type="checkbox"]:checked', [`background-image: ${check};`]),
     rule('.ui-check input[type="checkbox"]:indeterminate', [`background-image: ${dash};`]),
     rule('.ui-check input[type="radio"]:checked', ["background-image: radial-gradient(circle, var(--ui-primary-on) 0 30%, transparent 34%);", "background-size: 100%;"]),
-    rule(".ui-check input.is-invalid,\n.ui-check input[aria-invalid=\"true\"]", ["border-color: var(--ui-danger);"]),
+    rule(".ui-check input.is-invalid,\n.ui-check input[aria-invalid=\"true\"]", ["border-color: var(--ui-danger);", s.ring.color === "match" && "--ui-ring-color: var(--ui-danger);"]),
     rule(".ui-switch input", [
       "width: 2.25em;",
       "height: 1.25em;",

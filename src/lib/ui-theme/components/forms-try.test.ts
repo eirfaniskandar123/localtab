@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { componentById } from ".";
 import { stack } from "./forms";
-import { TRY, type Try, type Values } from "./forms-try";
+import { FORMS_TRY, type Try, type Values } from "./forms-try";
 
 /** Every choice of every option, on its own, as a click would make it. */
 const each = (t: Try): Values[] => [t.start, ...t.options(t.start).flatMap((o) => o.values.map(([value]) => { const patch = { [o.id]: value }; const next = { ...t.start, ...patch }; return t.fix?.(next, patch) ?? next; }))];
 
 describe("the playgrounds of the form inputs", () => {
-  for (const [id, t] of Object.entries(TRY)) {
+  for (const [id, t] of Object.entries(FORMS_TRY)) {
     const c = componentById(id)!;
     // The page leaves the first example out of its list, because the playground starts with it.
     it(`${id} starts with its first example`, () => {

@@ -184,7 +184,7 @@ describe("settings", () => {
     expect(s.border).toBe(0);
     expect(s.base).toBe(16);
     expect(s.breakpoints).toEqual({ sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 });
-    expect(s.ring).toEqual({ width: 4, color: "brand", gap: 1 });
+    expect(s.ring).toEqual({ width: 4, color: "match", gap: 1 });
     expect(s.look).toBe("modern");
   });
   it("reading a file without settings, or broken settings, gives null", () => {
@@ -214,10 +214,21 @@ describe("theme options", () => {
     expect(fontImport(cleanSettings(BUSY))).toContain("IBM+Plex+Sans:wght@400;500;600;700&");
     expect(vars(css, ":root")["--ui-font"]).toContain('"IBM Plex Sans"');
   });
-  it("match rings use each button's colour, with the brand for everything else", () => {
-    const css = uiCss(BUSY);
-    expect(vars(css, ".ui-btn")["--ui-ring-color"]).toBe("var(--c)");
-    expect(vars(css, ":root")["--ui-ring-color"]).toBe("var(--ui-primary)");
+  it("rings have each button's own colour, with the primary one for everything else", () => {
+    for (const css of [uiCss(DEFAULT_UI), uiCss(BUSY)]) {
+      expect(vars(css, ".ui-btn")["--ui-ring-color"]).toBe("var(--c)");
+      expect(vars(css, ":root")["--ui-ring-color"]).toBe("var(--ui-primary)");
+      expect(css).toMatch(/\.ui-check input\[aria-invalid="true"\] \{[^}]*--ui-ring-color: var\(--ui-danger\)/);
+    }
+    // Beside a gap it is at full strength. Against the button itself it is lighter.
+    expect(vars(uiCss(DEFAULT_UI), ".ui-btn")["--ui-ring"]).not.toContain("color-mix");
+    expect(vars(uiCss(BUSY), ".ui-btn")["--ui-ring"]).toContain("60%");
+  });
+  it("one ring colour for every button is a choice, and files from before 2.16.2 get the button's own", () => {
+    const one = uiCss({ ...DEFAULT_UI, ring: { width: 2, color: "primary", gap: 2 } });
+    expect(vars(one, ".ui-btn")["--ui-ring-color"]).toBeUndefined();
+    expect(vars(one, ":root")["--ui-ring-color"]).toBe("var(--ui-primary)");
+    expect(cleanSettings({ ...DEFAULT_UI, ring: { width: 3, color: "brand", gap: 2 } }).ring).toEqual({ width: 3, color: "match", gap: 2 });
   });
   it("text-coloured rings are declared per light/dark block, so they follow dark sections", () => {
     const css = uiCss({ ...DEFAULT_UI, ring: { width: 2, color: "text", gap: 2 } });
