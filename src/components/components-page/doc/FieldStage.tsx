@@ -31,7 +31,11 @@ function press(d: Document | null, open: boolean) {
   button.click();
   if (document.activeElement === had) return;
   if (had && had !== document.body) had.focus({ preventScroll: true });
-  else (document.activeElement as HTMLElement | null)?.blur();
+  else {
+    (document.activeElement as HTMLElement | null)?.blur();
+    // Safari leaves it in the frame until the page's own window asks for it.
+    if (document.activeElement?.tagName === "IFRAME") window.focus();
+  }
 }
 
 /** A part to try a form input: the real one, its options, and the code of what you chose. */

@@ -21,7 +21,7 @@ for (const half of [IDS.slice(0, 7), IDS.slice(7)])
       await expect(step.contentFrame().locator("input,select,textarea").first(), id).toBeAttached();
       for (const width of [360, 667, 820, 1440]) {
         await page.setViewportSize({ width, height: 800 });
-        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
       }
     }
     expect(errors).toEqual([]);
