@@ -31,6 +31,8 @@ const themeFamilies = (s: UiSettings): Family[] => colorNames(s).map((id) => ({ 
 const Row = memo(function Row({ family, kind, now, done, onNow, onCopy }: { family: Family; kind: CodeKind; now: Now | null; done: Done | null; onNow: (now: Now | null) => void; onCopy: (id: string, text: string) => void }) {
   const { id, name, shades } = family;
   const strip = useRef<HTMLDivElement>(null);
+  // Safari's click doesn't say that it came from a finger, so the press before it does.
+  const finger = useRef(false);
   // Tab goes to one shade of a row, and the arrow keys to the others.
   const [stop, setStop] = useState(5);
   const at = now?.at ?? null;
@@ -56,7 +58,7 @@ const Row = memo(function Row({ family, kind, now, done, onNow, onCopy }: { fami
           {allCopied ? "Copied" : "Copy all 11"}
         </button>
       </div>
-      <div ref={strip} role="toolbar" aria-label={`${name} shades`} className="cl-strip" onKeyDown={move} onPointerLeave={leave}>
+      <div ref={strip} role="toolbar" aria-label={`${name} shades`} className="cl-strip" onKeyDown={move} onPointerDown={(e) => (finger.current = e.pointerType === "touch")} onPointerLeave={leave}>
         {SHADES.map((s, i) => (
           <button
             key={s}
@@ -71,7 +73,7 @@ const Row = memo(function Row({ family, kind, now, done, onNow, onCopy }: { fami
             }}
             onBlur={() => onNow(null)}
             onClick={(e) => {
-              onNow({ row: id, at: i, lift: (e.nativeEvent as unknown as globalThis.PointerEvent).pointerType === "touch" });
+              onNow({ row: id, at: i, lift: finger.current && e.detail > 0 });
               onCopy(`${id}-${s}`, codeOf(shades[s], kind));
             }}
           />
