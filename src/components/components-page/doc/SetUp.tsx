@@ -12,7 +12,7 @@ import { componentFiles } from "@/lib/ui-theme/component-files";
 import { type UiComponent, componentById } from "@/lib/ui-theme/components";
 import { ORDER_MENU, askHtml, menuBlade, menuHtml, popUpBlade, popUpHtml } from "@/lib/ui-theme/components/actions";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
-import { START_HTML } from "@/lib/ui-theme/components/data-table";
+import { START_HTML, check } from "@/lib/ui-theme/components/data-table";
 import { TRY } from "@/lib/ui-theme/components/tries";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
@@ -119,20 +119,24 @@ function inForm(c: UiComponent): InPage {
     preview: `<div class="d-grid gap-3" style="width:min(100%,22rem)">${html}<div>${SAVE}</div></div>`,
   };
 }
-/** Where a part of a table goes. ui.js looks for the bar and the columns in the box around the table. */
-const YOURS = '<table class="ui-table">\n    …\n</table>';
-const inBox = (code: string, table = YOURS) => `<div class="ui-dt" id="orders" data-ui-dt>\n    ${inside(code, 4)}\n    ${inside(table, 4)}\n</div>`;
+/** Where a part of a table goes. ui.js looks for the bar, the columns and the rows per page in the box around the table. */
+const yours = (rows = "…") => `<table class="ui-table">\n    ${inside(rows, 4)}\n</table>`;
+const inBox = (...parts: string[]) => `<div class="ui-dt" id="orders" data-ui-dt>\n${parts.map((p) => `    ${inside(p, 4)}`).join("\n")}\n</div>`;
+/** The form the chips and the footer belong to. */
+const finder = (code: string, blade: string) => (isBlade(code) ? `<x-ui.table-toolbar id="orders" ${blade} />` : '<form id="orders-find" method="get" action="/orders" class="ui-dt-toolbar" data-ui-toolbar>…</form>');
+/** A row that can be ticked. Without one, the bar for the ticked rows never shows. */
+const tickRow = (code: string) => (isBlade(code) ? inRows('<tr>\n    <x-ui.row-check id="orders" :value="$order->id" label="Select order {{ $order->number }}" />\n    <td>#{{ $order->number }}</td>\n</tr>') : `<tr>\n    <td class="ui-cell-check">${check("Select order #1052", 'name="ids[]" value="1052" form="orders-bulk" data-ui-select')}</td>\n    <td>#1052</td>\n</tr>`);
 const inRows = (code: string) => `@foreach ($orders as $order)\n    ${inside(code, 4)}\n@endforeach`;
 const inCell = (code: string, cell: string) => `<tr>\n    <td>${isBlade(code) ? "#{{ $order->number }}" : "#1052"}</td>\n    <td${cell}>\n        ${inside(code, 8)}\n    </td>\n</tr>`;
 const AROUND: Record<string, Partial<InPage>> = {
-  "table-toolbar": { page: (code) => inBox(code) },
-  "filter-chips": { page: (code) => `${isBlade(code) ? '<x-ui.table-toolbar id="orders" :filters="…" />' : '<form id="orders-find" class="ui-dt-toolbar">…</form>'}\n${code}\n${YOURS}` },
-  "bulk-actions": { page: (code) => inBox(code) },
+  "table-toolbar": { page: (code) => inBox(code, yours()) },
+  "filter-chips": { page: (code) => inBox(finder(code, ':filters="…"'), code, yours()) },
+  "bulk-actions": { page: (code) => inBox(code, yours(tickRow(code))) },
   "row-check": { page: (code) => (code.startsWith("<table") ? code : inRows(code)) },
-  "column-picker": { page: (code) => inBox(code, YOURS.replace("    …", '    <thead>\n        <tr>\n            <th scope="col">Order</th>\n            <th scope="col" data-column="date">Date</th>\n            <th scope="col" data-column="payment">Payment</th>\n        </tr>\n    </thead>\n    …')) },
+  "column-picker": { page: (code) => inBox(code, yours('<thead>\n    <tr>\n        <th scope="col">Order</th>\n        <th scope="col" data-column="date">Date</th>\n        <th scope="col" data-column="payment">Payment</th>\n    </tr>\n</thead>\n…')) },
   "row-actions": { page: (code) => (isBlade(code) ? inRows(inCell(code, ' class="ui-cell-actions"')) : inCell(code, ' class="ui-cell-actions"')) },
   person: { page: (code) => (isBlade(code) ? inRows(inCell(code, "")) : inCell(code, "")), blade: `<x-ui.person :name="$order->name" :email="$order->email" />` },
-  "table-footer": { page: (code) => `${YOURS}\n${code}` },
+  "table-footer": { page: (code) => inBox(finder(code, 'search="Search orders"'), yours(), code) },
 };
 /** Anything else is as it is in the part to try it in. */
 function asTried(c: UiComponent): InPage {

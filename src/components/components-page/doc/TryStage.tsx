@@ -112,7 +112,7 @@ export function TryStage({ id }: { id: string }) {
     if (!d || !spot) return;
     if (c.script || now.current.html.includes("data-ui-")) {
       // The keyboard stays on the same thing, or on the first one when that is gone.
-      const had = spot.contains(d.activeElement) ? named(d.activeElement!) : null;
+      const had = document.activeElement === d.defaultView?.frameElement && spot.contains(d.activeElement) ? named(d.activeElement!) : null;
       spot.innerHTML = now.current.html;
       for (const box of spot.querySelectorAll("[data-ui-dt][id]")) forget(box.id, d);
       uiEnhance(spot);

@@ -164,6 +164,48 @@ test("Column picker and row menu: they open, do their work, and a hidden column 
   await picked(page, "Menu", "Closed");
 });
 
+test("The HTML of the steps works when you paste it in a page of your own", async ({ page }) => {
+  /** The steps' HTML, in a page with Bootstrap, ui.css and ui.js. */
+  const pasted = async (id: string, from = "#setup .cx-result pre code") => {
+    const body = (await page.locator(from).textContent())!;
+    await page.goto("/ui.css");
+    await page.setContent(`<!doctype html><html lang="en"><head><link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css"><link rel="stylesheet" href="/ui.css"><script src="/ui.js" defer></script></head><body class="p-3">${body}</body></html>`, { waitUntil: "load" });
+    await page.evaluate(() => document.addEventListener("submit", (e) => (e.preventDefault(), (document.title = `${(e.target as HTMLFormElement).id} ${new URLSearchParams([...new FormData(e.target as HTMLFormElement)].map(([k, v]) => [k, String(v)]))}`)), true));
+    await expect(page.locator("[data-ui-dt]"), id).toHaveAttribute("data-ui-ready", "");
+  };
+  await calm(page);
+  await page.goto("/components/table-footer");
+  await pasted("table-footer");
+  await page.getByRole("button", { name: "Rows per page" }).click();
+  await page.getByRole("option", { name: "25" }).click();
+  await expect(page).toHaveTitle("orders-find per_page=25");
+
+  await page.goto("/components/bulk-actions");
+  await pasted("bulk-actions");
+  const bar = page.locator("[data-ui-bulk]");
+  await expect(bar).toBeHidden();
+  await page.getByRole("checkbox", { name: "Select order #1052" }).check();
+  await expect(bar).toContainText("1 selected");
+  await bar.getByRole("button", { name: "Mark as shipped" }).click();
+  await expect(page).toHaveTitle("orders-bulk ids%5B%5D=1052");
+
+  await page.goto("/components/column-picker");
+  await pasted("column-picker");
+  await page.locator("summary").click();
+  await page.getByLabel("Payment").uncheck();
+  await expect(page.locator("thead th:visible")).toHaveText(["Order", "Date"]);
+
+  for (const table of ["The data table", "Your own"]) {
+    await page.goto("/components/row-check");
+    await choice(page, "Table", table).click();
+    await choice(page, "Tick all", "Yes").click();
+    await expect(code(page)).toContainText("data-ui-select-all");
+    await pasted("row-check", "#playground pre code");
+    await page.getByRole("checkbox", { name: "Select all orders" }).check();
+    await expect(page.getByRole("checkbox", { name: "Select order #1052" })).toBeChecked();
+  }
+});
+
 test("Person cell: the gap is measured, and the colour and initials change", async ({ page }) => {
   await calm(page);
   await page.goto("/components/person");

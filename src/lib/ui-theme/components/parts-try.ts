@@ -184,17 +184,20 @@ const rowCheck: Try = {
     const all = v.all === "yes";
     const head = (hidden: string) => `<thead>\n  <tr>\n    ${ALL(hidden)}\n    <th scope="col">Order</th>\n  </tr>\n</thead>`;
     const row = `<tr>\n    <x-ui.row-check ${words(v.where === "own" && 'id="orders"', ':value="$order->id"')} label="Select order {{ $order->number }}" />\n    <td>#{{ $order->number }}</td>\n</tr>`;
-    return {
-      html: lines(
+    const own = v.where === "own";
+    const box = (code: string, by: string) => `<div class="ui-dt" id="orders" data-ui-dt>\n${code.replace(/^(?=.)/gm, by)}\n</div>`;
+    const html = lines(
         '<table class="ui-table">',
         all && indent(head("visually-hidden")),
         `  <tbody>\n    <tr>\n      <td class="ui-cell-check">${check("Select order #1052", 'name="ids[]" value="1052" form="orders-bulk" data-ui-select')}</td>\n      <td>#1052</td>\n    </tr>\n  </tbody>\n</table>`,
-      ),
-      blade: all ? `${head("ui-sr-only").replace(/^( +)/gm, "$1$1")}\n<tbody>\n    @foreach ($orders as $order)\n${row.replace(/^/gm, "        ")}\n    @endforeach\n</tbody>` : row,
-    };
+    );
+    const rows = `<tbody>\n    @foreach ($orders as $order)\n${row.replace(/^/gm, "        ")}\n    @endforeach\n</tbody>`;
+    const blade = lines(all && head("ui-sr-only").replace(/^( +)/gm, "$1$1"), all || own ? rows : row);
+    // The data table has this box already. In plain HTML, the heading box needs it.
+    return { html: all || own ? box(html, "  ") : html, blade: own ? box(`<table class="ui-table">\n${blade.replace(/^(?=.)/gm, "    ")}\n</table>`, "    ") : blade };
   },
   draw: (_, v) => inBox("check-try", table(["number", "customer", "total"], { rows: ORDERS.slice(0, 4), ticked: [], all: v.all === "yes", phone: "columns", fold: ["total"] })),
-  note: (v) => (v.where === "own" ? "The id is the one of your bulk actions, so the boxes belong to its form." : v.all === "yes" && "The heading box ticks every row. ui.js does that, so add it to your page once."),
+  note: (v) => (v.where === "own" ? "Put the box with data-ui-dt around your table, and your bulk actions in it too. They have the same id, so the ticked rows go with their form." : v.all === "yes" && "The heading box ticks every row. ui.js does that inside a box with data-ui-dt, which the data table has already."),
   show: [[2900, { all: "yes" }]],
   clicks: [[1200, '[value="1052"]'], [2000, '[value="1049"]']],
 };
