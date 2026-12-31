@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Download, X } from "lucide-react";
-import { type Ref, useState } from "react";
+import { type Ref, useEffect, useRef, useState } from "react";
 import { Choose } from "@/components/theme-builder/parts";
 import { Button } from "@/components/ui/button";
 import { useCopy } from "@/components/ui-library/Code";
@@ -25,6 +25,11 @@ const FORMATS = [
 /** Everything about one icon: how it looks, its code, and its files. It stands beside the icons, or in a sheet on a phone. */
 export function IconCard({ icon, style, format, setFormat, colour, lib, tick, openInMaker, close, closeRef }: { icon: Icon; style: IconStyle; format: IconFormat; setFormat: (f: IconFormat) => void; /** The colour as a code, or undefined for the text colour. */ colour?: string; lib: Library; /** Ticked for your file or not, while you choose icons. */ tick?: { on: boolean; flip: () => void }; openInMaker: () => void; /** Only in a sheet. */ close?: () => void; closeRef?: Ref<HTMLButtonElement> }) {
   const [buttons, setButtons] = useState(false);
+  const more = useRef<HTMLDetailsElement>(null);
+  // On a short screen it opens below what is in view, so it comes up.
+  useEffect(() => {
+    if (buttons) more.current!.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [buttons]);
   const { copied, copy } = useCopy();
   const { name } = icon;
   const code = format === "blade" ? iconCode(icon, format, style) : formatHtml(iconCode(icon, format, style));
@@ -92,7 +97,7 @@ export function IconCard({ icon, style, format, setFormat, colour, lib, tick, op
           Open in Icon maker
         </Button>
       </div>
-      <details className="ic-more" open={buttons} onToggle={(e) => setButtons(e.currentTarget.open)}>
+      <details ref={more} className="ic-more" open={buttons} onToggle={(e) => setButtons(e.currentTarget.open)}>
         <summary>In a button</summary>
         {buttons && (
           <div>

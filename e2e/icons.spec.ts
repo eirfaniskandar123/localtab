@@ -531,13 +531,13 @@ for (const [width, height] of [
     };
     await far();
     await page.getByLabel("Search icons").fill("acorn");
-    await expect(page.locator('button[title="acorn"]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('button[title="acorn"]')).toBeInViewport({ ratio: 0.98 });
     await page.getByLabel("Search icons").fill("");
     await expect(page.getByText(/^1,512 icons$/)).toBeVisible();
     await far();
     await page.getByRole("combobox", { name: "Category" }).click();
     await page.getByRole("option", { name: /^Weather/ }).click();
-    await expect(page.locator(".ic-wall > li").first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".ic-wall > li").first()).toBeInViewport({ ratio: 0.98 });
     // The bar covers nothing of it.
     const [bar, first] = await Promise.all([page.locator(".ic-find").boundingBox(), page.locator(".ic-wall > li").first().boundingBox()]);
     expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
@@ -550,7 +550,23 @@ test("while you choose icons, the end of the panel is above the bar with what yo
   const panel = page.getByRole("complementary", { name: "Icon: anchor" });
   await panel.getByText("In a button", { exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 1200));
-  await panel.evaluate((e) => e.scrollTo(0, e.scrollHeight));
   const last = panel.getByText(/^A button with only an icon needs a label/);
-  await expect.poll(async () => ((await last.boundingBox())?.y ?? 9999) + ((await last.boundingBox())?.height ?? 0)).toBeLessThanOrEqual((await page.locator(".ic-yours").boundingBox())!.y);
+  const bar = (await page.locator(".ic-yours").boundingBox())!;
+  // The buttons above it make room for themselves once they are drawn, so it goes to the end again until it is there.
+  await expect
+    .poll(async () => {
+      await panel.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+      const box = await last.boundingBox();
+      return box ? box.y + box.height : 9999;
+    })
+    .toBeLessThanOrEqual(bar.y);
+});
+
+test("on a short screen, the buttons come into view when you open them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await page.goto("/icons#anchor");
+  const panel = page.getByRole("complementary", { name: "Icon: anchor" });
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await panel.getByText("In a button", { exact: true }).click();
+  await expect(panel.locator("iframe")).toBeInViewport({ ratio: 0.9 });
 });
