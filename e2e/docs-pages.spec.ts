@@ -84,7 +84,8 @@ test("Add ui.css: the steps follow HTML or Blade, and the button at the end has 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/components/install");
   const button = page.frameLocator('iframe[title="The button on your page"]').getByRole("button", { name: "It works" });
-  await page.locator('iframe[title="The button on your page"]').scrollIntoViewIfNeeded();
+  // The frame is only there once its place is near the screen.
+  await page.getByText("On your page", { exact: true }).scrollIntoViewIfNeeded();
   await slow.poll(() => button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgb(239, 239, 239)");
   await page.getByRole("button", { name: "Copy the ui.css and ui.js lines" }).click();
   // Windows gives back its own line ends.
