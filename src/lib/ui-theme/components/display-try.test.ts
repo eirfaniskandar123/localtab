@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UI_COMPONENTS, componentById } from ".";
+import { CHARTS_TRY } from "./charts-try";
 import { DISPLAY_TRY } from "./display-try";
 import { PARTS_TRY } from "./parts-try";
 import type { Try, Values } from "./forms-try";
@@ -12,13 +13,14 @@ function each(t: Try): Values[] {
 }
 const optionsOf = (id: string) => componentById(id)!.options.flatMap(([name]) => name.split(/[ ,]+/).map((n) => n.replace(/^:/, "")));
 
-describe("the playgrounds of Data display and Table parts", () => {
+describe("the playgrounds of Data display, Table parts and Charts", () => {
   it("has one for each of their components, except the data table, which has its own", () => {
     const ids = (group: string) => UI_COMPONENTS.filter((c) => c.group === group && c.id !== "data-table").map((c) => c.id).sort();
     expect(Object.keys(DISPLAY_TRY).sort()).toEqual(ids("display"));
     expect(Object.keys(PARTS_TRY).sort()).toEqual(ids("tables"));
+    expect(Object.keys(CHARTS_TRY).sort()).toEqual(ids("charts"));
   });
-  for (const [id, t] of Object.entries({ ...DISPLAY_TRY, ...PARTS_TRY })) {
+  for (const [id, t] of Object.entries({ ...DISPLAY_TRY, ...PARTS_TRY, ...CHARTS_TRY })) {
     const [first] = componentById(id)!.examples;
     // The page leaves the first example out of its list, unless the playground stands apart.
     it(`${id} starts with its first example, or says it stands apart`, () => {
@@ -34,7 +36,7 @@ describe("the playgrounds of Data display and Table parts", () => {
     it(`${id} writes every choice, and only with options its components have`, () => {
       for (const v of each(t)) {
         const { html, blade } = t.make(v);
-        expect(html + blade).not.toMatch(/undefined|\[object/);
+        expect(html + blade).not.toMatch(/undefined|\[object|, ,/);
         for (const [, name, attrs] of blade.replace(/"[^"]*"/g, '""').matchAll(/<x-ui\.([a-z-]+)([^>]*?)\/?>/g)) {
           for (const [, a] of attrs.matchAll(/(?:^|\s):?([a-z][a-z-]*)/g)) expect([...optionsOf(name), "style", "class", "aria-label", ...(name === "button" ? ["name", "value", "onclick"] : [])], `${a} of ${name} in ${blade}`).toContain(a);
         }

@@ -870,6 +870,7 @@ function charts(): string[] {
     rule(".ui-chart-tip-row > b", ["font-weight: 600;", "font-variant-numeric: tabular-nums;"]),
     rule(".ui-chart-tip-row > span:last-child", ["color: var(--ui-muted);"]),
     rule(".ui-chart-tip-key", ["flex: none;", "width: .75rem;", "height: 2px;", "border-radius: 1px;", "background: var(--c);"]),
+    rule(".ui-chart-table", ["min-width: 0;", "overflow-x: auto;"]),
     rule(".ui-chart table", ["font-variant-numeric: tabular-nums;"]),
     "/* The table under a drawn chart: out of sight, still read by screen readers. */",
     rule(".ui-chart-sr", ["position: absolute !important;", "width: 1px !important;", "height: 1px !important;", "margin: -1px !important;", "padding: 0 !important;", "overflow: hidden !important;", "clip: rect(0, 0, 0, 0) !important;", "white-space: nowrap !important;", "border: 0 !important;"]),

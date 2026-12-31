@@ -46,6 +46,8 @@ export interface Try {
   show: [ms: number, patch: Values][];
   /** And what it clicks by itself, in the display. */
   clicks?: [ms: number, selector: string][];
+  /** Or what it does there by itself, with what is drawn: the mouse that goes over a chart. */
+  play?: [ms: number, (spot: Element) => void][];
   /** The height of its frame. A calendar or a list needs room below its field. */
   tall: number | ((v: Values) => number);
   tallOnPhone?: number | ((v: Values) => number);

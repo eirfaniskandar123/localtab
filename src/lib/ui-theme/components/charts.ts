@@ -10,7 +10,7 @@ import { esc, type UiComponent, type UiExample } from "./types";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const nf = new Intl.NumberFormat("en-US");
 
-interface ChartData {
+export interface ChartData {
   type: "line" | "column" | "bar" | "pie";
   /** Own colours by label: a pie's slices, or single bars and columns. */
   colors?: Record<string, string>;
@@ -19,7 +19,14 @@ interface ChartData {
   /** What the labels are, for the table's first column ("Month"). */
   head: string;
   labels: string[];
-  series: Record<string, number[]>;
+  /** null is a value that isn't known: a line has a gap there. */
+  series: Record<string, (number | null)[]>;
+  /** Own colours by series: a line, the columns of one series, or all the bars. */
+  seriesColors?: Record<string, string>;
+  /** In pixels. */
+  height?: number;
+  /** false shows a long chart at once. */
+  paginate?: false;
   prefix?: string;
   suffix?: string;
   stacked?: boolean;
@@ -33,7 +40,7 @@ interface ChartData {
 /** The HTML: a figure with the title, and the numbers in a table. */
 export function chartHtml(c: ChartData): string {
   const names = Object.keys(c.series);
-  const attrs = [`data-ui-chart="${c.type}"`, c.stacked && "data-stacked", c.design && `data-design="${c.design}"`, c.totalLabel && `data-total-label="${esc(c.totalLabel)}"`, c.prefix && `data-prefix="${esc(c.prefix)}"`, c.suffix && `data-suffix="${esc(c.suffix)}"`].filter(Boolean).join(" ");
+  const attrs = [`data-ui-chart="${c.type}"`, c.stacked && "data-stacked", c.design && `data-design="${c.design}"`, c.totalLabel && `data-total-label="${esc(c.totalLabel)}"`, c.prefix && `data-prefix="${esc(c.prefix)}"`, c.suffix && `data-suffix="${esc(c.suffix)}"`, c.height && `data-height="${c.height}"`, c.paginate === false && 'data-paginate="false"'].filter(Boolean).join(" ");
   return [
     `<figure class="ui-chart">`,
     `  <figcaption class="ui-chart-title">`,
@@ -42,10 +49,10 @@ export function chartHtml(c: ChartData): string {
     `  </figcaption>`,
     `  <table class="ui-table" ${attrs}>`,
     `    <thead>`,
-    `      <tr><th scope="col">${esc(c.head)}</th>${names.map((n) => `<th scope="col">${esc(n)}</th>`).join("")}</tr>`,
+    `      <tr><th scope="col">${esc(c.head)}</th>${names.map((n) => `<th scope="col"${attr("data-color", c.seriesColors?.[n])}>${esc(n)}</th>`).join("")}</tr>`,
     `    </thead>`,
     `    <tbody>`,
-    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}${attr("data-note", c.notes?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j]}</td>`).join("")}</tr>`),
+    ...c.labels.map((l, j) => `      <tr><th scope="row"${attr("data-color", c.colors?.[l])}${attr("data-note", c.notes?.[l])}>${esc(l)}</th>${names.map((n) => `<td>${c.series[n][j] ?? ""}</td>`).join("")}</tr>`),
     `    </tbody>`,
     `  </table>`,
     `</figure>`,
@@ -54,15 +61,17 @@ export function chartHtml(c: ChartData): string {
     .join("\n");
 }
 
-const php = (a: (string | number)[]) => `[${a.map((v) => (typeof v === "number" ? v : `'${v.replace(/'/g, "\\'")}'`)).join(", ")}]`;
+const php = (a: (string | number | null)[]) => `[${a.map((v) => (typeof v !== "string" ? String(v) : `'${v.replace(/'/g, "\\'")}'`)).join(", ")}]`;
 const attr = (k: string, v?: string) => (v ? ` ${k}="${esc(v)}"` : "");
 
-function chartBlade(c: ChartData): string {
+export function chartBlade(c: ChartData): string {
   const tag = `x-ui.${c.type}-chart`;
   const names = Object.keys(c.series);
-  const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("design", c.design)}${attr("total-label", c.totalLabel)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${c.stacked ? " stacked" : ""}`;
-  const colors = c.colors ? `\n    :colors="[${Object.entries(c.colors).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
-  if (c.type === "bar" || c.type === "pie") {
+  const oneList = c.type === "bar" || c.type === "pie";
+  const top = `<${tag}${attr("title", c.title)}${attr("note", c.note)}${attr("head", c.head)}${oneList ? attr("name", names[0]) : ""}${attr("design", c.design)}${attr("total-label", c.totalLabel)}${attr("prefix", c.prefix)}${attr("suffix", c.suffix)}${attr("height", c.height ? String(c.height) : "")}${c.type === "bar" ? attr("color", c.seriesColors?.[names[0]]) : ""}${c.stacked ? " stacked" : ""}${c.paginate === false ? ' :paginate="false"' : ""}`;
+  const own = c.colors ?? (oneList ? undefined : c.seriesColors);
+  const colors = own ? `\n    :colors="[${Object.entries(own).map(([l, v]) => `'${l}' => '${v}'`).join(", ")}]"` : "";
+  if (oneList) {
     const notes = c.notes ? `\n    :notes="[\n${Object.entries(c.notes).map(([l, v]) => `        '${l}' => '${v}',`).join("\n")}\n    ]"` : "";
     return `${top}\n    :data="[\n${c.labels.map((l, j) => `        '${l.replace(/'/g, "\\'")}' => ${c.series[names[0]][j]},`).join("\n")}\n    ]"${colors}${notes} />`;
   }
@@ -178,7 +187,7 @@ const CHART_OPTIONS = (type: "line" | "column"): [string, string, string][] => [
   ...PAGE_OPTIONS,
 ];
 
-const SALES: ChartData = {
+export const SALES: ChartData = {
   type: "line",
   title: "Sales",
   note: "RM, 2026",
@@ -187,7 +196,7 @@ const SALES: ChartData = {
   labels: MONTHS,
   series: { Sales: [8200, 8500, 9400, 9700, 10700, 11500, 11300, 12200, 13400, 14000, 15400, 16800] },
 };
-const CHANNELS: ChartData = {
+export const CHANNELS: ChartData = {
   type: "line",
   title: "Sales by channel",
   note: "RM, 2026",
@@ -218,6 +227,33 @@ export const LINE_CHART: UiComponent = {
   source: chartSource("line"),
 };
 
+export const WEEKS: ChartData = {
+  type: "column",
+  title: "Orders by day",
+  note: "This week and last week",
+  head: "Day",
+  labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  series: { "This week": [42, 38, 45, 51, 63, 88, 74], "Last week": [39, 41, 40, 47, 58, 80, 77] },
+};
+export const STACK: ChartData = {
+  type: "column",
+  stacked: true,
+  title: "Orders by channel",
+  note: "July to December",
+  head: "Month",
+  labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  series: { Online: [180, 204, 226, 251, 290, 342], "In store": [150, 148, 160, 152, 170, 188], Marketplace: [64, 70, 81, 90, 102, 118] },
+};
+export const PROFIT: ChartData = {
+  type: "column",
+  title: "Profit",
+  note: "RM, first half of 2026",
+  head: "Month",
+  prefix: "RM ",
+  labels: MONTHS.slice(0, 6),
+  series: { Profit: [1200, 800, -400, 600, 1500, 2100] },
+};
+
 export const COLUMN_CHART: UiComponent = {
   id: "column-chart",
   name: "Column chart",
@@ -227,46 +263,37 @@ export const COLUMN_CHART: UiComponent = {
   script: true,
   lede: "Compare amounts by day, week or month, side by side or stacked.",
   examples: [
-    example("grouped", "Side by side", "Each series gets its own column. Hover a day to see both weeks.", {
-      type: "column",
-      title: "Orders by day",
-      note: "This week and last week",
-      head: "Day",
-      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      series: { "This week": [42, 38, 45, 51, 63, 88, 74], "Last week": [39, 41, 40, 47, 58, 80, 77] },
-    }),
-    example("stacked", "Stacked", "<code>stacked</code> piles the series up, so the column's height is the total. A thin gap separates the parts, and the tooltip adds the total.", {
-      type: "column",
-      stacked: true,
-      title: "Orders by channel",
-      note: "July to December",
-      head: "Month",
-      labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-      series: { Online: [180, 204, 226, 251, 290, 342], "In store": [150, 148, 160, 152, 170, 188], Marketplace: [64, 70, 81, 90, 102, 118] },
-    }),
-    example("negative", "Below zero", "Negative numbers hang below the zero line, like a month that lost money.", {
-      type: "column",
-      title: "Profit",
-      note: "RM, first half of 2026",
-      head: "Month",
-      prefix: "RM ",
-      labels: MONTHS.slice(0, 6),
-      series: { Profit: [1200, 800, -400, 600, 1500, 2100] },
-    }),
+    example("grouped", "Side by side", "Each series gets its own column. Hover a day to see both weeks.", WEEKS),
+    example("stacked", "Stacked", "<code>stacked</code> piles the series up, so the column's height is the total. A thin gap separates the parts, and the tooltip adds the total.", STACK),
+    example("negative", "Below zero", "Negative numbers hang below the zero line, like a month that lost money.", PROFIT),
     example("colours", "Your own colours", "With one series, <code>colors</code> sets a colour for a column by its label, a theme colour or a hex code. The others keep your main colour. Here the loss and the best month stand out.", {
-      type: "column",
+      ...PROFIT,
       title: "Profit by month",
-      note: "RM, first half of 2026",
-      head: "Month",
-      prefix: "RM ",
-      labels: MONTHS.slice(0, 6),
-      series: { Profit: [1200, 800, -400, 600, 1500, 2100] },
       colors: { Mar: "danger", Jun: "success" },
     }),
   ],
   options: CHART_OPTIONS("column"),
   a11y: [...CHART_A11Y, PAGES_A11Y],
   source: chartSource("column"),
+};
+
+export const SELLERS: ChartData = {
+  type: "bar",
+  title: "Best sellers this month",
+  note: "Units sold",
+  head: "Product",
+  suffix: " sold",
+  labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug"],
+  series: { Sold: [182, 147, 121, 96, 74] },
+};
+export const PRODUCTS: ChartData = {
+  type: "bar",
+  title: "Units sold by product",
+  note: "This year",
+  head: "Product",
+  suffix: " sold",
+  labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug", "Wau kite", "Tote bag", "Sambal, 3 jars", "Woven mat", "Keychain", "Notebook", "Postcard set"],
+  series: { Sold: [1820, 1470, 1210, 960, 740, 520, 480, 390, 310, 260, 180, 90] },
 };
 
 export const BAR_CHART: UiComponent = {
@@ -282,15 +309,7 @@ export const BAR_CHART: UiComponent = {
       "ranked",
       "Ranked",
       "Give <code>data</code> as a name and a number per bar, and Blade puts the largest first. <code>:sort=\"false\"</code> keeps your order. The bars share one colour, because they're the same kind of thing.",
-      {
-        type: "bar",
-        title: "Best sellers this month",
-        note: "Units sold",
-        head: "Product",
-        suffix: " sold",
-        labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug"],
-        series: { Sold: [182, 147, 121, 96, 74] },
-      },
+      SELLERS,
       300,
     ),
     {
@@ -298,15 +317,7 @@ export const BAR_CHART: UiComponent = {
         "pages",
         "A long list, in pages",
         'More than five bars come in pages, so the chart stays the same height. Every page uses the same scale. Visitors can pick 5, 10 or 20 rows, and <code>:paginate="false"</code> shows them all.',
-        {
-          type: "bar",
-          title: "Units sold by product",
-          note: "This year",
-          head: "Product",
-          suffix: " sold",
-          labels: ["Batik shirt", "Songket scarf", "Rattan basket", "Kopi beans, 1 kg", "Pewter mug", "Wau kite", "Tote bag", "Sambal, 3 jars", "Woven mat", "Keychain", "Notebook", "Postcard set"],
-          series: { Sold: [1820, 1470, 1210, 960, 740, 520, 480, 390, 310, 260, 180, 90] },
-        },
+        PRODUCTS,
         360,
       ),
       since: 13,
@@ -397,6 +408,15 @@ const PIE_SOURCE = `{{-- Pie chart: <x-ui.pie-chart title="Orders" :data="['Onli
 </figure>
 `;
 
+export const PAYMENTS = pie("Orders by payment method", { note: "November" }, [["FPX", 540], ["Card", 372], ["E-wallet", 258], ["Cash", 114]], "Orders", "Method");
+export const BRANCHES = pie(
+  "Staff by branch",
+  { design: "list", totalLabel: "Staff" },
+  [["Kuala Lumpur", 42], ["Johor Bahru", 35], ["George Town", 30], ["Ipoh", 25], ["Kuching", 22], ["Kota Kinabalu", 19], ["Melaka", 17], ["Shah Alam", 14], ["Seremban", 11], ["Kuantan", 9], ["Alor Setar", 7], ["Kangar", 4]],
+  "Staff",
+  "Branch",
+);
+
 export const PIE_CHART: UiComponent = {
   id: "pie-chart",
   name: "Pie chart",
@@ -410,7 +430,7 @@ export const PIE_CHART: UiComponent = {
       "parts",
       "Parts of a whole",
       "Give <code>data</code> as a name and a number per slice. The largest comes first, clockwise from the top. Each wide slice has its share beside it, and the tooltip gives the amount.",
-      pie("Orders by payment method", { note: "November" }, [["FPX", 540], ["Card", 372], ["E-wallet", 258], ["Cash", 114]], "Orders", "Method"),
+      PAYMENTS,
     ),
     example(
       "colours",
@@ -455,13 +475,7 @@ export const PIE_CHART: UiComponent = {
         "long",
         "A long list, in pages",
         "The doughnut shows every part; the list comes five at a time. Pointing at a slice turns the list to its page.",
-        pie(
-          "Staff by branch",
-          { design: "list", totalLabel: "Staff" },
-          [["Kuala Lumpur", 42], ["Johor Bahru", 35], ["George Town", 30], ["Ipoh", 25], ["Kuching", 22], ["Kota Kinabalu", 19], ["Melaka", 17], ["Shah Alam", 14], ["Seremban", 11], ["Kuantan", 9], ["Alor Setar", 7], ["Kangar", 4]],
-          "Staff",
-          "Branch",
-        ),
+        BRANCHES,
         420,
       ),
       since: 13,
@@ -488,20 +502,26 @@ export const PIE_CHART: UiComponent = {
 
 /* ---------- Segmented bar (CSS only) ---------- */
 
-interface SegData {
+export interface SegData {
   title: string;
   note: string;
   parts: [string, number][];
   thin?: boolean;
   suffix?: string;
+  /** Own colours by part. */
+  colors?: Record<string, string>;
 }
 
 const share = (v: number, total: number) => `${Math.round((v / total) * 100)}%`;
 
-function segHtml(s: SegData): string {
+/** A theme colour or a hex code, as the Blade files write it. */
+const paint = (color?: string) => (color ? `--c: ${color.startsWith("#") ? color : `var(--ui-${color})`}` : "");
+
+export function segHtml(s: SegData): string {
   const total = s.parts.reduce((a, p) => a + p[1], 0);
   const amount = (v: number) => `${nf.format(v)}${s.suffix ?? ""}`;
   const label = `${s.title}: ${s.parts.map(([n, v]) => `${n} ${share(v, total)}`).join(", ")}`;
+  const key = (n: string) => `<span class="ui-chart-key"${attr("style", paint(s.colors?.[n]))}></span>`;
   return [
     `<figure class="ui-chart">`,
     `  <figcaption class="ui-chart-title">`,
@@ -509,18 +529,18 @@ function segHtml(s: SegData): string {
     `    <small>${esc(s.note)}</small>`,
     `  </figcaption>`,
     `  <div class="ui-seg${s.thin ? " ui-seg-thin" : ""}" role="img" aria-label="${esc(label)}">`,
-    ...s.parts.map(([n, v]) => `    <span style="--v: ${+((v / total) * 100).toFixed(1)}" title="${esc(n)}: ${amount(v)} (${share(v, total)})">${s.thin ? "" : `<span>${share(v, total)}</span>`}</span>`),
+    ...s.parts.map(([n, v]) => `    <span style="--v: ${+((v / total) * 100).toFixed(1)}${s.colors?.[n] ? `; ${paint(s.colors[n])}` : ""}" title="${esc(n)}: ${amount(v)} (${share(v, total)})">${s.thin ? "" : `<span>${share(v, total)}</span>`}</span>`),
     `  </div>`,
     ...(s.thin
-      ? [`  <ul class="ui-seg-list">`, ...s.parts.map(([n, v]) => `    <li><span class="ui-chart-key"></span><span>${esc(n)}</span><span>${amount(v)}</span><span>${share(v, total)}</span></li>`), `  </ul>`]
-      : [`  <ul class="ui-chart-legend">`, ...s.parts.map(([n]) => `    <li><span class="ui-chart-key"></span>${esc(n)}</li>`), `  </ul>`]),
+      ? [`  <ul class="ui-seg-list">`, ...s.parts.map(([n, v]) => `    <li>${key(n)}<span>${esc(n)}</span><span>${amount(v)}</span><span>${share(v, total)}</span></li>`), `  </ul>`]
+      : [`  <ul class="ui-chart-legend">`, ...s.parts.map(([n]) => `    <li>${key(n)}${esc(n)}</li>`), `  </ul>`]),
     `</figure>`,
   ].join("\n");
 }
 
-const segBlade = (s: SegData) => `<x-ui.segmented-bar${attr("title", s.title)}${attr("note", s.note)}${s.thin ? " thin" : ""}${attr("suffix", s.suffix)} :parts="[\n${s.parts.map(([n, v]) => `    '${n}' => ${v},`).join("\n")}\n]" />`;
+export const segBlade = (s: SegData) => `<x-ui.segmented-bar${attr("title", s.title)}${attr("note", s.note)}${s.thin ? " thin" : ""}${attr("suffix", s.suffix)} :parts="[\n${s.parts.map(([n, v]) => `    '${n}' => ${v},`).join("\n")}\n]"${s.colors ? ` :colors="[\n${s.parts.map(([n]) => `    '${n}' => '${s.colors![n]}',`).join("\n")}\n]"` : ""} />`;
 
-const ORDERS_FROM: SegData = { title: "Where orders came from", note: "1,284 orders in November", parts: [["Online", 590], ["In store", 398], ["Marketplace", 218], ["Other", 78]] };
+export const ORDERS_FROM: SegData = { title: "Where orders came from", note: "1,284 orders in November", parts: [["Online", 590], ["In store", 398], ["Marketplace", 218], ["Other", 78]] };
 const STORAGE: SegData = { title: "Storage used", note: "18.4 GB of 25 GB", thin: true, suffix: " GB", parts: [["Photos", 9.6], ["Videos", 5.1], ["Documents", 2.4], ["Other", 1.3]] };
 
 export const SEGMENTED_BAR: UiComponent = {
@@ -591,27 +611,32 @@ export const SEGMENTED_BAR: UiComponent = {
 
 /* ---------- Meter list (CSS only) ---------- */
 
-const TARGETS: [string, number, number][] = [
+type Target = [name: string, value: number, of: number];
+export const TARGETS: Target[] = [
   ["Kuala Lumpur", 42000, 50000],
   ["Johor Bahru", 31850, 35000],
   ["Penang", 26800, 40000],
   ["Kuching", 11400, 30000],
 ];
 
-function metersHtml(rows: [string, number, number][], title: string, prefix: string): string {
+/** `prefix` and `suffix` go around the target. */
+export function metersHtml(rows: Target[], title: string, prefix: string, { suffix = "", color = "" } = {}): string {
   return [
     `<figure class="ui-chart">`,
     `  <figcaption class="ui-chart-title">${esc(title)}</figcaption>`,
     `  <ul class="ui-meters">`,
     ...rows.map(([n, v, of]) => {
       const p = Math.min(100, Math.round((v / of) * 100));
-      const figure = `${p}% of ${prefix}${nf.format(of)}`;
-      return `    <li>\n      <span>${esc(n)}</span>\n      <div class="ui-meter" role="meter" aria-label="${esc(n)}" aria-valuenow="${Math.min(v, of)}" aria-valuemin="0" aria-valuemax="${of}" aria-valuetext="${figure}" style="--v: ${p}%"><span></span></div>\n      <span class="ui-meter-figure"><b>${p}%</b> of ${prefix}${nf.format(of)}</span>\n    </li>`;
+      const figure = `${p}% of ${prefix}${nf.format(of)}${suffix}`;
+      return `    <li>\n      <span>${esc(n)}</span>\n      <div class="ui-meter" role="meter" aria-label="${esc(n)}" aria-valuenow="${Math.min(v, of)}" aria-valuemin="0" aria-valuemax="${of}" aria-valuetext="${figure}" style="--v: ${p}%${color ? `; ${paint(color)}` : ""}"><span></span></div>\n      <span class="ui-meter-figure"><b>${p}%</b> of ${prefix}${nf.format(of)}${suffix}</span>\n    </li>`;
     }),
     `  </ul>`,
     `</figure>`,
   ].join("\n");
 }
+
+export const metersBlade = (rows: Target[], title: string, prefix: string, { suffix = "", color = "" } = {}) =>
+  `<x-ui.meter-list title="${esc(title)}"${attr("color", color)}${attr("prefix", prefix)}${attr("suffix", suffix)} :rows="[\n${rows.map(([n, v, of]) => `    ['label' => '${n}', 'value' => ${v}, 'of' => ${of}],`).join("\n")}\n]" />`;
 
 export const METER_LIST: UiComponent = {
   id: "meter-list",
@@ -627,7 +652,7 @@ export const METER_LIST: UiComponent = {
       text: "Each row has a name, a meter and the figure. The track is a light step of the same colour, so each row reads at a glance. On a phone the meter moves under the name. CSS only.",
       column: true,
       html: metersHtml(TARGETS, "Sales target, November", "RM "),
-      blade: `<x-ui.meter-list title="Sales target, November" prefix="RM " :rows="[\n${TARGETS.map(([n, v, of]) => `    ['label' => '${n}', 'value' => ${v}, 'of' => ${of}],`).join("\n")}\n]" />`,
+      blade: metersBlade(TARGETS, "Sales target, November", "RM "),
     },
   ],
   options: [
@@ -667,7 +692,32 @@ export const METER_LIST: UiComponent = {
 /* ---------- Sparkline (ui.js) ---------- */
 
 export const sparkLabel = (vals: number[], what: string) => `${what}, from ${nf.format(vals[0])} to ${nf.format(vals[vals.length - 1])}`;
-const VISITS = [120, 132, 128, 150, 147, 160, 171, 165, 182, 190, 186, 204];
+export const VISITS = [120, 132, 128, 150, 147, 160, 171, 165, 182, 190, 186, 204];
+
+const PAGES: [path: string, visits: number[]][] = [
+  ["/shop", VISITS],
+  ["/sale", [40, 38, 44, 61, 92, 140, 160, 151, 120, 96, 80, 70]],
+  ["/about", [30, 28, 31, 29, 30, 33, 31, 30, 32, 29, 31, 30]],
+];
+export const sparkHtml = (vals: number[], what: string, color = "") => `<span class="ui-sparkline" data-ui-sparkline="${vals.join(",")}"${attr("data-color", color)} role="img" aria-label="${sparkLabel(vals, what)}"></span>`;
+/** A trend line for each page of a site, beside its visits. */
+export const sparkTable = (days = 12, color = "") => ({
+  html: `<table class="ui-table">\n  <thead>\n    <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last ${days} days</th></tr>\n  </thead>\n  <tbody>\n${PAGES.map(([path, all]) => `    <tr>\n      <td>${path}</td>\n      <td>${all[all.length - 1]}</td>\n      <td>${sparkHtml(all.slice(-days), "Visits", color)}</td>\n    </tr>`).join("\n")}\n  </tbody>\n</table>`,
+  blade: `<table class="ui-table">
+    <thead>
+        <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last ${days} days</th></tr>
+    </thead>
+    <tbody>
+        @foreach ($pages as $page)
+            <tr>
+                <td>{{ $page->path }}</td>
+                <td>{{ $page->visits->last() }}</td>
+                <td><x-ui.sparkline :values="$page->visits" :label="'Visits, from ' . $page->visits->first() . ' to ' . $page->visits->last()"${attr("color", color)} /></td>
+            </tr>
+        @endforeach
+    </tbody>
+</table>`,
+});
 
 export const SPARKLINE: UiComponent = {
   id: "sparkline",
@@ -685,30 +735,7 @@ export const SPARKLINE: UiComponent = {
       title: "In a table",
       text: "One per row, next to its number. The line is grey, and the last point is your main colour. For exact values, use a line chart.",
       column: true,
-      html: `<table class="ui-table">\n  <thead>\n    <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last 12 days</th></tr>\n  </thead>\n  <tbody>\n${[
-        ["/shop", VISITS],
-        ["/sale", [40, 38, 44, 61, 92, 140, 160, 151, 120, 96, 80, 70]],
-        ["/about", [30, 28, 31, 29, 30, 33, 31, 30, 32, 29, 31, 30]],
-      ]
-        .map(([p, v]) => {
-          const vals = v as number[];
-          return `    <tr>\n      <td>${p}</td>\n      <td>${vals[vals.length - 1]}</td>\n      <td><span class="ui-sparkline" data-ui-sparkline="${vals.join(",")}" role="img" aria-label="${sparkLabel(vals, "Visits")}"></span></td>\n    </tr>`;
-        })
-        .join("\n")}\n  </tbody>\n</table>`,
-      blade: `<table class="ui-table">
-    <thead>
-        <tr><th scope="col">Page</th><th scope="col">Visits today</th><th scope="col">Last 12 days</th></tr>
-    </thead>
-    <tbody>
-        @foreach ($pages as $page)
-            <tr>
-                <td>{{ $page->path }}</td>
-                <td>{{ $page->visits->last() }}</td>
-                <td><x-ui.sparkline :values="$page->visits" :label="'Visits, from ' . $page->visits->first() . ' to ' . $page->visits->last()" /></td>
-            </tr>
-        @endforeach
-    </tbody>
-</table>`,
+      ...sparkTable(),
     },
     {
       id: "stat",

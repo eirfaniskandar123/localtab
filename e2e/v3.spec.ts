@@ -261,7 +261,7 @@ test("the docs: charts draw in the previews, and the page says to add ui.js", as
   const errors = watchErrors(page);
   await page.goto("/components/line-chart");
   await expect(page.getByRole("heading", { name: /Line chart/, level: 1 })).toBeVisible();
-  await expect(page.getByText("This component needs ui.js")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Link ui.css and ui.js once" })).toBeVisible();
   const several = page.getByRole("article", { name: "Line chart: Several lines", exact: true });
   await several.scrollIntoViewIfNeeded();
   await slow(several.frameLocator("iframe").locator(".ui-chart-plot svg")).toBeVisible();
@@ -311,21 +311,21 @@ test("a pie chart: slices with shares, the tooltip, the keyboard and Show as tab
   expect(errors).toEqual([]);
 });
 
-test("component files: each file previews what it draws, and the chart example shows its result", async ({ page }) => {
+test("a chart's steps: the file, a route with dummy rows, and the view it returns, drawn from the same rows", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/components/pie-chart");
-  const files = page.locator("#files");
-  await files.scrollIntoViewIfNeeded();
-  await slow(files.frameLocator('iframe[title="File preview: pie-chart.blade.php"]').locator("path[data-slice]")).toHaveCount(4);
-
-  await files.getByRole("button", { name: "Route with dummy data" }).click();
-  await slow(files.frameLocator('iframe[title="File preview: Route with dummy data"]').locator("path[data-slice]")).toHaveCount(3);
-  await files.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(files.locator("pre")).toContainText("Route::get('/pie-chart-demo'");
-  await expect(files.locator("pre")).toContainText("['channel' => 'In store', 'total' => 96.5],");
-  // The choice of Code stays while you look through the files.
-  await files.getByRole("button", { name: "pie-chart.blade.php" }).click();
-  await expect(files.locator("pre")).toContainText('data-ui-chart="pie"');
+  const steps = page.locator("#setup");
+  await steps.getByRole("group", { name: "Your project uses" }).getByRole("button", { name: "Blade" }).click();
+  await expect(steps.locator("#files pre")).toContainText('data-ui-chart="pie"');
+  const route = steps.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Send your numbers to the page" }) });
+  await expect(route.locator("pre")).toContainText("Route::get('/pie-chart-demo'");
+  await expect(route.locator("pre")).toContainText("['channel' => 'In store', 'total' => 96.5],");
+  await expect(route.locator("pre")).toContainText("return view('pie-chart-demo'");
+  const last = steps.locator(".cx-result");
+  await expect(last).toContainText("resources/views/pie-chart-demo.blade.php");
+  await expect(last.locator("pre")).toContainText(':data="$sales"');
+  await last.scrollIntoViewIfNeeded();
+  await slow(last.frameLocator("iframe").locator("path[data-slice]")).toHaveCount(3);
   expect(errors).toEqual([]);
 });
 

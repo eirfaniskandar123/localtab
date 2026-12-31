@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 17;
 /** The version people see. */
-export const UI_RELEASE = "2.16.3";
+export const UI_RELEASE = "2.16.4";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,17 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 17,
+    version: "2.16.4",
+    date: "December 2026",
+    title: "Charts as a table on a phone",
+    items: [
+      { text: "A chart with several series, shown as a table, could be wider than a phone and push your page sideways. Now the table scrolls in a box of its own. Download ui.css again.", href: "/components/line-chart" },
+      { text: "ui.js and the component files are the same." },
+    ],
+    highlights: [["Charts as a table", "They stay inside the page on a phone", "/components/line-chart"]],
+  },
   {
     level: 17,
     version: "2.16.3",

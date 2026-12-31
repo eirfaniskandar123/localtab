@@ -1,4 +1,4 @@
-/*! ui.js · LocalTab · version 2.16.3 · the script for ui.css: https://localtab.cc/components/whats-new */
+/*! ui.js · LocalTab · version 2.16.4 · the script for ui.css: https://localtab.cc/components/whats-new */
 // Feature number 17 (as in ui.css's --ui-version): a ui.js with a higher one takes over from this one.
 // One script for every component that needs one: select menus (<select data-ui-select>), colour fields
 // (data-ui-colour), date and time pickers (data-ui-date, data-ui-date-range, data-ui-time), charts (<table data-ui-chart>, data-ui-sparkline), tables on phones (data-ui-mobile) and

@@ -34,7 +34,9 @@ interface InPage {
   page: (code: string) => string;
   gone?: string;
   /** What the page needs from Laravel first. */
-  data?: { title: string; text: string; file: string; code: string; add: string };
+  data?: { title: string; text: string; file: string; code: string; add?: string };
+  /** The page it goes in, without .blade.php. */
+  view?: string;
   blade: string;
   html: string;
   /** What to show of it, when that isn't the HTML itself: a menu or a pop-up is drawn open. */
@@ -138,6 +140,23 @@ const AROUND: Record<string, Partial<InPage>> = {
   person: { page: (code) => (isBlade(code) ? inRows(inCell(code, "")) : inCell(code, "")), blade: `<x-ui.person :name="$order->name" :email="$order->email" />` },
   "table-footer": { page: (code) => inBox(finder(code, 'search="Search orders"'), yours(), code) },
 };
+/** A chart with its route: dummy rows first, so it works before there is a database behind it. */
+function aChart(c: UiComponent): InPage {
+  const [route, tag] = c.usage!.split(/\n\{\{-- resources\/views\/[^\n]*--\}\}\n/);
+  return {
+    wide: true,
+    view: `${c.id}-demo`,
+    page: (code) => (code.includes("<x-") ? `@extends('layouts.app')\n\n@section('content')\n${code.replace(/^(?=.)/gm, "    ")}\n@endsection` : code),
+    data: {
+      title: "Send your numbers to the page",
+      text: "These rows are only to see it work. After that, get them from your database.",
+      file: "routes/web.php",
+      code: route.replace(/^\/\/[^\n]*\n/, "").trim(),
+    },
+    blade: tag.trim(),
+    html: c.usagePreview!.html,
+  };
+}
 /** Anything else is as it is in the part to try it in. */
 function asTried(c: UiComponent): InPage {
   const t = TRY[c.id];
@@ -145,7 +164,7 @@ function asTried(c: UiComponent): InPage {
   const drawn = t.draw?.(html, t.start) ?? html;
   return { page: (code) => code, blade, html, wide: t.room === "none", preview: t.room === "none" || t.middle || c.id === "badge" ? drawn : `<div style="width:min(100%,${t.room ?? "28rem"})">${drawn}</div>`, ...AROUND[c.id] };
 }
-const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? (c.group === "forms" ? inForm(c) : asTried(c)) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
+const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? (c.id in TRY ? (c.group === "forms" ? inForm(c) : c.group === "charts" ? aChart(c) : asTried(c)) : null) ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
 /** Menus, pop-ups and the like open with Bootstrap's own JavaScript. */
 const opensWithBootstrap = (c: UiComponent) => c.examples.some((e) => /data-bs-(toggle|dismiss)/.test(e.html));
 
@@ -272,7 +291,7 @@ export function SetUp({ id }: { id: string }) {
             {use.gone ? `The lit line takes the place of your old ${name}, the red one.` : "Put it where you want it."} The words and the <a href="#options">options</a> are yours to change.
           </p>
           <div className="cx-result">
-            <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
+            <Code name={<span>{html ? "your-page.html" : `resources/views/${use.view ?? "orders"}.blade.php`}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
             {/* A calendar has no room to open here. It does in the part to try it in. */}
             <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }} inert={c.script && c.id in TRY}>
               <span>On your page</span>

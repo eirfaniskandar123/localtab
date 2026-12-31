@@ -22,7 +22,7 @@ import { CodeChoice, LookChoice } from "./ShowIn";
 
 /** A field stands in the middle, as wide as in a form. A form puts what people typed back to the start when a choice changes it. */
 const PAGE = '<form data-spot class="cx-field"></form>';
-/** Some parts of a table are a form themselves, and a form can't be in another one. */
+/** Some parts of a table are a form themselves, and a form can't be in another one. A chart isn't a field. */
 const TABLE_PAGE = '<div data-spot class="cx-field"></div>';
 /** Below a field stays the same room when its hint or a list shows. Anything else is in the middle from top to bottom too, unless it opens. */
 const cssOf = ({ room = "28rem", middle, opens, clicks, sizes }: Try, form: boolean) =>
@@ -77,6 +77,19 @@ export function TryStage({ id }: { id: string }) {
   const drawn = atRest(t.draw?.(html, v) ?? html);
   const opens = typeof t.opens === "function" ? t.opens(v) : t.opens;
   const { box, measure } = useSizes(t.sizes);
+  /** A chart gets taller by itself: as a table, with more rows, or with its list below it on a phone. The frame goes with it. */
+  const [grown, setGrown] = useState(0);
+  const fits = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => fits.current?.disconnect(), []);
+  const fit = useCallback(
+    (spot: Element) => {
+      fits.current?.disconnect();
+      if (c.group !== "charts" || !spot.firstElementChild) return;
+      fits.current = new ResizeObserver(([e]) => setGrown(Math.ceil(e.target.getBoundingClientRect().height) + 72));
+      fits.current.observe(spot.firstElementChild);
+    },
+    [c.group],
+  );
 
   const doc = useRef<Document | null>(null);
   const now = useRef({ html: drawn, open, v });
@@ -116,6 +129,7 @@ export function TryStage({ id }: { id: string }) {
       spot.innerHTML = now.current.html;
       for (const box of spot.querySelectorAll("[data-ui-dt][id]")) forget(box.id, d);
       uiEnhance(spot);
+      fit(spot);
       settle();
       if (had !== null) {
         const all = [...spot.querySelectorAll<HTMLElement>("a[href], button, summary, input")];
@@ -128,8 +142,9 @@ export function TryStage({ id }: { id: string }) {
     next.innerHTML = now.current.html;
     morph(spot, next);
     if (spot instanceof d.defaultView!.HTMLFormElement) spot.reset();
+    fit(spot);
     measure(d);
-  }, [c.script, settle, measure]);
+  }, [c.script, settle, measure, fit]);
   const hands = useHands();
   const seen = useRef<MutationObserver | null>(null);
   const heard = useRef(new WeakSet<Document>());
@@ -170,16 +185,17 @@ export function TryStage({ id }: { id: string }) {
     if (t.opens && calm()) setOpen(true);
   }, [t.opens]);
   const clicks = t.clicks ?? [];
+  const plays = t.play ?? [];
   // A click elsewhere can end it halfway through one of its own: then the choices are the same, and only the display is behind.
   const finish = () => {
     setV(t.start);
-    if (!clicks.length) return;
+    if (!clicks.length && !plays.length) return;
     draw();
     // A section that was still opening or closing says so at the end of its movement.
     window.setTimeout(hands.unless([[0, draw]])[0][1], 500);
   };
-  const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms)) + 1500;
-  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), [last, finish]]), undefined, display);
+  const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms), ...plays.map(([ms]) => ms)) + 1500;
+  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), ...plays.map(([ms, go]): [number, () => void] => [ms, () => { const spot = doc.current?.querySelector("[data-spot]"); if (spot) go(spot); }]), [last, finish]]), undefined, display);
 
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;
@@ -213,7 +229,7 @@ export function TryStage({ id }: { id: string }) {
           ))}
         </Options>
         <LookChoice>{t.screens && <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />}</LookChoice>
-        <Sheet at={at} tall={px(t.tall, v)} tallOnPhone={t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
+        <Sheet at={at} tall={Math.max(px(t.tall, v), grown)} tallOnPhone={c.group === "charts" ? grown || px(t.tall, v) : t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" || c.group === "charts" ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
         {box && <SizeList box={box} />}
         {v.state === "error" && <p className="cx-said">{lib.lang === "blade" ? "After a failed validation, the error shows by itself. You only write it here to show one yourself." : "In Laravel, the error shows by itself after a failed validation. In plain HTML, you add these lines."}</p>}
         {note && <p className="cx-said">{note}</p>}
