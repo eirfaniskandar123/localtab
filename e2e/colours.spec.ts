@@ -1,5 +1,7 @@
 /** The colour library: point at a colour to see its code, click or tap to copy it. */
 import { expect, test, type Page } from "@playwright/test";
+import { uiCss } from "../src/lib/ui-theme/css";
+import { cleanSettings } from "../src/lib/ui-theme/settings";
 
 const slow = expect.configure({ timeout: 20_000 });
 const cell = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^Copy ${name}, `) });
@@ -81,6 +83,62 @@ test("your own theme comes first when the site shows it", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Your theme" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Copy primary-\d+, #0f766e$/ })).toBeVisible();
   await expect(page.getByRole("toolbar", { name: "accent shades" })).toBeVisible();
+});
+
+test("open your ui.css: its colours come first, on the Components pages too, and you can go back", async ({ page }) => {
+  await page.goto("/colors");
+  const theme = page.locator("section").filter({ has: page.locator("#your-theme") });
+  const choose = page.getByLabel("Open a ui.css file");
+  await expect(page.getByRole("heading", { name: "The default theme" })).toBeVisible();
+  await expect(theme.getByRole("button", { name: "Open your ui.css" })).toBeVisible();
+  await choose.setInputFiles({ name: "style.css", mimeType: "text/css", buffer: Buffer.from("body{color:red}") });
+  await expect(page.getByRole("alert").filter({ hasText: "no Theme Builder settings" })).toBeVisible();
+
+  // A theme with a teal of its own: only the one you point at answers.
+  const css = uiCss(cleanSettings({ name: "Toko Bunga", colors: { primary: "#7c3aed" }, extraColors: [{ name: "teal", hex: "#0f766e" }] }));
+  await choose.setInputFiles({ name: "ui.css", mimeType: "text/css", buffer: Buffer.from(css) });
+  await expect(page.getByRole("heading", { name: "Your theme" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "settings" })).toHaveCount(0);
+  await expect(theme.getByRole("toolbar")).toHaveCount(7);
+  await theme.getByRole("button", { name: /^Copy teal-600, / }).click();
+  await expect(page.locator(".cl-now")).toHaveCount(1);
+  await expect(theme.locator(".cl-now")).toContainText("Copied");
+  await theme.getByRole("button", { name: "Copy all 11 shades of teal as CSS variables" }).click();
+  await expect(page.locator(".cl-name").getByText("Copied")).toHaveCount(1);
+
+  const menu = theme.getByRole("combobox", { name: "Theme to show" }).or(theme.locator("[aria-haspopup=listbox]"));
+  await expect(menu).toContainText("Toko Bunga");
+  // The whole tab shows it.
+  await page.goto("/components/button");
+  await expect(page.getByRole("combobox", { name: "Theme for the examples" }).or(page.locator("[aria-haspopup=listbox]")).first()).toContainText("Toko Bunga");
+  await page.goto("/colors");
+  await menu.click();
+  await page.getByRole("option", { name: "Default theme" }).click();
+  await expect(page.getByRole("heading", { name: "The default theme" })).toBeVisible();
+  // The file is still there to go back to, until you stop using it.
+  await page.reload();
+  await expect(menu).toContainText("Default theme");
+  await menu.click();
+  await page.getByRole("option", { name: "Toko Bunga The ui.css you opened" }).click();
+  await expect(page.getByRole("heading", { name: "Your theme" })).toBeVisible();
+  await menu.click();
+  await page.getByText("Stop using Toko Bunga").click();
+  await expect(theme.getByRole("button", { name: "Open your ui.css" })).toBeVisible();
+  await expect(theme.getByRole("toolbar")).toHaveCount(6);
+});
+
+test("a theme you saved in Theme Builder is in the same menu", async ({ page }) => {
+  await page.goto("/colors");
+  await page.evaluate(() => localStorage.setItem("purpletab:ui-themes", JSON.stringify([{ id: "a1", settings: { name: "Kedai Kopi", colors: { primary: "#9a3412" } }, updatedAt: 1 }])));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "The default theme" })).toBeVisible();
+  const menu = page.locator(".cl-theme [aria-haspopup=listbox]");
+  await menu.click();
+  await page.getByRole("option", { name: "Kedai Kopi" }).click();
+  await expect(page.getByText("The colours of a theme you saved in Theme Builder.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Copy primary-\d+, #9a3412$/ })).toBeVisible();
+  await page.reload();
+  await expect(menu).toContainText("Kedai Kopi");
 });
 
 test.describe("on a phone", () => {

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { readSettings, uiCss } from "@/lib/ui-theme/css";
-import { DEFAULT_THEME, LIBRARY_PREFS_KEY, SHOWN_THEME_EVENT, SHOWN_THEME_KEY, previewCss, readShownTheme, type LibraryTheme, type ShownTheme } from "@/lib/ui-theme/library";
-import { UI_VERSION, readVersion } from "@/lib/ui-theme/versions";
+import { uiCss } from "@/lib/ui-theme/css";
+import { DEFAULT_THEME, LIBRARY_PREFS_KEY, SHOWN_THEME_EVENT, SHOWN_THEME_KEY, keepShownTheme, previewCss, readShownTheme, type LibraryTheme, type ShownTheme } from "@/lib/ui-theme/library";
+import { openUiCss } from "@/lib/ui-theme/open-file";
+import { UI_VERSION } from "@/lib/ui-theme/versions";
 import { downloadBlob } from "@/lib/image/process";
 import { setThemeToOpen } from "@/lib/store/handoff";
 import { loadFontFiles, type StoredFont } from "@/lib/ui-theme/font-files";
@@ -32,16 +33,6 @@ function readPrefs(): Prefs {
   } catch {
     return DEFAULT_PREFS;
   }
-}
-
-function saveShown(t: ShownTheme | null) {
-  try {
-    if (t) sessionStorage.setItem(SHOWN_THEME_KEY, JSON.stringify(t));
-    else sessionStorage.removeItem(SHOWN_THEME_KEY);
-  } catch {
-    /* storage blocked: the choice lasts for this page */
-  }
-  window.dispatchEvent(new Event(SHOWN_THEME_EVENT));
 }
 
 /** The shown ui.css's version, for parts of the page that don't hold the library (the sidebar). */
@@ -94,18 +85,15 @@ export function useLibrary() {
 
   const changeShown = useCallback((t: ShownTheme | null) => {
     setShown(t);
-    saveShown(t);
+    keepShownTheme(t);
   }, []);
 
   /** Show a ui.css: read the settings in its header. Kept for this tab, not saved as a theme. */
   const openFile = useCallback(
     async (file: File): Promise<{ problem: string } | { settings: UiSettings }> => {
-      if (file.size > 2_000_000) return { problem: "That file is too big to be a ui.css." };
-      const text = await file.text();
-      const settings = readSettings(text);
-      if (!settings) return { problem: "That file has no Theme Builder settings. Choose a ui.css made with Theme Builder." };
-      changeShown({ settings, on: true, version: readVersion(text) });
-      return { settings };
+      const read = await openUiCss(file);
+      if (!("problem" in read)) changeShown({ ...read, on: true });
+      return read;
     },
     [changeShown],
   );

@@ -2302,12 +2302,13 @@ const ALL_TOOLS: ToolDef[] = [
     ],
     details: [
       "Every colour has 11 shades. 50 is almost white and 950 is almost black. The same number is about as dark in most colours, so you can swap blue for teal and keep the numbers.",
-      "The first rows show a theme: the default one, or the ui.css you opened on the Components page or sent there from Theme Builder. Those colours also have classes, like `ui-bg-primary-100`. For any other colour, with ui.js on the page, put its code in the class: `ui-btn-[#0f766e]`.",
+      "The first rows show a theme. To see your own, press Open your ui.css and choose the file you made with Theme Builder. It stays in your browser. Themes you saved in Theme Builder are in the same menu. Those colours also have classes, like `ui-bg-primary-100`. For any other colour, with ui.js on the page, put its code in the class: `ui-btn-[#0f766e]`.",
     ],
     faq: [
       { q: "Can I use these colours in my own work?", a: "Yes, in personal and commercial projects. You don't need to name LocalTab." },
       { q: "Which code should I copy?", a: "HEX works everywhere, also in design and office programs. RGB and HSL are for CSS. OKLCH is a newer way to write colours in CSS. Browsers have read it since 2023." },
       { q: "What does Copy all 11 give me?", a: "Eleven CSS variables, like --teal-600. Paste them inside :root in your CSS file and use them as var(--teal-600)." },
+      { q: "Can I see the colours of my own theme?", a: "Yes. Press Open your ui.css, above the first rows, and choose the ui.css you made with Theme Builder. You see each of its colours in 11 shades. The Components and Icons pages then show your theme too, until you close the tab." },
       { q: "How do I make shades of my own colour?", a: "Open Theme Builder and choose your colour in the Colour step. It makes the same 11 steps from it." },
       PRIVACY_FAQ,
     ],

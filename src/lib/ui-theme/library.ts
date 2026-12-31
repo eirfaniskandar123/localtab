@@ -47,14 +47,19 @@ export function readShownTheme(raw: string | null): ShownTheme | null {
   }
 }
 
-/** Show this theme in the component library and the icon maker, in this tab (Theme Builder's hand-off). */
-export function showInLibrary(settings: UiSettings, themeId?: string) {
+/** Keep the shown ui.css for this tab, or forget it. */
+export function keepShownTheme(t: ShownTheme | null) {
   try {
-    sessionStorage.setItem(SHOWN_THEME_KEY, JSON.stringify({ settings, themeId, on: true, version: UI_VERSION } satisfies ShownTheme));
+    if (t) sessionStorage.setItem(SHOWN_THEME_KEY, JSON.stringify(t));
+    else sessionStorage.removeItem(SHOWN_THEME_KEY);
   } catch {
-    /* storage blocked: the library opens in its default look */
+    /* storage blocked: the choice lasts for this page */
   }
+  window.dispatchEvent(new Event(SHOWN_THEME_EVENT));
 }
+
+/** Show this theme in the component library and the icon maker, in this tab (Theme Builder's hand-off). */
+export const showInLibrary = (settings: UiSettings, themeId?: string) => keepShownTheme({ settings, themeId, on: true, version: UI_VERSION });
 
 export interface StoredUiTheme {
   id: string;
