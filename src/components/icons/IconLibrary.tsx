@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Download, Plus, Search } from "lucide-react";
-import { type CSSProperties, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Choose } from "@/components/theme-builder/parts";
 import { Button } from "@/components/ui/button";
@@ -165,11 +165,11 @@ export function IconLibrary({
   // Each new weight goes over the icons as a wave.
   const [wave, setWave] = useState({ weight, n: 0 });
   if (wave.weight !== weight) setWave({ weight, n: wave.n + 1 });
-  // A new search from far down the list starts at the top of what it found, not in the help below it.
+  // A new search from far down the list starts at the top of what it found, not in the help below it. In the same frame, so nothing flickers.
   const mainRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const last = useRef({ q, category });
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (last.current.q === q && last.current.category === category) return;
     last.current = { q, category };
     const top = mainRef.current!.getBoundingClientRect().top - barRef.current!.offsetHeight;
