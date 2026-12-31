@@ -10,11 +10,13 @@ import { ScriptSetup, UI_JS_LINE, UI_JS_LINE_HTML } from "@/components/ui-librar
 import { downloadBlob } from "@/lib/image/process";
 import { componentFiles } from "@/lib/ui-theme/component-files";
 import { type UiComponent, componentById } from "@/lib/ui-theme/components";
+import { ORDER_MENU, askHtml, menuBlade, menuHtml, popUpBlade, popUpHtml } from "@/lib/ui-theme/components/actions";
 import { btnBlade, btnHtml } from "@/lib/ui-theme/components/button";
 import { START_HTML } from "@/lib/ui-theme/components/data-table";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { UI_RELEASE } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
+import { noLinks } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
 import { Pick } from "./Pick";
@@ -24,6 +26,8 @@ const LINK_HTML = `<link rel="stylesheet" href="css/ui.css">`;
 
 /** How it looks in a page someone has already: the page, with the lines to add and the ones they replace. */
 interface InPage {
+  /** What to call it in a sentence, when its name doesn't fit one. */
+  noun?: string;
   /** It takes the whole width, where a button stands in the middle. */
   wide?: boolean;
   page: (code: string) => string;
@@ -32,9 +36,14 @@ interface InPage {
   data?: { title: string; text: string; file: string; code: string; add: string };
   blade: string;
   html: string;
+  /** What to show of it, when that isn't the HTML itself: a menu or a pop-up is drawn open. */
+  preview?: string;
 }
+const inside = (code: string, by: number) => code.replace(/^(?=.)/gm, " ".repeat(by)).trimStart();
+const isBlade = (code: string) => code.startsWith("<x-");
 const ORDERS_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->get()]));`;
 const OLD_BUTTON = `<button type="submit" class="btn btn-primary">Save order</button>`;
+const LOG_OUT = componentById("dropdown-item")!.examples[0].html.match(/<li>\s*<form[^]*?<\/li>/)![0];
 const IN_PAGE: Record<string, InPage> = {
   button: {
     page: (code) => `<form method="post" action="/orders">\n    …\n    ${OLD_BUTTON}\n    ${code}\n</form>`,
@@ -55,8 +64,51 @@ const IN_PAGE: Record<string, InPage> = {
     blade: componentById("data-table")!.basic!.code,
     html: START_HTML,
   },
+  "button-group": {
+    page: (code) => `<h1>Orders</h1>\n${code}\n<div id="orders">…</div>`,
+    blade: componentById("button-group")!.examples[0].blade,
+    html: componentById("button-group")!.examples[0].html,
+  },
+  dropdown: {
+    noun: "menu",
+    page: (code) => `<div class="d-flex align-items-center gap-3">\n    <h1>Order #1042</h1>\n    ${inside(code, 4)}\n</div>`,
+    blade: menuBlade({ label: "Actions", lines: ORDER_MENU }),
+    html: menuHtml({ label: "Actions", lines: ORDER_MENU }),
+    preview: `<div style="padding-bottom:12rem">${menuHtml({ label: "Actions", lines: ORDER_MENU }, true)}</div>`,
+  },
+  "dropdown-item": {
+    noun: "menu line",
+    page: (code) =>
+      isBlade(code)
+        ? `<x-ui.dropdown label="Account">\n    <x-ui.dropdown-item href="/profile">Profile</x-ui.dropdown-item>\n    ${inside(code, 4)}\n</x-ui.dropdown>`
+        : `<div class="dropdown">\n    <button type="button" class="ui-btn" data-bs-toggle="dropdown" aria-expanded="false">Account</button>\n    <ul class="dropdown-menu ui-menu">\n        <li><a class="dropdown-item" href="/profile">Profile</a></li>\n        ${inside(code, 8)}\n    </ul>\n</div>`,
+    blade: `<x-ui.dropdown-item href="/logout" method="POST" icon="sign-out">Log out</x-ui.dropdown-item>`,
+    html: LOG_OUT,
+    preview: `<ul class="dropdown-menu ui-menu show position-static"><li><a class="dropdown-item" href="#">Profile</a></li>${LOG_OUT}</ul>`,
+  },
+  modal: {
+    noun: "pop-up",
+    page: (code) => `<h1>Order #1042</h1>\n<p>12 Jalan Bunga</p>\n${code}`,
+    blade: popUpBlade({ inside: "form" }),
+    html: popUpHtml({ inside: "form" }),
+    preview: componentById("modal")!.examples[0].preview,
+  },
+  "confirm-delete": {
+    noun: "delete button",
+    wide: true,
+    page: (code) =>
+      isBlade(code)
+        ? `@foreach ($orders as $order)\n    <tr>\n        <td>#{{ $order->number }}</td>\n        <td class="text-end">\n            ${inside(code, 12)}\n        </td>\n    </tr>\n@endforeach`
+        : `<tr>\n    <td>#1042</td>\n    <td class="text-end">\n        ${inside(code, 8)}\n    </td>\n</tr>`,
+    blade: `<x-ui.confirm-delete :action="route('orders.destroy', $order)" :title="'Delete order #' . $order->number . '?'" size="sm" icon-only>\n    The order and its items will be deleted. You can't undo this.\n</x-ui.confirm-delete>`,
+    html: askHtml({ size: "sm", iconOnly: true }),
+    // Three rows of the list. The question opens in the part to try it in, where there is room for it.
+    preview: `<table class="ui-table"><tbody>${["#1042", "#1041", "#1040"].map((n) => `<tr><td>${n}</td><td class="text-end">${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash", iconOnly: true })}</td></tr>`).join("")}</tbody></table>`,
+  },
 };
-const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html };
+const inPage = (c: UiComponent): InPage => IN_PAGE[c.id] ?? { page: (code) => code, blade: c.basic?.code ?? c.examples[0].blade, html: c.examples[0].html, preview: c.examples[0].preview };
+/** Menus, pop-ups and the like open with Bootstrap's own JavaScript. */
+const opensWithBootstrap = (c: UiComponent) => c.examples.some((e) => /data-bs-(toggle|dismiss)/.test(e.html));
 
 /** The component's own files, one at a time, and all of them as a zip. */
 function Files({ c }: { c: UiComponent }) {
@@ -106,7 +158,8 @@ export function SetUp({ id }: { id: string }) {
   const tag = html ? formatHtml(use.html) : use.blade;
   const page = use.page(tag);
   const lines = [html ? LINK_HTML : LINK, ...(c.script ? [html ? UI_JS_LINE_HTML : UI_JS_LINE] : [])].join("\n");
-  const name = c.name.toLowerCase();
+  const name = use.noun ?? c.name.toLowerCase();
+  const bootstrapJs = opensWithBootstrap(c);
   return (
     <>
       <div className="cx-way">
@@ -143,6 +196,11 @@ export function SetUp({ id }: { id: string }) {
             add={lines}
             copy={c.script ? "Copy the ui.css and ui.js lines" : "Copy the ui.css line"}
           />
+          {bootstrapJs && (
+            <p>
+              It opens with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file too.
+            </p>
+          )}
           {c.script && (
             <details>
               <summary>Can&apos;t add a file? Paste the script instead</summary>
@@ -178,7 +236,7 @@ export function SetUp({ id }: { id: string }) {
             <Code name={<span>{html ? "your-page.html" : "resources/views/orders.blade.php"}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
             <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }}>
               <span>On your page</span>
-              <LazyFrame title={`${c.name} on your page`} html={use.html} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
+              <LazyFrame title={`${c.name} on your page`} html={noLinks(use.preview ?? use.html)} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} />
             </div>
           </div>
         </li>

@@ -8,17 +8,21 @@ import { GROUPS, UI_COMPONENTS, type UiComponent } from "@/lib/ui-theme/componen
 import { DRAWINGS } from "@/lib/ui-theme/overview";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { ButtonStage } from "./ButtonStage";
+import { ConfirmStage } from "./ConfirmStage";
+import { DropdownStage } from "./DropdownStage";
 import { Examples } from "./Examples";
 import { examplesOf } from "./examples-of";
+import { FirstLook } from "./FirstLook";
 import { LibraryProvider } from "./library";
+import { PopUpStage } from "./PopUpStage";
 import { SetUp } from "./SetUp";
 import { TableStage } from "./TableStage";
-import { LookChoice, Notes } from "./ShowIn";
+import { Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
 
 /** The components with a part of their own to try them in, above everything else. */
-const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage };
+const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage, dropdown: DropdownStage, modal: PopUpStage, "confirm-delete": ConfirmStage };
 
 function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
   return (
@@ -53,9 +57,9 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
   const Stage = STAGES[c.id];
   const examples = examplesOf(c);
   const places: Place[] = [
-    ...(Stage ? [{ id: "playground", name: "Try it" }] : []),
+    Stage ? { id: "playground", name: "Try it" } : { id: "preview", name: "Preview" },
     { id: "setup", name: "Add it to your project" },
-    { id: "examples", name: "Examples", under: examples.map((e) => ({ id: e.id, name: e.title })) },
+    ...(examples.length ? [{ id: "examples", name: "Examples", under: examples.map((e) => ({ id: e.id, name: e.title })) }] : []),
     ...guideToc.map(([id, name]) => ({ id, name })),
     { id: "options", name: "Options" },
     { id: "accessibility", name: "Accessibility" },
@@ -76,21 +80,17 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
             <p>{c.lede}</p>
           </div>
           <Notes name={c.name} since={c.since ?? 1} />
-          {Stage ? (
-            <Stage />
-          ) : (
-            <div className="cx-card">
-              <LookChoice />
-            </div>
-          )}
+          {Stage ? <Stage /> : <FirstLook id={c.id} />}
           <div className="cx-body">
             <div className="cx-read">
               <Part id="setup" title="Add it to your project">
                 <SetUp id={c.id} />
               </Part>
-              <Part id="examples" title="Examples">
-                <Examples id={c.id} />
-              </Part>
+              {examples.length > 0 && (
+                <Part id="examples" title="Examples">
+                  <Examples id={c.id} />
+                </Part>
+              )}
               <div className="cx-guide">{guide}</div>
               <Part id="options" title="Options">
                 <table className="cx-card cx-options">

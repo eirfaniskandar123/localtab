@@ -11,15 +11,12 @@ import { type UiComponent, type UiExample, componentById } from "@/lib/ui-theme/
 import { exampleCode } from "@/lib/ui-theme/example-code";
 import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
 import { Code } from "./Code";
-import { examplesOf } from "./examples-of";
+import { MIDDLE, SMALL, examplesOf, noLinks } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
 
-/** Components that are smaller than the page: their examples stand in the middle, and look the same at every width. */
-const SMALL = ["button"];
 /** An example that is about the width of the screen starts on a phone. */
 const ON_A_PHONE: Record<string, string> = { button: "responsive" };
-const MIDDLE = "body>.p-4{display:grid;justify-items:center;padding-block:36px!important}body>.p-4>*{max-width:100%}body>.p-4>.d-grid{width:min(100%,300px)}body>.p-4>.d-flex{justify-content:center}";
 
 function Example({ c, e }: { c: UiComponent; e: UiExample }) {
   const lib = useLib();
@@ -51,8 +48,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
         <div className="cx-card">
           <article aria-label={`${c.name}: ${e.title}`} className="cx-show" data-mode={lib.mode} data-device={real && ""} style={{ "--ground": lib.ground } as CSSProperties}>
             <DeviceFrame width={real} className="" onRoom={setRoom}>
-              {/* The links go nowhere: this isn't your site. */}
-              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={(e.preview ?? e.html).replace(/href="\/[^"]*"/g, 'href="#"')} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} />
+              <LazyFrame title={`Preview of ${c.name}: ${e.title}`} html={noLinks(e.preview ?? e.html)} theme={{ css, mode: lib.mode, font: lib.font }} minHeight={e.minHeight ?? 96} />
             </DeviceFrame>
           </article>
           <div className="cx-do">

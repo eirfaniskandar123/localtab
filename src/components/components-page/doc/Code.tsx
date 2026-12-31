@@ -24,9 +24,12 @@ const trimmed = (s: string) => s.split("\n").map((l) => l.trim());
 /** Each line says whether it is yours already, what to add, or what it replaces. */
 function sides(html: string, code: string, add: string, gone: string) {
   const [plus, minus, lines] = [trimmed(add), trimmed(gone), trimmed(code)];
+  // The lines to add are one piece. A line of your own can read the same as one of them, like </li>.
+  const at = lines.findIndex((_, i) => plus.every((p, k) => lines[i + k] === p));
+  const isNew = (i: number) => (at < 0 ? plus.includes(lines[i]) : i >= at && i < at + plus.length);
   return html
     .split(BREAK)
-    .map((l, i) => l.replace("<span ", `<span data-line="${lines[i] && plus.includes(lines[i]) ? "add" : lines[i] && minus.includes(lines[i]) ? "gone" : "yours"}" `))
+    .map((l, i) => l.replace("<span ", `<span data-line="${lines[i] && isNew(i) ? "add" : lines[i] && minus.includes(lines[i]) ? "gone" : "yours"}" `))
     .join(BREAK);
 }
 

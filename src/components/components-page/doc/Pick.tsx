@@ -59,8 +59,8 @@ export function PickShade({ label, value, scale, onPick }: { label: string; valu
 
 /** The options of a playground: a name, and its choices beside it. Lines part them. */
 export const Options = ({ children }: { children: ReactNode }) => <dl className="cx-choices">{children}</dl>;
-export const Option = ({ name, wide, children }: { name: string; /** The whole width, for a long row. */ wide?: boolean; children: ReactNode }) => (
-  <div data-wide={wide ? "" : undefined}>
+export const Option = ({ name, wide, half, children }: { name: string; /** The whole width, for a long row. */ wide?: boolean; /** Short enough to share a row with another one on a phone. */ half?: boolean; children: ReactNode }) => (
+  <div data-wide={wide ? "" : undefined} data-half={half ? "" : undefined}>
     <dt>{name}</dt>
     <dd>{children}</dd>
   </div>

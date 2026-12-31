@@ -9,9 +9,10 @@ export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /**
  * Shows a part at work once, when most of it is on the screen. `wait` puts it in its starting state, only while nobody can
- * see it. A click or a key in the part ends the show, so it never works against the person.
+ * see it. A click or a key in the part ends the show, so it never works against the person. `at` is the piece to wait for, when
+ * only that one moves.
  */
-export function useShow(ref: RefObject<HTMLElement | null>, steps: [ms: number, () => void][], wait?: () => void) {
+export function useShow(ref: RefObject<HTMLElement | null>, steps: [ms: number, () => void][], wait?: () => void, at: RefObject<HTMLElement | null> = ref) {
   const latest = useRef({ steps, wait });
   latest.current = { steps, wait };
   useEffect(() => {
@@ -48,11 +49,11 @@ export function useShow(ref: RefObject<HTMLElement | null>, steps: [ms: number, 
       waiting = true;
       latest.current.wait();
     }
-    see.observe(el);
+    see.observe(at.current!);
     el.addEventListener("pointerdown", end, true);
     el.addEventListener("keydown", end, true);
     return stop;
-  }, [ref]);
+  }, [ref, at]);
 }
 
 /** The bars of a chart grow from their base line, one after another. */

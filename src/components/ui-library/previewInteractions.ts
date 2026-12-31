@@ -11,7 +11,7 @@ function wait(_d: Document, ms: number) {
   return new Promise<void>((r) => window.setTimeout(r, ms));
 }
 
-function closeMenus(d: Document, except?: Element | null) {
+export function closeMenus(d: Document, except?: Element | null) {
   d.querySelectorAll(".dropdown-menu.show").forEach((m) => {
     if (except && m.parentElement?.contains(except)) return;
     m.classList.remove("show");
@@ -19,7 +19,7 @@ function closeMenus(d: Document, except?: Element | null) {
   });
 }
 
-function openModal(d: Document, m: HTMLElement | null) {
+export function openModal(d: Document, m: HTMLElement | null) {
   if (!m || m.classList.contains("show")) return;
   const backdrop = d.createElement("div");
   backdrop.className = "modal-backdrop fade";
@@ -32,11 +32,16 @@ function openModal(d: Document, m: HTMLElement | null) {
   m.classList.add("show");
 }
 
-async function closeModal(d: Document, m: HTMLElement | null) {
+export async function closeModal(d: Document, m: HTMLElement | null) {
   if (!m) return;
   m.classList.remove("show");
   d.querySelector(".modal-backdrop")?.classList.remove("show");
   await wait(d, LONGEST_MS);
+  // Opened again in the meantime: it stays, and only the old dark area goes.
+  if (m.classList.contains("show")) {
+    d.querySelectorAll(".modal-backdrop:not(.show)").forEach((b) => b.remove());
+    return;
+  }
   m.style.display = "";
   m.setAttribute("aria-hidden", "true");
   d.querySelectorAll(".modal-backdrop").forEach((b) => b.remove());

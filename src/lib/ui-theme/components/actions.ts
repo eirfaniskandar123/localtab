@@ -1,4 +1,4 @@
-import { btnHtml, roomForTooltips } from "./button";
+import { type Btn, btnHtml, roomForTooltips } from "./button";
 import { svg } from "./icons";
 import type { UiComponent } from "./types";
 
@@ -6,17 +6,20 @@ import type { UiComponent } from "./types";
 const openModal = (inner: string) =>
   `<div class="modal ui-modal position-static d-block" style="height: auto" tabindex="-1">\n  <div class="modal-dialog m-0" style="max-width: 28rem">\n${inner}\n  </div>\n</div>`;
 
-const modalContent = (id: string, title: string, body: string, footer: string) =>
+const modalContent = (id: string, title: string, body: string, footer?: string) =>
   `    <div class="modal-content">
       <div class="modal-header">
         <h2 class="ui-modal-title" id="${id}-title">${title}</h2>
         ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", attrs: 'data-bs-dismiss="modal"' }).replace('class="ui-btn', 'class="ms-auto ui-btn')}
       </div>
-      <div class="modal-body">${body}</div>
+      <div class="modal-body">${body}</div>${footer ? `
       <div class="modal-footer">
         ${footer}
-      </div>
+      </div>` : ""}
     </div>`;
+/** The real one: hidden until its button opens it. In a table cell it would take over the cell's alignment, so it has its own. */
+const closedModal = (id: string, inner: string, size?: string) =>
+  `<div class="modal fade ui-modal text-start" id="${id}" tabindex="-1" aria-labelledby="${id}-title" aria-hidden="true">\n  <div class="modal-dialog modal-dialog-centered${size ? ` modal-${size}` : ""}">\n${inner}\n  </div>\n</div>`;
 
 export const BUTTON_GROUP: UiComponent = {
   id: "button-group",
@@ -58,12 +61,41 @@ export const BUTTON_GROUP: UiComponent = {
 `,
 };
 
-const menuItems = (items: [string, string, boolean?][]) =>
-  items.map(([t, i, danger]) => (t === "-" ? `    <li><hr class="dropdown-divider"></li>` : `    <li><a class="dropdown-item${danger ? " ui-menu-danger" : ""}" href="#">${svg(i)}${t}</a></li>`)).join("\n");
+/** A menu with its button, described once and written as both HTML and Blade. */
+export interface Menu {
+  label: string;
+  variant?: Btn["variant"];
+  color?: string;
+  size?: Btn["size"];
+  iconOnly?: boolean;
+  align?: "end";
+  /** Each line's words and icon. "-" is the line between two parts. */
+  lines: ("-" | { text: string; icon?: string; danger?: boolean })[];
+}
+export const ORDER_MENU: Menu["lines"] = [{ text: "Edit", icon: "pencil" }, { text: "Duplicate", icon: "copy" }, "-", { text: "Delete", icon: "trash", danger: true }];
 
-/** A text button with an arrow that turns while its menu is open (ui-btn-caret). */
-const caretButton = (label: string, open: boolean) =>
-  btnHtml({ label, variant: "outline", color: "secondary", size: "sm", icon: "caret-down", iconEnd: true, attrs: `data-bs-toggle="dropdown" aria-expanded="${open}"` }).replace('class="ui-btn ', 'class="ui-btn-caret ui-btn ');
+export function menuHtml(m: Menu, open = false): string {
+  const look = { label: m.label, variant: m.variant ?? "outline", color: m.color ?? "secondary", size: m.size, attrs: `data-bs-toggle="dropdown" aria-expanded="${open}"` };
+  // The arrow turns while the menu is open (ui-btn-caret).
+  const button = m.iconOnly ? btnHtml({ ...look, icon: "dots-three", iconOnly: true }) : btnHtml({ ...look, icon: "caret-down", iconEnd: true }).replace('class="ui-btn', 'class="ui-btn-caret ui-btn');
+  const lines = m.lines.map((l) => (l === "-" ? `    <li><hr class="dropdown-divider"></li>` : `    <li><a class="dropdown-item${l.danger ? " ui-menu-danger" : ""}" href="#">${l.icon ? svg(l.icon) : ""}${l.text}</a></li>`));
+  // Bootstrap's JavaScript puts the menu in its place. Where it doesn't run, this attribute has the CSS do it.
+  return `<div class="dropdown d-inline-block">\n  ${button}\n  <ul class="dropdown-menu${m.align ? " dropdown-menu-end" : ""} ui-menu${open ? " show" : ""}"${open ? ' data-bs-popper="static"' : ""}>\n${lines.join("\n")}\n  </ul>\n</div>`;
+}
+
+export function menuBlade(m: Menu): string {
+  const at = [`label="${m.label}"`];
+  if (m.variant && m.variant !== "outline") at.push(`variant="${m.variant}"`);
+  if (m.color && m.color !== "secondary") at.push(`color="${m.color}"`);
+  if (m.size && m.size !== "md") at.push(`size="${m.size}"`);
+  if (m.iconOnly) at.push("icon-only");
+  if (m.align) at.push(`align="${m.align}"`);
+  const lines = m.lines.map((l) => (l === "-" ? `    <li><hr class="dropdown-divider"></li>` : `    <x-ui.dropdown-item href="#"${l.icon ? ` icon="${l.icon}"` : ""}${l.danger ? ' method="DELETE" danger' : ""}>${l.text}</x-ui.dropdown-item>`));
+  return `<x-ui.dropdown ${at.join(" ")}>\n${lines.join("\n")}\n</x-ui.dropdown>`;
+}
+
+const ROW_MENU: Menu = { label: "Actions", size: "sm", lines: ORDER_MENU };
+const MORE_MENU: Menu = { label: "More actions", variant: "ghost", iconOnly: true, align: "end", lines: [{ text: "Print" }, { text: "Export as CSV" }] };
 
 export const DROPDOWN: UiComponent = {
   id: "dropdown",
@@ -77,18 +109,20 @@ export const DROPDOWN: UiComponent = {
     {
       id: "basic",
       title: "Row actions",
-      text: "The preview draws the menu open. On a page it opens on click, the button's arrow turns, and the arrow keys move through the menu.",
-      blade: `<x-ui.dropdown label="Actions" size="sm">\n    <x-ui.dropdown-item href="#" icon="pencil">Edit</x-ui.dropdown-item>\n    <x-ui.dropdown-item href="#" icon="copy">Duplicate</x-ui.dropdown-item>\n    <li><hr class="dropdown-divider"></li>\n    <x-ui.dropdown-item href="#" icon="trash" method="DELETE" danger>Delete</x-ui.dropdown-item>\n</x-ui.dropdown>`,
-      html: `<div class="dropdown d-inline-block">\n  ${caretButton("Actions", false)}\n  <ul class="dropdown-menu ui-menu">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
-      preview: `<div class="dropdown d-inline-block" style="padding-bottom: 11rem">\n  ${caretButton("Actions", true)}\n  <ul class="dropdown-menu ui-menu show" style="position: absolute; inset: 0 auto auto 0; transform: translateY(2.4rem)">\n${menuItems([["Edit", "pencil"], ["Duplicate", "copy"], ["-", ""], ["Delete", "trash", true]])}\n  </ul>\n</div>`,
+      text: "The menu opens on click and the button's arrow turns. The arrow keys move through the menu, and Escape closes it.",
+      blade: menuBlade(ROW_MENU),
+      html: menuHtml(ROW_MENU),
+      preview: `<div style="padding-bottom: 11rem">${menuHtml(ROW_MENU, true)}</div>`,
     },
-    roomForTooltips({
+    {
       id: "icon",
       title: "Icon button, menu on the right",
       text: '<code>icon-only</code> makes a small ⋯ button, and <code>align="end"</code> lines the menu up with its right edge.',
-      blade: `<x-ui.dropdown label="More actions" icon="dots-three" icon-only variant="ghost" align="end">\n    <x-ui.dropdown-item href="#">Print</x-ui.dropdown-item>\n    <x-ui.dropdown-item href="#">Export as CSV</x-ui.dropdown-item>\n</x-ui.dropdown>`,
-      html: `<div class="dropdown d-inline-block">\n  ${btnHtml({ label: "More actions", icon: "dots-three", iconOnly: true, variant: "ghost", attrs: 'data-bs-toggle="dropdown" aria-expanded="false"' })}\n  <ul class="dropdown-menu dropdown-menu-end ui-menu">\n    <li><a class="dropdown-item" href="#">Print</a></li>\n    <li><a class="dropdown-item" href="#">Export as CSV</a></li>\n  </ul>\n</div>`,
-    }),
+      blade: menuBlade(MORE_MENU),
+      html: menuHtml(MORE_MENU),
+      // The room above is for the tooltip.
+      preview: `<div class="pt-3 text-end" style="width: 16rem; padding-bottom: 6.5rem">${menuHtml(MORE_MENU, true)}</div>`,
+    },
   ],
   options: [
     ["label", "required", "The button's text, or what screen readers say with <code>icon-only</code>."],
@@ -176,6 +210,45 @@ export const DROPDOWN_ITEM: UiComponent = {
 `,
 };
 
+/** A pop-up and the button that opens it, described once and written as both HTML and Blade. */
+export interface PopUp {
+  size?: "sm" | "lg" | "xl";
+  /** A form with its buttons, or only words. */
+  inside: "form" | "message";
+}
+const MESSAGE = "Orders placed before 2 pm leave the same day. Later ones leave the next morning.";
+const popUp = (p: PopUp) => (p.inside === "form" ? { id: "edit-address", title: "Delivery address", button: "Change address" } : { id: "delivery-times", title: "Delivery times", button: "Delivery times" });
+
+export function popUpHtml(p: PopUp): string {
+  const { id, title, button } = popUp(p);
+  const field = `\n        <div class="ui-field">\n          <label for="address" class="ui-label">Address</label>\n          <input type="text" id="address" name="address" value="12 Jalan Bunga" class="ui-input">\n        </div>\n      `;
+  const buttons = `${btnHtml({ label: "Cancel", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        ${btnHtml({ label: "Save address", type: "submit" })}`;
+  return `${btnHtml({ label: button, attrs: `data-bs-toggle="modal" data-bs-target="#${id}"` })}\n\n${closedModal(id, p.inside === "form" ? modalContent(id, title, field, buttons) : modalContent(id, title, MESSAGE), p.size)}`;
+}
+
+export function popUpBlade(p: PopUp): string {
+  const { id, title, button } = popUp(p);
+  const size = p.size ? ` size="${p.size}"` : "";
+  const inside =
+    p.inside === "form"
+      ? `    <x-ui.input name="address" label="Address" value="12 Jalan Bunga" />\n    <x-slot:footer>\n        <x-ui.button variant="ghost" data-bs-dismiss="modal">Cancel</x-ui.button>\n        <x-ui.button type="submit">Save address</x-ui.button>\n    </x-slot:footer>`
+      : `    ${MESSAGE}`;
+  return `<x-ui.button data-bs-toggle="modal" data-bs-target="#${id}">${button}</x-ui.button>\n\n<x-ui.modal id="${id}" title="${title}"${size}>\n${inside}\n</x-ui.modal>`;
+}
+
+/** A Delete button and its question, as both HTML and Blade. */
+export interface Ask {
+  size?: "sm";
+  iconOnly?: boolean;
+}
+export function askHtml(a: Ask): string {
+  const id = "confirm-delete-1042";
+  const buttons = `${btnHtml({ label: "Keep it", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        <form method="POST" action="/orders/1042" class="m-0">\n          <input type="hidden" name="_token" value="…">\n          <input type="hidden" name="_method" value="DELETE">\n          ${btnHtml({ label: "Delete", color: "danger", type: "submit" })}\n        </form>`;
+  return `${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: a.size, icon: "trash", iconOnly: a.iconOnly, attrs: `data-bs-toggle="modal" data-bs-target="#${id}"` })}\n\n${closedModal(id, modalContent(id, "Delete order #1042?", DELETE_BODY, buttons))}`;
+}
+export const askBlade = (a: Ask): string =>
+  `<x-ui.confirm-delete action="/orders/1042" title="Delete order #1042?"${a.size ? ` size="${a.size}"` : ""}${a.iconOnly ? " icon-only" : ""}>\n    ${DELETE_BODY}\n</x-ui.confirm-delete>`;
+
 const DELETE_BODY = "Order #1042 and its 3 items will be deleted. You can't undo this.";
 
 export const MODAL: UiComponent = {
@@ -189,9 +262,9 @@ export const MODAL: UiComponent = {
     {
       id: "basic",
       title: "With buttons at the bottom",
-      text: 'Give it an <code>id</code>, and point a button at it with <code>data-bs-toggle="modal" data-bs-target="#id"</code>. The preview draws it open.',
-      blade: `<x-ui.button data-bs-toggle="modal" data-bs-target="#edit-address">Change address</x-ui.button>\n\n<x-ui.modal id="edit-address" title="Delivery address">\n    <x-ui.input name="address" label="Address" value="12 Jalan Bunga" />\n    <x-slot:footer>\n        <x-ui.button variant="ghost" data-bs-dismiss="modal">Cancel</x-ui.button>\n        <x-ui.button type="submit">Save address</x-ui.button>\n    </x-slot:footer>\n</x-ui.modal>`,
-      html: `${btnHtml({ label: "Change address", attrs: 'data-bs-toggle="modal" data-bs-target="#edit-address"' })}\n\n<div class="modal fade ui-modal" id="edit-address" tabindex="-1" aria-labelledby="edit-address-title" aria-hidden="true">\n  <div class="modal-dialog modal-dialog-centered">\n${modalContent("edit-address", "Delivery address", `\n        <div class="ui-field">\n          <label for="address" class="ui-label">Address</label>\n          <input type="text" id="address" name="address" value="12 Jalan Bunga" class="ui-input">\n        </div>\n      `, `${btnHtml({ label: "Cancel", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        ${btnHtml({ label: "Save address", type: "submit" })}`)}\n  </div>\n</div>`,
+      text: 'Give it an <code>id</code>, and point a button at it with <code>data-bs-toggle="modal" data-bs-target="#id"</code>.',
+      blade: popUpBlade({ inside: "form" }),
+      html: popUpHtml({ inside: "form" }),
       preview: openModal(
         modalContent("edit-address", "Delivery address", `\n        <div class="ui-field">\n          <label for="address" class="ui-label">Address</label>\n          <input type="text" id="address" value="12 Jalan Bunga" class="ui-input">\n        </div>\n      `, `${btnHtml({ label: "Cancel", variant: "ghost" })}\n        ${btnHtml({ label: "Save address" })}`),
       ),
@@ -207,7 +280,7 @@ export const MODAL: UiComponent = {
   source: `{{-- Pop-up (Bootstrap's JavaScript): <x-ui.modal id="…" title="…">…</x-ui.modal>. Docs: /components/modal --}}
 @props(['id', 'title', 'size' => null, 'footer' => null])
 
-<div id="{{ $id }}" tabindex="-1" aria-labelledby="{{ $id }}-title" aria-hidden="true" {{ $attributes->class(['modal fade ui-modal']) }}>
+<div id="{{ $id }}" tabindex="-1" aria-labelledby="{{ $id }}-title" aria-hidden="true" {{ $attributes->class(['modal fade ui-modal text-start']) }}>
     <div @class(['modal-dialog modal-dialog-centered', 'modal-' . $size => $size])>
         <div class="modal-content">
             <div class="modal-header">
@@ -240,8 +313,8 @@ export const CONFIRM_DELETE: UiComponent = {
       id: "basic",
       title: "In a table row",
       text: "Give it the <code>action</code> to send the delete to, and say what will be deleted in the slot. Only the button in the pop-up sends the form, with <code>@csrf</code> and <code>@method('DELETE')</code> already in it.",
-      blade: `<x-ui.confirm-delete action="/orders/1042" title="Delete order #1042?" size="sm">\n    ${DELETE_BODY}\n</x-ui.confirm-delete>`,
-      html: `${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash", attrs: 'data-bs-toggle="modal" data-bs-target="#confirm-delete-1042"' })}\n\n<div class="modal fade ui-modal" id="confirm-delete-1042" tabindex="-1" aria-labelledby="confirm-delete-1042-title" aria-hidden="true">\n  <div class="modal-dialog modal-dialog-centered">\n${modalContent("confirm-delete-1042", "Delete order #1042?", DELETE_BODY, `${btnHtml({ label: "Keep it", variant: "ghost", attrs: 'data-bs-dismiss="modal"' })}\n        <form method="POST" action="/orders/1042" class="m-0">\n          <input type="hidden" name="_token" value="…">\n          <input type="hidden" name="_method" value="DELETE">\n          ${btnHtml({ label: "Delete", color: "danger", type: "submit" })}\n        </form>`)}\n  </div>\n</div>`,
+      blade: askBlade({ size: "sm" }),
+      html: askHtml({ size: "sm" }),
       preview: openModal(modalContent("confirm-delete-1042", "Delete order #1042?", DELETE_BODY, `${btnHtml({ label: "Keep it", variant: "ghost" })}\n        ${btnHtml({ label: "Delete", color: "danger" })}`)),
     },
   ],
