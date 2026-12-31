@@ -73,7 +73,9 @@ export function IconCard({ icon, style, format, setFormat, colour, lib, tick, op
       <Choose label="Code for" value={format} options={FORMATS} onPick={setFormat} />
       <Window file={format === "svg" ? `${name}.svg` : format === "blade" ? "page.blade.php" : "page.html"} code={code} copy={`Copy ${name} as ${FORMATS.find(([f]) => f === format)![1]}`} />
       <p className="ic-note">
-        {format === "svg" ? "This is the whole drawing. It needs no other file." : `It draws from ${SPRITE_FILE}, the file with your icons. Press Export icons to make it.`}
+        {format === "svg"
+          ? "This is the whole drawing. It needs no other file."
+          : `It draws from ${SPRITE_FILE}, the file with your icons. ${tick ? "Tick this icon to put it in." : "Press Export icons to make it."} An icon on its own needs a label for screen readers.`}
       </p>
       <div className="ic-saves">
         <Button

@@ -190,4 +190,10 @@ describe("tool registry", () => {
       ].sort(),
     );
   });
+
+  it("closes every `code` it opens in the help text", () => {
+    for (const t of TOOLS) {
+      for (const text of [...(t.howTo ?? []), ...(t.details ?? []), ...(t.faq ?? []).map((f) => f.a)]) expect(text.split("`").length % 2, `${t.slug}: ${text}`).toBe(1);
+    }
+  });
 });

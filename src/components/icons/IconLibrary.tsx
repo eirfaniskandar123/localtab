@@ -96,7 +96,7 @@ export function IconLibrary({
   all,
   prefs,
   setPrefs,
-  waiting,
+  weight,
   selected,
   select,
   lib,
@@ -115,8 +115,8 @@ export function IconLibrary({
   all: Icon[];
   prefs: LibraryPrefs;
   setPrefs: (p: Partial<LibraryPrefs>) => void;
-  /** The weight you chose is still loading. */
-  waiting: boolean;
+  /** The weight those are in. It isn't the one you chose while that one is still loading. */
+  weight: PhosphorWeight;
   selected: Icon;
   select: (name: string) => void;
   lib: Library;
@@ -163,8 +163,18 @@ export function IconLibrary({
   const closeRef = useRef<HTMLButtonElement>(null);
   const categories = useMemo(() => [{ value: EVERY, label: "All categories" }, ...PHOSPHOR_LIBRARY.categories.map((c) => ({ value: c as string, label: c as string, tag: String(icons.filter((i) => i.categories.includes(c)).length) }))], [icons]);
   // Each new weight goes over the icons as a wave.
-  const [wave, setWave] = useState({ icons, n: 0 });
-  if (wave.icons !== icons) setWave({ icons, n: wave.n + 1 });
+  const [wave, setWave] = useState({ weight, n: 0 });
+  if (wave.weight !== weight) setWave({ weight, n: wave.n + 1 });
+  // A new search from far down the list starts at the top of what it found, not in the help below it.
+  const mainRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const last = useRef({ q, category });
+  useEffect(() => {
+    if (last.current.q === q && last.current.category === category) return;
+    last.current = { q, category };
+    const top = mainRef.current!.getBoundingClientRect().top - barRef.current!.offsetHeight;
+    if (top < 0) window.scrollBy({ top, behavior: "instant" });
+  }, [q, category]);
 
   // "/" jumps to the search box; Escape closes the sheet on phones.
   useEffect(() => {
@@ -230,8 +240,8 @@ export function IconLibrary({
   );
 
   return (
-    <section aria-label="Icon library" className="ic-library">
-      <div className="ic-find">
+    <section aria-label="Icon library" className="ic-library" data-picking={picking ? "" : undefined}>
+      <div ref={barRef} className="ic-find">
         <label>
           <Search aria-hidden="true" />
           <input ref={searchRef} type="search" value={query} onChange={(e) => setQueryTo(e.target.value)} placeholder="Search icons, like cart or delete" aria-label="Search icons" autoComplete="off" />
@@ -280,7 +290,7 @@ export function IconLibrary({
         </div>
       </div>
 
-      <div className="ic-main">
+      <div ref={mainRef} className="ic-main">
         <div className="ic-list">
           <div className="ic-count">
             <p aria-live="polite">{found.length === icons.length ? `${icons.length.toLocaleString()} icons` : `${found.length.toLocaleString()} of ${icons.length.toLocaleString()} icons`}</p>
@@ -347,7 +357,7 @@ export function IconLibrary({
               </p>
             </div>
           ) : (
-            <ul className="ic-wall" aria-busy={waiting || undefined} data-wave={wave.n ? (wave.n % 2 ? "odd" : "even") : undefined} style={{ "--s": `${Math.min(prefs.size, 48)}px`, color: colour } as CSSProperties}>
+            <ul className="ic-wall" aria-busy={weight !== prefs.weight || undefined} data-wave={wave.n ? (wave.n % 2 ? "odd" : "even") : undefined} style={{ "--s": `${Math.min(prefs.size, 48)}px`, color: colour } as CSSProperties}>
               {shown.map((icon, n) => (
                 <Tile key={icon.base ?? icon.name} icon={icon} n={n} picked={icon === selected} tick={picking ? isTicked(ticked, icon) : undefined} onPick={pick} onTick={flip} />
               ))}

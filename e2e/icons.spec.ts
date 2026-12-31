@@ -446,7 +446,10 @@ test("a link to a part of the help leaves the icon maker, and the address, as th
   await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Questions" }).click();
   await expect(page).toHaveURL(/#questions$/);
   await expect(page.getByRole("region", { name: "Icon maker" })).toBeAttached();
-  await expect(page).toHaveURL(/#questions$/);
+  // The link to skip the menu names a place too.
+  await page.evaluate(() => (location.hash = "main"));
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.getByRole("region", { name: "Icon maker" })).toBeAttached();
   // An icon's name in the address still opens it.
   await page.evaluate(() => (location.hash = "anchor"));
   await expect(page.getByRole("complementary", { name: "Icon: anchor" })).toBeVisible();
@@ -512,4 +515,42 @@ test("help text draws code as code, without its marks", async ({ page }) => {
     await expect(page.locator(".tf-help code", { hasText: code }).first()).toBeAttached();
     expect(await page.locator(".tf-help").innerText(), path).not.toContain("`");
   }
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [1366, 768],
+]) {
+  test(`a search or a category from far down the list shows what it found, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/icons");
+    await expect(page.locator('button[title="acorn"]')).toBeVisible();
+    const far = async () => {
+      await page.evaluate(() => window.scrollTo(0, 3000));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
+    };
+    await far();
+    await page.getByLabel("Search icons").fill("acorn");
+    await expect(page.locator('button[title="acorn"]')).toBeInViewport({ ratio: 1 });
+    await page.getByLabel("Search icons").fill("");
+    await expect(page.getByText(/^1,512 icons$/)).toBeVisible();
+    await far();
+    await page.getByRole("combobox", { name: "Category" }).click();
+    await page.getByRole("option", { name: /^Weather/ }).click();
+    await expect(page.locator(".ic-wall > li").first()).toBeInViewport({ ratio: 1 });
+    // The bar covers nothing of it.
+    const [bar, first] = await Promise.all([page.locator(".ic-find").boundingBox(), page.locator(".ic-wall > li").first().boundingBox()]);
+    expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+  });
+}
+
+test("while you choose icons, the end of the panel is above the bar with what you ticked", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/icons?add=anchor#anchor");
+  const panel = page.getByRole("complementary", { name: "Icon: anchor" });
+  await panel.getByText("In a button", { exact: true }).click();
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await panel.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  const last = panel.getByText(/^A button with only an icon needs a label/);
+  await expect.poll(async () => ((await last.boundingBox())?.y ?? 9999) + ((await last.boundingBox())?.height ?? 0)).toBeLessThanOrEqual((await page.locator(".ic-yours").boundingBox())!.y);
 });

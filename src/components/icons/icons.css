@@ -32,7 +32,21 @@
   box-shadow: 0 0 0 1px var(--foreground);
 }
 .ic-wait {
-  height: 480px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 4px;
+  place-items: center;
+  align-content: start;
+  height: 100svh;
+  padding: 190px var(--in) 0;
+  overflow: hidden;
+}
+.ic-wait i {
+  width: 30px;
+  height: 30px;
+  margin-block: 44px;
+  border-radius: 9px;
+  background: var(--accent);
 }
 .ic-problem {
   padding: 40px var(--in);
@@ -162,7 +176,7 @@
   width: 58px;
   height: 36px;
   padding: 0 4px;
-  font-size: 15.5px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   text-align: center;
   appearance: textfield;
@@ -379,6 +393,10 @@
   max-height: calc(100svh - 64px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* The bar with what you ticked is below it then. */
+.ic-library[data-picking] > .ic-main > .ic-side > .ic-card {
+  max-height: calc(100svh - 64px - 69px);
 }
 
 /* The picked icon */
@@ -1064,6 +1082,14 @@
       transform: scale(0.55);
     }
   }
+  .ic-wait i {
+    animation: ic-wait 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes ic-wait {
+    to {
+      opacity: 0.35;
+    }
+  }
   .ic-shade {
     animation: ic-shade 0.2s ease-out;
   }
@@ -1096,6 +1122,10 @@
   .ic-look .ic-slide {
     gap: 10px;
     width: 236px;
+  }
+  .ic .ic-look .tb-choose,
+  .ic-colours {
+    margin-inline: -9px;
   }
   .ic .ic-look .tb-choose button,
   .ic-colours > button:not(.ic-own) {
@@ -1176,6 +1206,7 @@
   }
   .ic-row .tb-choose[aria-label="Background shape"] {
     flex-wrap: nowrap;
+    margin-inline: -7px;
   }
   .ic .tb-choose:is([aria-label="Icon weight"], [aria-label="Background shape"]) button {
     padding: 0 7px;
@@ -1236,6 +1267,9 @@
   }
 }
 @media (max-width: 379.98px) {
+  .ic :is(.ic-look, .ic-row) .tb-choose:is([aria-label="Icon weight"], [aria-label="Background shape"]) {
+    margin-inline: -5px;
+  }
   .ic .tb-choose:is([aria-label="Icon weight"], [aria-label="Background shape"]) button {
     padding: 0 5px;
     font-size: 14px;

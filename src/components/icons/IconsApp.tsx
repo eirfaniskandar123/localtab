@@ -23,11 +23,11 @@ const LEADS: Record<Step, string> = {
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-/** The icon the address names. The help below the tool has names of its own there (#questions), and those are left alone. */
-const partOfHelp = (hash: string) => !!document.getElementById(hash)?.closest(".tf-help");
+/** The icon the address names. A place on the page can be named there too, like a part of the help (#questions), and that is left alone. */
+const isPlace = (hash: string) => !!document.getElementById(hash);
 const iconInAddress = () => {
   const h = decodeURIComponent(location.hash.slice(1));
-  return h !== "library" && h !== "maker" && NAME.test(h) && !partOfHelp(h) ? h : null;
+  return h !== "library" && h !== "maker" && NAME.test(h) && !isPlace(h) ? h : null;
 };
 const oneOf = <T,>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
@@ -109,7 +109,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
 
   const fromHash = useCallback(() => {
     const h = decodeURIComponent(location.hash.slice(1));
-    if (partOfHelp(h)) return;
+    if (isPlace(h)) return;
     if (h.startsWith("search=") || NAME.test(h)) setStep((s) => (s === null ? null : "pick"));
     if (h === "maker") setTabState("maker");
     else if (h === "library") setTabState("library");
@@ -202,12 +202,16 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
           </p>
         ) : tab === "maker" ? (
           makerIcons.length === 0 ? (
-            <div aria-busy="true" aria-label="Loading icons" className="ic-wait" />
+            <div role="status" aria-label="Loading icons" className="ic-wait" />
           ) : (
             <IconMaker icons={makerIcons} m={maker} setM={setMaker} size={maker.size} setSize={(size) => setMaker({ size })} lib={lib} />
           )
         ) : !current ? (
-          <div aria-busy="true" aria-label="Loading icons" className="ic-wait" />
+          <div role="status" aria-label="Loading icons" className="ic-wait">
+            {Array.from({ length: 60 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
         ) : step === "get" ? (
           <GetFile picks={picks} icons={all} builtIn={builtIn} add={(names) => savePicks(add(picks, names))} remove={(name) => savePicks({ names: picks.names.filter((n) => n !== name) })} next={() => goTo("use")} />
         ) : step === "use" ? (
@@ -225,7 +229,7 @@ export function IconsApp({ builtIn }: { builtIn: string[] }) {
             all={all}
             prefs={prefs}
             setPrefs={setPrefs}
-            waiting={shown !== prefs.weight}
+            weight={shown}
             selected={current}
             select={select}
             lib={lib}
