@@ -45,6 +45,9 @@ interface InPage {
 const inside = (code: string, by: number) => code.replace(/^(?=.)/gm, " ".repeat(by)).trimStart();
 const isBlade = (code: string) => code.startsWith("<x-");
 const ORDERS_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->get()]));`;
+const SAVE_ROUTE = `Route::post('/orders', function () {\n    // … save the order …\n    return back()->with('success', 'Order #1042 is saved.');\n});`;
+/** In the layout, so every page shows what a route or a controller sends. */
+const SENDS: InPage["data"] = { title: "Send a message", text: "Do this where you save something: in a route like this one, or in a controller. The message shows on the page that opens next.", file: "routes/web.php", code: SAVE_ROUTE, add: `    return back()->with('success', 'Order #1042 is saved.');` };
 const PAGED_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->paginate(10)]));`;
 /** Among the other links of a sidebar. */
 const inSidebar = (code: string) => (isBlade(code) ? `<x-ui.sidebar>\n    ${inside(code, 4)}\n    …\n</x-ui.sidebar>` : `<nav class="ui-sidebar" aria-label="Sidebar">\n    ${inside(code, 4)}\n    …\n</nav>`);
@@ -152,6 +155,13 @@ const AROUND: Record<string, Partial<InPage>> = {
     page: (code) => `<table class="ui-table">…</table>\n${code}`,
     data: { title: "Get one page of the list", text: "Laravel reads the page number from the address, like /orders?page=2.", file: "routes/web.php", code: `use App\\Models\\Order;\n\n${PAGED_ROUTE}`, add: PAGED_ROUTE },
   },
+  alert: { page: (code) => `<h1>Batik shirt</h1>\n${code}\n<p>…</p>` },
+  flash: { view: "layouts/app", data: SENDS, page: (code) => `<body>\n    <main class="container py-4">\n        ${inside(code, 8)}\n        ${isBlade(code) ? "@yield('content')" : "…"}\n    </main>\n</body>` },
+  toast: { view: "layouts/app", data: SENDS, blade: `<x-ui.toast color="success" session="success" />`, preview: componentById("toast")!.examples[0].preview, page: (code) => `<body>\n    <main class="container py-4">${isBlade(code) ? "@yield('content')" : "…"}</main>\n    ${inside(code, 4)}\n</body>` },
+  // The hint is held open here, with room above it.
+  tooltip: { preview: `<div style="padding-top:2.5rem">${componentById("tooltip")!.examples[0].html.replace('class="ui-tooltip', 'class="ui-tooltip ui-tooltip-open')}</div>` },
+  spinner: { page: (code) => `<div id="orders">\n    ${inside(code, 4)}\n</div>` },
+  skeleton: { page: (code) => `<div id="comments" aria-busy="true">\n    ${inside(code, 4)}\n</div>` },
   "table-footer": { page: (code) => inBox(finder(code, 'search="Search orders"'), yours(), code) },
 };
 /** A chart with its route: dummy rows first, so it works before there is a database behind it. */
@@ -270,7 +280,7 @@ export function SetUp({ id }: { id: string }) {
           />
           {bootstrapJs && (
             <p>
-              It opens with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file too.
+              {c.id === "alert" ? "Its close button works" : "It opens"} with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file{c.id === "alert" ? " if you use that button" : " too"}.
             </p>
           )}
           {c.script && (

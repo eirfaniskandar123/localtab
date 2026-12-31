@@ -330,7 +330,7 @@ test("a chart's steps: the file, a route with dummy rows, and the view it return
 });
 
 test("component files: parts and icon lines preview too, and a lone file has the switch", async ({ page }) => {
-  await page.goto("/components/alert");
+  await page.goto("/components/page-header");
   const files = page.locator("#files");
   await files.scrollIntoViewIfNeeded();
   await files.getByRole("button", { name: "ui-icons.min.svg" }).click();

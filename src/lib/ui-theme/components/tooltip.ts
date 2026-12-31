@@ -104,6 +104,8 @@ const COLOURS = [
   shown(" ui-tooltip-danger", "This can't be undone", "Danger"),
 ];
 
+const OWN: TooltipLook = { ...TOOLTIP_LOOK, background: "#6d28d9", textColor: "white", hint: "Copied to all your shops" };
+
 export const TOOLTIP: UiComponent = {
   id: "tooltip",
   name: "Tooltip",
@@ -151,6 +153,15 @@ export const TOOLTIP: UiComponent = {
       ]),
       html: row(COLOURS, false),
       preview: row(COLOURS, true),
+    },
+    {
+      id: "own",
+      since: 8,
+      title: "Your own colours",
+      text: "Give both, so the words stay easy to read: <code>bg</code> for the background and <code>text-color</code> for the text.",
+      ...tooltipCode(OWN),
+      html: `<div class="py-4">\n  ${tooltipCode(OWN).html}\n</div>`,
+      preview: tooltipPreview(OWN, true),
     },
     {
       id: "word",

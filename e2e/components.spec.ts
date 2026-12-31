@@ -32,45 +32,48 @@ test("the component library: index, search, and a component's page", async ({ pa
   await slow(page).toHaveURL(/\/components\/tabs$/);
   await expect(page.getByRole("heading", { name: "Tabs", level: 1 })).toBeVisible();
 
-  await page.goto("/components/alert");
-  await expect(page.getByRole("heading", { name: "Alert", level: 1 })).toBeVisible();
-  const example = page.getByRole("article", { name: "Alert: With a title and a button" });
-  await expect(example.frameLocator("iframe").locator(".ui-alert-danger")).toBeVisible();
+  // A page that still has the old look.
+  await page.goto("/components/page-header");
+  await expect(page.getByRole("heading", { name: "Page header", level: 1 })).toBeVisible();
+  const example = page.getByRole("article", { name: "Page header: With a button" });
+  await expect(example.frameLocator("iframe").locator(".ui-page-title")).toBeVisible();
   // Preview first; the code is one click away, HTML first, Blade one more.
   await example.getByRole("button", { name: "Code", exact: true }).click();
   const codeToShow = example.getByRole("group", { name: "Code to show" });
   await expect(codeToShow.getByRole("button")).toHaveText(["HTML", "Blade"]);
-  await expect(example.locator("pre code")).toContainText('class="ui-alert ui-alert-danger"');
+  await expect(example.locator("pre code")).toContainText('class="ui-page-header"');
   await codeToShow.getByRole("button", { name: "Blade" }).click();
-  await expect(example.locator("pre code")).toContainText("<x-ui.alert");
+  await expect(example.locator("pre code")).toContainText("<x-ui.page-header");
   await example.getByRole("button", { name: /^Copy Blade/ }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.alert");
-  // The choice is remembered for every example.
-  const basic = page.getByRole("article", { name: "Alert: Colours" });
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.page-header");
+  // The choice is remembered on every page.
+  await page.goto("/components/divider");
+  const basic = page.getByRole("article", { name: "Divider: Plain and with text" });
   await basic.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(basic.locator("pre code")).toContainText('<x-ui.alert');
+  await expect(basic.locator("pre code")).toContainText('<x-ui.divider');
   await basic.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
-  await expect(basic.locator("pre code")).toContainText('class="ui-alert"');
+  await expect(basic.locator("pre code")).toContainText('class="ui-divider"');
   // Back to the preview: it's still there, the same height (it stays in the page while the code shows).
   const frame = basic.locator("iframe");
   await basic.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(frame).toBeVisible();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-alert").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-divider").length ?? 0)).toBeGreaterThan(0);
   // Tablet and phone widths, and Reload.
   await basic.getByRole("button", { name: "Phone", exact: true }).click();
   await expect(basic.locator("[data-screen-switch]")).toContainText("375 px wide");
   await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentWindow?.innerWidth)).toBe(375);
   await basic.getByRole("button", { name: /^Reload the preview/ }).click();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-alert").length ?? 0)).toBeGreaterThan(0);
+  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-divider").length ?? 0)).toBeGreaterThan(0);
   await basic.getByRole("button", { name: "Desktop", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
-  await expect(page.getByText("resources/views/components/ui/alert.blade.php").first()).toBeVisible();
+  await expect(page.getByText("resources/views/components/ui/divider.blade.php").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
   await expect(page.getByRole("link", { name: "ui.css (default look)" })).toHaveAttribute("href", "/ui.css");
   // The default look, until you open your own ui.css. No saved themes are offered here.
   await expect(page.getByRole("button", { name: "Use my ui.css…" })).toBeVisible();
   await expect(page.getByLabel("Theme for the examples")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/flash");
+  await page.goto("/components/page-header");
+  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/auth-layout");
   expect(errors).toEqual([]);
 });
 

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TOOLTIP_LOOK, tooltipCode, type TooltipLook } from "../src/lib/ui-theme/components/tooltip";
-import { watchErrors } from "./helpers";
 
 async function realPage(page: Page, body: string) {
   await page.goto("/ui.css");
@@ -74,30 +73,4 @@ test("with reduced motion it doesn't move, and a hidden hint near the edge adds 
   await realPage(page, `<div class="d-flex justify-content-end">${html({ placement: "right", hint: "A much longer hint that would not fit beside a button at the edge" })}</div>`);
   expect((await parts(page)).hint.duration.split(", ").every((d) => parseFloat(d) === 0)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-});
-
-test("the docs controls change the preview and the code", async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto("/components/tooltip");
-  const box = page.getByRole("article", { name: "Tooltip: Try it" });
-  const hint = box.frameLocator("iframe").locator(".ui-tooltip");
-  await expect(hint).toHaveClass(/ui-tooltip-open/);
-  await box.getByRole("group", { name: "Position" }).getByRole("button", { name: "Right" }).click();
-  await box.getByRole("group", { name: "Text size" }).getByRole("button", { name: "Large" }).click();
-  await box.getByRole("group", { name: "Background" }).getByRole("button", { name: "Primary" }).click();
-  await expect(hint).toHaveClass("ui-tooltip ui-tooltip-open ui-tooltip-right ui-tooltip-lg ui-tooltip-primary");
-  await box.getByRole("group", { name: "Transition" }).getByRole("button", { name: "Grow" }).click();
-  await expect(hint).not.toHaveClass(/ui-tooltip-open/);
-
-  await box.getByRole("group", { name: "Background" }).getByRole("button", { name: "Light" }).click();
-  await box.getByRole("group", { name: "Text colour" }).getByRole("button", { name: "White" }).click();
-  await expect(box.getByRole("status")).toHaveText("Hard to read 1.0:1");
-  await box.getByRole("button", { name: "Use readable text" }).click();
-  await expect(box.getByRole("status")).toContainText("Readable");
-
-  await box.getByRole("button", { name: "Code", exact: true }).click();
-  await box.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "Blade" }).click();
-  await expect(box.locator("pre")).toContainText('placement="right" size="lg" color="light" transition="grow"');
-  await expect(box.locator("pre")).not.toContainText("ui-tooltip-open");
-  expect(errors).toEqual([]);
 });

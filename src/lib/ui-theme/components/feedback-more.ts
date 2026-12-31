@@ -16,7 +16,7 @@ export const FLASH: UiComponent = {
     {
       id: "basic",
       title: "After saving",
-      text: "It shows success, error, warning and info messages from the session. The page layout already has it. In your controller: <code>return redirect()->route('orders.index')->with('success', 'Order #1042 is saved.');</code>",
+      text: "It shows the success, error, warning and info messages from the session. You can write the text in the tag too, as here, to see how it looks.",
       column: true,
       blade: `<x-ui.flash success="Order #1042 is saved." warning="Only 2 left in stock." />`,
       html: `<div class="d-grid gap-2">\n${alertHtml("success", "check-circle", "Order #1042 is saved.")}\n${alertHtml("warning", "warning", "Only 2 left in stock.")}\n</div>`,
@@ -61,8 +61,20 @@ export const FLASH: UiComponent = {
 `,
 };
 
-const toastHtml = (color: string | null, icon: string, text: string) =>
-  `<div class="ui-toast${color ? ` ui-toast-${color}` : ""}" role="status" aria-live="polite" aria-atomic="true">\n    ${svg(icon)}\n    <div class="ui-toast-body">${text}</div>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm" })}\n  </div>`;
+const TOAST_ICONS: Record<string, string> = { success: "check-circle", danger: "warning-circle", warning: "warning", info: "info" };
+export const toastHtml = (color: string, text: string) =>
+  `<div class="ui-toast${color ? ` ui-toast-${color}` : ""}" role="status" aria-live="polite" aria-atomic="true">\n    ${svg(TOAST_ICONS[color] ?? "bell")}\n    <div class="ui-toast-body">${text}</div>\n    ${btnHtml({ label: "Close", icon: "x", iconOnly: true, variant: "ghost", size: "sm", attrs: `onclick="this.closest('.ui-toast').remove()"` })}\n  </div>`;
+/** What the component's own script does. The Blade one has it inside. */
+const HIDE = `<script>
+  setTimeout(() => {
+    document.querySelectorAll(".ui-toast").forEach((toast) => {
+      toast.classList.add("is-hiding");
+      setTimeout(() => toast.remove(), 400);
+    });
+  }, 5000);
+</script>`;
+/** The corner they sit in, and the script that takes them away. */
+export const toastsHtml = (toasts: string[], hides = true) => `<div class="ui-toasts">\n${toasts.map((t) => `  ${t}`).join("\n")}\n</div>${hides ? `\n${HIDE}` : ""}`;
 
 export const TOAST: UiComponent = {
   id: "toast",
@@ -75,21 +87,21 @@ export const TOAST: UiComponent = {
   examples: [
     {
       id: "basic",
-      title: "Colours",
-      text: "For quick confirmations, like Saved or Copied. On a page it sits in the bottom-right corner and hides after 5 seconds. Here they're drawn in place.",
+      title: "In the corner",
+      text: "For short news that people can miss, like Saved. It sits in the bottom-right corner and goes away after 5 seconds.",
       column: true,
-      blade: `<x-ui.toast color="success">Order #1042 is saved.</x-ui.toast>\n<x-ui.toast>Link copied.</x-ui.toast>`,
-      html: `<div class="ui-toasts">\n  ${toastHtml("success", "check-circle", "Order #1042 is saved.")}\n</div>`,
-      preview: `<div class="d-grid gap-2">\n  ${toastHtml("success", "check-circle", "Order #1042 is saved.")}\n  ${toastHtml(null, "bell", "Link copied.")}\n</div>`,
+      blade: `<x-ui.toast color="success">Order #1042 is saved.</x-ui.toast>`,
+      html: toastsHtml([toastHtml("success", "Order #1042 is saved.")]),
+      preview: toastHtml("success", "Order #1042 is saved."),
     },
     {
       id: "session",
       title: "From a flash message",
-      text: '<code>session="success"</code> shows the session\'s message, and nothing when there isn\'t one.',
+      text: 'Put this line in your layout once. <code>session="success"</code> shows the message your controller sent with <code>->with(\'success\', …)</code>, and nothing when there isn\'t one. It\'s drawn in place here.',
       column: true,
       blade: `<x-ui.toast color="success" session="success" />`,
-      html: `<div class="ui-toasts">\n  ${toastHtml("success", "check-circle", "Your changes are saved.")}\n</div>`,
-      preview: toastHtml("success", "check-circle", "Your changes are saved."),
+      html: toastsHtml([toastHtml("success", "Your changes are saved.")]),
+      preview: toastHtml("success", "Your changes are saved."),
     },
   ],
   options: [
@@ -142,9 +154,17 @@ export const SKELETON: UiComponent = {
     {
       id: "basic",
       title: "Lines, with an avatar",
-      text: "<code>lines</code> sets how many bars, and <code>avatar</code> adds a circle. The page doesn't jump when the content arrives. The bars pulse gently, or stay still when the device asks for less motion.",
-      blade: `<x-ui.card style="max-width: 26rem">\n    <x-ui.skeleton :lines="3" avatar />\n</x-ui.card>`,
-      html: `<div class="ui-card" style="max-width: 26rem">\n  <div class="d-flex gap-3" role="status">\n    <span class="visually-hidden">Loading…</span>\n    <span class="ui-skeleton ui-skeleton-circle flex-shrink-0" aria-hidden="true"></span>\n    <div class="d-grid gap-2 flex-grow-1" aria-hidden="true">\n${bars([100, 92, 76])}\n    </div>\n  </div>\n</div>`,
+      text: "<code>lines</code> sets how many bars, and <code>avatar</code> adds a circle. The bars pulse gently, or stay still when the device asks for less motion.",
+      blade: `<x-ui.skeleton :lines="3" avatar />`,
+      html: `<div class="d-flex gap-3" role="status">\n  <span class="visually-hidden">Loading…</span>\n  <span class="ui-skeleton ui-skeleton-circle flex-shrink-0" aria-hidden="true"></span>\n  <div class="d-grid gap-2 flex-grow-1" aria-hidden="true">\n${bars([100, 92, 76])}\n  </div>\n</div>`,
+    },
+    {
+      id: "list",
+      title: "A list",
+      text: "One placeholder for each row that's coming. Only the first says what's loading. The others are hidden from screen readers, so nobody hears it three times.",
+      column: true,
+      blade: `<div class="ui-stack-lg">\n    <x-ui.skeleton :lines="2" avatar label="Loading comments" />\n    <x-ui.skeleton :lines="2" avatar aria-hidden="true" />\n    <x-ui.skeleton :lines="2" avatar aria-hidden="true" />\n</div>`,
+      html: `<div class="ui-stack-lg">\n${["Loading comments", "", ""].map((label) => `  <div class="d-flex gap-3" role="status"${label ? "" : ' aria-hidden="true"'}>\n    <span class="visually-hidden">${label || "Loading…"}</span>\n    <span class="ui-skeleton ui-skeleton-circle flex-shrink-0" aria-hidden="true"></span>\n    <div class="d-grid gap-2 flex-grow-1" aria-hidden="true">\n${bars([100, 92])}\n    </div>\n  </div>`).join("\n")}\n</div>`,
     },
   ],
   options: [

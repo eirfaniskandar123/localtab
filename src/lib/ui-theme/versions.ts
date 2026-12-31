@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 18;
 /** The version people see. */
-export const UI_RELEASE = "2.17.0";
+export const UI_RELEASE = "2.17.1";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,18 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 18,
+    version: "2.17.1",
+    date: "December 2026",
+    title: "The icon of a toast beside its text",
+    items: [
+      { text: "In a toast of one line, the icon stood a little higher than the text. Now they line up.", href: "/components/toast" },
+      { text: "The close button of an alert stood lower than its first line, and made the alert taller. Now it stands beside that line.", href: "/components/alert" },
+      { text: "Download ui.css again. ui.js and the component files are the same." },
+    ],
+    highlights: [["Toast and alert", "The icon, the text and the close button line up", "/components/toast"]],
+  },
   {
     level: 18,
     version: "2.17.0",

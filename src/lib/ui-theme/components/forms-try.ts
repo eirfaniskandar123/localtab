@@ -44,6 +44,8 @@ export interface Try {
   sizes?: string;
   /** Something to know about the choice. */
   note?: (v: Values) => string | false;
+  /** Code that goes with it in another file, like the controller that sends the message. */
+  also?: (v: Values) => { name: string; code: string } | undefined;
   /** What it shows by itself, once. Then it goes back to the start. */
   show: [ms: number, patch: Values][];
   /** And what it clicks by itself, in the display. */

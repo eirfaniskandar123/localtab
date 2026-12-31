@@ -102,7 +102,7 @@ export function wireBootstrap(d: Document) {
     if (dismiss) {
       const kind = dismiss.getAttribute("data-bs-dismiss");
       if (kind === "modal") void closeModal(d, dismiss.closest<HTMLElement>(".modal"));
-      else if (kind === "alert") dismiss.closest(".alert")?.remove();
+      else if (kind === "alert") dismiss.closest(".alert, .ui-alert")?.remove();
       else if (kind === "toast") dismiss.closest(".toast")?.classList.remove("show");
       // A button can also show a toast as it closes a pop-up ("Save order").
       if (!dismiss.closest("[data-pt-toast]")) return;

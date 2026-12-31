@@ -9,7 +9,8 @@ import { DEFAULT_UI, cleanSettings, type UiSettings } from "../src/lib/ui-theme/
  * computed style of every element (and its ::before and ::after) with the full file, swap in the
  * minified file and read them again.
  */
-const EXAMPLES = UI_COMPONENTS.flatMap((c) => c.examples.map((e) => `<div data-ex="${c.id}/${e.id}">${e.html}</div>`)).join("\n");
+// Without their scripts: a toast would go away between the two reads.
+const EXAMPLES = UI_COMPONENTS.flatMap((c) => c.examples.map((e) => `<div data-ex="${c.id}/${e.id}">${e.html.replace(/<script>[^]*?<\/script>/g, "")}</div>`)).join("\n");
 
 async function snapshot(page: Page): Promise<string[]> {
   return page.evaluate(() => {

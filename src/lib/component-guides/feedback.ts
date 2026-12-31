@@ -83,6 +83,28 @@ return back()
       after: "The Page layout already shows `success` at the top. With both, the same words appear twice.",
     },
     {
+      h: "After a click",
+      p: ["The tag shows a toast when the page opens. For Copied, the page is open already. Keep the toast in a `<template>`, and put a copy of it in the page after the click:"],
+      code: {
+        title: "Blade",
+        code: `<x-ui.button icon="copy" onclick="copyLink()">Copy link</x-ui.button>
+
+<template id="copied">
+    <x-ui.toast color="success" :autohide="false">Link copied.</x-ui.toast>
+</template>
+
+<script>
+async function copyLink() {
+    await navigator.clipboard.writeText(location.href);
+    const toast = document.getElementById('copied').content.firstElementChild.cloneNode(true);
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 5000);
+}
+</script>`,
+      },
+      after: "Copying works on `https` pages and on `localhost`. On a plain `http` address, the browser refuses it.",
+    },
+    {
       h: "Two at once",
       p: ["Each toast sits in the same corner, so a second one covers the first. Put both in one box and turn `fixed` off:"],
       code: {

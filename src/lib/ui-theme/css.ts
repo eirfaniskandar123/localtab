@@ -510,6 +510,8 @@ function others(s: UiSettings): string[] {
     rule(".ui-alert-body", ["flex: 1;", "min-width: 0;"]),
     rule(".ui-alert-title", ["margin: 0 0 .15em;", "font-weight: 600;"]),
     rule(".ui-alert-body > p", ["margin: 0;"]),
+    // As high as one line of text, so it stands beside the first line and doesn't make the box taller.
+    rule(".ui-alert > .ui-btn-icon", ["margin-block: calc((var(--ui-text-base) * 1.406 - var(--ui-h-sm)) / 2);"]),
 
     heading("Form fields", '<div class="ui-field"> with ui-label, an input, select or textarea with ui-input,', "and ui-help or ui-error. Laravel's is-invalid class and aria-invalid both show the error state."),
     rule(".ui-field", ["display: flex;", "flex-direction: column;", "gap: .375rem;", "min-width: 0;"]),
@@ -1146,6 +1148,7 @@ function more(s: UiSettings): string[] {
     rule(".ui-toast > svg", ["flex: none;", "width: 1.25em;", "height: 1.25em;", "margin-top: .1em;", "color: var(--c-text);"]),
     rule(".ui-toast-body", ["flex: 1;", "min-width: 0;", "align-self: center;"]),
     rule(".ui-toast .ui-btn-ghost", ["--c-ghost: var(--ui-muted);"]),
+    rule(".ui-toast > .ui-btn-icon", ["margin-block: calc((var(--ui-text-base) * 1.36 - var(--ui-h-sm)) / 2);"]),
     rule(".ui-toast.is-hiding", ["opacity: 0;", "transform: translateY(var(--ui-enter));"]),
 
     ...tooltip(s),

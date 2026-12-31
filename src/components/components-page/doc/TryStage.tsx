@@ -78,7 +78,7 @@ export function TryStage({ id }: { id: string }) {
   const opens = typeof t.opens === "function" ? t.opens(v) : t.opens;
   const { box, measure } = useSizes(t.sizes);
   /** A chart gets taller by itself: as a table, with more rows, or with its list below it on a phone. So does the menu of a top bar. The frame goes with it. */
-  const grows = c.group === "charts" || c.group === "navigation";
+  const grows = c.group === "charts" || c.group === "navigation" || ["alert", "flash", "skeleton"].includes(id);
   const [grown, setGrown] = useState(0);
   const fits = useRef<ResizeObserver | null>(null);
   useEffect(() => () => fits.current?.disconnect(), []);
@@ -210,6 +210,7 @@ export function TryStage({ id }: { id: string }) {
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;
   const note = t.note?.(v);
+  const also = t.also?.(v);
   return (
     <section id="playground" ref={all} aria-label={`Try the ${c.name.toLowerCase()}`} className="cx-try">
       {!t.apart && <span id={first.id} className="cx-spot" />}
@@ -245,6 +246,7 @@ export function TryStage({ id }: { id: string }) {
         {note && <p className="cx-said">{note}</p>}
       </div>
       <Code name={<CodeChoice label="Code to show" />} code={lib.lang === "blade" ? blade : formatHtml(html)} copy={`Copy the playground ${lang}`} marks />
+      {also && <Code name={<span>{also.name}</span>} code={also.code} copy={`Copy the code for ${also.name.toLowerCase()}`} marks />}
       <p className="cx-first">
         <span dangerouslySetInnerHTML={{ __html: t.apart ?? first.text }} /> First time? <a href="#setup">Add it to your project</a>.
       </p>
