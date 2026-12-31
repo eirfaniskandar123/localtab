@@ -834,7 +834,7 @@ function helpers(): string[] {
     rule(".ui-main", ["box-sizing: border-box;", "display: grid;", "gap: 1rem;", "width: 100%;", "max-width: 80rem;", "margin: 0 auto;", "padding: 1.5rem 1rem;"]),
     rule(".ui-page-label", ["display: none;"]),
     // The top bar of a page layout starts and ends where the page below it does.
-    rule(".ui-shell > .ui-navbar > .container", ["max-width: 80rem;", "padding-inline: 1rem;"]),
+    rule(".ui-shell > .ui-navbar:has(+ .ui-main) > .container", ["max-width: 80rem;", "padding-inline: 1rem;"]),
   ];
 }
 

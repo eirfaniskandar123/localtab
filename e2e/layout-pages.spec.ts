@@ -241,9 +241,10 @@ test("Divider: words in the middle of the line, and less room around it", async 
 });
 
 /** A page of your own, with the files the site gives. */
-async function realPage(page: Page, body: string) {
+async function realPage(page: Page, body: string, script = false) {
   await page.goto("/ui.css");
   await page.setContent(`<!doctype html><html lang="en"><head><link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css"><link rel="stylesheet" href="/ui.css"></head><body>${body}</body></html>`, { waitUntil: "load" });
+  if (script) await page.addScriptTag({ path: "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" });
 }
 
 test("the HTML of the page layout switches light and dark as you paste it, and remembers it", async ({ page }) => {
@@ -262,7 +263,53 @@ test("the top bar of the page layout and the page below it start and end at the 
     await realPage(page, layoutHtml({ now: "Orders" }));
     const [bar, main] = await page.locator(".ui-navbar > .container, .ui-main").evaluateAll((all) => all.map((e) => { const [r, s] = [e.getBoundingClientRect(), getComputedStyle(e)]; return [r.left + parseFloat(s.paddingLeft), r.right - parseFloat(s.paddingRight)]; }));
     expect(bar, `at ${width}`).toEqual(main);
+    // The HTML this page gave before 2.17.2 had Bootstrap's container around the page. It keeps its own lines.
+    await realPage(page, layoutHtml({ now: "Orders" }).replace('class="ui-main"', 'class="container py-4"'));
+    const [was, old] = await page.locator(".ui-navbar > .container, main.container").evaluateAll((all) => all.map((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right, getComputedStyle(e).paddingLeft]));
+    expect(was, `the older HTML at ${width}`).toEqual(old);
   }
+});
+
+test("with Bootstrap's own JavaScript, the pasted menu and side panel open and close", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await realPage(page, layoutHtml({ now: "Orders" }), true);
+  const menu = page.getByRole("button", { name: "Open the menu" });
+  const link = page.getByRole("link", { name: "Customers" });
+  await expect(link).toBeHidden();
+  await menu.click();
+  await expect(link).toBeVisible();
+  await expect(page.locator("#main-nav")).toHaveClass(/show/);
+  await menu.click();
+  await expect(link).toBeHidden();
+
+  for (const side of ["end", "start", "top", "bottom"] as const) {
+    await realPage(page, panelHtml({ inside: "filters", side }), true);
+    const [panel, dark] = [page.locator(".ui-panel"), page.locator(".offcanvas-backdrop")];
+    for (const close of [() => panel.getByRole("button", { name: "Close" }).click(), () => page.keyboard.press("Escape"), () => dark.click({ position: side === "top" ? { x: 200, y: 650 } : side === "end" ? { x: 10, y: 300 } : { x: 380, y: 40 } })]) {
+      await page.getByRole("button", { name: "Filters" }).click();
+      await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+      await expect(panel).toHaveClass(/show(?!ing)/);
+      await expect(panel).not.toHaveClass(/showing/);
+      await close();
+      await expect(panel).toBeHidden();
+      await expect(dark).toHaveCount(0);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test("the files to save include everything the display's own choices use", async ({ page }) => {
+  await calm(page);
+  await page.goto("/components/offcanvas");
+  await lang(page, "Blade");
+  await choice(page, "Inside", "Menu").click();
+  const used = [...(await code(page).textContent())!.matchAll(/<x-ui\.([a-z-]+)/g)].map(([, name]) => name);
+  expect(used).toContain("sidebar");
+  for (const name of used) await expect(page.locator("#files").getByRole("button", { name: `${name}.blade.php`, exact: true }), name).toHaveCount(1);
+  await expect(page.locator("#files").getByRole("link", { name: "Get them as one file" })).toHaveAttribute("href", /gear.*package.*users/);
+  await page.goto("/components/layout");
+  await expect(page.locator("#files").getByRole("link", { name: "Get them as one file" })).toHaveAttribute("href", /plus/);
 });
 
 test("a side panel leaves a strip of the page on a phone, and is as tall as its content at the top and bottom", async ({ page }) => {

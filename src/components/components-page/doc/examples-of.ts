@@ -11,7 +11,7 @@ const MIDDLE = "body>.p-4{display:grid;justify-items:center;padding-block:36px!i
 /** The form inputs stand in the middle too, as wide as in a form. Only these change with the width of the screen. */
 const WIDE = ["search", "date-picker/range", "time-picker/with-date"];
 /** These fill the page, and change with its width. */
-const FULL = ["search", "table", "card/grid", "stat"];
+const FULL = ["search", "layout", "table", "card/grid", "stat"];
 const FIELD = "body>.p-4{display:grid;grid-template-columns:minmax(0,26rem);justify-content:center;padding-block:32px!important}body>.p-4:has(>.row){grid-template-columns:minmax(0,32rem)}";
 /** Two months side by side need the room on the right: on a tablet, the field starts further left. */
 export const TWO_MONTHS = "@media(min-width:640px) and (max-width:899px){body>.p-4:has([data-ui-date-range]){justify-content:start;padding-inline:40px!important}.cx-field:has([data-ui-date-range]){margin-inline:40px}}";

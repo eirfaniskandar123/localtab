@@ -143,6 +143,13 @@ export const LAYOUT: UiComponent = {
       blade: layoutBlade({ now: "Orders" }),
       html: layoutHtml({ now: "Orders" }),
     },
+    {
+      id: "button",
+      title: "With a button in the top bar",
+      text: "For something people do on every page. It goes in the <code>actions</code> slot, before the light/dark switch.",
+      blade: layoutBlade({ now: "Customers", button: true }),
+      html: layoutHtml({ now: "Customers", button: true }),
+    },
   ],
   options: [
     ["title", "app name", "Text in the browser tab."],
@@ -331,6 +338,14 @@ export const OFFCANVAS: UiComponent = {
       blade: panelBlade({ inside: "filters", side: "end" }),
       html: panelHtml({ inside: "filters", side: "end" }),
       preview: panelOpen({ inside: "filters", side: "end" }),
+    },
+    {
+      id: "menu",
+      title: "A menu on the left",
+      text: "With <code>placement=\"start\"</code>, it comes in from the left. A <a href=\"/components/sidebar\">Sidebar</a> in it is a menu for phones.",
+      blade: panelBlade({ inside: "menu", side: "start" }),
+      html: panelHtml({ inside: "menu", side: "start" }),
+      preview: panelOpen({ inside: "menu", side: "start" }),
     },
   ],
   options: [
