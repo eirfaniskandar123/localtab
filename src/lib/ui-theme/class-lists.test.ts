@@ -76,7 +76,7 @@ describe("motion, layout and effect classes", () => {
   });
 
   it("every class on the Utilities pages is in ui.css", () => {
-    const page = readFileSync("src/components/ui-library/UtilitiesDoc.tsx", "utf8");
+    const page = readFileSync("src/components/components-page/doc/utility-topics.tsx", "utf8");
     const used = [...page.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((c) => /^(?:[a-z-]+:)*-?ui-[a-z0-9.:-]+$/.test(c) && !c.endsWith("-"));
     expect(used.length).toBeGreaterThan(80);
     expect(checkPage(`<p class="${used.join(" ")}">`, DEFAULT_UI).unknown).toEqual([]);

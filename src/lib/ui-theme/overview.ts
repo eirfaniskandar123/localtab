@@ -87,6 +87,24 @@ const T = (x: number, y: number, w: number, c = "t") => L(x, y, x + w, y, c);
 const HI = (s: string) => `<g class="hi">${s}</g>`;
 const chev = (x: number, y: number, c = "l") => P(`M${x - 3} ${y - 1.5}l3 3 3-3`, c);
 const rows = (x: number, y: number, w: number, n: number, gap = 12, c = "t") => Array.from({ length: n }, (_: unknown, i: number) => T(x, y + i * gap, w - (i % 2) * 14, c)).join("");
+
+/** The pages that aren't about one component: the pages about ui.css, and each utility by its slug. */
+export const PAGE_DRAWINGS: Record<string, string> = {
+  install: R(22, 14, 62, 72, 7) + rows(32, 30, 40, 2, 12) + T(32, 68, 30) + HI(R(66, 38, 72, 28, 7, "as") + T(78, 52, 30, "tw") + P("M124 46v10m-4-4 4 4 4-4", "tw")),
+  datatables: R(18, 12, 124, 76, 7) + R(26, 19, 28, 10, 3, "l") + HI(R(92, 19, 42, 10, 3, "af")) + L(18, 36, 142, 36) + [48, 61].map((y) => T(26, y, 26) + T(66, y, 22) + T(108, y, 24) + L(18, y + 6.5, 142, y + 6.5)).join("") + T(26, 78, 24) + R(104, 73, 9, 9, 2.5) + HI(R(116, 73, 9, 9, 2.5, "as")) + R(128, 73, 9, 9, 2.5),
+  "whats-new": L(44, 12, 44, 88) + HI(R(39, 17, 10, 10, 2.5, "as") + T(60, 22, 56, "ta")) + T(60, 33, 38) + R(40, 47, 8, 8, 2) + T(60, 51, 48) + R(40, 72, 8, 8, 2) + T(60, 76, 60),
+  utilities: [0, 1, 2].map((i) => R(22 + i * 42, 20, 32, 26, i * 6, i === 1 ? "af" : "f")).join("") + T(24, 62, 28) + HI(T(66, 62, 28, "ta")) + T(108, 62, 28) + T(24, 76, 18) + T(66, 76, 22) + T(108, 76, 16),
+  colours: [0, 1].map((row) => [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${24 + i * 19}" y="${row ? 54 : 24}" width="17" height="22" rx="4" class="${row ? "l" : "as"}" ${row ? "" : `style="opacity:${(0.16 + i * 0.168).toFixed(2)}"`}/>`).join("")).join(""),
+  text: P("M22 74l9-24 9 24m-15-8h12") + P("M54 74l14-38 14 38m-23-13h18") + HI(P("M94 74l20-54 20 54m-33-18h26", "a")),
+  "corners-and-shadows": R(24, 30, 32, 40, 0) + R(64, 30, 32, 40, 7) + HI(`<rect x="108" y="34" width="32" height="40" rx="14" class="as" style="opacity:.22;stroke:none"/>` + R(104, 30, 32, 40, 14, "af")),
+  "screen-sizes": R(20, 50, 18, 34, 4) + R(46, 34, 36, 50, 5) + HI(R(90, 18, 52, 66, 5, "af") + T(98, 32, 36, "ta")) + T(53, 46, 22) + T(24, 58, 9),
+  "hover-and-focus": R(26, 34, 76, 32, 8) + HI(R(26, 34, 76, 32, 8, "as") + T(42, 50, 44, "tw")) + P("M98 54l22 8-10 4-4 10z", "f"),
+  gradients: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${28 + i * 13}" y="24" width="13" height="52" class="as" style="stroke:none;opacity:${(0.12 + i * 0.125).toFixed(2)}"/>`).join("") + R(28, 24, 104, 52, 0, "l"),
+  motion: R(26, 38, 28, 28, 6, "l dash") + P("M62 52h22m-6-6 6 6-6 6") + HI(`<g transform="rotate(10 114 48)">${R(98, 32, 32, 32, 7, "as")}</g>`),
+  "grid-and-space": R(20, 18, 57, 28, 5) + R(83, 18, 57, 28, 5) + HI(R(20, 52, 78, 30, 5, "af")) + R(104, 52, 36, 30, 5),
+  effects: C(60, 50, 24, "l") + HI(`<circle cx="82" cy="50" r="24" class="as" style="opacity:.3"/>` + C(82, 50, 30, "a")) + C(112, 50, 12, "l dash"),
+};
+
 /** One line drawing per component, 160 × 100. Classes: see .pt-draw in globals.css. */
 export const DRAWINGS: Record<string, string> = {
   button: R(30, 22, 100, 56, 10) + HI(R(48, 38, 64, 24, 7, "as") + T(62, 50, 36, "tw")),

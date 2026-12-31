@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UtilitiesDoc } from "@/components/ui-library/UtilitiesDoc";
+import { UtilitiesPage } from "@/components/components-page/doc/UtilityPages";
 import { ogImage } from "@/lib/seo";
 
 const title = "Utility classes for Bootstrap: colour shades, text sizes, corners";
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <UtilitiesDoc />;
+  return <UtilitiesPage />;
 }

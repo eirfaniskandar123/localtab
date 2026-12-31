@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { FolderField } from "@/components/ui-library/FolderField";
 import { useInFolder } from "@/components/ui-library/folder";
 import { LazyFrame } from "@/components/ui-library/LazyFrame";
-import { ScriptSetup, UI_JS_LINE, UI_JS_LINE_HTML } from "@/components/ui-library/ScriptSetup";
+import { UI_JS_LINE, UI_JS_LINE_HTML } from "@/components/ui-library/ScriptSetup";
 import { downloadBlob } from "@/lib/image/process";
 import { componentFiles } from "@/lib/ui-theme/component-files";
 import { type UiComponent, componentById } from "@/lib/ui-theme/components";
@@ -20,10 +20,11 @@ import { Code } from "./Code";
 import { noLinks } from "./examples-of";
 import { useLib } from "./library";
 import { CodeChoice } from "./ShowIn";
+import { PasteScript } from "./PasteScript";
 import { Pick } from "./Pick";
 
-const LINK = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
-const LINK_HTML = `<link rel="stylesheet" href="css/ui.css">`;
+export const LINK = `<link rel="stylesheet" href="{{ asset('css/ui.css') }}">`;
+export const LINK_HTML = `<link rel="stylesheet" href="css/ui.css">`;
 
 /** How it looks in a page someone has already: the page, with the lines to add and the ones they replace. */
 interface InPage {
@@ -320,12 +321,7 @@ export function SetUp({ id }: { id: string }) {
               {c.id === "alert" ? "Its close button works" : "It opens"} with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file{c.id === "alert" ? " if you use that button" : " too"}.
             </p>
           )}
-          {c.script && (
-            <details>
-              <summary>Can&apos;t add a file? Paste the script instead</summary>
-              <ScriptSetup html={html} compact />
-            </details>
-          )}
+          {c.script && <PasteScript />}
         </li>
         {!html && (
           <li id="files">

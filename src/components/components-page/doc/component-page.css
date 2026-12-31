@@ -92,6 +92,10 @@
   letter-spacing: 0;
   vertical-align: middle;
 }
+/* Your file is older: solid, so the squares behind the page stay behind it */
+.cx-notes > [role="status"] {
+  background: color-mix(in oklab, #ffb900 12%, var(--card));
+}
 .cx-notes > p {
   display: flex;
   gap: 8px;
@@ -737,7 +741,40 @@
   flex: none;
   white-space: nowrap;
 }
-.cx-steps #files pre {
+/* A second way to do a step, folded away */
+.cx-steps summary {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  cursor: pointer;
+}
+.cx-steps summary::-webkit-details-marker {
+  display: none;
+}
+.cx-steps summary::before {
+  width: 7px;
+  height: 7px;
+  margin: 0 1px 0 2px;
+  border: solid currentcolor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  content: "";
+}
+.cx-steps details[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.cx-steps details[open] > summary {
+  margin-bottom: 10px;
+}
+@media (hover: hover) {
+  .cx-steps summary:hover {
+    color: var(--foreground);
+  }
+}
+.cx-steps :is(#files, details) pre {
   max-height: 268px;
 }
 .cx-steps p:not(.cx-links) a {
@@ -1179,6 +1216,10 @@
   .cx-choices > div[data-half] {
     grid-column: auto;
     padding-right: 0;
+  }
+  /* Half a row with no other half beside it takes all of it. */
+  .cx-choices > div[data-half]:not([data-half] + div):not(:has(+ [data-half])) {
+    grid-column: 1 / -1;
   }
   .cx-choices .cx-pick {
     margin-left: -11px;

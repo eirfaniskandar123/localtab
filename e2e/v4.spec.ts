@@ -131,7 +131,7 @@ test("each utility has its own page: the overview lists them, the sidebar marks 
   await expect(page.getByRole("heading", { name: "Corners and shadows", level: 1 })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Components" });
   await expect(nav.getByRole("link", { name: "Corners and shadows" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveText(["Corners", "Shadows", "Classes"]);
+  await expect(page.getByRole("navigation", { name: "On this page" }).getByRole("link")).toHaveText(["Try it", "Corners", "Shadows", "Classes"]);
   // Only this page's examples are here.
   await expect(page.locator('iframe[title="Text sizes"]')).toHaveCount(0);
   await page.getByRole("navigation", { name: "More utilities" }).getByRole("link", { name: /Next/ }).click();

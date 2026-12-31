@@ -1,77 +1,24 @@
-"use client";
-
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { BLURS, COLUMNS, CURSORS, LEADING, MAX_WIDTHS, MILLISECONDS, MOVES, OPACITIES, RINGS, SCALES, SIZES, SPACES, TRACKING, TURNS } from "@/lib/ui-theme/class-lists";
 import { RADII, SHADOWS, TEXT_SCALE, WEIGHTS } from "@/lib/ui-theme/css";
-import { formatHtml } from "@/lib/ui-theme/format-html";
-import { BREAKPOINT_NAMES, SHADES, colorNames } from "@/lib/ui-theme/settings";
-import { UTILITY_PAGES, utilityFromOldId, utilityHref, type UtilityPage } from "@/lib/ui-theme/utility-pages";
-import { UI_VERSION, versionName } from "@/lib/ui-theme/versions";
-import { cn } from "@/lib/utils";
-import { CodeBox } from "./Code";
-import { BootstrapFrame } from "./BootstrapFrame";
-import { ScreenSwitch } from "@/components/ui/icon-switch";
-import { DEVICE_WIDTHS, DeviceFrame, type Device } from "./DeviceFrame";
-import { LazyFrame, previewBody } from "./LazyFrame";
-import { SearchButton, Sidebar, Toc } from "./Nav";
-import { ThemeBar } from "./ThemeBar";
-import { useLibrary, type Library } from "./useLibrary";
-import { UpdateBanner, WhatsNewCard, WhatsNewLine } from "./WhatsNew";
+import { BREAKPOINT_NAMES, SHADES, type UiSettings, type UtilityGroup, colorNames } from "@/lib/ui-theme/settings";
+import { versionName } from "@/lib/ui-theme/versions";
 
-const prose = "max-w-[68ch] text-muted-foreground [&_code]:rounded [&_code]:border [&_code]:border-border [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:text-foreground";
-
-/** A part of a page: a heading in "On this page", and what goes under it. */
-interface Part {
+/** A part of a utility page: a name in "On this page", and an example or a list of classes under it. */
+export interface UtilityPart {
   id: string;
   title: string;
-  body: React.ReactNode;
-}
-
-function Warning({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mt-4 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-100/90">
-      <Info className="size-4 shrink-0 text-amber-400" aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
-
-function Example({ title, html, lib, minHeight }: { title: string; html: string; lib: Library; minHeight?: number }) {
-  return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card">
-      <LazyFrame title={title} html={html} theme={{ css: lib.css, mode: lib.mode, font: lib.font }} minHeight={minHeight} />
-      <CodeBox code={formatHtml(html)} copyLabel={`Copy the ${title.toLowerCase()} example`} className="rounded-none border-0 border-t" />
-    </div>
-  );
-}
-
-function Table({ rows, head = ["Class", "What it does"] }: { rows: [string, string][]; head?: [string, string] }) {
-  return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-border">
-      <table className="w-full min-w-120 text-left text-sm">
-        <thead className="bg-muted/60 text-xs text-muted-foreground">
-          <tr>
-            {head.map((h) => (
-              <th key={h} scope="col" className="px-3 py-2 font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([a, b]) => (
-            <tr key={a} className="border-t border-border align-top">
-              <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-accent-foreground">{a}</td>
-              <td className="px-3 py-2">{b}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  text?: ReactNode;
+  /** What the frame of the example is called. */
+  frame?: string;
+  html?: string;
+  minHeight?: number;
+  /** It changes with the width of the screen, so there are screens to pick. */
+  screens?: boolean;
+  /** Theme Builder can leave this out by itself. */
+  needs?: UtilityGroup;
+  head?: [string, string];
+  rows?: [string, string][];
 }
 
 /** The gradient building blocks shown on the page: [classes, what it shows]. */
@@ -83,34 +30,6 @@ const tiles = (own: string): [string, string][] => [
   ["ui-bg-conic ui-from-primary ui-via-info ui-to-primary", "Conic"],
   [`ui-bg-linear-to-b md:ui-bg-linear-to-r ui-from-${own}-300 ui-to-${own}-700`, "Down on phones, across from md: up"],
 ];
-
-/** The screen sizes example, with buttons for the width it's shown at. */
-function ScreensPreview({ lib, html, title = "Screen sizes" }: { lib: Library; html: string; title?: string }) {
-  const s = lib.theme.settings;
-  const [device, setDevice] = useState<Device>("tablet");
-  const width = DEVICE_WIDTHS[device];
-  const on = (bp: (typeof BREAKPOINT_NAMES)[number]) => width >= s.breakpoints[bp];
-  return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-3 py-2">
-        <ScreenSwitch value={device} onPick={setDevice} />
-        <span className="flex flex-wrap gap-1">
-          {BREAKPOINT_NAMES.map((bp) => (
-            <span key={bp} className={cn("rounded px-1.5 font-mono text-[11px]", on(bp) ? "bg-primary/25 text-accent-foreground" : "bg-muted text-muted-foreground")}>
-              {bp}: ≥{s.breakpoints[bp]}
-            </span>
-          ))}
-        </span>
-      </div>
-      <div className="bg-surface p-3">
-        <DeviceFrame width={width}>
-          <BootstrapFrame title={`${title} preview`} body={previewBody(html)} themeCss={lib.css} mode={lib.mode} font={lib.font} fit minHeight={120} />
-        </DeviceFrame>
-      </div>
-      <CodeBox code={formatHtml(html)} copyLabel={`Copy the ${title.toLowerCase()} example`} className="rounded-none border-0 border-t" />
-    </div>
-  );
-}
 
 /** ui-scale-0 · -50 · -75 …: the first name in full, then what changes. */
 const names = (base: string, all: readonly (string | number)[]) => all.map((n, i) => (i ? `-${n}` : `${base}-${n}`)).join(" · ");
@@ -172,12 +91,11 @@ ${["primary", "success", "danger"].map((c) => `  <div class="ui-size-24 ui-bg-gr
 </div>`;
 
 /** What goes on each utility page: a short introduction, then its parts. */
-function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts: Part[] } {
-  const s = lib.theme.settings;
+export function topicOf(slug: string, s: UiSettings): { intro: ReactNode; parts: UtilityPart[] } {
   const colours = colorNames(s);
   const own = s.extraColors[0]?.name ?? "primary";
 
-  switch (page.slug) {
+  switch (slug) {
     case "colours": {
       const grid = `<div class="d-grid gap-2">\n${colours
         .map(
@@ -193,30 +111,17 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           </>
         ),
         parts: [
-          { id: "shades", title: "Every shade", body: <Example title="Every shade" html={grid} lib={lib} minHeight={260} /> },
+          { id: "shades", title: "Every shade", frame: "Every shade", html: grid, minHeight: 260 },
           {
             id: "codes",
             title: "Any colour code",
-            body: (
-              <>
-                <p className={prose}>
-                  A colour that isn&apos;t in your theme goes in square brackets, with 3 or 6 digits. It works on the components too: <code>ui-btn-[#0f766e]</code>, <code>ui-badge-[#be185d]</code>, <code>ui-alert-[#0369a1]</code>. ui.js writes the style for each code it finds, so your page needs ui.js {versionName(16)} or later.
-                </p>
-                <Example
-                  title="Any colour code"
-                  html={`<div class="ui-bg-[#ecfdf5] ui-border ui-border-[#6ee7b7] ui-rounded-xl p-3" style="max-width: 28rem">\n  <p class="ui-text-[#065f46] ui-font-semibold mb-2">Order #1042 shipped <span class="ui-badge ui-badge-[#be185d]">Gift</span></p>\n  <button type="button" class="ui-btn ui-btn-sm ui-btn-[#0f766e]">Track it</button>\n  <a href="#" class="ui-btn ui-btn-sm ui-btn-ghost hover:ui-bg-[#fde68a]">Not now</a>\n</div>`}
-                  lib={lib}
-                />
-              </>
-            ),
+            text: (<>A colour that isn&apos;t in your theme goes in square brackets, with 3 or 6 digits. It works on the components too: <code>ui-btn-[#0f766e]</code>, <code>ui-badge-[#be185d]</code>, <code>ui-alert-[#0369a1]</code>. ui.js writes the style for each code it finds, so your page needs ui.js {versionName(16)} or later. A code stays the same in dark mode. With <code>data-bs-theme=&quot;light&quot;</code> on the box, everything in it stays light too.</>), frame: "Any colour code", html: `<div data-bs-theme="light" class="ui-bg-[#ecfdf5] ui-border ui-border-[#6ee7b7] ui-rounded-xl p-3" style="max-width: 28rem">\n  <p class="ui-text-[#065f46] ui-font-semibold mb-2">Order #1042 shipped <span class="ui-badge ui-badge-[#be185d]">Gift</span></p>\n  <button type="button" class="ui-btn ui-btn-sm ui-btn-[#0f766e]">Track it</button>\n  <a href="#" class="ui-btn ui-btn-sm ui-btn-ghost hover:ui-bg-[#fde68a]">Not now</a>\n</div>`,
           },
-          { id: "one-colour", title: "A note in one colour", body: <Example title="A note in one colour" html={note} lib={lib} /> },
+          { id: "one-colour", title: "A note in one colour", frame: "A note in one colour", html: note },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   ["ui-bg-{colour} · ui-bg-{colour}-{50…950}", "Background colour"],
                   ["ui-bg-{colour}-soft", "The pale tint soft buttons and badges use"],
                   ["ui-text-{colour}-{50…950}", "Text colour (ui-text-{colour} picks a readable shade by itself)"],
@@ -226,9 +131,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
                   ["ui-text-body · ui-text-muted", "The theme's text colours"],
                   ["ui-border-subtle · ui-border-strong", "The theme's border colours"],
                   ["ui-bg-white · ui-bg-black · ui-text-white · ui-text-black · ui-bg-transparent", "Plain white, black and none"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
@@ -239,30 +142,23 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
       return {
         intro: <>A text size scale, measured from your theme&apos;s base size ({s.base}px here), so the whole scale grows if you raise it in Theme Builder. Each size sets a matching line height.</>,
         parts: [
-          { id: "sizes", title: "Text sizes", body: <Example title="Text sizes" html={type} lib={lib} minHeight={300} /> },
-          { id: "weights", title: "Weights", body: <Example title="Weights" html={weights} lib={lib} /> },
+          { id: "sizes", title: "Text sizes", frame: "Text sizes", html: type, minHeight: 300 },
+          { id: "weights", title: "Weights", frame: "Weights", html: weights },
           {
             id: "more",
             title: "Spacing and long text",
-            body: (
-              <>
-                <p className={prose}>
-                  <code>ui-line-clamp-2</code> stops a text after two lines, with an ellipsis. <code>ui-text-balance</code> gives the lines of a title about the same length.
-                </p>
-                <Example title="Spacing and long text" html={TEXT_EXTRAS} lib={lib} />
-              </>
-            ),
+            text: (<><code>ui-line-clamp-2</code> stops a text after two lines, with an ellipsis. <code>ui-text-balance</code> gives the lines of a title about the same length.</>), frame: "Spacing and long text", html: TEXT_EXTRAS,
           },
           {
             id: "classes",
             title: "Classes",
-            body: <Table rows={[...TEXT_SCALE.map(([n, k]): [string, string] => [`ui-text-${n}`, `${+(s.base * k).toFixed(1)}px (${k} × base)`]), ...WEIGHTS.map(([n, w]): [string, string] => [`ui-font-${n}`, n === "head" ? `Your heading weight (${s.headWeight})` : w]),
+            rows: [...TEXT_SCALE.map(([n, k]): [string, string] => [`ui-text-${n}`, `${+(s.base * k).toFixed(1)}px (${k} × base)`]), ...WEIGHTS.map(([n, w]): [string, string] => [`ui-font-${n}`, n === "head" ? `Your heading weight (${s.headWeight})` : w]),
               [names("ui-tracking", TRACKING.map(([n]) => n)), "The space between letters"],
               [names("ui-leading", LEADING.map(([n]) => n)), `The height of a line, from ${LEADING[0][1]} to ${LEADING[LEADING.length - 1][1]}`],
               ["ui-line-clamp-1 … ui-line-clamp-6", "Cuts the text after that many lines"],
               ["ui-text-balance · ui-text-pretty", "Lines of an even length, or no single word on the last line"],
               ["ui-tabular-nums", "Figures of the same width, for columns of numbers"],
-            ]} />,
+            ],
           },
         ],
       };
@@ -278,20 +174,16 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           </>
         ),
         parts: [
-          { id: "corners", title: "Corners", body: <Example title="Corners" html={corners} lib={lib} minHeight={150} /> },
-          { id: "shadows", title: "Shadows", body: <Example title="Shadows" html={shadows} lib={lib} minHeight={130} /> },
+          { id: "corners", title: "Corners", frame: "Corners", html: corners, minHeight: 150 },
+          { id: "shadows", title: "Shadows", frame: "Shadows", html: shadows, minHeight: 130 },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   ...RADII.map(([n, v]): [string, string] => [`ui-rounded${n ? `-${n}` : ""}`, v.startsWith("var") ? `Your theme's ${n === "card" ? "card corner" : "corner"} (${n === "card" ? Math.min(28, Math.round(s.radius * 1.5)) : s.radius}px)` : v]),
                   ["ui-shadow-none … ui-shadow-xl, ui-shadow-raised", "Shadows, from none to large"],
                   ["ui-border · ui-border-0 · ui-border-2 · ui-border-4", "A line in the theme's border colour, or its width"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
@@ -306,8 +198,8 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           </>
         ),
         parts: [
-          { id: "try", title: "Try the widths", body: <ScreensPreview lib={lib} html={screens} /> },
-          { id: "prefixes", title: "Prefixes", body: <Table head={["Prefix", "Applies from"]} rows={BREAKPOINT_NAMES.map((bp): [string, string] => [`${bp}:`, `${s.breakpoints[bp]}px wide and up`])} /> },
+          { id: "try", title: "Try the widths", frame: "Screen sizes", html: screens, screens: true },
+          { id: "prefixes", title: "Prefixes", head: ["Prefix", "Applies from"], rows: BREAKPOINT_NAMES.map((bp): [string, string] => [`${bp}:`, `${s.breakpoints[bp]}px wide and up`])},
         ],
       };
     }
@@ -319,7 +211,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
             Every colour class also comes with <code>hover:</code> and <code>focus:</code> in front: <code>hover:ui-bg-primary-600</code>, <code>focus:ui-border-success-500</code>. Classes that move, fade and blur have <code>hover:</code> versions too, on their own pages.
           </>
         ),
-        parts: [{ id: "example", title: "Hover and focus", body: <Example title="Hover and focus" html={states} lib={lib} /> }],
+        parts: [{ id: "example", title: "Hover and focus", frame: "Hover and focus", html: states }],
       };
     }
     case "motion": {
@@ -333,44 +225,23 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           {
             id: "hover",
             title: "On hover",
-            body: (
-              <>
-                <p className={prose}>Point at the cards. Moving, turning and sizing up work together on one element.</p>
-                <Example title="On hover" html={HOVER_CARDS} lib={lib} minHeight={150} />
-              </>
-            ),
+            text: (<>Point at the cards. Moving, turning and sizing up work together on one element.</>), frame: "On hover", html: HOVER_CARDS, minHeight: 150,
           },
           {
             id: "group",
             title: "A part of a card",
-            body: (
-              <>
-                <p className={prose}>
-                  Put <code>group</code> on the card and <code>group-hover:</code> on the part. The part then answers when you point anywhere on the card.
-                </p>
-                <Example title="A part of a card" html={GROUP_CARD} lib={lib} />
-              </>
-            ),
+            text: (<>Put <code>group</code> on the card and <code>group-hover:</code> on the part. The part then answers when you point anywhere on the card.</>), frame: "A part of a card", html: GROUP_CARD,
           },
           {
             id: "speed",
             title: "Speed",
-            body: (
-              <>
-                <p className={prose}>
-                  The number is in thousandths of a second. Point at the squares to see them move at three speeds.
-                </p>
-                <Example title="Speed" html={SPEEDS} lib={lib} minHeight={170} />
-              </>
-            ),
+            text: (<>The number is in thousandths of a second. Point at the squares to see them move at three speeds.</>), frame: "Speed", html: SPEEDS, minHeight: 170,
           },
-          { id: "animations", title: "Animations", body: <Example title="Animations" html={ANIMATED} lib={lib} minHeight={120} /> },
+          { id: "animations", title: "Animations", frame: "Animations", html: ANIMATED, minHeight: 120 },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   ["ui-transition", "Colours, borders, shadows, opacity, blur and movement change over .15s"],
                   ["ui-transition-colors · -opacity · -shadow · -transform · -none", "Only those, or nothing"],
                   [names("ui-duration", MILLISECONDS), "How long it takes, in thousandths of a second"],
@@ -382,9 +253,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
                   [names("ui-translate-y", MOVES), "Moves it down, or up with a minus in front"],
                   ["ui-animate-spin · -pulse · -ping · -bounce · -enter · -none", "Movement that goes on by itself; enter plays once"],
                   ["hover: · group-hover:", "In front of any scale, rotate or translate class"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
@@ -397,38 +266,22 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           </>
         ),
         parts: [
-          { id: "columns", title: "Columns", body: <ScreensPreview title="Columns" lib={lib} html={COLUMN_GRID} /> },
+          { id: "columns", title: "Columns", frame: "Columns", html: COLUMN_GRID, screens: true },
           {
             id: "space",
             title: "Space",
-            body: (
-              <>
-                <p className={prose}>
-                  A step is .25rem, so <code>ui-p-5</code> is 1.25rem. That is not the same as Bootstrap&apos;s <code>p-5</code>, which is 3rem. Use one of the two on an element: Bootstrap&apos;s always wins.
-                </p>
-                <Example title="Space" html={SPACE_BOXES} lib={lib} />
-              </>
-            ),
+            text: (<>A step is .25rem, so <code>ui-p-5</code> is 1.25rem. That is not the same as Bootstrap&apos;s <code>p-5</code>, which is 3rem. Use one of the two on an element: Bootstrap&apos;s always wins.</>), frame: "Space", html: SPACE_BOXES,
           },
-          { id: "sizes", title: "Widths and heights", body: <Example title="Widths and heights" html={SIZE_BOXES} lib={lib} /> },
+          { id: "sizes", title: "Widths and heights", frame: "Widths and heights", html: SIZE_BOXES },
           {
             id: "swipe",
             title: "A row to swipe",
-            body: (
-              <>
-                <p className={prose}>
-                  <code>ui-snap-x</code> makes a row you can swipe or scroll. Each picture stops at the edge, because of <code>ui-snap-start</code>.
-                </p>
-                <Example title="A row to swipe" html={SWIPE_ROW} lib={lib} />
-              </>
-            ),
+            text: (<><code>ui-snap-x</code> makes a row you can swipe or scroll. Each picture stops at the edge, because of <code>ui-snap-start</code>.</>), frame: "A row to swipe", html: SWIPE_ROW,
           },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   [names("ui-grid-cols", COLUMNS), "A grid with that many equal columns. Add Bootstrap's gap-3 for space between"],
                   ["ui-col-span-2 … ui-col-span-12 · ui-col-span-full", "A cell over several columns, or all of them"],
                   ["ui-row-span-2 · -3 · -4", "A cell over several rows"],
@@ -443,9 +296,7 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
                   [names("ui-cursor", CURSORS), "The pointer over it"],
                   ["ui-scroll-smooth", "Links to a part of the page glide there"],
                   ["ui-snap-x · ui-snap-start · ui-snap-center · ui-scrollbar-none", "A row to swipe, where each part stops, and no scroll bar"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
@@ -458,47 +309,29 @@ function topic(page: UtilityPage, lib: Library): { intro: React.ReactNode; parts
           </>
         ),
         parts: [
-          { id: "opacity", title: "Opacity", body: <Example title="Opacity" html={FADES} lib={lib} /> },
+          { id: "opacity", title: "Opacity", frame: "Opacity", html: FADES },
           {
             id: "rings",
             title: "Rings",
-            body: (
-              <>
-                <p className={prose}>
-                  A ring is a line around an element that takes no room, and it leaves a shadow in place. When the keyboard reaches the element, its focus ring shows instead.
-                </p>
-                <Example title="Rings" html={RING_BOXES} lib={lib} />
-              </>
-            ),
+            text: (<>A ring is a line around an element that takes no room, and it leaves a shadow in place. When the keyboard reaches the element, its focus ring shows instead.</>), frame: "Rings", html: RING_BOXES,
           },
           {
             id: "blur",
             title: "Frosted glass",
-            body: (
-              <>
-                <p className={prose}>
-                  <code>ui-backdrop-blur</code> blurs what is behind an element. Its background has to be partly see-through.
-                </p>
-                <Example title="Frosted glass" html={GLASS} lib={lib} />
-              </>
-            ),
+            text: (<><code>ui-backdrop-blur</code> blurs what is behind an element. Its background has to be partly see-through.</>), frame: "Frosted glass", html: GLASS,
           },
-          { id: "grey", title: "Grey until hover", body: <Example title="Grey until hover" html={GREY} lib={lib} /> },
+          { id: "grey", title: "Grey until hover", frame: "Grey until hover", html: GREY },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   [names("ui-opacity", OPACITIES), "How solid it is, in percent"],
                   [names("ui-ring", RINGS), "A line around it, that many pixels wide"],
                   ["ui-ring-{colour}", "The ring in a theme colour. Your main colour without it"],
                   [BLURS.map(([n]) => `ui-blur${n && `-${n}`}`).join(" · "), `Blurs the element, up to ${BLURS[BLURS.length - 1][1]}px`],
                   ["ui-backdrop-blur · -none · -sm · -md · -lg · -xl", "Blurs what is behind it"],
                   ["ui-grayscale · ui-grayscale-0", "Takes the colour out, or gives it back"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
@@ -535,36 +368,19 @@ ${tiles(own === "primary" ? "success" : own)
           {
             id: "theme-gradient",
             title: "Your theme gradient",
-            body: (
-              <>
-                <p className={prose}>
-                  <code>ui-bg-gradient</code> for a background, <code>ui-text-gradient</code> for text, and <code>ui-bg-gradient-{own}</code> for any colour (into its 800 shade).
-                </p>
-                <Example title="Theme gradient" html={theme} lib={lib} minHeight={260} />
-              </>
-            ),
+            text: (<><code>ui-bg-gradient</code> for a background, <code>ui-text-gradient</code> for text, and <code>ui-bg-gradient-{own}</code> for any colour (into its 800 shade).</>), frame: "Theme gradient", html: theme, minHeight: 260,
           },
           {
             id: "building-blocks",
             title: "Building blocks",
-            body: (
-              <>
-                <p className={prose}>
-                  A shape (<code>ui-bg-linear-to-r</code>, <code>ui-bg-linear-45</code>, <code>ui-bg-radial</code>, <code>ui-bg-conic</code>), then the colours (<code>ui-from-</code>, <code>ui-via-</code>, <code>ui-to-</code>, in every colour and shade,
-                  plus <code>white</code>, <code>black</code>, <code>transparent</code>, <code>page</code> and <code>surface</code>). Colours blend in OKLab, so the middle stays bright.
-                </p>
-                {!s.utilities.gradients && <Warning>{lib.theme.label} leaves the building blocks out. Turn them on in Theme Builder&apos;s Export step.</Warning>}
-                <Example title="Gradient building blocks" html={blocks} lib={lib} minHeight={260} />
-              </>
-            ),
+            text: (<>A shape (<code>ui-bg-linear-to-r</code>, <code>ui-bg-linear-45</code>, <code>ui-bg-radial</code>, <code>ui-bg-conic</code>), then the colours (<code>ui-from-</code>, <code>ui-via-</code>, <code>ui-to-</code>, in every colour and shade,
+                  plus <code>white</code>, <code>black</code>, <code>transparent</code>, <code>page</code> and <code>surface</code>). Colours blend in OKLab, so the middle stays bright.</>), frame: "Gradient building blocks", html: blocks, minHeight: 260, needs: "gradients",
           },
-          { id: "gradient-text", title: "Gradient text", body: <Example title="Gradient text" html={gradientText} lib={lib} /> },
+          { id: "gradient-text", title: "Gradient text", frame: "Gradient text", html: gradientText },
           {
             id: "classes",
             title: "Classes",
-            body: (
-              <Table
-                rows={[
+            rows: [
                   ["ui-bg-gradient · ui-text-gradient", "Your theme gradient, on the background or on the text"],
                   [`ui-bg-gradient-{colour}`, "Any theme colour into its 800 shade, in your gradient's direction"],
                   ["ui-bg-linear-to-t … to-tl", "Linear, towards a side or corner (t, tr, r, br, b, bl, l, tl)"],
@@ -574,154 +390,10 @@ ${tiles(own === "primary" ? "success" : own)
                   ["ui-from-0% … ui-to-100%", "Where a colour sits, in steps of 5%"],
                   ["md:ui-bg-linear-to-r", "A new direction from that width up (with a direction for phones too)"],
                   ["ui-bg-clip-text · ui-text-transparent", "Put any gradient on text"],
-                ]}
-              />
-            ),
+                ],
           },
         ],
       };
     }
   }
-}
-
-const NewTag = () => <span className="rounded-full bg-primary/20 px-2 py-0.5 text-xs font-semibold tracking-normal text-accent-foreground">New in {versionName(UI_VERSION)}</span>;
-
-/** Old links to the one-page Utilities (/components/utilities#gradients) open the page that section moved to. */
-function useOldLinks() {
-  const router = useRouter();
-  useEffect(() => {
-    const page = utilityFromOldId(decodeURIComponent(window.location.hash.slice(1)));
-    if (page) router.replace(utilityHref(page.slug));
-  }, [router]);
-}
-
-function Overview({ lib }: { lib: Library }) {
-  useOldLinks();
-  return (
-    <>
-      <section id="pages" aria-labelledby="pages-h" className="scroll-mt-20 pt-10">
-        <h2 id="pages-h" className="mb-3 text-xl font-semibold tracking-tight">
-          The utilities
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {UTILITY_PAGES.map((p) => {
-            const off = p.group && !lib.theme.settings.utilities[p.group];
-            return (
-              <li key={p.slug}>
-                <Link href={utilityHref(p.slug)} className="flex h-full flex-col gap-1 rounded-xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/60">
-                  <span className="flex flex-wrap items-center gap-2 font-medium">
-                    {p.title}
-                    {p.since === UI_VERSION && <NewTag />}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{p.lede}</span>
-                  <span className="mt-auto pt-2 font-mono text-xs text-muted-foreground">{off ? `Not in ${lib.theme.label}` : p.sample}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <section id="builder" aria-labelledby="builder-h" className="scroll-mt-20 pt-10">
-        <h2 id="builder-h" className="mb-2 text-xl font-semibold tracking-tight">
-          Choose what&apos;s in your file
-        </h2>
-        <p className={prose}>
-          The utilities are in the default ui.css. In{" "}
-          <Link href="/theme-builder" className="font-medium text-primary hover:underline">
-            Theme Builder
-          </Link>
-          &apos;s Export step you choose which groups go in your own, and see how much each adds. Servers usually send ui.css compressed, at about a fifth of its size.
-        </p>
-      </section>
-    </>
-  );
-}
-
-/** Previous and next utility page, the overview first. */
-function PageLinks({ slug }: { slug: string }) {
-  const at = UTILITY_PAGES.findIndex((p) => p.slug === slug);
-  const prev = at > 0 ? { href: utilityHref(UTILITY_PAGES[at - 1].slug), title: UTILITY_PAGES[at - 1].title } : { href: "/components/utilities", title: "Overview" };
-  const next = UTILITY_PAGES[at + 1];
-  const cls = "flex flex-col gap-0.5 rounded-xl border border-border bg-card px-4 py-3 text-sm transition hover:border-primary/60";
-  return (
-    <nav aria-label="More utilities" className="mt-12 grid gap-3 sm:grid-cols-2">
-      <Link href={prev.href} className={cls}>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <ArrowLeft className="size-3.5" aria-hidden="true" /> Previous
-        </span>
-        <span className="font-medium">{prev.title}</span>
-      </Link>
-      {next && (
-        <Link href={utilityHref(next.slug)} className={cn(cls, "items-end text-right sm:col-start-2")}>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            Next <ArrowRight className="size-3.5" aria-hidden="true" />
-          </span>
-          <span className="font-medium">{next.title}</span>
-        </Link>
-      )}
-    </nav>
-  );
-}
-
-/** The Utilities docs: the overview (no slug) or one utility page. `guide` is made on the server so its text stays out of this script. */
-export function UtilitiesDoc({ slug, guide, guideToc = [] }: { slug?: string; guide?: React.ReactNode; guideToc?: [string, string][] }) {
-  const lib = useLibrary();
-  const page = UTILITY_PAGES.find((p) => p.slug === slug);
-  const content = page ? topic(page, lib) : null;
-  const off = page?.group && !lib.theme.settings.utilities[page.group];
-  const toc: [string, string][] = content
-    ? [...content.parts.map((p): [string, string] => [p.id, p.title]), ...guideToc]
-    : [
-        ["pages", "The utilities"],
-        ["builder", "Choose what's in your file"],
-      ];
-
-  return (
-    <div className="mx-auto grid max-w-360 grid-cols-[minmax(0,1fr)] gap-x-10 px-4 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_12rem]">
-      <Sidebar current={page ? `utilities/${page.slug}` : "utilities"} />
-      <main className="min-w-0 pb-20 pt-6">
-        <div className="mb-4 flex justify-end">
-          <SearchButton />
-        </div>
-        <WhatsNewLine lib={lib} />
-        <p className="text-sm font-medium text-primary">Utilities</p>
-        <h1 className="mt-1 flex flex-wrap items-center gap-x-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {page ? page.title : "Utilities"}
-          {page?.since === UI_VERSION && <NewTag />}
-        </h1>
-        {content ? (
-          <p className={`mt-2 text-lg ${prose}`}>{content.intro}</p>
-        ) : (
-          <>
-            <p className={`mt-2 text-lg ${prose}`}>
-              Small classes for the styling Bootstrap doesn&apos;t have: every colour in every shade, a text size scale, corners, shadows and gradients, each with <code>sm:</code> to <code>xxl:</code> versions. Every name starts with{" "}
-              <code>ui-</code>, so they never clash with Bootstrap. They read your theme, your own colours included.
-            </p>
-          </>
-        )}
-        {off && <Warning>{lib.theme.label} leaves these out. Turn them on in Theme Builder&apos;s Export step.</Warning>}
-        <div className="mt-6" />
-        <ThemeBar lib={lib} />
-        <UpdateBanner lib={lib} />
-
-        {content ? (
-          <>
-            {content.parts.map((p) => (
-              <section key={p.id} id={p.id} aria-labelledby={`${p.id}-h`} className="scroll-mt-20 pt-10">
-                <h2 id={`${p.id}-h`} className="mb-2 text-xl font-semibold tracking-tight">
-                  {p.title}
-                </h2>
-                {p.body}
-              </section>
-            ))}
-            {guide}
-            <PageLinks slug={page!.slug} />
-          </>
-        ) : (
-          <Overview lib={lib} />
-        )}
-      </main>
-      <Toc items={toc} top={<WhatsNewCard lib={lib} />} />
-    </div>
-  );
 }

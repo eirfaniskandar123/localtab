@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { WhatsNewDoc } from "@/components/ui-library/WhatsNewDoc";
+import { WhatsNewPage } from "@/components/components-page/doc/WhatsNewPage";
 import { ogImage } from "@/lib/seo";
 
 const title = "What's new in the LocalTab components and ui.css";
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <WhatsNewDoc />;
+  return <WhatsNewPage />;
 }

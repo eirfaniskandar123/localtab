@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DataTablesDoc } from "@/components/ui-library/DataTablesDoc";
+import { DataTablesPage } from "@/components/components-page/doc/DataTablesPage";
 import { ogImage } from "@/lib/seo";
 
 const title = "DataTables in your Bootstrap theme, without changing your code";
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <DataTablesDoc />;
+  return <DataTablesPage />;
 }

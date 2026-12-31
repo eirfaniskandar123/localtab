@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComponentGuide, guideToc } from "@/components/site/ComponentGuide";
-import { UtilitiesDoc } from "@/components/ui-library/UtilitiesDoc";
+import { UtilityPage } from "@/components/components-page/doc/UtilityPages";
 import { UTILITY_GUIDES } from "@/lib/component-guides";
 import { ogImage } from "@/lib/seo";
 import { UTILITY_PAGES } from "@/lib/ui-theme/utility-pages";
@@ -30,5 +30,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   if (!UTILITY_PAGES.some((p) => p.slug === slug)) notFound();
   const parts = UTILITY_GUIDES[slug] ?? [];
-  return <UtilitiesDoc slug={slug} guide={<ComponentGuide parts={parts} small />} guideToc={guideToc(parts)} />;
+  return <UtilityPage slug={slug} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
 }

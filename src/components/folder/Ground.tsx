@@ -14,6 +14,8 @@ export function Ground({ id }: { id: string }) {
       const size = innerWidth < 760 ? 24 : 39;
       const cols = Math.ceil(box.clientWidth / size);
       const rows = Math.ceil(box.clientHeight / size);
+      // On the way to another page the box is gone before this is: nothing to draw on.
+      if (!cols || !rows) return;
       if (el.width === cols && el.height === rows && el.dataset.dark === String(isDark())) return;
       Object.assign(el, { width: cols, height: rows });
       el.dataset.dark = String(isDark());

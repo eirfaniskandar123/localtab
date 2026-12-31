@@ -1,4 +1,3 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ground } from "@/components/folder/Ground";
@@ -20,6 +19,7 @@ import { PopUpStage } from "./PopUpStage";
 import { SetUp } from "./SetUp";
 import { TableStage } from "./TableStage";
 import { TryStage } from "./TryStage";
+import { Beside, Part } from "./parts";
 import { Notes } from "./ShowIn";
 import "@/components/folder/folder-page.css";
 import "./component-page.css";
@@ -27,31 +27,7 @@ import "./component-page.css";
 /** The components with a part of their own to try them in, above everything else. */
 const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage, dropdown: DropdownStage, modal: PopUpStage, "confirm-delete": ConfirmStage, offcanvas: PanelStage };
 
-function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
-  return (
-    <section id={id} className="cx-part" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>{title}</h2>
-      {text && <p className="cx-lead">{text}</p>}
-      {children}
-    </section>
-  );
-}
-
-function Beside({ c, name }: { c: UiComponent; name: "Previous" | "Next" }) {
-  const Arrow = name === "Next" ? ArrowRight : ArrowLeft;
-  return (
-    <Link href={`/components/${c.id}`} data-way={name}>
-      <span className="pt-draw">
-        <svg viewBox="0 0 160 100" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DRAWINGS[c.id] }} />
-      </span>
-      <span>
-        <small>{name}</small>
-        <b>{c.name}</b>
-      </span>
-      <Arrow aria-hidden="true" />
-    </Link>
-  );
-}
+const beside = (c?: UiComponent) => c && { href: `/components/${c.id}`, name: c.name, drawing: DRAWINGS[c.id] };
 
 /** The page of a component: a part to try it in, how to add it, its examples and what to know about it. */
 export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: ReactNode; guideToc: [string, string][] }) {
@@ -128,10 +104,7 @@ export function ComponentPage({ c, guide, guideToc }: { c: UiComponent; guide: R
             </div>
             <OnThisPage places={places} />
           </div>
-          <nav aria-label="Next and previous" className="cx-beside">
-            {before && <Beside c={before} name="Previous" />}
-            {after && <Beside c={after} name="Next" />}
-          </nav>
+          <Beside before={beside(before)} after={beside(after)} />
         </main>
         <div className="cx-ground">
           <Ground id="bootstrap" />
