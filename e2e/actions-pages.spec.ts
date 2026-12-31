@@ -29,7 +29,7 @@ test("Actions: each page shows the real thing, on top and in its steps, and fits
     await expect.poll(async () => { const [f, p] = [await step.boundingBox(), await part.boundingBox()]; return p!.y >= f!.y && p!.y + p!.height <= f!.y + f!.height; }, id).toBe(true);
     for (const width of [360, 667, 820, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
     }
   }
   expect(errors).toEqual([]);
