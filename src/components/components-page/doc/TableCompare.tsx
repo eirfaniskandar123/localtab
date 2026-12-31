@@ -60,7 +60,7 @@ export function TableCompare() {
         <div ref={display} className="cx-table" data-mode={lib.mode} style={{ "--ground": lib.ground } as CSSProperties}>
           <BootstrapFrame live fit title="Preview of DataTables with ui.css" body={`<div class="p-4"><div data-spot class="ui-datatables">${DT_WIDE}</div></div>`} themeCss={lib.exampleCss} mode={lib.mode} font={lib.font} minHeight={420} stylesheets={DT_CSS} wire={wire} />
         </div>
-        <p className="cx-said">This is a picture of a real DataTables 2 table, sorted by customer. Its buttons do nothing here.</p>
+        <p className="cx-said">These are the first rows of a real DataTables 2 table, sorted by customer. It is a picture, so its buttons do nothing here.</p>
       </div>
       <Code name={<span className="cx-name">HTML</span>} code={codeOf(on, rows)} copy="Copy the DataTables example" marks />
     </section>

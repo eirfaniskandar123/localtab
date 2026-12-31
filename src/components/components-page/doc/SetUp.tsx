@@ -321,7 +321,14 @@ export function SetUp({ id }: { id: string }) {
               {c.id === "alert" ? "Its close button works" : "It opens"} with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file{c.id === "alert" ? " if you use that button" : " too"}.
             </p>
           )}
-          {c.script && <PasteScript />}
+          {c.script && (
+            <>
+              <p>
+                Do you add content later, with Livewire or fetch? Call <code>uiEnhance(element)</code> after it.
+              </p>
+              <PasteScript />
+            </>
+          )}
         </li>
         {!html && (
           <li id="files">
