@@ -154,7 +154,9 @@ test("Examples: a field that opens makes room for it, below the field", async ({
     await page.locator(`#${example}`).scrollIntoViewIfNeeded();
     const button = box.contentFrame().locator("[aria-haspopup]").first();
     await expect(button).toBeVisible();
-    // Closed, it is as tall as the field.
+    // Closed, it is as tall as the field, also when a finger scrolls past it.
+    await box.contentFrame().locator("body").dispatchEvent("pointerdown");
+    await page.waitForTimeout(200);
     expect((await box.boundingBox())!.height, id).toBeLessThan(200);
     await button.click();
     const pop = box.contentFrame().locator(part);

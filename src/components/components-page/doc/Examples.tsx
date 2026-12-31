@@ -30,8 +30,8 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
   const css = `${lib.exampleCss}\n${layout}`;
   // Shrunk to fit, a wide example is hard to read. On a desktop it fills the column, unless it is about the width.
   const [px, setPx] = useState<number>();
-  // A field with a list or a calendar is as tall as the field. The first touch or Tab makes room below it, before it opens:
-  // it looks for that room to choose between opening down and up.
+  // A field with a list or a calendar is as tall as the field. The first click or Tab makes room below it, before it opens:
+  // it looks for that room to choose between opening down and up. Not a touch: a finger that scrolls past touches it too.
   const [used, setUsed] = useState(c.group !== "forms");
   const wire = useCallback((d: Document) => {
     const use = () => {
@@ -40,7 +40,7 @@ function Example({ c, e }: { c: UiComponent; e: UiExample }) {
       // Reading the size makes the browser give the frame its new height now, not at the next picture.
       void d.defaultView?.frameElement?.getBoundingClientRect();
     };
-    for (const type of ["pointerdown", "focusin"]) d.addEventListener(type, use, { capture: true, once: true });
+    for (const type of ["click", "focusin"]) d.addEventListener(type, use, { capture: true, once: true });
   }, []);
   // The field stands lower here than in the small frame its room was measured in.
   const room = c.group !== "forms" ? e.minHeight : used && e.minHeight ? e.minHeight + 76 : undefined;
