@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { Year } from "@/components/site/Year";
 import { GUIDES_HREF } from "@/guides/list";
 import { AskTool } from "./AskTool";
 import { KIND, shadesOf } from "./folders";
@@ -87,7 +88,9 @@ export function HomeFooter() {
             </Link>
           ))}
         </nav>
-        <p>© {new Date().getFullYear()} LocalTab</p>
+        <p>
+          © <Year /> LocalTab
+        </p>
       </div>
     </footer>
   );

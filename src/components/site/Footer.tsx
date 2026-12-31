@@ -3,6 +3,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { GUIDES_HREF } from "@/guides/list";
 import { barSections, hasPage, liveItemsOf, moreSections } from "@/tools/sections";
 import { Logo } from "./Logo";
+import { Year } from "./Year";
 
 const linkCls = "text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground";
 
@@ -55,7 +56,9 @@ export function Footer() {
         </nav>
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-1 border-t border-border px-4 py-5 text-xs text-muted-foreground sm:px-6">
-        <span>© {new Date().getFullYear()} LocalTab</span>
+        <span>
+          © <Year /> LocalTab
+        </span>
         <span>Bootstrap+ is made by LocalTab and is not affiliated with Bootstrap.</span>
       </div>
     </footer>
