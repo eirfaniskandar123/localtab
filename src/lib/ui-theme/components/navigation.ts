@@ -189,6 +189,34 @@ export const TABS: UiComponent = {
 `,
 };
 
+/** The page numbers Laravel links to with onEachSide(1): all of them up to nine pages, and gaps after that. */
+export function pageNumbers(page: number, last: number): (number | null)[] {
+  const to = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  if (last < 10) return to(1, last);
+  if (page <= 5) return [...to(1, 6), null, last - 1, last];
+  if (page > last - 5) return [1, 2, null, ...to(last - 5, last)];
+  return [1, 2, null, page - 1, page, page + 1, null, last - 1, last];
+}
+/** Ten rows a page. `numbers` is false for what simplePaginate() returns: it doesn't count the rows. */
+export function pagesHtml(page: number, last: number, total: number, { info = true, numbers = true } = {}): string {
+  const word = (text: string) => `<span class="d-none d-sm-inline">${text}</span>`;
+  const arrow = (way: "Previous" | "Next") => {
+    const [next, inside] = [way === "Next", way === "Next" ? `${word("Next")}${svg("caret-right")}` : `${svg("caret-left")}${word("Previous")}`];
+    return page === (next ? last : 1) ? `<span class="ui-page" aria-disabled="true">${inside}</span>` : `<a class="ui-page" href="?page=${page + (next ? 1 : -1)}" rel="${next ? "next" : "prev"}" aria-label="${way} page">${inside}</a>`;
+  };
+  const number = (n: number | null) => (n === null ? '<span class="ui-page ui-page-gap">…</span>' : n === page ? `<span class="ui-page" aria-current="page">${n}</span>` : `<a class="ui-page" href="?page=${n}">${n}</a>`);
+  return [
+    '<nav aria-label="Pages" class="d-flex flex-wrap align-items-center justify-content-between gap-2">',
+    ...(info && numbers ? [`  <p class="ui-help mb-0">Showing ${page * 10 - 9} to ${Math.min(page * 10, total)} of ${total}</p>`] : []),
+    '  <ul class="ui-pagination">',
+    `    <li>${arrow("Previous")}</li>`,
+    ...(numbers ? [...pageNumbers(page, last).map((n) => `    <li class="ui-page-n">${number(n)}</li>`), `    <li class="ui-page-count" style="display: none">Page ${page} of ${last}</li>`] : []),
+    `    <li>${arrow("Next")}</li>`,
+    "  </ul>",
+    "</nav>",
+  ].join("\n");
+}
+
 export const PAGINATION: UiComponent = {
   id: "pagination",
   name: "Pagination",
@@ -203,7 +231,7 @@ export const PAGINATION: UiComponent = {
       title: "Under a list",
       text: "Give it what <code>->paginate()</code> or <code>->simplePaginate()</code> returned. On phones, Previous and Next shrink to arrows, and the numbers become Page 2 of 10. That needs ui.css 2.4 or later.",
       blade: `<x-ui.pagination :paginator="$orders" />`,
-      html: `<nav aria-label="Pages" class="d-flex flex-wrap align-items-center justify-content-between gap-2">\n  <p class="ui-help mb-0">Showing 11 to 20 of 95</p>\n  <ul class="ui-pagination">\n    <li><a class="ui-page" href="?page=1" rel="prev" aria-label="Previous page">${svg("caret-left")}<span class="d-none d-sm-inline">Previous</span></a></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=1">1</a></li>\n    <li class="ui-page-n"><span class="ui-page" aria-current="page">2</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=3">3</a></li>\n    <li class="ui-page-n"><span class="ui-page ui-page-gap">…</span></li>\n    <li class="ui-page-n"><a class="ui-page" href="?page=10">10</a></li>\n    <li class="ui-page-count" style="display: none">Page 2 of 10</li>\n    <li><a class="ui-page" href="?page=3" rel="next" aria-label="Next page"><span class="d-none d-sm-inline">Next</span>${svg("caret-right")}</a></li>\n  </ul>\n</nav>`,
+      html: pagesHtml(2, 10, 95),
     },
   ],
   options: [

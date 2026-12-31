@@ -179,32 +179,30 @@ const whole = (page: Page, why: string) =>
     .poll(() => frame(page).locator("[data-spot] > *").first().evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && Math.round(r.bottom) <= innerHeight && Math.round(r.right) <= innerWidth && e.scrollWidth <= e.clientWidth + 1; }), why)
     .toBe(true);
 
-for (const some of [PAGES.slice(0, 4), PAGES.slice(4)])
-  test(`Charts: the real thing on top and in the steps, all of it in view at every width (${some[0][0]} to ${some.at(-1)![0]})`, async ({ page }) => {
+for (const [id, part] of PAGES)
+  test(`Charts: ${id}, the real thing on top and in the steps, all of it in view at every width`, async ({ page }) => {
     const errors = watchErrors(page);
     await calm(page);
-    for (const [id, part] of some) {
-      await page.setViewportSize({ width: 1440, height: 800 });
-      await page.goto(`/components/${id}`);
-      await expect(frame(page).locator(part).first(), id).toBeVisible();
-      await page.locator("#setup .cx-result").scrollIntoViewIfNeeded();
-      await expect(page.locator("#setup .cx-result iframe").contentFrame().locator(part).first(), id).toBeVisible();
-      const groups = stage(page).locator(".cx-choices").getByRole("group");
-      for (const width of [360, 667, 820, 1440]) {
-        await page.setViewportSize({ width, height: 800 });
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
-        await whole(page, `${id} at ${width}`);
-        if (width !== 360 && width !== 1440) continue;
-        // The last choice of every option, on top of the ones before it.
-        for (let i = 0; i < (await groups.count()); i++) {
-          await groups.nth(i).getByRole("button").last().click();
-          await whole(page, `${id} at ${width}, option ${i + 1}`);
-        }
-        const table = frame(page).getByRole("button", { name: "Show as table" });
-        if (await table.count()) {
-          await table.click();
-          await whole(page, `${id} at ${width}, as a table`);
-        }
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(`/components/${id}`);
+    await expect(frame(page).locator(part).first(), id).toBeVisible();
+    await page.locator("#setup .cx-result").scrollIntoViewIfNeeded();
+    await expect(page.locator("#setup .cx-result iframe").contentFrame().locator(part).first(), id).toBeVisible();
+    const groups = stage(page).locator(".cx-choices").getByRole("group");
+    for (const width of [360, 667, 820, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
+      await whole(page, `${id} at ${width}`);
+      if (width !== 360 && width !== 1440) continue;
+      // The last choice of every option, on top of the ones before it.
+      for (let i = 0; i < (await groups.count()); i++) {
+        await groups.nth(i).getByRole("button").last().click();
+        await whole(page, `${id} at ${width}, option ${i + 1}`);
+      }
+      const table = frame(page).getByRole("button", { name: "Show as table" });
+      if (await table.count()) {
+        await table.click();
+        await whole(page, `${id} at ${width}, as a table`);
       }
     }
     expect(errors).toEqual([]);

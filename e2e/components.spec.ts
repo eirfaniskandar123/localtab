@@ -89,7 +89,7 @@ test("examples follow dark mode", async ({ page }) => {
 test("Use my ui.css shows the examples in that file's theme, in this tab only", async ({ page, context, request }) => {
   const css = await (await request.get("/ui.css")).text();
   const mine = css.replace('"name":"Default"', '"name":"Teal shop"').replace('"primary":"#4f46e5"', '"primary":"#0f766e"');
-  await page.goto("/components/breadcrumb");
+  await page.goto("/components/divider");
   // A file without settings is turned down with a message.
   await page.getByLabel("Open a ui.css file").setInputFiles({ name: "other.css", mimeType: "text/css", buffer: Buffer.from("body { color: red }") });
   await expect(page.getByText("That file has no Theme Builder settings.")).toBeVisible();
@@ -175,8 +175,8 @@ test("Button: three steps to add it, and a folder name of your own that all code
   expect(await copied()).toBe('<x-shop.button type="submit">Save order</x-shop.button>');
   await expect(page.locator("#playground pre code")).toHaveText("<x-shop.button>Save order</x-shop.button>");
   // It stays for the other pages, and no folder at all works too.
-  await page.goto("/components/breadcrumb");
-  await expect(page.locator("#files")).toContainText("resources/views/components/shop/breadcrumb.blade.php");
+  await page.goto("/components/divider");
+  await expect(page.locator("#files")).toContainText("resources/views/components/shop/divider.blade.php");
   await page.goto("/components/button");
   await steps.nth(1).getByLabel("Your folder").fill("");
   await expect(steps.nth(1)).toContainText("<x-button>");

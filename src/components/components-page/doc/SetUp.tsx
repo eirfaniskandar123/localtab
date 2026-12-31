@@ -45,6 +45,7 @@ interface InPage {
 const inside = (code: string, by: number) => code.replace(/^(?=.)/gm, " ".repeat(by)).trimStart();
 const isBlade = (code: string) => code.startsWith("<x-");
 const ORDERS_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->get()]));`;
+const PAGED_ROUTE = `Route::get('/orders', fn () => view('orders', ['orders' => Order::latest()->paginate(10)]));`;
 const OLD_BUTTON = `<button type="submit" class="btn btn-primary">Save order</button>`;
 const LOG_OUT = componentById("dropdown-item")!.examples[0].html.match(/<li>\s*<form[^]*?<\/li>/)![0];
 const IN_PAGE: Record<string, InPage> = {
@@ -138,6 +139,16 @@ const AROUND: Record<string, Partial<InPage>> = {
   "column-picker": { page: (code) => inBox(code, yours('<thead>\n    <tr>\n        <th scope="col">Order</th>\n        <th scope="col" data-column="date">Date</th>\n        <th scope="col" data-column="payment">Payment</th>\n    </tr>\n</thead>\n…')) },
   "row-actions": { page: (code) => (isBlade(code) ? inRows(inCell(code, ' class="ui-cell-actions"')) : inCell(code, ' class="ui-cell-actions"')) },
   person: { page: (code) => (isBlade(code) ? inRows(inCell(code, "")) : inCell(code, "")), blade: `<x-ui.person :name="$order->name" :email="$order->email" />` },
+  // On every page, so no link is always the current one: each marks itself.
+  navbar: { wide: true, view: "layouts/app", blade: componentById("navbar")!.examples[0].blade.replace(" active", ""), page: (code) => `<body>\n    ${inside(code, 4)}\n    <main class="container py-4">${isBlade(code) ? "@yield('content')" : "…"}</main>\n</body>` },
+  "nav-link": { page: (code) => (isBlade(code) ? `<x-ui.sidebar>\n    ${inside(code, 4)}\n    …\n</x-ui.sidebar>` : `<nav class="ui-sidebar" aria-label="Sidebar">\n    ${inside(code, 4)}\n    …\n</nav>`) },
+  breadcrumb: { page: (code) => `${code}\n<h1>Edit order #1042</h1>` },
+  tabs: { page: (code) => `<h1>Order #1042</h1>\n${code}\n<p>…</p>` },
+  steps: { page: (code) => `${code}\n<form method="post" action="/orders">\n    …\n</form>` },
+  pagination: {
+    page: (code) => `<table class="ui-table">…</table>\n${code}`,
+    data: { title: "Get one page of the list", text: "Laravel reads the page number from the address, like /orders?page=2.", file: "routes/web.php", code: `use App\\Models\\Order;\n\n${PAGED_ROUTE}`, add: PAGED_ROUTE },
+  },
   "table-footer": { page: (code) => inBox(finder(code, 'search="Search orders"'), yours(), code) },
 };
 /** A chart with its route: dummy rows first, so it works before there is a database behind it. */

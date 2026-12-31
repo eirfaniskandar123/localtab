@@ -28,7 +28,8 @@ export function useSizes(name?: string) {
       const read = () => {
         const svg = d.querySelector<SVGElement | HTMLElement>("[data-spot] :is(svg, .ui-avatar)");
         // Before its ui.css is there, it has the browser's own size.
-        if (!svg || !d.getElementById("pt")?.textContent) return;
+        if (!d.getElementById("pt")?.textContent) return;
+        if (!svg) return setBox(null);
         const by = svg.getBoundingClientRect();
         const style = d.defaultView!.getComputedStyle(svg);
         const icon = parseFloat(style.width);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UI_COMPONENTS, componentById } from ".";
 import { CHARTS_TRY } from "./charts-try";
 import { DISPLAY_TRY } from "./display-try";
+import { NAVIGATION_TRY } from "./navigation-try";
 import { PARTS_TRY } from "./parts-try";
 import type { Try, Values } from "./forms-try";
 
@@ -13,14 +14,15 @@ function each(t: Try): Values[] {
 }
 const optionsOf = (id: string) => componentById(id)!.options.flatMap(([name]) => name.split(/[ ,]+/).map((n) => n.replace(/^:/, "")));
 
-describe("the playgrounds of Data display, Table parts and Charts", () => {
+describe("the playgrounds of Data display, Table parts, Charts and Navigation", () => {
   it("has one for each of their components, except the data table, which has its own", () => {
     const ids = (group: string) => UI_COMPONENTS.filter((c) => c.group === group && c.id !== "data-table").map((c) => c.id).sort();
     expect(Object.keys(DISPLAY_TRY).sort()).toEqual(ids("display"));
     expect(Object.keys(PARTS_TRY).sort()).toEqual(ids("tables"));
     expect(Object.keys(CHARTS_TRY).sort()).toEqual(ids("charts"));
+    expect(Object.keys(NAVIGATION_TRY).sort()).toEqual(ids("navigation"));
   });
-  for (const [id, t] of Object.entries({ ...DISPLAY_TRY, ...PARTS_TRY, ...CHARTS_TRY })) {
+  for (const [id, t] of Object.entries({ ...DISPLAY_TRY, ...PARTS_TRY, ...CHARTS_TRY, ...NAVIGATION_TRY })) {
     const [first] = componentById(id)!.examples;
     // The page leaves the first example out of its list, unless the playground stands apart.
     it(`${id} starts with its first example, or says it stands apart`, () => {

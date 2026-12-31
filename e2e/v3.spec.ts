@@ -336,10 +336,10 @@ test("component files: parts and icon lines preview too, and a lone file has the
   await files.getByRole("button", { name: "ui-icons.min.svg" }).click();
   await slow(files.frameLocator('iframe[title="File preview: ui-icons.min.svg"]').locator("svg.ui-icon").first()).toBeVisible();
 
-  await page.goto("/components/breadcrumb");
+  await page.goto("/components/divider");
   await files.scrollIntoViewIfNeeded();
   await expect(files.getByRole("navigation")).toHaveCount(0);
-  await slow(files.frameLocator('iframe[title="File preview: breadcrumb.blade.php"]').locator(".ui-breadcrumb").first()).toBeVisible();
+  await slow(files.frameLocator('iframe[title="File preview: divider.blade.php"]').locator(".ui-divider").first()).toBeVisible();
   await files.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(files.locator("pre")).toContainText("ui-breadcrumb");
+  await expect(files.locator("pre")).toContainText("ui-divider");
 });

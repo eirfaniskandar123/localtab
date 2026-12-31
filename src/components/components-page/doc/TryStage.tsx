@@ -72,23 +72,24 @@ export function TryStage({ id }: { id: string }) {
   const [v, setV] = useState(t.start);
   const [open, setOpen] = useState(false);
   const [screen, setScreen] = useState<Device>("desktop");
-  const at = useScreen(screen, true);
+  const at = useScreen(screen, !t.real);
   const { html, blade } = useMemo(() => t.make(v), [t, v]);
   const drawn = atRest(t.draw?.(html, v) ?? html);
   const opens = typeof t.opens === "function" ? t.opens(v) : t.opens;
   const { box, measure } = useSizes(t.sizes);
-  /** A chart gets taller by itself: as a table, with more rows, or with its list below it on a phone. The frame goes with it. */
+  /** A chart gets taller by itself: as a table, with more rows, or with its list below it on a phone. So does the menu of a top bar. The frame goes with it. */
+  const grows = c.group === "charts" || c.group === "navigation";
   const [grown, setGrown] = useState(0);
   const fits = useRef<ResizeObserver | null>(null);
   useEffect(() => () => fits.current?.disconnect(), []);
   const fit = useCallback(
     (spot: Element) => {
       fits.current?.disconnect();
-      if (c.group !== "charts" || !spot.firstElementChild) return;
+      if (!grows || !spot.firstElementChild) return;
       fits.current = new ResizeObserver(([e]) => setGrown(Math.ceil(e.target.getBoundingClientRect().height) + 72));
       fits.current.observe(spot.firstElementChild);
     },
-    [c.group],
+    [grows],
   );
 
   const doc = useRef<Document | null>(null);
@@ -141,6 +142,12 @@ export function TryStage({ id }: { id: string }) {
     const next = d.createElement("div");
     next.innerHTML = now.current.html;
     morph(spot, next);
+    // The open tab, when the options picked one that is out of sight.
+    const [row, tab] = [spot.querySelector(".ui-tabs"), spot.querySelector('.ui-tab[aria-current="page"]')];
+    if (row && tab) {
+      const [r, b] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+      if (b.left < r.left || b.right > r.right) row.scrollLeft += b.left - r.left - (r.width - b.width) / 2;
+    }
     if (spot instanceof d.defaultView!.HTMLFormElement) spot.reset();
     fit(spot);
     measure(d);
@@ -189,13 +196,14 @@ export function TryStage({ id }: { id: string }) {
   // A click elsewhere can end it halfway through one of its own: then the choices are the same, and only the display is behind.
   const finish = () => {
     setV(t.start);
+    if (t.phone) setScreen("desktop");
     if (!clicks.length && !plays.length) return;
     draw();
     // A section that was still opening or closing says so at the end of its movement.
     window.setTimeout(hands.unless([[0, draw]])[0][1], 500);
   };
-  const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms), ...plays.map(([ms]) => ms)) + 1500;
-  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), ...plays.map(([ms, go]): [number, () => void] => [ms, () => { const spot = doc.current?.querySelector("[data-spot]"); if (spot) go(spot); }]), [last, finish]]), undefined, display);
+  const last = Math.max(...t.show.map(([ms]) => ms), ...clicks.map(([ms]) => ms), ...plays.map(([ms]) => ms), t.phone?.[1] ?? 0) + 1500;
+  useShow(all, hands.unless([...(t.opens ? [[900, () => setOpen(true)] as [number, () => void]] : []), ...t.show.map(([ms, patch]): [number, () => void] => [ms, () => set(patch)]), ...clicks.map(([ms, what]): [number, () => void] => [ms, () => doc.current?.querySelector<HTMLElement>(what)?.click()]), ...plays.map(([ms, go]): [number, () => void] => [ms, () => { const spot = doc.current?.querySelector("[data-spot]"); if (spot) go(spot); }]), ...(t.phone ?? []).map((ms, i): [number, () => void] => [ms, () => setScreen(i ? "desktop" : "phone")]), [last, finish]]), undefined, display);
 
   const lang = lib.lang === "blade" ? "Blade" : "HTML";
   const [first] = c.examples;
@@ -229,7 +237,7 @@ export function TryStage({ id }: { id: string }) {
           ))}
         </Options>
         <LookChoice>{t.screens && <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />}</LookChoice>
-        <Sheet at={at} tall={Math.max(px(t.tall, v), grown)} tallOnPhone={c.group === "charts" ? grown || px(t.tall, v) : t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" || c.group === "charts" ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
+        <Sheet at={at} tall={Math.max(px(t.tall, v), grown)} tallOnPhone={grows ? grown || px(t.tall, v) : t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" || grows ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
         {box && <SizeList box={box} />}
         {v.state === "error" && <p className="cx-said">{lib.lang === "blade" ? "After a failed validation, the error shows by itself. You only write it here to show one yourself." : "In Laravel, the error shows by itself after a failed validation. In plain HTML, you add these lines."}</p>}
         {note && <p className="cx-said">{note}</p>}

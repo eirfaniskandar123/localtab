@@ -48,6 +48,8 @@ export interface Try {
   clicks?: [ms: number, selector: string][];
   /** Or what it does there by itself, with what is drawn: the mouse that goes over a chart. */
   play?: [ms: number, (spot: Element) => void][];
+  /** When it shows itself on a phone, and when on the desktop again. */
+  phone?: [from: number, to: number];
   /** The height of its frame. A calendar or a list needs room below its field. */
   tall: number | ((v: Values) => number);
   tallOnPhone?: number | ((v: Values) => number);
@@ -57,6 +59,8 @@ export interface Try {
   opensHalf?: boolean;
   /** It changes with the width of the screen. */
   screens?: boolean;
+  /** Its desktop is as wide as a real one, drawn smaller. For what changes at a width the column doesn't have. */
+  real?: boolean;
 }
 
 const NORMAL = ["normal", "Normal"] as const;
