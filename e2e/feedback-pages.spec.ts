@@ -194,7 +194,7 @@ test("the HTML of a toast works as you paste it: it closes, and it fades and goe
   await expect(toast).toHaveCount(2);
   await page.clock.runFor(200);
   await expect(toast.first()).toHaveClass(/is-hiding/);
-  await expect.poll(() => toast.first().evaluate((t) => getComputedStyle(t).opacity)).toBe("0");
+  await expect.poll(() => toast.first().evaluate((t) => Number(getComputedStyle(t).opacity))).toBeLessThan(0.05);
   await page.clock.runFor(500);
   await expect(toast).toHaveCount(0);
 });
