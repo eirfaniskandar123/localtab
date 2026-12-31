@@ -11,12 +11,23 @@ export const orderPage = (at: "top" | "address") => `<div class="p-4">
   </div>
 </div>`;
 
+const ROWS = [["#1042", "Aisyah Rahman", "RM 184.00"], ["#1041", "Daniel Lee", "RM 62.50"], ["#1040", "Siti Aminah", "RM 240.00"]];
+
+/** A list of orders, with the component beside its name. */
+export const listPage = `<div class="p-4">
+  <div class="d-flex align-items-center justify-content-between gap-3 mb-3"><h1 class="h4 mb-0">Orders</h1>${SPOT}</div>
+  <table class="ui-table">
+    <thead><tr><th>Order</th><th>Customer</th><th class="text-end">Total</th></tr></thead>
+    <tbody>${ROWS.map(([n, who, total]) => `<tr><td>${n}</td><td>${who}</td><td class="text-end">${total}</td></tr>`).join("")}</tbody>
+  </table>
+</div>`;
+
 /** A list of orders. The first one's Delete works. */
 export const ordersPage = `<div class="p-4">
   <h1 class="h4 mb-3">Orders</h1>
   <table class="ui-table">
     <thead><tr><th>Order</th><th>Customer</th><th class="text-end">Total</th><th></th></tr></thead>
-    <tbody>${[["#1042", "Aisyah Rahman", "RM 184.00"], ["#1041", "Daniel Lee", "RM 62.50"], ["#1040", "Siti Aminah", "RM 240.00"]]
+    <tbody>${ROWS
       .map(([n, who, total], i) => `<tr><td>${n}</td><td>${who}</td><td class="text-end">${total}</td><td class="text-end">${i ? "" : SPOT}</td></tr>`)
       .join("")}</tbody>
   </table>

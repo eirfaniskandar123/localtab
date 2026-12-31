@@ -833,6 +833,8 @@ function helpers(): string[] {
     rule(".ui-flush", ["margin: 0;"]),
     rule(".ui-main", ["box-sizing: border-box;", "display: grid;", "gap: 1rem;", "width: 100%;", "max-width: 80rem;", "margin: 0 auto;", "padding: 1.5rem 1rem;"]),
     rule(".ui-page-label", ["display: none;"]),
+    // The top bar of a page layout starts and ends where the page below it does.
+    rule(".ui-shell > .ui-navbar > .container", ["max-width: 80rem;", "padding-inline: 1rem;"]),
   ];
 }
 
@@ -1120,7 +1122,9 @@ function more(s: UiSettings): string[] {
     rule(".ui-modal .modal-footer", ["gap: .5rem;", "padding-top: 0;"]),
     rule(".ui-modal .modal-footer > *", ["margin: 0;"]),
     rule(".ui-modal-title,\n.ui-panel-title", ["margin: 0;", "font-size: 1.125rem;", "font-weight: var(--ui-head-weight);", "letter-spacing: var(--ui-tracking);"]),
-    rule(".offcanvas.ui-panel", ["--bs-offcanvas-bg: var(--ui-bg);", "--bs-offcanvas-color: var(--ui-text);", "--bs-offcanvas-border-color: var(--ui-border);", "--bs-offcanvas-border-width: var(--ui-bw);", "--bs-offcanvas-width: 24rem;", "font-family: var(--ui-font, inherit);"]),
+    // A strip of the page stays in view on a phone, to see where you are and to tap it closed.
+    rule(".offcanvas.ui-panel", ["--bs-offcanvas-bg: var(--ui-bg);", "--bs-offcanvas-color: var(--ui-text);", "--bs-offcanvas-border-color: var(--ui-border);", "--bs-offcanvas-border-width: var(--ui-bw);", "--bs-offcanvas-width: min(24rem, calc(100vw - 3rem));", "--bs-offcanvas-height: fit-content;", "font-family: var(--ui-font, inherit);"]),
+    rule(".ui-panel.offcanvas-top,\n.ui-panel.offcanvas-bottom", ["max-height: calc(100% - 3rem);"]),
     rule(".ui-panel .offcanvas-header", [`border-bottom: ${line} solid var(--ui-border);`]),
 
     heading("Toast", 'A small message in the corner: <div class="ui-toasts"><div class="ui-toast" role="status">…</div></div>.'),

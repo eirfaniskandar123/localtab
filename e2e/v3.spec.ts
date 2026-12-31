@@ -329,17 +329,14 @@ test("a chart's steps: the file, a route with dummy rows, and the view it return
   expect(errors).toEqual([]);
 });
 
-test("component files: parts and icon lines preview too, and a lone file has the switch", async ({ page }) => {
+test("component files: the parts and the icons to get, and one file has no choice of files", async ({ page }) => {
   await page.goto("/components/page-header");
+  await page.getByRole("group", { name: "Your project uses" }).getByRole("button", { name: "Blade" }).click();
   const files = page.locator("#files");
-  await files.scrollIntoViewIfNeeded();
-  await files.getByRole("button", { name: "ui-icons.min.svg" }).click();
-  await slow(files.frameLocator('iframe[title="File preview: ui-icons.min.svg"]').locator("svg.ui-icon").first()).toBeVisible();
-
+  await files.getByRole("button", { name: "button.blade.php" }).click();
+  await expect(files.locator("pre")).toContainText("Docs: /components/button");
+  await expect(files.getByRole("link", { name: "Get them as one file" })).toHaveAttribute("href", /^\/icons\?add=.*plus/);
   await page.goto("/components/divider");
-  await files.scrollIntoViewIfNeeded();
-  await expect(files.getByRole("navigation")).toHaveCount(0);
-  await slow(files.frameLocator('iframe[title="File preview: divider.blade.php"]').locator(".ui-divider").first()).toBeVisible();
-  await files.getByRole("button", { name: "Code", exact: true }).click();
+  await expect(files.getByRole("group", { name: "File" })).toHaveCount(0);
   await expect(files.locator("pre")).toContainText("ui-divider");
 });

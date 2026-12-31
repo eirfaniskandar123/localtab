@@ -95,8 +95,9 @@ export function TryStage({ id }: { id: string }) {
   );
 
   const doc = useRef<Document | null>(null);
-  const now = useRef({ html: drawn, open, v });
-  now.current = { html: drawn, open, v };
+  const flip = () => lib.setMode(lib.mode === "dark" ? "light" : "dark");
+  const now = useRef({ html: drawn, open, v, flip });
+  now.current = { html: drawn, open, v, flip };
   const set = useCallback(
     (patch: Values) => {
       // What is disabled can't open, and an open list would cover the hint or the error.
@@ -165,6 +166,7 @@ export function TryStage({ id }: { id: string }) {
       seen.current?.disconnect();
       if (c.group === "tables") wireDataTable(d);
       // The frame can put its page in again. It listens once.
+      if (t.flips && !heard.current.has(d)) d.addEventListener("click", (e) => t.flips!(e.target as Element) && now.current.flip());
       if (t.tap && !heard.current.has(d))
         for (const type of ["click", "change"])
           d.addEventListener(type, (e) => {

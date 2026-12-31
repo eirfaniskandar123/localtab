@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComponentPage } from "@/components/components-page/doc/ComponentPage";
 import { ComponentGuide, guideToc } from "@/components/site/ComponentGuide";
-import { ComponentDoc } from "@/components/ui-library/ComponentDoc";
 import { COMPONENT_GUIDES } from "@/lib/component-guides";
 import { ogImage } from "@/lib/seo";
 import { UI_COMPONENTS, componentById } from "@/lib/ui-theme/components";
@@ -27,14 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-/** The components whose page has the new look. The rest follow one by one. */
-const NEW_LOOK = ["button", "button-group", "dropdown", "dropdown-item", "modal", "confirm-delete", "data-table", "checkbox", "colour-field", "date-picker", "file", "input", "radio", "range", "search", "select", "select-menu", "switch", "textarea", "time-picker", "table-toolbar", "filter-chips", "bulk-actions", "row-check", "column-picker", "row-actions", "person", "table-footer", "line-chart", "column-chart", "bar-chart", "pie-chart", "segmented-bar", "meter-list", "sparkline", "navbar", "nav-link", "nav-group", "sidebar", "breadcrumb", "tabs", "pagination", "steps", "alert", "flash", "toast", "spinner", "skeleton", "tooltip", "accordion", "accordion-item", "avatar", "badge", "card", "details", "empty", "icon", "list-group", "progress", "stat", "table", "timeline"];
-
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const c = componentById(id);
   if (!c) notFound();
   const parts = COMPONENT_GUIDES[id] ?? [];
-  if (NEW_LOOK.includes(id)) return <ComponentPage c={c} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
-  return <ComponentDoc id={id} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
+  return <ComponentPage c={c} guide={<ComponentGuide parts={parts} />} guideToc={guideToc(parts)} />;
 }

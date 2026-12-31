@@ -15,6 +15,7 @@ import { Examples } from "./Examples";
 import { examplesOf } from "./examples-of";
 import { FirstLook } from "./FirstLook";
 import { LibraryProvider } from "./library";
+import { PanelStage } from "./PanelStage";
 import { PopUpStage } from "./PopUpStage";
 import { SetUp } from "./SetUp";
 import { TableStage } from "./TableStage";
@@ -24,7 +25,7 @@ import "@/components/folder/folder-page.css";
 import "./component-page.css";
 
 /** The components with a part of their own to try them in, above everything else. */
-const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage, dropdown: DropdownStage, modal: PopUpStage, "confirm-delete": ConfirmStage };
+const STAGES: Partial<Record<string, () => ReactNode>> = { button: ButtonStage, "data-table": TableStage, dropdown: DropdownStage, modal: PopUpStage, "confirm-delete": ConfirmStage, offcanvas: PanelStage };
 
 function Part({ id, title, text, children }: { id: string; title: string; text?: ReactNode; children: ReactNode }) {
   return (

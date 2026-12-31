@@ -32,48 +32,25 @@ test("the component library: index, search, and a component's page", async ({ pa
   await slow(page).toHaveURL(/\/components\/tabs$/);
   await expect(page.getByRole("heading", { name: "Tabs", level: 1 })).toBeVisible();
 
-  // A page that still has the old look.
+  // A component's page starts with the real thing and its code. HTML or Blade is one choice, for every page.
+  const code = page.locator("#playground pre code");
+  await page.goto("/components/divider");
+  await expect(page.frameLocator("iframe[title='Playground preview']").locator(".ui-divider")).toBeVisible();
+  await expect(code).toContainText('class="ui-divider"');
+  await page.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "Blade" }).click();
+  await expect(code).toContainText("<x-ui.divider");
   await page.goto("/components/page-header");
   await expect(page.getByRole("heading", { name: "Page header", level: 1 })).toBeVisible();
-  const example = page.getByRole("article", { name: "Page header: With a button" });
-  await expect(example.frameLocator("iframe").locator(".ui-page-title")).toBeVisible();
-  // Preview first; the code is one click away, HTML first, Blade one more.
-  await example.getByRole("button", { name: "Code", exact: true }).click();
-  const codeToShow = example.getByRole("group", { name: "Code to show" });
-  await expect(codeToShow.getByRole("button")).toHaveText(["HTML", "Blade"]);
-  await expect(example.locator("pre code")).toContainText('class="ui-page-header"');
-  await codeToShow.getByRole("button", { name: "Blade" }).click();
-  await expect(example.locator("pre code")).toContainText("<x-ui.page-header");
-  await example.getByRole("button", { name: /^Copy Blade/ }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("<x-ui.page-header");
-  // The choice is remembered on every page.
-  await page.goto("/components/divider");
-  const basic = page.getByRole("article", { name: "Divider: Plain and with text" });
-  await basic.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(basic.locator("pre code")).toContainText('<x-ui.divider');
-  await basic.getByRole("group", { name: "Code to show" }).getByRole("button", { name: "HTML" }).click();
-  await expect(basic.locator("pre code")).toContainText('class="ui-divider"');
-  // Back to the preview: it's still there, the same height (it stays in the page while the code shows).
-  const frame = basic.locator("iframe");
-  await basic.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(frame).toBeVisible();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-divider").length ?? 0)).toBeGreaterThan(0);
-  // Tablet and phone widths, and Reload.
-  await basic.getByRole("button", { name: "Phone", exact: true }).click();
-  await expect(basic.locator("[data-screen-switch]")).toContainText("375 px wide");
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentWindow?.innerWidth)).toBe(375);
-  await basic.getByRole("button", { name: /^Reload the preview/ }).click();
-  await expect.poll(() => frame.evaluate((f: HTMLIFrameElement) => f.contentDocument?.querySelectorAll(".ui-divider").length ?? 0)).toBeGreaterThan(0);
-  await basic.getByRole("button", { name: "Desktop", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Options" })).toBeVisible();
-  await expect(page.getByText("resources/views/components/ui/divider.blade.php").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible();
+  await expect(code).toContainText("<x-ui.page-header");
+  await page.getByRole("button", { name: "Copy the playground Blade" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('<x-ui.page-header title="Orders"');
+  await expect(page.getByRole("heading", { name: "Options", exact: true })).toBeVisible();
+  await expect(page.locator("#files")).toContainText("page-header.blade.php");
   await expect(page.getByRole("link", { name: "ui.css (default look)" })).toHaveAttribute("href", "/ui.css");
   // The default look, until you open your own ui.css. No saved themes are offered here.
-  await expect(page.getByRole("button", { name: "Use my ui.css…" })).toBeVisible();
+  await expect(page.getByLabel("Open a ui.css file")).toHaveCount(1);
   await expect(page.getByLabel("Theme for the examples")).toHaveCount(0);
-  await page.goto("/components/page-header");
-  await expect(page.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/components/auth-layout");
+  await expect(page.getByRole("link", { name: /^Next/ })).toHaveAttribute("href", "/components/auth-layout");
   expect(errors).toEqual([]);
 });
 
@@ -179,7 +156,8 @@ test("Button: three steps to add it, and a folder name of your own that all code
   await expect(page.locator("#playground pre code")).toHaveText("<x-shop.button>Save order</x-shop.button>");
   // It stays for the other pages, and no folder at all works too.
   await page.goto("/components/divider");
-  await expect(page.locator("#files")).toContainText("resources/views/components/shop/divider.blade.php");
+  await expect(page.locator("#files").getByLabel("Your folder")).toHaveValue("shop");
+  await expect(page.locator("#files")).toContainText("/divider.blade.php");
   await page.goto("/components/button");
   await steps.nth(1).getByLabel("Your folder").fill("");
   await expect(steps.nth(1)).toContainText("<x-button>");
@@ -259,23 +237,4 @@ test("Bootstrap only: no Tailwind file or switch, and a ui.css from the old Tail
   // Its settings are read; nothing says it's out of date (it's feature number 6).
   await expect(page.getByRole("status").filter({ hasText: "Download the updated ui.css" })).toHaveCount(0);
   expect(errors).toEqual([]);
-});
-
-test("full-screen layouts don't make their preview grow forever", async ({ page }) => {
-  for (const [path, article] of [
-    ["/components/layout", "Page layout: A page"],
-    ["/components/auth-layout", "Login page layout: Log in"],
-  ]) {
-    await page.goto(path);
-    const box = page.getByRole("article", { name: article, exact: true });
-    await box.scrollIntoViewIfNeeded();
-    const frame = box.locator("iframe");
-    await slow(box.frameLocator("iframe").locator(".ui-card")).toBeVisible();
-    const height = () => frame.evaluate((f) => f.getBoundingClientRect().height);
-    await page.waitForTimeout(500);
-    const first = await height();
-    await page.waitForTimeout(1000);
-    expect(await height(), path).toBe(first);
-    expect(first, path).toBeLessThan(700);
-  }
 });

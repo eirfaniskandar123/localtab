@@ -15,7 +15,7 @@
  */
 export const UI_VERSION = 18;
 /** The version people see. */
-export const UI_RELEASE = "2.17.1";
+export const UI_RELEASE = "2.17.2";
 
 export interface Release {
   /** The feature number (see above). */
@@ -33,6 +33,20 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    level: 18,
+    version: "2.17.2",
+    date: "December 2026",
+    title: "The side panel on a phone",
+    items: [
+      { text: "On a phone, a side panel covered almost the whole screen. Now a strip of the page stays in view, and a tap on it closes the panel.", href: "/components/offcanvas" },
+      { text: "A side panel at the top or bottom was a third of the screen, whatever was in it. Now it is as tall as its content.", href: "/components/offcanvas" },
+      { text: "In a page layout, the top bar and the page below it now start and end at the same place.", href: "/components/layout" },
+      { text: "In plain HTML, the light/dark switch of the page layout now works, and its links fold into a menu on a phone. For that, copy its HTML from its page again.", href: "/components/layout" },
+      { text: "Download ui.css again. ui.js and the component files are the same." },
+    ],
+    highlights: [["Side panel", "It fits its content, and leaves some of the page in view", "/components/offcanvas"]],
+  },
   {
     level: 18,
     version: "2.17.1",

@@ -39,6 +39,8 @@ interface InPage {
   view?: string;
   blade: string;
   html: string;
+  /** It is the whole page: the head, the styles and the scripts are in it already. */
+  whole?: boolean;
   /** What to show of it, when that isn't the HTML itself: a menu or a pop-up is drawn open. */
   preview?: string;
 }
@@ -115,6 +117,12 @@ const IN_PAGE: Record<string, InPage> = {
     preview: `<table class="ui-table"><tbody>${["#1042", "#1041", "#1040"].map((n) => `<tr><td>${n}</td><td class="text-end">${btnHtml({ label: "Delete", variant: "soft", color: "danger", size: "sm", icon: "trash", iconOnly: true })}</td></tr>`).join("")}</tbody></table>`,
   },
 };
+IN_PAGE.offcanvas = {
+  page: (code) => `<h1>Orders</h1>\n${code}\n<table class="ui-table">…</table>`,
+  blade: componentById("offcanvas")!.examples[0].blade,
+  html: componentById("offcanvas")!.examples[0].html,
+  preview: componentById("offcanvas")!.examples[0].preview,
+};
 const SAVE = btnHtml({ label: "Save", type: "submit" });
 /** A form input goes in a form of your own. */
 function inForm(c: UiComponent): InPage {
@@ -136,7 +144,30 @@ const finder = (code: string, blade: string) => (isBlade(code) ? `<x-ui.table-to
 const tickRow = (code: string) => (isBlade(code) ? inRows('<tr>\n    <x-ui.row-check id="orders" :value="$order->id" label="Select order {{ $order->number }}" />\n    <td>#{{ $order->number }}</td>\n</tr>') : `<tr>\n    <td class="ui-cell-check">${check("Select order #1052", 'name="ids[]" value="1052" form="orders-bulk" data-ui-select')}</td>\n    <td>#1052</td>\n</tr>`);
 const inRows = (code: string) => `@foreach ($orders as $order)\n    ${inside(code, 4)}\n@endforeach`;
 const inCell = (code: string, cell: string) => `<tr>\n    <td>${isBlade(code) ? "#{{ $order->number }}" : "#1052"}</td>\n    <td${cell}>\n        ${inside(code, 8)}\n    </td>\n</tr>`;
+/** A whole page in plain HTML. In Laravel, the layout has these lines in its own file. */
+const wholePage = (title: string) => (code: string) =>
+  isBlade(code)
+    ? code
+    : `<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    ${LINK_HTML}
+    <script>document.documentElement.dataset.bsTheme = localStorage.getItem('theme') || 'light';</script>
+</head>
+<body>
+    ${inside(code, 4)}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>`;
 const AROUND: Record<string, Partial<InPage>> = {
+  layout: { whole: true, page: wholePage("Orders · Order desk") },
+  "auth-layout": { whole: true, view: "auth/login", page: wholePage("Log in · Order desk") },
+  "page-header": { wide: true, page: (code) => `${code}\n<table class="ui-table">…</table>` },
+  divider: { page: (code) => (isBlade(code) ? `<x-ui.button type="submit" block>Log in</x-ui.button>\n${code}\n<x-ui.button variant="outline" color="secondary" block href="/auth/google">Continue with Google</x-ui.button>` : `<button type="submit" class="ui-btn ui-btn-block">Log in</button>\n${code}\n<a href="/auth/google" class="ui-btn ui-btn-outline ui-btn-secondary ui-btn-block">Continue with Google</a>`) },
   "table-toolbar": { page: (code) => inBox(code, yours()) },
   "filter-chips": { page: (code) => inBox(finder(code, ':filters="…"'), code, yours()) },
   "bulk-actions": { page: (code) => inBox(code, yours(tickRow(code))) },
@@ -241,7 +272,9 @@ export function SetUp({ id }: { id: string }) {
   const page = use.page(tag);
   const lines = [html ? LINK_HTML : LINK, ...(c.script ? [html ? UI_JS_LINE_HTML : UI_JS_LINE] : [])].join("\n");
   const name = use.noun ?? c.name.toLowerCase();
-  const bootstrapJs = opensWithBootstrap(c);
+  const bootstrapJs = !use.whole && opensWithBootstrap(c);
+  /** A layout loads ui.js for every page in it, also when it has nothing for it itself. */
+  const script = !!c.script || (!!use.whole && !html);
   return (
     <>
       <div className="cx-way">
@@ -250,34 +283,38 @@ export function SetUp({ id }: { id: string }) {
       </div>
       <ol className="cx-steps">
         <li>
-          <h3>Link {c.script ? "ui.css and ui.js" : "ui.css"} once</h3>
+          <h3>{use.whole ? "Save" : "Link"} {script ? "ui.css and ui.js" : "ui.css"} once</h3>
           <p>
-            Save {c.script ? "them" : "it"} in <code>{html ? "css" : "public/css"}</code>
-            {c.script && (
+            Save {script ? "them" : "it"} in <code>{html ? "css" : "public/css"}</code>
+            {script && (
               <>
                 {" "}
                 and <code>{html ? "js" : "public/js"}</code>
               </>
             )}
-            , then add the lit {c.script ? "lines" : "line"} to your {html ? "page" : "layout"}. If another component uses {c.script ? "them" : "it"} already, skip this step.
+            {use.whole
+              ? `. The ${html ? "page" : "file"} below loads ${script ? "them" : "it"} and Bootstrap, so there is no line to add.`
+              : `, then add the lit ${c.script ? "lines" : "line"} to your ${html ? "page" : "layout"}. If another component uses ${c.script ? "them" : "it"} already, skip this step.`}
           </p>
           <p className="cx-links">
             <a href="/ui.css" download="ui.css">
               <Download aria-hidden="true" /> ui.css (default look)
             </a>
-            {c.script && (
+            {script && (
               <a href="/ui.js" download="ui.js">
                 <Download aria-hidden="true" /> ui.js {UI_RELEASE}
               </a>
             )}
             <Link href="/theme-builder">Make your own look</Link>
           </p>
-          <Code
-            name={<span>{html ? "your-page.html" : "resources/views/layouts/app.blade.php"}</span>}
-            code={`<head>\n    … your Bootstrap line …\n${lines.replace(/^/gm, "    ")}\n</head>`}
-            add={lines}
-            copy={c.script ? "Copy the ui.css and ui.js lines" : "Copy the ui.css line"}
-          />
+          {!use.whole && (
+            <Code
+              name={<span>{html ? "your-page.html" : "resources/views/layouts/app.blade.php"}</span>}
+              code={`<head>\n    … your Bootstrap line …\n${lines.replace(/^/gm, "    ")}\n</head>`}
+              add={lines}
+              copy={c.script ? "Copy the ui.css and ui.js lines" : "Copy the ui.css line"}
+            />
+          )}
           {bootstrapJs && (
             <p>
               {c.id === "alert" ? "Its close button works" : "It opens"} with Bootstrap&apos;s own JavaScript, <code>bootstrap.bundle.min.js</code>. Your {html ? "page" : "layout"} needs that file{c.id === "alert" ? " if you use that button" : " too"}.
@@ -310,14 +347,14 @@ export function SetUp({ id }: { id: string }) {
           </li>
         )}
         <li>
-          <h3>{html ? "Paste it in your page" : "Write it in your page"}</h3>
+          <h3>{html ? (use.whole ? "Make your page" : "Paste it in your page") : "Write it in your page"}</h3>
           <p>
-            {use.gone ? `The lit line takes the place of your old ${name}, the red one.` : "Put it where you want it."} The words and the <a href="#options">options</a> are yours to change.
+            {use.gone ? `The lit line takes the place of your old ${name}, the red one.` : use.whole ? (html ? "This is the whole file." : "It goes around everything in the page.") : "Put it where you want it."} The words and the <a href="#options">options</a> are yours to change.
           </p>
           <div className="cx-result">
-            <Code name={<span>{html ? "your-page.html" : `resources/views/${use.view ?? "orders"}.blade.php`}</span>} code={page} add={page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
+            <Code name={<span>{html ? "your-page.html" : `resources/views/${use.view ?? "orders"}.blade.php`}</span>} code={page} add={use.whole || page === tag ? undefined : tag} gone={use.gone} copy={`Copy the ${name}`} />
             {/* A calendar has no room to open here. It does in the part to try it in. */}
-            <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }} inert={c.script && c.id in TRY}>
+            <div data-mode={lib.mode} style={{ backgroundColor: lib.ground }} inert={use.whole || (c.script && c.id in TRY)}>
               <span>On your page</span>
               <LazyFrame title={`${c.name} on your page`} html={noLinks(use.preview ?? use.html)} theme={{ css: `${lib.exampleCss}\nbody>.p-4{${use.wide ? "" : "display:grid;justify-items:center;"}padding:12px!important}`, mode: lib.mode, font: lib.font }} minHeight={62} live />
             </div>

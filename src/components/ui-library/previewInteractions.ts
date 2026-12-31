@@ -47,6 +47,33 @@ export async function closeModal(d: Document, m: HTMLElement | null) {
   d.querySelectorAll(".modal-backdrop").forEach((b) => b.remove());
 }
 
+/** A side panel slides in, over a dark area that closes it. */
+export function openPanel(d: Document, p: HTMLElement | null) {
+  if (!p || p.classList.contains("show")) return;
+  const backdrop = d.createElement("div");
+  backdrop.className = "offcanvas-backdrop fade";
+  d.body.appendChild(backdrop);
+  p.setAttribute("aria-modal", "true");
+  p.setAttribute("role", "dialog");
+  void p.offsetWidth; // start from the closed state so it slides
+  backdrop.classList.add("show");
+  p.classList.remove("hiding");
+  p.classList.add("show");
+}
+
+export async function closePanel(d: Document, p: HTMLElement | null) {
+  if (!p?.classList.contains("show")) return;
+  p.classList.add("hiding"); // in view while it slides out
+  p.classList.remove("show");
+  p.removeAttribute("aria-modal");
+  p.removeAttribute("role");
+  const gone = [...d.querySelectorAll(".offcanvas-backdrop")];
+  gone.forEach((b) => b.classList.remove("show"));
+  await wait(d, LONGEST_MS);
+  gone.forEach((b) => b.remove());
+  p.classList.remove("hiding");
+}
+
 async function toggleCollapse(d: Document, el: HTMLElement | null, button: Element) {
   if (!el || el.classList.contains("collapsing")) return;
   const opening = !el.classList.contains("show");
@@ -94,6 +121,7 @@ export function wireBootstrap(d: Document) {
         menu?.classList.toggle("show");
         toggle.setAttribute("aria-expanded", String(!!menu?.classList.contains("show")));
       } else if (kind === "modal" && target) openModal(d, d.querySelector<HTMLElement>(target));
+      else if (kind === "offcanvas" && target) openPanel(d, d.querySelector<HTMLElement>(target));
       else if (kind === "collapse" && target) void toggleCollapse(d, d.querySelector<HTMLElement>(target), toggle);
       return;
     }
@@ -102,6 +130,7 @@ export function wireBootstrap(d: Document) {
     if (dismiss) {
       const kind = dismiss.getAttribute("data-bs-dismiss");
       if (kind === "modal") void closeModal(d, dismiss.closest<HTMLElement>(".modal"));
+      else if (kind === "offcanvas") void closePanel(d, dismiss.closest<HTMLElement>(".offcanvas"));
       else if (kind === "alert") dismiss.closest(".alert, .ui-alert")?.remove();
       else if (kind === "toast") dismiss.closest(".toast")?.classList.remove("show");
       // A button can also show a toast as it closes a pop-up ("Save order").
@@ -114,6 +143,8 @@ export function wireBootstrap(d: Document) {
       return;
     }
 
+    if (el.classList.contains("offcanvas-backdrop")) return void closePanel(d, d.querySelector<HTMLElement>(".offcanvas.show"));
+
     const toast = el.closest("[data-pt-toast]");
     if (toast) showToast(d, d.querySelector(toast.getAttribute("data-pt-toast") || ".toast"));
   });
@@ -121,5 +152,6 @@ export function wireBootstrap(d: Document) {
     if (e.key !== "Escape") return;
     closeMenus(d);
     void closeModal(d, d.querySelector<HTMLElement>(".modal.show"));
+    void closePanel(d, d.querySelector<HTMLElement>(".offcanvas.show"));
   });
 }

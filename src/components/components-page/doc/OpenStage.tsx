@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { calm, useShow } from "@/components/bootstrap/motion";
 import { ScreenSwitch } from "@/components/ui/icon-switch";
 import type { Device } from "@/components/ui-library/DeviceFrame";
-import { closeMenus, closeModal, openModal } from "@/components/ui-library/previewInteractions";
+import { closeMenus, closeModal, closePanel, openModal, openPanel } from "@/components/ui-library/previewInteractions";
 import type { UiComponent } from "@/lib/ui-theme/components";
 import { formatHtml } from "@/lib/ui-theme/format-html";
 import { Code } from "./Code";
@@ -14,12 +14,13 @@ import { Option, Options, Pick } from "./Pick";
 import { Sheet, useHands, useScreen } from "./Sheet";
 import { CodeChoice, LookChoice } from "./ShowIn";
 
-const WHAT = ".dropdown-menu,.modal";
+const WHAT = ".dropdown-menu,.modal,.offcanvas";
 const find = (d: Document | null) => d?.querySelector<HTMLElement>(WHAT) ?? null;
 
-/** Menus and pop-ups open without Bootstrap's JavaScript here. */
+/** Menus, pop-ups and side panels open without Bootstrap's JavaScript here. */
 function show(d: Document, el: HTMLElement, open: boolean) {
   if (el.classList.contains("modal")) return open ? openModal(d, el) : void closeModal(d, el);
+  if (el.classList.contains("offcanvas")) return open ? openPanel(d, el) : void closePanel(d, el);
   if (!open) return closeMenus(d);
   el.dataset.bsPopper = "static";
   el.classList.add("show");
@@ -46,7 +47,7 @@ export function OpenStage({
   children,
 }: {
   c: UiComponent;
-  /** What it is called in the options: Menu or Pop-up. */
+  /** What it is called in the options: Menu, Pop-up or Side panel. */
   opens: string;
   /** The page around it, with an empty <div data-spot> where it goes. It stays the same. */
   page: string;
@@ -85,10 +86,10 @@ export function OpenStage({
     const isOpen = !!was?.classList.contains("show");
     if (isOpen) {
       const el = next.querySelector<HTMLElement>(WHAT)!;
-      for (const name of ["style", "aria-modal", "data-bs-popper"]) if (was!.hasAttribute(name)) el.setAttribute(name, was!.getAttribute(name)!);
+      for (const name of ["style", "role", "aria-modal", "data-bs-popper"]) if (was!.hasAttribute(name)) el.setAttribute(name, was!.getAttribute(name)!);
       el.classList.add("show");
       if (el.classList.contains("modal")) el.removeAttribute("aria-hidden");
-      else next.querySelector("[data-bs-toggle]")?.setAttribute("aria-expanded", "true");
+      else if (el.classList.contains("dropdown-menu")) next.querySelector("[data-bs-toggle]")?.setAttribute("aria-expanded", "true");
     }
     morph(spot, next);
   }, []);

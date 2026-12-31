@@ -18,7 +18,7 @@ export const TWO_MONTHS = "@media(min-width:640px) and (max-width:899px){body>.p
 /** How an example is laid out, and whether its width is worth trying. */
 export function layoutOf(c: UiComponent, e: UiExample): { css: string; screens: boolean } {
   if (SMALL.includes(c.id)) return { css: MIDDLE, screens: false };
-  if (!["forms", "display", "feedback"].includes(c.group)) return { css: "", screens: true };
+  if (!["forms", "display", "feedback", "layout"].includes(c.group)) return { css: "", screens: true };
   const isIn = (list: string[]) => list.includes(c.id) || list.includes(`${c.id}/${e.id}`);
   return isIn(FULL) ? { css: "", screens: true } : { css: FIELD + TWO_MONTHS + "body>.p-4>*{width:100%;margin-inline:auto}", screens: isIn(WIDE) };
 }
