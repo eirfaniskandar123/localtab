@@ -157,11 +157,11 @@ const AROUND: Record<string, Partial<InPage>> = {
   },
   alert: { page: (code) => `<h1>Batik shirt</h1>\n${code}\n<p>…</p>` },
   flash: { view: "layouts/app", data: SENDS, page: (code) => `<body>\n    <main class="container py-4">\n        ${inside(code, 8)}\n        ${isBlade(code) ? "@yield('content')" : "…"}\n    </main>\n</body>` },
-  toast: { view: "layouts/app", data: SENDS, blade: `<x-ui.toast color="success" session="success" />`, preview: componentById("toast")!.examples[0].preview, page: (code) => `<body>\n    <main class="container py-4">${isBlade(code) ? "@yield('content')" : "…"}</main>\n    ${inside(code, 4)}\n</body>` },
+  toast: { wide: true, view: "layouts/app", data: SENDS, blade: `<x-ui.toast color="success" session="success" />`, preview: `<div style="max-width:22rem;margin-inline:auto">${componentById("toast")!.examples[0].preview}</div>`, page: (code) => `<body>\n    <main class="container py-4">${isBlade(code) ? "@yield('content')" : "…"}</main>\n    ${inside(code, 4)}\n</body>` },
   // The hint is held open here, with room above it.
   tooltip: { preview: `<div style="padding-top:2.5rem">${componentById("tooltip")!.examples[0].html.replace('class="ui-tooltip', 'class="ui-tooltip ui-tooltip-open')}</div>` },
-  spinner: { page: (code) => `<div id="orders">\n    ${inside(code, 4)}\n</div>` },
-  skeleton: { page: (code) => `<div id="comments" aria-busy="true">\n    ${inside(code, 4)}\n</div>` },
+  spinner: { preview: componentById("spinner")!.examples[0].html.match(/<span class="ui-spinner ui-spinner-lg[^]*?<\/span><\/span>/)![0], page: (code) => `<div id="orders">\n    ${inside(code, 4)}\n</div>` },
+  skeleton: { preview: `<div style="width:min(100%,26rem)">${componentById("skeleton")!.examples[0].html}</div>`, page: (code) => `<div id="comments" aria-busy="true">\n    ${inside(code, 4)}\n</div>` },
   "table-footer": { page: (code) => inBox(finder(code, 'search="Search orders"'), yours(), code) },
 };
 /** A chart with its route: dummy rows first, so it works before there is a database behind it. */

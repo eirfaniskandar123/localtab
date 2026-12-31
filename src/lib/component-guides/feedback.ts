@@ -154,12 +154,12 @@ fetch('/delivery/rates')
     },
     {
       h: "Matching the content",
-      p: ["Copy the layout of the real thing. Three comments get three placeholders, each with a circle and two lines:"],
+      p: ["Copy the layout of the real thing. Three comments get three placeholders, each with a circle and two lines. Screen readers hear only the first:"],
       code: {
         title: "Blade",
         code: `<div id="comments" aria-busy="true">
     @for ($i = 0; $i < 3; $i++)
-        <x-ui.card class="mb-3"><x-ui.skeleton :lines="2" avatar label="Loading comments" /></x-ui.card>
+        <x-ui.card class="mb-3"><x-ui.skeleton :lines="2" avatar label="Loading comments" :aria-hidden="$i > 0 ? 'true' : null" /></x-ui.card>
     @endfor
 </div>`,
       },

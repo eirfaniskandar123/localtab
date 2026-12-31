@@ -79,6 +79,8 @@ export function TryStage({ id }: { id: string }) {
   const { box, measure } = useSizes(t.sizes);
   /** A chart gets taller by itself: as a table, with more rows, or with its list below it on a phone. So does the menu of a top bar. The frame goes with it. */
   const grows = c.group === "charts" || c.group === "navigation" || ["alert", "flash", "skeleton"].includes(id);
+  /** A message comes and goes while it plays by itself. The room for it stays, on a phone too. */
+  const stays = c.group === "feedback";
   const [grown, setGrown] = useState(0);
   const fits = useRef<ResizeObserver | null>(null);
   useEffect(() => () => fits.current?.disconnect(), []);
@@ -240,7 +242,7 @@ export function TryStage({ id }: { id: string }) {
           ))}
         </Options>
         <LookChoice>{t.screens && <ScreenSwitch value={screen} onPick={setScreen} px={at.px} className="cx-wide-only" />}</LookChoice>
-        <Sheet at={at} tall={Math.max(px(t.tall, v), grown)} tallOnPhone={grows ? grown || px(t.tall, v) : t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" || grows ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
+        <Sheet at={at} tall={Math.max(px(t.tall, v), grown)} tallOnPhone={stays ? Math.max(px(t.tallOnPhone ?? t.tall, v), grown) : grows ? grown || px(t.tall, v) : t.tallOnPhone && px(t.tallOnPhone, v)} page={t.page ?? (c.group === "tables" || grows ? TABLE_PAGE : PAGE)} css={cssOf(t, c.group === "forms")} wire={wire} display={display} over={box && <SizeLines box={box} />} />
         {box && <SizeList box={box} />}
         {v.state === "error" && <p className="cx-said">{lib.lang === "blade" ? "After a failed validation, the error shows by itself. You only write it here to show one yourself." : "In Laravel, the error shows by itself after a failed validation. In plain HTML, you add these lines."}</p>}
         {note && <p className="cx-said">{note}</p>}

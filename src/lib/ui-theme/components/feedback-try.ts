@@ -77,7 +77,7 @@ const SENT: Record<string, readonly (readonly [name: string, color: string, text
 const flash: Try = {
   apart: 'The <a href="/components/layout">Page layout</a> has it already. Then the message in your controller is all you write.',
   room: "34rem",
-  tall: 230,
+  tall: 264,
   start: { what: "saved", page: "after" },
   options: () => [
     { id: "what", name: "Message", wide: true, values: [["saved", "Saved"], ["both", "Two at once"], ["failed", "Failed"], ["news", "Info"], ["form", "Form errors"]] },
@@ -100,7 +100,7 @@ const flash: Try = {
     return "It comes from your controller. The code for that is below.";
   },
   also: (v) => (v.what === "form" ? undefined : { name: "Your controller", code: `return back()${SENT[v.what].map(([name, , text]) => `\n    ->with('${name}', ${text.includes("'") ? `"${text}"` : `'${text}'`})`).join("")};` }),
-  show: [[1300, { page: "next" }], [2600, { what: "both" }], [3900, { what: "form" }]],
+  show: [[1300, { page: "next" }], [2700, { what: "both" }], [4000, { what: "failed" }]],
 };
 
 // ---- Toast ----
@@ -166,7 +166,7 @@ const spinner: Try = {
 
 // ---- Loading placeholder ----
 const WIDTHS = [100, 92, 76, 88, 60, 84];
-const COMMENT = ["The shirt fits well and the colours are", "bright. It came in two days, in a box", "that my cat now sleeps in.", "I would order it again, in blue too,", "for my brother."];
+const COMMENT = ["The shirt fits very well, and", "the colours are bright. It", "came in two days, in a box", "that my cat now sleeps in.", "I would order it again."];
 const skeleton: Try = {
   room: "26rem",
   tall: 230,
@@ -223,7 +223,7 @@ const tooltip: Try = {
   fix: (next, patch) => (patch.transition ? { ...next, held: "no" } : next),
   make: (v) => tooltipCode(lookOf(v)),
   draw: (html, v) => `<div class="cx-tip" data-side="${v.placement}">${v.held === "yes" ? html.replace('class="ui-tooltip', 'class="ui-tooltip ui-tooltip-open') : html}</div>`,
-  note: (v) => (v.held === "no" ? "Point at the button, or go to it with Tab. On a phone, tap it." : beside(v) && "A phone has little room beside a button. Top or bottom fits better there."),
+  note: (v) => (v.held === "no" ? "Point at the button, or go to it with Tab. On a phone, tap it." : (beside(v) || v.hint === "long") && `${beside(v) ? "A phone has little room beside a button, so top or bottom fits better there. " : ""}A hint gets up to 256 px wide. For a narrower one on phones, set --ui-tooltip-width in your own CSS, as this display does.`),
   show: [[1100, { placement: "right" }], [1900, { placement: "bottom" }], [2700, { placement: "left" }], [3500, { placement: "top", color: "primary" }]],
 };
 

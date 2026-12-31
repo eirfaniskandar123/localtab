@@ -41,6 +41,7 @@ export const RELEASES: Release[] = [
     items: [
       { text: "In a toast of one line, the icon stood a little higher than the text. Now they line up.", href: "/components/toast" },
       { text: "The close button of an alert stood lower than its first line, and made the alert taller. Now it stands beside that line.", href: "/components/alert" },
+      { text: "In plain HTML, a toast now closes and goes away after 5 seconds. For that, copy its HTML from its page again. In Laravel it did so already.", href: "/components/toast" },
       { text: "Download ui.css again. ui.js and the component files are the same." },
     ],
     highlights: [["Toast and alert", "The icon, the text and the close button line up", "/components/toast"]],

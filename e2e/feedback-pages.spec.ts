@@ -70,6 +70,7 @@ for (const [id, part] of PAGES)
       await page.setViewportSize({ width, height: 800 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${id} at ${width}`).toBeLessThanOrEqual(width);
       await whole(page, `${id} at ${width}`);
+      await expect.poll(() => steps.evaluate((e) => Math.round(e.getBoundingClientRect().right) <= innerWidth), `${id} in the steps at ${width}`).toBe(true);
       if (width !== 360 && width !== 1440) continue;
       // The last choice of every option, on top of the ones before it.
       for (let i = 0; i < (await groups.count()); i++) {
