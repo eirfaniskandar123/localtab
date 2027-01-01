@@ -16,6 +16,9 @@ export interface GuidePart {
   after?: string;
 }
 
+/** Built at run time: the minifier turns two escape codes written out in a string back into the emoji they stand for. */
+const BACKSLASH = String.fromCharCode(92);
+
 /** The AI tools page: how to choose, what the tests showed, and where the AI fails. */
 export const AI_GUIDE: GuidePart[] = [
   {
@@ -1231,6 +1234,918 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
         "Turn on two-step sign-in where you can. It helps even when a password leaks.",
         "Change a password after a leak or if you shared it. Changing it every month isn't needed.",
       ],
+    },
+  ],
+
+  "word-counter": [
+    {
+      h: "Reading and speaking time",
+      p: ["The times come from the word count, so you can plan a length before you write:"],
+      table: {
+        head: ["Words", "To read", "To say aloud"],
+        rows: [
+          ["250", "1 min", "1 min 47 s"],
+          ["500", "2 min 6 s", "3 min 34 s"],
+          ["1,000", "4 min 12 s", "7 min 9 s"],
+          ["2,000", "8 min 24 s", "14 min 17 s"],
+        ],
+      },
+    },
+    {
+      h: "Same news, two scores",
+      p: ["Both of these tell people about the same deadline. The tool scores them very differently."],
+      table: {
+        head: ["Text", "Score", "Label"],
+        rows: [
+          ["Send the form by Friday. Late forms are not accepted. Bring a copy of your payslip when you come to the office on Monday morning.", "90", "Very easy"],
+          ["Applicants are required to submit the documentation prior to Friday. Late submissions will not be considered. Supporting remuneration statements must accompany every application.", "8", "Very hard"],
+        ],
+      },
+      after: "The sentences are about the same length in both. The long words make the difference. A score appears once there are at least 20 words and 2 sentences.",
+    },
+    {
+      h: "Most used words",
+      p: ["This list shows up to eight words that appear twice or more. Short words and common ones such as `the` and `with` are left out. If one word tops the list by far, look for places to say it another way."],
+    },
+  ],
+
+  "text-cleaner": [
+    {
+      h: "A paragraph from a PDF",
+      p: ["Text copied out of a PDF often arrives cut like this:"],
+      code: "The meeting starts at 9 in the morn-\ning and ends before\nlunch.",
+      after: "With **Join broken lines** on, it becomes `The meeting starts at 9 in the morning and ends before lunch.` The split word is joined and its hyphen goes.",
+    },
+    {
+      h: "Which switches are on",
+      table: {
+        head: ["Cleaning", "At the start", "Turn it on or off when"],
+        rows: [
+          ["Extra spaces", "On", "Keep it off for code or text lined up with spaces"],
+          ["Blank lines", "One at most", "Remove them all for a tight list"],
+          ["Hidden characters", "On", "Leave it on for passwords, codes and formulas you paste"],
+          ["Join broken lines", "Off", "Text comes from a PDF or an old email"],
+          ["Repeated lines", "Off", "You have a list of emails or names with copies in it"],
+        ],
+      },
+    },
+    {
+      h: "Before you join lines",
+      p: [
+        "A line that ends with a full stop, a colon or a closing bracket keeps its break. So does a line that starts a list.",
+        "A heading without a full stop can be joined to the line below it. Put an empty line after your headings first.",
+      ],
+    },
+  ],
+
+  "lorem-ipsum": [
+    {
+      h: "How much you get",
+      table: {
+        head: ["You pick", "Largest amount", "Good for"],
+        rows: [
+          ["Words", "10,000", "Buttons, titles and menu items"],
+          ["Sentences", "500", "Card text and image captions"],
+          ["Paragraphs", "100", "Article and document pages"],
+        ],
+      },
+      after: "A sentence has 6 to 15 words and a paragraph has 3 to 6 sentences. A paragraph comes to about 45 words on average, though some are half that.",
+    },
+    {
+      h: "Testing a layout",
+      p: ["Filler that is all the same size can hide problems. Try your design with very little text and with a lot of it:"],
+      list: [
+        "Three words in a heading, then twelve. See that the second line has room.",
+        "One short paragraph beside three long ones, to check how columns line up.",
+        "English-like words if your readers will see English, since Latin words run longer.",
+      ],
+    },
+    {
+      h: "Before you publish",
+      p: ["Filler text is easy to forget. Search your page for `lorem` before it goes live. If you picked English-like words, search for a phrase you can remember from the text."],
+    },
+  ],
+
+  "encode-decode": [
+    {
+      h: "One text, five ways",
+      p: ["This is `Café & <tea> 🙂` in each format:"],
+      table: {
+        head: ["Format", "Result"],
+        rows: [
+          ["URL", "`Caf%C3%A9%20%26%20%3Ctea%3E%20%F0%9F%99%82`"],
+          ["Base64", "`Q2Fmw6kgJiA8dGVhPiDwn5mC`"],
+          ["HTML", "`Café &amp; &lt;tea&gt; 🙂`"],
+          ["Unicode escapes", `\`Caf${BACKSLASH}u00e9 & <tea> ${BACKSLASH}ud83d${BACKSLASH}ude42\``],
+          ["Hex", "`43 61 66 c3 a9 20 26 20 3c 74 65 61 3e 20 f0 9f 99 82`"],
+        ],
+      },
+      after: "The emoji shows why results differ in length. It is one picture on screen, four bytes in UTF-8 and two escape codes in JavaScript.",
+    },
+    {
+      h: "When decoding fails",
+      list: [
+        "**Base64 with an odd character.** It allows letters, digits, `+`, `/`, `-` and `_`, with `=` at the end.",
+        "**Base64 that holds a file.** The result isn't text. A picture or a PDF encoded this way can't be shown here.",
+        "**A stray percent sign.** In a web address, `%` must be followed by two hex digits. Write a real percent sign as `%25`.",
+        "**Hex with a digit missing.** Each byte needs two.",
+      ],
+    },
+    {
+      h: "Size after encoding",
+      p: ["Base64 makes data about a third longer: 300 letters become 400. Keep that in mind when a field or an email has a size limit."],
+    },
+  ],
+
+  "qr-code-generator": [
+    {
+      h: "Longer links, denser codes",
+      p: ["A QR code is a grid of small squares. More text means more squares, which are harder to scan when printed small."],
+      table: {
+        head: ["Text length", "Low", "Medium", "Highest"],
+        rows: [
+          ["19 characters", "25 × 25", "25 × 25", "29 × 29"],
+          ["100 characters", "37 × 37", "41 × 41", "57 × 57"],
+          ["300 characters", "61 × 61", "69 × 69", "89 × 89"],
+        ],
+      },
+      after: "A white margin of four squares is added around the code. Keep it, because some scanners fail without it.",
+    },
+    {
+      h: "The most one holds",
+      table: {
+        head: ["Error correction", "Plain letters"],
+        rows: [
+          ["Low", "2,953"],
+          ["Medium", "2,331"],
+          ["High", "1,663"],
+          ["Highest", "1,273"],
+        ],
+      },
+      after: "Real codes work best far below these limits. Shorten a long link first with the [link cleaner](/link-cleaner).",
+    },
+    {
+      h: "Before you print",
+      list: [
+        "Scan it with two different phones if you can.",
+        "Print one copy at the final size and scan that, from where people will stand.",
+        "Check the link once more. A printed code can't be changed afterwards.",
+      ],
+    },
+  ],
+
+  "regex-tester": [
+    {
+      h: "What the samples catch",
+      p: ["The ready patterns are short, so they make good starting points. Know what each one lets through:"],
+      table: {
+        head: ["Pattern", "It finds", "Watch out"],
+        rows: [
+          ["Email", "`a.b+c@mail.co`", "It doesn't prove the address exists"],
+          ["Link", "`https://localtab.cc`", "A full stop right after the link is taken too"],
+          ["Phone", "`+60 12-345 6789`", "It also matches dates such as `2026-12-16`"],
+          ["Hex colour", "`#f25a18`", "Only the 3 and 6 digit forms"],
+        ],
+      },
+    },
+    {
+      h: "Flags in practice",
+      list: [
+        "**Find all** lists every match, not only the first.",
+        "**Ignore capitals** makes `paid` also match `PAID`.",
+        "**^ and $ per line** lets each line of a list be checked on its own.",
+        "**Dot matches new lines** helps when a match runs over two lines.",
+      ],
+    },
+    {
+      h: "Limits of the list",
+      p: ["Up to 1,000 matches are listed, so narrow the pattern when you have more. A pattern that runs for longer than a second and a half is stopped."],
+    },
+  ],
+
+  "jwt-decoder": [
+    {
+      h: "Claims you will see",
+      table: {
+        head: ["Claim", "Means"],
+        mono: true,
+        rows: [
+          ["iss", "Who made the token"],
+          ["sub", "Who or what it is about"],
+          ["aud", "Which app or API it is meant for"],
+          ["iat", "When it was made"],
+          ["nbf", "Not to be accepted before this time"],
+          ["exp", "When it stops working"],
+        ],
+      },
+      after: "A token can carry any other claim too. Those are listed with the names as written.",
+    },
+    {
+      h: "Why a check fails",
+      list: [
+        "The secret has a space or a line break at the end.",
+        "The secret is stored as Base64, so turn on **The secret is Base64**.",
+        "The public key belongs to another environment, such as test instead of live.",
+        "The token was changed or cut short when it was copied.",
+      ],
+    },
+    {
+      h: "Keys it accepts",
+      p: [
+        "Paste a public key as PEM that starts with `BEGIN PUBLIC KEY`, or as JWK. From a set of keys, the one with the same `kid` as the token is used.",
+        "A private key is refused, because checking a signature never needs it. A token that says `alg: none` has no signature at all, so never accept one.",
+      ],
+    },
+  ],
+
+  "uuid-hash-generator": [
+    {
+      h: "Telling hashes apart",
+      p: ["The length of a hex hash shows which kind it is:"],
+      table: {
+        head: ["Hex characters", "Hash", "Where you meet it"],
+        rows: [
+          ["32", "MD5", "Old download pages and file checks"],
+          ["40", "SHA-1", "Git commit ids"],
+          ["64", "SHA-256", "Most checksums today"],
+          ["96", "SHA-384", "Script tags that check their file"],
+          ["128", "SHA-512", "Package lists and archives"],
+        ],
+      },
+    },
+    {
+      h: "What a v7 tells",
+      p: [
+        "A version 7 id begins with the time it was made, to the millisecond. One made at midnight UTC on 1 January 2027 starts `01a2ce8b-d400`.",
+        "That is useful for sorting rows. It also means anyone who sees the id can read when the record was made. Use version 4 where that must stay private.",
+      ],
+    },
+    {
+      h: "Making a batch",
+      p: ["You can make up to 1,000 ids at once. The first 100 are shown and **Copy all** takes every one. Quoted with commas, they paste straight into an array or an SQL list."],
+    },
+  ],
+
+  "time-converter": [
+    {
+      h: "Read by its length",
+      table: {
+        head: ["Digits", "Unit", "Seen in"],
+        rows: [
+          ["10", "Seconds", "Unix tools, PHP and most APIs"],
+          ["13", "Milliseconds", "JavaScript and Java"],
+          ["16", "Microseconds", "Some databases"],
+          ["19", "Nanoseconds", "Logs and tracing tools"],
+        ],
+      },
+    },
+    {
+      h: "One moment, written out",
+      p: ["The timestamp `1798761600` is the first second of 2027 in UTC. In Kuala Lumpur, the clock then shows 8 in the morning."],
+      table: {
+        head: ["Format", "In UTC"],
+        rows: [
+          ["ISO 8601", "`2027-01-01T00:00:00.000Z`"],
+          ["RFC 2822", "`Fri, 01 Jan 2027 00:00:00 +0000`"],
+          ["SQL", "`2027-01-01 00:00:00`"],
+        ],
+      },
+    },
+    {
+      h: "Week numbers surprise people",
+      p: ["1 January 2027 is in week 53 of 2026. The ISO rule gives a week to the year that holds its Thursday. Check this before you group sales or hours by week."],
+    },
+  ],
+
+  "text-compare": [
+    {
+      h: "What the copy looks like",
+      p: ["Two short price lists, compared and copied:"],
+      code: "--- Original\n+++ Changed\n@@ -1,3 +1,4 @@\n-Price: RM 1,800.00\n+Price: RM 1,950.00\n Delivery: 14 days\n-Payment on delivery\n+Payment in advance\n+Warranty: 1 year",
+      after: "Lines with `-` were in the old text and lines with `+` are in the new one. On screen, only `1,800.00` is marked in the price line, as one whole amount.",
+    },
+    {
+      h: "Which view to use",
+      table: {
+        head: ["View", "Best when"],
+        rows: [
+          ["Side by side", "You check a contract line against line on a wide screen"],
+          ["One column", "You read on a phone"],
+          ["As text", "You want to read the new wording with the old words still shown"],
+        ],
+      },
+    },
+    {
+      h: "If everything looks changed",
+      list: [
+        "One copy has hard line breaks from a PDF. Clean it first with the [text cleaner](/text-cleaner).",
+        "The lines are in another order. This compares lines in place, so sort both lists the same way.",
+        "A file is over 20 MB, which is more than the tool opens.",
+      ],
+    },
+  ],
+
+  "compare-word": [
+    {
+      h: "How changes are shown",
+      table: {
+        head: ["In the new file", "What you see"],
+        rows: [
+          ["A new price or date", "The paragraph, with the whole amount or word marked"],
+          ["A paragraph rewritten from scratch", "One removed and one added, since they share too little"],
+          ["A clause moved lower down", "Marked as moved, at both places"],
+          ["A changed table cell", "The whole row, with its cells side by side"],
+          ["A new number in the contents list", "Nothing, because page numbers there are skipped"],
+        ],
+      },
+    },
+    {
+      h: "Checking a returned contract",
+      list: [
+        "Put the copy you sent as **Before** and the copy you got back as **After**.",
+        "Step through each change with the arrows. Don't stop at the price and the dates.",
+        "Keep headers, footers and notes switched on. Terms sometimes sit there.",
+        "Copy the list of changes into your reply, so both sides talk about the same ones.",
+      ],
+    },
+    {
+      h: "Also look by eye",
+      p: ["A change to a picture, a signature box or the look of the text isn't listed. Open both files and look at those parts yourself."],
+    },
+  ],
+
+  "merge-word": [
+    {
+      h: "Which fonts option",
+      table: {
+        head: ["Option", "Use it when", "What happens"],
+        rows: [
+          ["Keep each file's own", "Each part must look as its writer made it", "Fonts may differ from part to part"],
+          ["Like the first file", "It should read as one report", "Headings and body text follow the first file"],
+        ],
+      },
+    },
+    {
+      h: "Group reports",
+      p: ["The second option works best when everyone used Word's styles. Ask each writer to do this before they send their part:"],
+      list: [
+        "Use **Heading 1** and **Heading 2** for titles, not bigger bold text.",
+        "Leave body text in **Normal**.",
+        "Accept or settle tracked changes, so nobody's notes reach the final copy.",
+        "Use the same page size, A4 or Letter, to avoid odd pages in print.",
+      ],
+    },
+    {
+      h: "After you download",
+      p: [
+        "Put the file with the cover page first in the list. Then open the result in Word and press Ctrl+A and F9 to update numbers and cross references.",
+        "Files up to 50 MB each are accepted. The preview draws the first 200 pages, and the Word file holds all of them.",
+      ],
+    },
+  ],
+
+  "clean-word": [
+    {
+      h: "What a file can say",
+      p: ["These are some of the things the tool looks for. Most people never see them in Word:"],
+      table: {
+        head: ["Found", "What it can tell a stranger"],
+        rows: [
+          ["Author and last saved by", "Who wrote it and who touched it last"],
+          ["Minutes of editing", "How long the work took"],
+          ["Template and folder paths", "Names of computers, clients or projects"],
+          ["Tracked changes", "An earlier price or a deleted sentence"],
+          ["Photo details", "The camera and where the photo was taken"],
+        ],
+      },
+    },
+    {
+      h: "Good times to clean",
+      list: [
+        "Before you send a quotation that started as another client's quotation.",
+        "Before a resume goes to an employer, if someone else helped you edit it.",
+        "Before a report or a form is put on a public website.",
+      ],
+    },
+    {
+      h: "What stays behind",
+      p: ["Macros and files placed inside the document stay in it, and you are told when there are any. A digital signature stops being valid after any change, so sign after cleaning, not before."],
+    },
+  ],
+
+  "word-to-text": [
+    {
+      h: "Same words, three results",
+      table: {
+        head: ["In Word", "Plain text", "Markdown", "HTML"],
+        rows: [
+          ["A bold word", "Word", "`**Word**`", "`<strong>Word</strong>`"],
+          ["A link", "The words only", "Words and address", "An `a` tag"],
+          ["A footnote", "`[1]`", "`[^1]`", "A small raised link"],
+          ["A table", "Cells split by tabs", "A table of `|` signs", "A `table`"],
+        ],
+      },
+    },
+    {
+      h: "What is left out",
+      list: [
+        "Text marked as hidden in Word.",
+        "Pictures and drawings.",
+        "Fonts, colours, sizes and spacing.",
+        "Headers, footers and footnotes, when you switch them off.",
+      ],
+      after: "Words set to show in capitals come out in capitals, as you see them on the page.",
+    },
+    {
+      h: "Pasting into a website",
+      p: ["Pick HTML and paste into the code view of your editor, not the normal view. The result has no style rules, so your site's own fonts and colours apply."],
+    },
+  ],
+
+  "pictures-from-word": [
+    {
+      h: "What you may find",
+      table: {
+        head: ["Marked as", "Meaning"],
+        rows: [
+          ["No mark", "A picture in the body of the document"],
+          ["Header or footer", "Often a logo or a letterhead"],
+          ["Footnote", "A picture inside a note"],
+          ["Not on a page", "Left in the file, though no page shows it"],
+        ],
+      },
+      after: "Pictures that are not on any page start unticked. Open each one before you share the Word file, as it may be something you thought you had removed.",
+    },
+    {
+      h: "Names and types",
+      p: [
+        "Files are numbered in the order they appear, such as `Picture 01.jpg`. The type is read from the file itself, so a wrongly named picture gets the right ending.",
+        "Word keeps some screenshots inside a Windows drawing. The picture in it is taken out and saved as a PNG.",
+      ],
+    },
+    {
+      h: "Getting the best copy",
+      p: ["If you have the original photo, use that. Word may have made it smaller when the document was saved. In Word's options you can turn off picture compression for files you make next."],
+    },
+  ],
+
+  "text-from-picture": [
+    {
+      h: "What to expect",
+      table: {
+        head: ["Picture", "Result", "Check"],
+        rows: [
+          ["A screenshot or clean scan", "Very few wrong letters", "Names and numbers"],
+          ["A photo of a printed page", "Good in even light", "Shadows and the curve near the binding"],
+          ["A shop receipt", "Harder, with faint or small print", "That each amount sits on the right line"],
+          ["Handwriting", "Much of it is wrong", "Type it instead"],
+        ],
+      },
+    },
+    {
+      h: "Size and speed",
+      p: [
+        "A file can be up to 50 MB, and 30 pictures or PDF pages fit at a time.",
+        "In tests on an ordinary laptop, a page took between 3 and 16 seconds. Crowded pages took longest.",
+      ],
+    },
+    {
+      h: "Tables and columns",
+      p: ["Choose **Lines as in the picture** for a price list, then paste into a spreadsheet. For a page with two columns, check that the reading order makes sense before you copy."],
+    },
+  ],
+
+  "docs-builder": [
+    {
+      h: "Typing shortcuts",
+      p: ["Type one of these at the start of an empty line, then carry on writing:"],
+      table: {
+        head: ["Type", "You get"],
+        mono: true,
+        rows: [
+          ["# and a space", "A heading"],
+          ["## and a space", "A smaller heading"],
+          ["- and a space", "A bullet list"],
+          ["1. and a space", "A numbered list"],
+          ["> and a space", "A note box"],
+          ["Three backticks", "A block of code"],
+        ],
+      },
+    },
+    {
+      h: "What it suits",
+      list: [
+        "**A user guide** with screenshots and numbered marks for each button.",
+        "**A process document** with a flowchart and the steps below it.",
+        "**A short report** with a contents list, tables and a chart.",
+      ],
+      after: "For a letter or a design with free placement of boxes, a word processor fits better.",
+    },
+    {
+      h: "Keeping your work",
+      p: ["Save a copy as a file at the end of each session. It is the only copy outside this browser, and private windows forget everything when closed."],
+    },
+  ],
+
+  "markdown-editor": [
+    {
+      h: "Marks to learn first",
+      p: ["Type this on the left:"],
+      code: "## Meeting notes\n\n**Date:** 4 January\n\n- [x] Book the room\n- [ ] Send the agenda\n\n> Bring the printed budget.\n\n| Item | Owner |\n| --- | --- |\n| Slides | Aina |\n\n[LocalTab](https://localtab.cc)",
+      after: "You get a heading, a bold label, two tick boxes, a quote, a small table and a link.",
+    },
+    {
+      h: "Things that catch people",
+      list: [
+        "One new line doesn't start a new paragraph. Leave an empty line between them.",
+        "A link needs `https://` in front to become clickable on its own.",
+        "Files up to 5 MB open here.",
+      ],
+    },
+    {
+      h: "Which file to save",
+      p: ["Keep the `.md` file if you will edit the text again. Save a web page when the reader only needs to read it. Copy the HTML when it goes into your own site."],
+    },
+  ],
+
+  "flowchart-maker": [
+    {
+      h: "Shapes and arrows",
+      table: {
+        head: ["Type", "You get"],
+        mono: true,
+        rows: [
+          ["a[Send form]", "A box for a step"],
+          ["a(Send form)", "A box with round corners"],
+          ["a([Start])", "A pill for start or end"],
+          ["a{Paid?}", "A diamond for a question"],
+          ["a[/Order number/]", "Something typed in or printed out"],
+          ["a -- Yes --> b", "An arrow with a word on it"],
+          ["a -.-> b", "A dotted arrow"],
+          ["a ==> b", "A thick arrow"],
+        ],
+      },
+    },
+    {
+      h: "A payment check",
+      p: ["Four boxes and one loop:"],
+      code: "flowchart LR\n  a([Start]) --> b{Paid?}\n  b -- Yes --> c[Send receipt]\n  b -- No --> d[Send reminder]\n  d --> b",
+      after: "Each box has a short id, such as `b`. Write the words once, then use the id alone. `LR` runs the chart left to right and `TD` runs it downwards.",
+    },
+    {
+      h: "Keeping it readable",
+      p: ["Give each box a few words. Put one question in each diamond and label both ways out. If a chart passes about fifteen boxes, split it into two charts."],
+    },
+  ],
+
+  "compress-video": [
+    {
+      h: "Sharpness by video length",
+      p: ["These are the picture sizes the tool plans for a 1080p video with sound, at 30 frames a second. A higher number means a sharper picture."],
+      table: {
+        head: ["Video length", "Email (14 MB)", "Discord (20 MB)", "WhatsApp (64 MB)"],
+        rows: [
+          ["30 seconds", "1080p", "1080p", "1080p"],
+          ["1 minute", "720p", "720p", "1080p"],
+          ["3 minutes", "360p", "480p", "720p"],
+          ["5 minutes", "240p", "360p", "720p"],
+          ["10 minutes", "180p", "240p", "480p"],
+        ],
+      },
+    },
+    {
+      h: "Keeping it sharp",
+      p: [
+        "Length matters most. A shorter video gets more space for every second, so [cut off what you don't need](/trim-video) first.",
+        "You can also turn on **Remove the sound**. On a 5 minute video for Discord, sound takes about a fifth of the space.",
+      ],
+    },
+    {
+      h: "When it won't fit",
+      p: ["A very long video would turn into a blur at a small size. Then the tool asks you to pick a larger size or trim it. For Email, that happens at about 27 minutes. For Discord, it happens at about 38 minutes."],
+    },
+  ],
+
+  "video-to-gif": [
+    {
+      h: "Size and smoothness",
+      p: ["A wide 1920 × 1080 video comes out at these sizes:"],
+      table: {
+        head: ["Size", "Pixels", "Use it for"],
+        rows: [
+          ["Small", "320 × 180", "Chat reactions"],
+          ["Medium", "480 × 270", "Messages and bug reports"],
+          ["Large", "640 × 360", "Screen recordings with small text"],
+        ],
+      },
+      after: "Light takes 5 pictures a second, Normal takes 10 and Smooth takes 20. Smooth holds four times as many pictures as Light for the same seconds.",
+    },
+    {
+      h: "Making it lighter",
+      list: [
+        "Shorten the part first. It saves more than anything else.",
+        "Drop from Smooth to Normal before you make the picture smaller, if text must stay readable.",
+        "Record a screen with a still background and move the mouse only when needed.",
+      ],
+    },
+    {
+      h: "About the estimate",
+      p: ["The expected size is worked out from the first few pictures of your part. If the action starts later, the finished GIF can be larger than shown."],
+    },
+  ],
+
+  "trim-video": [
+    {
+      h: "Exact or Fast",
+      table: {
+        head: ["", "Exact", "Fast"],
+        rows: [
+          ["Where it starts", "On your mark", "At or before your mark"],
+          ["Picture", "Saved again at high quality", "Copied as it is"],
+          ["Long videos", "Takes a while", "Done in about a second"],
+          ["Pick it for", "Clips you share", "Rough cuts of large files"],
+        ],
+      },
+    },
+    {
+      h: "Getting the marks right",
+      list: [
+        "Drag the ends roughly into place first.",
+        "Type the times when you know them, such as `1:05.5`.",
+        "Play the selection and listen to its last second, so no word is cut in half.",
+        "Leave a short pause before speech starts. A cut in the middle of a breath sounds abrupt.",
+      ],
+    },
+    {
+      h: "Voice messages and songs",
+      p: ["The same strip works for sound alone, so you can cut the silence from a recording or take a chorus for a ringtone. The cut lands within a few hundredths of a second of your mark."],
+    },
+  ],
+
+  "save-a-frame": [
+    {
+      h: "Finding the sharp one",
+      p: ["Movement blurs single frames. Look for a moment when things pause, such as the top of a jump or the end of a wave. Then step one frame at a time in both directions."],
+    },
+    {
+      h: "Which size to save",
+      table: {
+        head: ["Longest side", "Good for"],
+        rows: [
+          ["Full size", "Printing and cropping"],
+          ["1,920 pixels", "Thumbnails and slides, from 4K video"],
+          ["1,280 pixels", "Websites and documents"],
+          ["640 pixels", "Email and small previews"],
+        ],
+      },
+      after: "Only sizes smaller than your video are offered. JPG has a quality slider from 50 to 100.",
+    },
+    {
+      h: "Sheets and storyboards",
+      p: [
+        "Let the tool pick from 2 to 40 frames spread over the video, or keep your own, up to 200. A sheet holds them with 1 to 6 in each row.",
+        "For a lesson, keep one frame for each step and use 2 in a row, so the pictures stay large.",
+      ],
+    },
+  ],
+
+  "video-speed": [
+    {
+      h: "How long it becomes",
+      p: ["A video of 1 minute at each speed:"],
+      table: {
+        head: ["Speed", "New length"],
+        rows: [
+          ["0.25×", "4:00"],
+          ["0.5×", "2:00"],
+          ["0.75×", "1:20"],
+          ["1.25×", "0:48"],
+          ["1.5×", "0:40"],
+          ["2×", "0:30"],
+          ["4×", "0:15"],
+          ["8×", "0:07.5"],
+        ],
+      },
+    },
+    {
+      h: "Smooth slow motion",
+      table: {
+        head: ["Filmed at", "At half speed", "At quarter speed"],
+        rows: [
+          ["30 a second", "15, looks jumpy", "7.5, very jumpy"],
+          ["60 a second", "30, smooth", "15, looks jumpy"],
+          ["120 a second", "60, very smooth", "30, smooth"],
+        ],
+      },
+      after: "The numbers are new pictures shown each second. Most phones have a slow motion or frame rate setting in the camera app.",
+    },
+    {
+      h: "Time-lapse from long videos",
+      p: ["At 8×, ten minutes of cooking or drawing becomes 75 seconds. Choose **None** for the sound, since talk can't be followed that fast."],
+    },
+  ],
+
+  "logo-on-video": [
+    {
+      h: "What you can set",
+      table: {
+        head: ["Setting", "Range", "Tip"],
+        rows: [
+          ["Size", "5 to 60% of the width", "Small for a corner mark"],
+          ["Gap from the edge", "0 to 12%", "Keep some, as apps crop edges"],
+          ["Strength", "10 to 100%", "Lower it so the picture shows through"],
+        ],
+      },
+      after: "Size and gap follow the picture's width, so a mark looks alike on small and large videos.",
+    },
+    {
+      h: "A sharp logo",
+      p: [
+        "Start with a logo at least as wide as it will appear. On a video 1920 pixels wide, a size of 15% is 288 pixels.",
+        "A white version of your logo often reads better on video. Check it against both the brightest and darkest parts.",
+      ],
+    },
+    {
+      h: "Showing it for part",
+      p: ["Pick **Part of it** for a name at the start or a handle at the end. The fade lasts half a second on each side."],
+    },
+  ],
+
+  "vertical-video": [
+    {
+      h: "Sizes you get",
+      table: {
+        head: ["Shape", "Larger", "Smaller"],
+        rows: [
+          ["9:16", "1080 × 1920", "720 × 1280"],
+          ["4:5", "1080 × 1350", "720 × 900"],
+          ["1:1", "1080 × 1080", "720 × 720"],
+        ],
+      },
+    },
+    {
+      h: "What gets cut off",
+      p: ["With **Fill the frame** on a 1920 × 1080 video, this much of the width is kept:"],
+      table: {
+        head: ["Shape", "Pixels kept", "Share of the width"],
+        rows: [
+          ["9:16", "608", "About a third"],
+          ["4:5", "864", "Less than half"],
+          ["1:1", "1,080", "A little over half"],
+        ],
+      },
+      after: "Zoom goes up to 250%. Each step closer uses fewer pixels of your video, so the picture gets softer.",
+    },
+    {
+      h: "Filming for both",
+      p: ["If you know a video will be posted both ways, keep the person near the middle and leave space at the sides. Then one take works wide and tall."],
+    },
+  ],
+
+  subtitles: [
+    {
+      h: "Time to read a line",
+      p: ["The warnings are based on about 17 characters a second:"],
+      table: {
+        head: ["Line length", "Shortest comfortable time"],
+        rows: [
+          ["20 characters", "1.2 seconds"],
+          ["40 characters", "2.4 seconds"],
+          ["64 characters", "3.8 seconds"],
+        ],
+      },
+    },
+    {
+      h: "How a script splits",
+      p: ["Each new sentence starts a new line, and long sentences are cut at about 64 characters. A short welcome of two sentences becomes three lines:"],
+      table: {
+        head: ["Line", "Words"],
+        rows: [
+          ["1", "Welcome to the class."],
+          ["2", "Today you will learn how to save a video with subtitles,"],
+          ["3", "and how to share it with your friends."],
+        ],
+      },
+    },
+    {
+      h: "Lines that read well",
+      list: [
+        "End a line where you would pause when speaking.",
+        "Write numbers as digits. They are quicker to read.",
+        "Add who is speaking only when the picture doesn't show it.",
+        "Include sounds that matter, such as `[phone rings]`.",
+      ],
+    },
+  ],
+
+  "extract-audio": [
+    {
+      h: "How big each choice is",
+      p: ["Rough size of one minute of sound:"],
+      table: {
+        head: ["Quality", "MP3", "M4A"],
+        rows: [
+          ["Small", "0.7 MB", "0.5 MB"],
+          ["Good", "1.4 MB", "1 MB"],
+          ["Best", "2.4 MB", "1.9 MB"],
+        ],
+      },
+      after: "WAV is about 10 MB a minute whatever you pick. A one hour talk in WAV is about 600 MB.",
+    },
+    {
+      h: "Lectures and meetings",
+      p: ["A recorded lecture can be too large to send as video. Take out the sound as MP3 on Small, and an hour comes to about 43 MB. Speech stays clear at that setting."],
+    },
+    {
+      h: "Noisy recordings",
+      p: ["If a fan or traffic covers the voice, run the file through [voice cleanup](/voice-cleanup). It takes video too, so you can clean first and take the sound out afterwards."],
+    },
+  ],
+
+  "voice-cleanup": [
+    {
+      h: "What it handles well",
+      table: {
+        head: ["Noise", "Result"],
+        rows: [
+          ["Fan or air conditioner", "Removed well"],
+          ["Traffic and street sound", "Much quieter"],
+          ["Room echo", "Only a little better"],
+          ["Other people talking", "Stays"],
+          ["Music behind speech", "May be cut unevenly"],
+        ],
+      },
+    },
+    {
+      h: "Checking the result",
+      list: [
+        "Switch between **Before** and **After** on a quiet part and on a loud part.",
+        "Listen for soft word endings that have been clipped off.",
+        "Use headphones. Small speakers hide what is left.",
+        "Keep your original file, in case you want a lighter setting later.",
+      ],
+    },
+    {
+      h: "Recording better next time",
+      p: ["Hold the phone about a hand's width from your mouth and a little to one side. Turn off the fan for short messages. A room with curtains and cushions echoes less than a bare one."],
+    },
+  ],
+
+  "audio-converter": [
+    {
+      h: "Pick by the source",
+      table: {
+        head: ["You have", "Save as", "Quality"],
+        rows: [
+          ["A WhatsApp voice message", "MP3", "Small"],
+          ["A WAV from a recorder", "M4A or MP3", "Good"],
+          ["FLAC music", "M4A", "Best"],
+          ["Anything you will edit", "WAV", "No choice needed"],
+        ],
+      },
+    },
+    {
+      h: "A five minute file",
+      table: {
+        head: ["Quality", "MP3", "M4A"],
+        rows: [
+          ["Small", "3.6 MB", "2.4 MB"],
+          ["Good", "7.2 MB", "4.8 MB"],
+          ["Best", "12 MB", "9.6 MB"],
+        ],
+      },
+    },
+    {
+      h: "What changes inside",
+      p: ["MP3 and M4A files keep at most two channels, so surround sound is folded down. You can add up to 50 files and set the format once for all of them."],
+    },
+  ],
+
+  "screen-recorder": [
+    {
+      h: "What each mode records",
+      table: {
+        head: ["Mode", "Picture", "Download as"],
+        rows: [
+          ["Screen", "A tab, window or screen, at about 30 a second", "MP4, or WebM right away"],
+          ["Camera", "About 1280 × 720 where the camera allows", "MP4, or WebM right away"],
+          ["Voice", "None", "MP3 or M4A"],
+        ],
+      },
+      after: "Some browsers record MP4 from the start, and then there is no WebM choice to make.",
+    },
+    {
+      h: "A clear demo",
+      list: [
+        "Close chats and turn off notifications before you start.",
+        "Make the text larger with Ctrl and the plus key.",
+        "Use the three second countdown to move to the right window.",
+        "Press **Pause** while a page loads, then carry on.",
+      ],
+    },
+    {
+      h: "If the window changes size",
+      p: ["The video keeps the shape it started with. A window you resize halfway is fitted inside that shape, so set its size before you press Start."],
     },
   ],
 };
