@@ -1425,7 +1425,7 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
 
   "jwt-decoder": [
     {
-      h: "Claims you will see",
+      h: "What each claim means",
       table: {
         head: ["Claim", "Means"],
         mono: true,
