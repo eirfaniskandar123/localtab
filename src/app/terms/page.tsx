@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { TextPage } from "@/components/read/ReadPage";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms of Use",
   description: "The terms for using LocalTab, a free set of tools for your files and resources for developers.",
-  alternates: { canonical: "/terms" },
-};
+  path: "/terms",
+});
 
 export default function Terms() {
   return (

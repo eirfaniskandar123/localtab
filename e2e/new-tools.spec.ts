@@ -406,5 +406,5 @@ test("About, Contact and share images", async ({ page }) => {
   const og = await page.request.get("/og/remove-background.png");
   expect(og.headers()["content-type"]).toContain("image/png");
   await page.goto("/remove-background");
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/remove-background\.png$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/remove-background\.png\?v=\d+$/);
 });

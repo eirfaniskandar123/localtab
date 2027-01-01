@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FolderPage } from "@/components/folder/FolderPage";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Design tools",
   description: "Colour palettes, CSS effects, patterns, favicons and graphics for free. Every tool runs in your browser.",
-  alternates: { canonical: "/design-tools" },
-};
+  path: "/design-tools",
+  image: "section-design",
+});
 
 export default function Page() {
   return <FolderPage id="design" />;

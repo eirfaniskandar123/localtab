@@ -6,6 +6,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { NotHome, PageMain } from "@/components/site/NotHome";
 import { ADSENSE_CLIENT, ADSENSE_SCRIPT } from "@/lib/ads";
 import { MODE_SCRIPT } from "@/lib/mode";
+import { HOME_SHARE } from "@/lib/seo";
 import { CF_BEACON_TOKEN, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -17,8 +18,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} · Free image, PDF and file tools in your browser`, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION, images: [{ url: "/og/home.png", width: 1200, height: 630, alt: SITE_NAME }] },
-  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION, images: ["/og/home.png"] },
+  openGraph: HOME_SHARE,
+  twitter: { card: "summary_large_image", title: HOME_SHARE.title, description: HOME_SHARE.description, images: [HOME_SHARE.images[0].url] },
   other: {
     "google-adsense-account": ADSENSE_CLIENT,
   },

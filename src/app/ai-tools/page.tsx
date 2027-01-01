@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FolderPage } from "@/components/folder/FolderPage";
 import { GuideParts } from "@/components/tool/ToolGuide";
 import { AI_GUIDE } from "@/tools/guides";
 import { AI_HREF } from "@/tools/ai-tools";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "AI tools: free, in your browser, no upload",
   description: "Read text from pictures, enlarge photos, clean up voice recordings and remove backgrounds with AI that runs in your browser. Free, and nothing is uploaded.",
-  alternates: { canonical: AI_HREF },
-};
+  path: AI_HREF,
+  image: "section-ai",
+});
 
 const EXPECT = [
   ["The first visit takes longer", "Each tool loads its AI once, between 7 and 16 MB. After that it’s kept in your browser."],

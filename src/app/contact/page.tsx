@@ -1,16 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import { Mail } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyOutline } from "@/components/tool/file/parts";
 import { Button } from "@/components/ui/button";
 import { TextPage } from "@/components/read/ReadPage";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact",
   description: "Quick answers to common problems with LocalTab, and what to know about your files and privacy.",
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 export default function Contact() {
   return (

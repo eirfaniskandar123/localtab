@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { BootstrapHome } from "@/components/site/BootstrapHome";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Bootstrap+",
   description: "A theme, components, icons and colours that work together on Bootstrap 5. Make your theme once, then copy parts that already match it.",
-  alternates: { canonical: "/bootstrap" },
-};
+  path: "/bootstrap",
+  image: "section-bootstrap",
+});
 
 export default function Page() {
   return <BootstrapHome />;

@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { FolderCards } from "@/components/folder/FolderCards";
 import { FOLDERS } from "@/components/home/folders";
 import { TextPage } from "@/components/read/ReadPage";
-import { ogImage } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { TOOLS } from "@/tools/registry";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About LocalTab",
   description: "LocalTab is a free set of tools for images, PDFs, video, data and text that run in your browser. Here is how it works and what it costs.",
-  alternates: { canonical: "/about" },
-  openGraph: { images: [ogImage("home", "LocalTab")] },
-};
+  path: "/about",
+});
 
 export default function About() {
   return (

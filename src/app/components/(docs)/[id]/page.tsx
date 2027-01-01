@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title,
     description: c.lede,
     alternates: { canonical: `/components/${c.id}` },
-    openGraph: { title, description: c.lede, url: `/components/${c.id}`, images: [ogImage("theme-builder", `${c.name} · LocalTab components`)] },
+    openGraph: { title, description: c.lede, url: `/components/${c.id}`, images: [ogImage(`component-${c.id}`, `${c.name} · LocalTab components`)] },
     twitter: { card: "summary_large_image", title, description: c.lede },
   };
 }

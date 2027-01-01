@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { TextPage } from "@/components/read/ReadPage";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy Policy",
   description: "How LocalTab handles your files and data: processed in your browser, never uploaded.",
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+});
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
