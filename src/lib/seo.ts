@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "@/lib/site";
-import { TOOLS, getTool } from "@/tools/registry";
+import { getTool } from "@/tools/registry";
 
 /** Apps keep a share image by its address. Raise this when the images get a new look, so a shared link shows the new one. */
 const LOOK = 2;
@@ -10,13 +10,13 @@ export function ogImage(slug: string, alt: string) {
   return { url: `/og/${slug}.png?v=${LOOK}`, width: 1200, height: 630, alt };
 }
 
-/** What an app shows with a link to the homepage, and with any page that doesn't set its own. */
+/** What an app shows with a link to the homepage, and with any page that doesn't set its own. No number of tools: a chat keeps what it showed first. */
 export const HOME_SHARE = {
   type: "website" as const,
   siteName: SITE_NAME,
-  title: `${TOOLS.length} free tools for images, PDFs, Excel and video`,
+  title: "Free tools for images, PDFs, Excel and video",
   description: "Your files never leave your device. No sign-up, no watermark.",
-  images: [ogImage("home", `LocalTab: ${TOOLS.length} free tools`)],
+  images: [ogImage("home", "LocalTab: free everyday tools")],
 };
 
 /**

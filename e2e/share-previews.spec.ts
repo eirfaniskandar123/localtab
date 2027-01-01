@@ -17,6 +17,8 @@ test("every page has its own preview for shared links", () => {
     if (title.length < 5 || title === "LocalTab") wrong.push(`${path}: title "${title}"`);
     if (titles.has(title)) wrong.push(`${path}: same title as ${titles.get(title)}`);
     titles.set(title, path);
+    // A chat keeps the words it showed first, so a total would be wrong after the next new tool.
+    if (/\d+ (free )?(tools|components)\b/.test(title + tag("og:description"))) wrong.push(`${path}: a total that changes`);
     if (!tag("og:description")) wrong.push(`${path}: no description`);
     if (!tag("og:url") || new URL(tag("og:url")).pathname !== path) wrong.push(`${path}: address ${tag("og:url")}`);
     if (!tag("og:image")) wrong.push(`${path}: no picture`);

@@ -69,15 +69,15 @@ export function FolderCard({ shade, label, title, line, icon }: { shade: string;
 }
 
 /** The homepage: what it is in a few words, over its row of folders. */
-export function HomeCard({ count, folders }: { count: number; folders: { id: string; icon: LucideIcon }[] }) {
+export function HomeCard({ folders }: { folders: { id: string; icon: LucideIcon }[] }) {
   const step = 1120 / folders.length;
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", backgroundColor: GROUND, color: INK, fontFamily: "Onest" }}>
       <div style={{ position: "absolute", top: 40, left: 52, display: "flex" }}>
         <Name />
       </div>
-      <span style={{ position: "absolute", top: 112, left: 46, fontSize: 168, fontWeight: 600, lineHeight: 1, letterSpacing: -8 }}>{count} free tools</span>
-      <span style={{ position: "absolute", top: 300, left: 54, fontSize: 56, fontWeight: 600, letterSpacing: -2 }}>Your files never leave your device</span>
+      <span style={{ position: "absolute", top: 136, left: 48, fontSize: 122, fontWeight: 600, lineHeight: 1, letterSpacing: -5.5 }}>Free everyday tools</span>
+      <span style={{ position: "absolute", top: 288, left: 54, fontSize: 56, fontWeight: 600, letterSpacing: -2 }}>Your files never leave your device</span>
       {folders.map((f, i) => {
         const [front, back] = SHADES[f.id];
         return (

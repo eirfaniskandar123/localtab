@@ -27,16 +27,16 @@ function cardFor(name: string) {
   const tool = getTool(name);
   if (tool) {
     const section = sectionOfHref(`/${tool.slug}`)!;
-    return <FolderCard shade={section.id} label={section.title} title={tool.name} line={tool.short} icon={tool.icon} />;
+    return <FolderCard shade={section.id} label={section.title} title={tool.name} line={tool.slug === "components" ? "For Bootstrap 5 and Laravel. Copy and paste." : tool.short} icon={tool.icon} />;
   }
   const folder = FOLDERS.find((f) => name === `section-${f.id}`);
-  if (folder) return <FolderCard shade={folder.id} label={`${folder.count} tools`} title={folder.title} line={folder.line} icon={folder.icon} />;
+  if (folder) return <FolderCard shade={folder.id} label="Free tools" title={folder.title} line={folder.line} icon={folder.icon} />;
   const component = UI_COMPONENTS.find((c) => name === `component-${c.id}`);
   if (component) return <FolderCard shade="bootstrap" label="Components" title={component.name} line="For Bootstrap 5 and Laravel. Copy and paste." icon={BOOTSTRAP.icon} />;
   if (name === "guides") return <FolderCard shade="guides" label="LocalTab" title="Guides" line={GUIDES_LINE} icon={BookOpen} />;
   const guide = getGuide(name.replace(/^guide-/, ""));
   if (guide) return <FolderCard shade="guides" label="Guide" title={guide.title} line={guide.line} />;
-  return <HomeCard count={TOOLS.length} folders={FOLDERS} />;
+  return <HomeCard folders={FOLDERS} />;
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
