@@ -18,7 +18,7 @@ function Part({ part, under }: { part: GuidePart; under?: boolean }) {
         </p>
       ))}
       {table && (
-        <div className="max-w-3xl overflow-x-auto rounded-xl border border-border bg-card" role="region" aria-label={h} tabIndex={0}>
+        <div className="max-w-3xl overflow-x-auto rounded-xl border border-border bg-card" role="region" aria-label={h} tabIndex={0} data-wrap={table.wrap || undefined}>
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border">

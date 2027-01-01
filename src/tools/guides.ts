@@ -9,7 +9,7 @@ export interface GuidePart {
   h: string;
   /** Paragraphs before the table, list or code. `[Merge PDF](/merge-pdf)` becomes a link. */
   p?: string[];
-  table?: { head: string[]; rows: string[][]; /** Set the first column in the code font. */ mono?: boolean };
+  table?: { head: string[]; rows: string[][]; /** Set the first column in the code font. */ mono?: boolean; /** Wrap the cells on a phone, for columns of words. */ wrap?: boolean };
   list?: string[];
   code?: string;
   /** A closing line under the table, list or code. */
@@ -2146,6 +2146,874 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
     {
       h: "If the window changes size",
       p: ["The video keeps the shape it started with. A window you resize halfway is fitted inside that shape, so set its size before you press Start."],
+    },
+  ],
+  "protect-pdf": [
+    {
+      h: "What your file may need",
+      table: {
+        wrap: true,
+        head: ["Your PDF", "What you can do"],
+        rows: [
+          ["Has no password", "Add one. It needs at least 6 characters, typed twice."],
+          ["Asks for a password to open", "Type that password, then save an unlocked copy."],
+          ["Opens, but blocks printing or copying", "Remove the block. No password is needed."],
+        ],
+      },
+      after: "The new file's name ends in **-protected** or **-unlocked**. Your original file stays as it is.",
+    },
+    {
+      h: "Picking a password",
+      p: ["A program can try short and common passwords very quickly."],
+      list: [
+        "Use a few words that don't belong together, not one word with a number.",
+        "Leave out birthdays, names and phone numbers. People who know you can guess them.",
+        "Send the password another way, not in the same email as the file.",
+      ],
+    },
+    {
+      h: "What a password doesn't stop",
+      p: [
+        "Anyone who has the password can open the file and save an unlocked copy.",
+        "One password does everything here. You can't let people read the file and still stop them printing it.",
+        "To keep part of a page from the reader, [black it out](/redact-pdf) before you lock the file.",
+      ],
+    },
+  ],
+  "word-to-pdf": [
+    {
+      h: "Fonts used in the PDF",
+      table: {
+        head: ["Font in your file", "Drawn with"],
+        rows: [
+          ["Calibri or Aptos", "Carlito"],
+          ["Cambria", "Caladea"],
+          ["Arial", "Liberation Sans"],
+          ["Times New Roman", "Liberation Serif"],
+          ["Courier New", "Liberation Mono"],
+        ],
+      },
+      after: "These free fonts are made to take the same room. A font that isn't listed gets the one that looks most like it.",
+    },
+    {
+      h: "Update these in Word first",
+      p: ["Page numbers at the top and bottom are counted again. A few other things print as Word last saved them."],
+      list: ["Page numbers in a table of contents", "Dates that Word fills in for you", "References such as “see page 4” or “see Table 2”"],
+      after: "In Word, press **Ctrl + A**, then **F9**, and save. That brings them up to date.",
+    },
+    {
+      h: "Keeping only some pages",
+      p: [
+        "With one file, you can type the pages to keep, such as **1-3, 5**. The preview fades the others.",
+        "The whole file is laid out before pages are picked, so printed page numbers don't change. Page 4 still says 4.",
+      ],
+    },
+  ],
+  "pdf-to-word": [
+    {
+      h: "Pages that are scans",
+      table: {
+        wrap: true,
+        head: ["Kind of page", "In the Word file"],
+        rows: [
+          ["A page with real text", "Text you can edit"],
+          ["A scan that already has hidden text", "Text you can edit, from that hidden text"],
+          ["A scan left unread", "A picture of the page"],
+          ["A scan after **Read the words**", "Text you can edit, without the page's pictures"],
+        ],
+      },
+    },
+    {
+      h: "Reading a scan",
+      p: [
+        "The first time, about 15.7 MB is downloaded for reading words. Your browser keeps it for next time.",
+        "On an ordinary laptop a page takes a few seconds, and a dense one longer. Phones are slower.",
+        "A straight, well lit scan reads best. Photos taken at an angle give more mistakes.",
+      ],
+    },
+    {
+      h: "Worth checking in Word",
+      list: [
+        "**Headings** aren't always marked as headings. Give them heading styles if you need a table of contents.",
+        "**Long papers in two columns** are the most likely to drift. Look at where each page ends.",
+        "**Names and numbers** from a scan. One wrong digit is easy to miss.",
+        "**Fonts**, if the text looks wider or narrower than before.",
+      ],
+    },
+  ],
+  "excel-to-pdf": [
+    {
+      h: "Which scaling to pick",
+      table: {
+        head: ["Your sheet", "Scaling to pick"],
+        rows: [
+          ["Already set up for printing in Excel", "As set in the file"],
+          ["An invoice or form that belongs on one page", "Fit sheet on one page"],
+          ["A long list that's a bit too wide", "Fit all columns on one page"],
+          ["A timetable that's wide but short", "Fit all rows on one page"],
+          ["A small table you want bigger", "Custom size"],
+        ],
+      },
+      after: "The fit choices only make a sheet smaller. **Custom size** goes from 10% to 400%.",
+    },
+    {
+      h: "Margin sizes",
+      table: {
+        head: ["Margins", "Left and right", "Top and bottom"],
+        rows: [
+          ["Narrow", "6 mm", "19 mm"],
+          ["Normal", "18 mm", "19 mm"],
+          ["Wide", "25 mm", "25 mm"],
+        ],
+      },
+      after: "**As in the file** keeps the margins saved with each sheet.",
+    },
+    {
+      h: "Set it up once in Excel",
+      p: ["These are saved with the workbook, so the next PDF comes out the same way. All three are on the **Page Layout** tab."],
+      list: ["**Print Area**, for the cells you want printed", "**Print Titles**, for heading rows on every page", "**Breaks**, to start a new page where you choose"],
+    },
+  ],
+  "pdf-to-excel": [
+    {
+      h: "What turns into a number",
+      table: {
+        wrap: true,
+        head: ["In the PDF", "In your Excel file"],
+        rows: [
+          ["1,215.00", "The number 1215, shown the same way"],
+          ["RM 45.50", "A number that still shows RM"],
+          ["(250)", "The number -250"],
+          ["12%", "A percentage you can calculate with"],
+          ["00417", "Text, with its zeros"],
+        ],
+      },
+      after: "One code such as 00417 keeps its whole column as text. Turn off **Turn numbers into numbers** to keep everything as text.",
+    },
+    {
+      h: "When a table runs on",
+      p: [
+        "A table at the foot of one page and the top of the next is joined when its columns line up.",
+        "If two tables should stay apart, turn off **Join a table that runs over pages**.",
+        "Each table can have its own sheet. Or put them all on one sheet, with a blank row between.",
+      ],
+    },
+    {
+      h: "Fixing the columns",
+      list: [
+        "Drag a line on the page, or move it with the arrow keys.",
+        "Use **Add a line** to split a column that holds two things.",
+        "Use **Remove a line** to put split words back together.",
+        "Tables that may only be ordinary text start unticked. Tick them if you want them.",
+      ],
+    },
+  ],
+  "pdf-to-text": [
+    {
+      h: "Which setting to use",
+      table: {
+        head: ["For this", "Use"],
+        rows: [
+          ["Pasting into an email or a letter", "**Flowing text**"],
+          ["Keeping the columns of a form or price list", "**Keep the layout**"],
+          ["Quoting something with its page number", "**Mark where each page starts**"],
+        ],
+      },
+      after: "A marked page starts with a line such as **--- Page 3 ---**.",
+    },
+    {
+      h: "Words split across lines",
+      p: [
+        "A word cut with a hyphen at the end of a line is put back together. “Invest-” and “ment” become “investment”.",
+        "A real hyphen can fall at a line end too. Then “long-term” can come out as “longterm”.",
+        "Turn off **Join words split at the end of a line** if your PDF has many of these.",
+      ],
+    },
+    {
+      h: "Leaving things out",
+      list: [
+        "Tap a page in the list to leave the whole page out. The word count follows.",
+        "A page number on its own line at the top or bottom, such as “Page 3 of 9”, is dropped.",
+        "Turn off **Leave out page headers and numbers** if something you need is missing.",
+      ],
+    },
+  ],
+  "crop-pdf": [
+    {
+      h: "A4, Letter and other sizes",
+      table: {
+        wrap: true,
+        head: ["Change", "With Scale to fit", "Cut if you keep the size"],
+        rows: [
+          ["A4 to Letter", "94% of the size", "9 mm at the top and at the bottom"],
+          ["Letter to A4", "97% of the size", "3 mm at each side"],
+          ["A3 to A4", "71% of the size", "44 mm at each side, 62 mm at top and bottom"],
+          ["A5 to A4", "141% of the size", "Nothing, with white space all round"],
+        ],
+      },
+      after: "**Scale to fit** never cuts anything off. Legal and A5 are in the list of paper sizes too.",
+    },
+    {
+      h: "What trimming looks for",
+      p: [
+        "**Trim white edges** looks for anything darker than near white, and leaves about 3 mm around it.",
+        "Tiny specks are ignored, so a little scanner dust doesn't count.",
+        "A grey shadow along the edge of a scan counts as content. Drag the box yourself on those pages.",
+      ],
+    },
+    {
+      h: "Scanned books",
+      p: [
+        "Left and right pages often have their wide margin on opposite sides.",
+        "Set **Pages to crop** to **Odd** and drag the box. Then choose **Even** and do the same.",
+        "Each set keeps its own box.",
+      ],
+    },
+  ],
+  "redact-pdf": [
+    {
+      h: "What happens to everything else",
+      table: {
+        wrap: true,
+        head: ["In your PDF", "Hidden details removed", "Hidden details left in"],
+        rows: [
+          ["Title and author", "Removed", "Kept"],
+          ["Comments and filled-in fields", "Removed", "Kept on pages without boxes"],
+          ["Bookmarks and attachments", "Removed", "Removed"],
+          ["Links", "Kept on pages without boxes", "Kept on pages without boxes"],
+        ],
+      },
+      after: "**Remove hidden details too** starts switched on. Leave it on unless you need those things.",
+    },
+    {
+      h: "Find and the quick picks",
+      list: [
+        "**Find** ignores capital letters and the spacing between your words. Dashes and dots have to match.",
+        "**Phone numbers** picks up numbers written with spaces, dashes or brackets.",
+        "**Card and bank numbers** looks for long numbers of 12 digits or more.",
+        "Dates are left alone.",
+      ],
+    },
+    {
+      h: "Check the copy before sending",
+      p: ["Marked pages are redrawn at about 180 dpi, which reads well on screen and on paper."],
+      list: [
+        "Open the new file and search for the name or number you removed.",
+        "Look for the same detail written another way.",
+        "Check headers, footers and signatures, where details often hide.",
+        "Check the file's name too. It may hold a name or an account number.",
+      ],
+    },
+  ],
+  "adjust-quality": [
+    {
+      h: "What Auto fix light changes",
+      table: {
+        wrap: true,
+        head: ["Your photo's light", "What happens"],
+        rows: [
+          ["Flat or grey, with no deep black or bright white", "It's stretched to run from black to white"],
+          ["Already has deep blacks and bright whites", "It's left as it is"],
+          ["Almost one tone, such as fog or a blank wall", "It's left as it is"],
+          ["Very flat, but not one tone", "It's stretched, but no more than 2.5 times"],
+        ],
+      },
+      after: "A few very dark or very bright dots don't count, so one lamp in the picture won't stop the fix.",
+    },
+    {
+      h: "How much to sharpen",
+      p: [
+        "It starts at 30. Raise it until hair, lettering or leaves look clear.",
+        "A pale line along a dark edge means it's too much. Bring it down a little.",
+        "The light is fixed first and the sharpening comes after.",
+      ],
+    },
+    {
+      h: "Fixing a whole batch",
+      list: [
+        "Add photos from the same place and time together, since they share the settings.",
+        "The preview shows your first photo, so start with a typical one.",
+        "Need smaller photos too? [Resize them](/resize-image) first, then sharpen here.",
+      ],
+    },
+  ],
+  "upscale-image": [
+    {
+      h: "How big the result is",
+      table: {
+        head: ["Your picture", "At 2×", "At 4×", "4× prints sharply at about"],
+        rows: [
+          ["400 × 300", "800 × 600", "1600 × 1200", "14 × 10 cm"],
+          ["800 × 600", "1600 × 1200", "3200 × 2400", "27 × 20 cm"],
+          ["1600 × 1200", "3200 × 2400", "6400 × 4800", "54 × 41 cm"],
+        ],
+      },
+      after: "Sizes are in pixels. The print sizes are at 300 dpi, which looks sharp held in the hand.",
+    },
+    {
+      h: "Where the guess shows",
+      p: ["Small faces in a group photo can come out with odd, dark eyes. That happens at 2× too.", "Small print can change letters, such as an a into an o. Read any words afterwards."],
+      list: ["Start with the AI detail halfway, then compare.", "Turn it down if a face stops looking like the person.", "Turn it up for drawings, fur, leaves and stone."],
+    },
+    {
+      h: "Start with the best copy",
+      p: [
+        "Find the earliest copy you can. A picture sent through a chat is often smaller than the original.",
+        "For a photo that's already large, you're asked to frame only the part you want.",
+      ],
+    },
+  ],
+  "heic-to-jpg": [
+    {
+      h: "What carries over",
+      table: {
+        wrap: true,
+        head: ["In the HEIC photo", "In the JPG"],
+        rows: [
+          ["The picture", "The same size in pixels"],
+          ["Which way up it goes", "Turned the right way"],
+          ["Where it was taken", "Left out"],
+          ["Camera details and the date taken", "Left out"],
+          ["Live Photo movement", "Not included, only the still picture"],
+        ],
+      },
+    },
+    {
+      h: "Keep your originals",
+      p: [
+        "If you sort photos by date or place, keep the HEIC files. The JPGs don't carry that.",
+        "The JPG is often larger than the HEIC, since HEIC packs a picture more tightly.",
+      ],
+    },
+    {
+      h: "What to do next",
+      list: [
+        "For an upload form with a size limit, use [Compress image](/compress-image).",
+        "If the form asks for a PDF, use [Image to PDF](/image-to-pdf).",
+        "To trim the edges first, use [Crop image](/crop-image).",
+      ],
+    },
+  ],
+  "add-watermark": [
+    {
+      h: "Size and position",
+      table: {
+        wrap: true,
+        head: ["Setting", "What it does"],
+        rows: [
+          ["Size, 5% to 80%", "How wide the mark is, as a share of the photo's width"],
+          ["Opacity, 10% to 100%", "How solid the mark looks"],
+          ["Position", "Nine places, each a little way in from the edge"],
+          ["Angle, -60° to 60°", "Tilts the repeating pattern"],
+        ],
+      },
+      after: "It starts at 30% wide and 60% solid, in the bottom right corner.",
+    },
+    {
+      h: "Keeping it readable",
+      p: [
+        "White text has a faint shadow, so it shows on light and dark areas alike.",
+        "On a very bright photo, a dark text colour reads better.",
+        "A logo can be a PNG, WebP, JPG or SVG. Only a see-through one avoids a box round it.",
+      ],
+    },
+    {
+      h: "Marking copies of documents",
+      list: [
+        "Turn on **Repeat across the image**.",
+        "Say who the copy is for and when, such as “For ABC Rentals, June”.",
+        "Keep the opacity low enough to read what's underneath.",
+        "Hide numbers the other side doesn't need with [Blur image](/blur-image).",
+      ],
+    },
+  ],
+  "remove-background": [
+    {
+      h: "Tuning a plain background",
+      table: {
+        wrap: true,
+        head: ["What you see", "What to change"],
+        rows: [
+          ["Bits of the background are left", "Raise **Tolerance** a little"],
+          ["Parts of the subject have gone", "Lower **Tolerance**"],
+          ["The outline looks jagged", "Raise **Edge softness**"],
+          ["The same colour is left inside a letter or ring", "Turn on **Remove this colour everywhere**"],
+        ],
+      },
+      after: "These show in **Plain background** mode. Tolerance starts at 14 and softness at 25.",
+    },
+    {
+      h: "Photos that cut well",
+      list: [
+        "The subject is sharp and stands out from what's behind it.",
+        "The light is good, with no deep shadow along one side.",
+        "Dark hair against a dark wall is the hard case. Plan to touch it up.",
+      ],
+    },
+    {
+      h: "Using the cut-out",
+      p: [
+        "Keep it see-through for a logo you'll put on photos with [Add watermark](/add-watermark).",
+        "Pick **White** under **New background** if a shop or form asks for a white one.",
+        "Some apps fill see-through areas with black or white. Keep the file as PNG to avoid that.",
+      ],
+    },
+  ],
+  "image-splitter": [
+    {
+      h: "What gets cut off",
+      table: {
+        wrap: true,
+        head: ["Grid and tile shape", "From a 4000 × 3000 photo", "From a 3000 × 4000 photo"],
+        rows: [
+          ["3 across, 4:5", "1332 × 1666 tiles, 55% kept", "999 × 1249 tiles, 31% kept"],
+          ["3 × 3, 3:4", "750 × 1000 tiles, 56% kept", "999 × 1333 tiles, nearly all kept"],
+          ["2 × 2, Any", "2000 × 1500 tiles, all kept", "1500 × 2000 tiles, all kept"],
+          ["3 × 2, 3:4", "1125 × 1500 tiles, 84% kept", "999 × 1333 tiles, 67% kept"],
+        ],
+      },
+    },
+    {
+      h: "Before you post",
+      list: [
+        "Check the preview for a face or a word sitting on a cut line.",
+        "The dimmed edges are the parts that will be lost.",
+        "Read the tile size under the preview. Very small tiles look soft.",
+      ],
+    },
+    {
+      h: "Choosing which part stays",
+      p: ["The trim is taken evenly from two opposite sides, so the middle stays.", "To keep a different part, [crop the photo](/crop-image) first and then split it."],
+    },
+  ],
+  "social-media-sizes": [
+    {
+      h: "Every size in the list",
+      table: {
+        head: ["Use", "Pixels"],
+        rows: [
+          ["Instagram square post", "1080 × 1080"],
+          ["Instagram portrait post", "1080 × 1350"],
+          ["Instagram story and reel", "1080 × 1920"],
+          ["Instagram landscape post", "1080 × 566"],
+          ["Facebook shared image", "1200 × 630"],
+          ["Facebook page cover", "1640 × 624"],
+          ["X post image", "1600 × 900"],
+          ["X header", "1500 × 500"],
+          ["YouTube thumbnail", "1280 × 720"],
+          ["YouTube channel banner", "2560 × 1440"],
+          ["LinkedIn post image", "1200 × 627"],
+          ["LinkedIn profile banner", "1584 × 396"],
+          ["TikTok video cover", "1080 × 1920"],
+          ["Pinterest pin", "1000 × 1500"],
+          ["Profile picture, any network", "800 × 800"],
+        ],
+      },
+    },
+    {
+      h: "Which part Fill keeps",
+      p: ["One choice under **Part to keep** applies to every size.", "A very wide banner keeps only a strip of an ordinary photo. Look at each banner before you post it."],
+    },
+    {
+      h: "Small pictures",
+      p: ["A picture smaller than a size is stretched to fit it, and looks soft.", "Start with the largest copy you have, or [enlarge a small one](/upscale-image) first."],
+    },
+  ],
+  "annotate-screenshot": [
+    {
+      h: "Tools and their keys",
+      table: {
+        wrap: true,
+        head: ["Tool", "Key", "Good for"],
+        rows: [
+          ["Arrow", "A", "Pointing at one thing"],
+          ["Box", "B", "Framing an area"],
+          ["Number", "N", "Steps in order, or one note per problem"],
+          ["Text", "T", "A short label on the picture"],
+          ["Highlight", "H", "Drawing the eye to a line of writing"],
+          ["Hide", "D", "Names, emails and other private details"],
+          ["Blur", "U", "Softening things that only distract"],
+          ["Select", "V", "Moving or changing a mark"],
+        ],
+      },
+    },
+    {
+      h: "Taking the screenshot",
+      p: [
+        "On Windows, press the **Windows key + Shift + S** and drag round an area.",
+        "On a Mac, press **Control + Shift + Command + 4** to copy an area.",
+        "Then paste it here. On a phone, take a screenshot and choose the file.",
+      ],
+    },
+    {
+      h: "A bug report people can follow",
+      list: [
+        "Number the spots in the order you did things.",
+        "In each note, say what happened and what you expected.",
+        "Use **Copy notes** to put them into the ticket as a numbered list.",
+        "Hide customer details before you send anything.",
+      ],
+    },
+  ],
+  "image-compare": [
+    {
+      h: "Which view to use",
+      table: {
+        wrap: true,
+        head: ["View", "Good for"],
+        rows: [
+          ["**Changes**", "Finding every difference, marked in pink"],
+          ["**Slide**", "Wiping from one picture to the other over one spot"],
+          ["**Both**", "Reading the two side by side"],
+          ["**Fade**", "Catching something that moved a little"],
+        ],
+      },
+      after: "Zoom to 100% or 200% to look closely at small lettering.",
+    },
+    {
+      h: "Reading the list",
+      p: [
+        "Places are listed with the biggest change first. Changes close together count as one place.",
+        "Each has a position, such as **Top left**, and its size in pixels.",
+        "The percentage under the count is how much of the picture changed.",
+      ],
+    },
+    {
+      h: "Getting a fair comparison",
+      list: [
+        "Scroll to the same spot before you take the second screenshot.",
+        "Use two PNG files if you can, since JPG adds specks of its own.",
+        "[Crop both](/crop-image) to the same area if one has an extra toolbar.",
+      ],
+    },
+  ],
+  "csv-studio": [
+    {
+      h: "The order of cleaning",
+      p: [
+        "Spaces are trimmed first, then empty rows go, then repeated rows. So “Ali” and “Ali ” count as the same.",
+        "Capitals do count. “ali” and “Ali” stay as two rows.",
+        "Repeats are compared across every column, including columns you leave out of the download.",
+      ],
+    },
+    {
+      h: "Which separator to pick",
+      table: {
+        head: ["The file is for", "Separator"],
+        rows: [
+          ["Most programs and websites", "**Comma**"],
+          ["Excel that writes 1,50 for one and a half", "**Semicolon**"],
+          ["A program that asks for tab-separated data", "**Tab**"],
+        ],
+      },
+    },
+    {
+      h: "What ends up in the download",
+      list: [
+        "Only the rows that match your search, if you've typed one.",
+        "Only the columns you've kept.",
+        "Rows in the order you sorted them.",
+        "To send each branch its own rows, use [Split a sheet](/split-sheet).",
+      ],
+    },
+  ],
+  "json-studio": [
+    {
+      h: "Reading a path",
+      table: {
+        wrap: true,
+        mono: true,
+        head: ["Path", "What it points to"],
+        rows: [
+          ["orders[0]", "The first order"],
+          ["orders[0].customer.name", "The name of that order's customer"],
+          ['data["first-name"]', "A key with a dash in it, inside data"],
+        ],
+      },
+      after: "Counting starts at 0, so the second order is `orders[1]`.",
+    },
+    {
+      h: "How a list becomes columns",
+      table: {
+        wrap: true,
+        head: ["In the JSON", "In the CSV"],
+        rows: [
+          ["A customer with a name and a city", "Columns **customer.name** and **customer.city**"],
+          ["A list inside an item", "One cell that holds the whole list"],
+          ["A key that some items don't have", "An empty cell"],
+          ["A value that is null", "An empty cell"],
+        ],
+      },
+    },
+    {
+      h: "With a large file",
+      list: [
+        "Search shows the first 100 matches. Type more of the word to narrow them.",
+        "The table on screen shows the first 50 rows. The CSV has them all.",
+        "To get types for your code, use [JSON to TypeScript](/json-to-typescript).",
+      ],
+    },
+  ],
+  "json-to-typescript": [
+    {
+      h: "How each value is typed",
+      table: {
+        head: ["In your JSON", "In the types"],
+        rows: [
+          ["Text in quotes", "`string`"],
+          ["Whole or decimal numbers", "`number`"],
+          ["true or false", "`boolean`"],
+          ["Text in one item, null in another", "`string | null`"],
+          ["An object", "A type of its own"],
+          ["A list that's always empty", "`unknown[]`"],
+        ],
+      },
+    },
+    {
+      h: "Where the names come from",
+      p: [
+        "A nested object is named after its key. The items of a list get the singular, so **orders** becomes **Order**.",
+        "Change the main name to suit your code, such as Reply or Product.",
+      ],
+    },
+    {
+      h: "Worth checking afterwards",
+      list: [
+        "Dates arrive as text in JSON, so they're typed as `string`.",
+        "A whole number used as an ID is still a `number`.",
+        "Keys with dashes or spaces are written in quotes.",
+      ],
+    },
+  ],
+  "mock-data": [
+    {
+      h: "What each starting set holds",
+      table: {
+        wrap: true,
+        head: ["Start from", "Columns"],
+        rows: [
+          ["People", "ID, names, email, phone, city, country, sign-up date, plan, active"],
+          ["Orders", "Order ID, customer, email, product, quantity, price, time ordered, status"],
+          ["Products", "SKU, name, price, stock, colour, description"],
+          ["Accounts", "User ID, username, email, password hash, last IP address, time created, admin"],
+        ],
+      },
+    },
+    {
+      h: "Getting the same rows again",
+      p: [
+        "Ask for more rows with the same seed, and the first ones stay as they were.",
+        "Rename a column or change its kind, and the values come out differently.",
+      ],
+    },
+    {
+      h: "Values that stay harmless",
+      list: [
+        "**IP addresses** come from ranges set aside for examples.",
+        "**Websites** use an example.com address.",
+        "**Password hashes** are random text shaped like bcrypt. No password matches them.",
+        "**Prices** end in .99, .49 or .00, like shop prices.",
+      ],
+    },
+  ],
+  "combine-excel": [
+    {
+      h: "Headings that get paired",
+      table: {
+        head: ["In one file", "In another"],
+        rows: [
+          ["Qty", "Quantity or Kuantiti"],
+          ["Tel", "Mobile"],
+          ["Date", "Tarikh"],
+          ["Amount (RM)", "Jumlah"],
+          ["Cawangan", "Outlet"],
+          ["Customer name", "Client"],
+        ],
+      },
+      after: "Capitals and punctuation don't matter. Check any pair that looks wrong before you save.",
+    },
+    {
+      h: "A column with no partner",
+      p: ["It stays as a column of its own, and is empty for the other files' rows.", "You can move it under another column, or leave it out of the new file."],
+    },
+    {
+      h: "The switches for rows",
+      list: [
+        "**Add a file name column** shows where each row came from.",
+        "**Leave out total rows** stops sums being counted twice.",
+        "**Leave out repeated rows** helps when the same file was sent twice.",
+      ],
+    },
+  ],
+  "split-sheet": [
+    {
+      h: "Ways to split",
+      table: {
+        wrap: true,
+        head: ["How to split", "You get"],
+        rows: [
+          ["By a column", "A file for each value, such as each branch"],
+          ["By date, each month", "Files such as January 2026 and February 2026"],
+          ["By date, each quarter", "Files such as Quarter 1, 2026"],
+          ["By date, each year", "One file for each year"],
+          ["By row count", "Part 1, Part 2 and so on"],
+        ],
+      },
+    },
+    {
+      h: "What the files are called",
+      table: {
+        head: ["File names", "From sales.xlsx"],
+        rows: [
+          ["File name, then value", "sales Penang.xlsx"],
+          ["Value, then file name", "Penang sales.xlsx"],
+          ["Value only", "Penang.xlsx"],
+        ],
+      },
+    },
+    {
+      h: "Totals and odd spellings",
+      p: [
+        "A row whose first words are Total, Grand total or Jumlah is left out.",
+        "Turn off **Join different spellings** if “North” and “north” should stay apart.",
+        "Rows with nothing in the chosen column can also be left out altogether.",
+      ],
+    },
+  ],
+  "compare-sheets": [
+    {
+      h: "What counts as the same",
+      table: {
+        head: ["Older file", "Newer file", "Result"],
+        rows: [
+          ["Tissue", "tissue", "Same"],
+          ["27.5", "27.50", "Same"],
+          ["1,200", "1200", "Same"],
+          ["00417", "417", "Changed"],
+        ],
+      },
+      after: "This is with both switches on. A code that starts with 0 keeps its zeros.",
+    },
+    {
+      h: "Choosing what names a row",
+      p: [
+        "Pick something each row has only once, such as an order number or staff number.",
+        "Names are a poor choice when two people share one.",
+        "**Row number** compares the first row with the first row. Use it only when nothing was added, removed or sorted.",
+      ],
+    },
+    {
+      h: "Before you compare",
+      list: [
+        "Give both files the same headings, since columns are paired by name.",
+        "Under **Columns to compare**, switch off ones that always change, such as a last updated date.",
+        "If the files have messy spaces or dates, [clean them up](/clean-up-sheet) first.",
+      ],
+    },
+  ],
+  "clean-up-sheet": [
+    {
+      h: "Examples of each fix",
+      table: {
+        wrap: true,
+        head: ["In the cell", "After cleaning", "Starts"],
+        rows: [
+          ["1,215.00 stored as text", "The number 1,215.00", "On"],
+          ["3 Apr 2026 typed as text", "A real date", "On"],
+          ["MAPLE STATIONERY", "Maple Stationery", "Off"],
+          ["SITI BINTI ALI", "Siti binti Ali", "Off"],
+          ["+60125550117", "012-555 0117", "Off"],
+        ],
+      },
+      after: "Capitals are changed only under headings that look like names, such as Customer or Supplier.",
+    },
+    {
+      h: "Checking before you save",
+      list: [
+        "Open each kind of problem and read a few before and after.",
+        "Use its switch to leave that whole kind alone.",
+        "Pick how dates should look under **Write dates like**.",
+        "Look at the sheet after the fixes, not only the count.",
+      ],
+    },
+    {
+      h: "Reports with gaps",
+      p: [
+        "Reports often write a branch once and leave the cells below it empty.",
+        "**Empty cells under a heading** copies it down, so you can filter or [split the sheet](/split-sheet) by branch.",
+      ],
+    },
+  ],
+  "match-data": [
+    {
+      h: "How typed answers are read",
+      table: {
+        wrap: true,
+        head: ["Typed", "In your list", "What happens"],
+        rows: [
+          ["kuala  lumpur", "Kuala Lumpur", "Settled for you"],
+          ["PETALING-JAYA", "Petaling Jaya", "Settled for you"],
+          ["Bukan member", "Non-member", "Settled for you"],
+          ["Kuala Lumpor", "Kuala Lumpur", "Suggested, and you say yes"],
+          ["HR", "Human Resources", "Suggested, and you say yes"],
+          ["Johor", "Johor Bahru and Johor Jaya", "You choose"],
+        ],
+      },
+      after: "**Member** is never suggested for **Non-member**, though the two look alike.",
+    },
+    {
+      h: "Setting up the two sheets",
+      list: [
+        "Give each sheet one row of headings.",
+        "Write each name once in your list, so there's one answer to find.",
+        "To bring columns across, both sheets need one in common, such as a staff number.",
+      ],
+    },
+    {
+      h: "Values or formulas",
+      p: [
+        "**Plain values** are the answers themselves. They don't change afterwards.",
+        "**Excel formulas** put INDEX and MATCH on every row, so a change in your list carries through.",
+      ],
+    },
+  ],
+  "charts-from-csv": [
+    {
+      h: "Which chart to pick",
+      table: {
+        head: ["You want to show", "Chart"],
+        rows: [
+          ["Amounts for each group", "Bar"],
+          ["Change over time", "Line"],
+          ["Whether two measurements move together", "Scatter"],
+          ["How spread out each group is", "Box"],
+          ["How often each range of values comes up", "Histogram"],
+        ],
+      },
+    },
+    {
+      h: "Sizes in pixels",
+      table: {
+        head: ["Size", "On paper", "PNG at 300 dpi", "PNG at 600 dpi"],
+        rows: [
+          ["One column", "85 × 64 mm", "1004 × 756", "2008 × 1512"],
+          ["Two columns", "175 × 95 mm", "2067 × 1122", "4134 × 2244"],
+          ["Slide", "254 × 143 mm", "3000 × 1688", "6000 × 3376"],
+        ],
+      },
+    },
+    {
+      h: "What the error bars mean",
+      table: {
+        wrap: true,
+        head: ["Error bars", "What they show"],
+        rows: [
+          ["SD", "How spread out the values are"],
+          ["SE", "How closely the mean is known: SD divided by the square root of the count"],
+          ["95% CI", "A range round the mean, worked out with the t value for your count"],
+        ],
+      },
+      after: "Say in the caption which one you used. For the numbers themselves, try [Statistics calculator](/statistics-calculator).",
     },
   ],
 };

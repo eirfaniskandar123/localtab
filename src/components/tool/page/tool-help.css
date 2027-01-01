@@ -184,6 +184,10 @@
   .tf-read td {
     white-space: nowrap;
   }
+  /* A table of words wraps instead, so no column is hidden off the side. */
+  .tf-read [data-wrap] td {
+    white-space: normal;
+  }
   .tf-others {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 22px;
