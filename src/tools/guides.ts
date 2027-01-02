@@ -3462,12 +3462,14 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
       after: "Check an odd value before you remove it. It may be a typing slip, or it may be real.",
     },
     {
-      h: "Type numbers without commas inside",
+      h: "Commas in and between numbers",
       list: [
-        "Write 1200, not 1,200. A comma separates numbers, so 1,200 is read as 1 and 200.",
-        "Write 1.5, not 1,5.",
+        "`1,200 1,350` is read as 1200 and 1350, because a space or a new line separates them.",
+        "`165,172,180` with no spaces is read as three numbers.",
+        "When a number such as 1,200 could go either way, the note under the box says how it was read.",
+        "Write 1.5, not 1,5. A comma before one or two digits separates numbers.",
         "A `%` sign is fine. A value such as $40 is skipped, and the page says so.",
-        "In a CSV file, a cell written as 1,200 is left out of the column.",
+        "In a CSV file, a cell written as 1,200 counts as 1200. The page lists the cells it leaves out.",
       ],
     },
     {

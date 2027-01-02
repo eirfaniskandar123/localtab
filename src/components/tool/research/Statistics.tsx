@@ -6,6 +6,7 @@ import { CopyMain, Field, Note } from "@/components/tool/creator/parts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
+import { columnNumbers } from "@/lib/data/clean";
 import { decodeText, parseCsv, writeCsv } from "@/lib/data/csv";
 import { downloadBlob } from "@/lib/image/process";
 import { compare, effectWord, parseNumbers, type Summary, summarise } from "@/lib/research/stats";
@@ -18,7 +19,7 @@ const SAMPLE_B = "11.2, 12.8, 9.1, 12.5, 15.4, 10.6, 12.1, 13.9\n9.7, 13.2, 11.4
 const MAX = 50 * 1024 * 1024;
 
 type Mode = "one" | "two";
-type Col = { name: string; text: string; count: number };
+type Col = { name: string; text: string; count: number; left: string[] };
 
 const CONF = [
   { value: "0.9", label: "90%" },
@@ -121,9 +122,8 @@ export function Statistics() {
     const t = parseCsv(text);
     const found: Col[] = t.headers
       .map((name, i) => {
-        const cells = t.rows.map((r) => r[i] ?? "").filter((c) => c.trim() !== "");
-        const nums = cells.filter((c) => parseNumbers(c).nums.length === 1 && !parseNumbers(c).skipped.length);
-        return { name, text: nums.join("\n"), count: nums.length };
+        const { numbers, left } = columnNumbers(t.rows.map((r) => r[i] ?? ""));
+        return { name, text: numbers.join("\n"), count: numbers.length, left };
       })
       .filter((c) => c.count >= 2);
     if (!found.length) return setFileNote(`${f.name} has no column with numbers in it.`);
@@ -147,10 +147,22 @@ export function Statistics() {
     (i === 0 ? setA : setB)(c.text);
   };
 
-  const readHint = (p: { nums: number[]; skipped: string[] }) =>
+  const some = (list: string[]) => `${list.slice(0, 3).join(", ")}${list.length > 3 ? "…" : ""}`;
+  const readAs = ({ as, thousands }: { as: string; thousands: boolean }) => {
+    if (thousands) return ` ${as} is read as ${as.replace(/,/g, "")}. To separate numbers, put a space after each comma.`;
+    const parts = as.split(",");
+    return ` ${as} is read as ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}. For one number, leave out the comma.`;
+  };
+  const readHint = (p: ReturnType<typeof parseNumbers>) =>
     p.nums.length || p.skipped.length
-      ? `${p.nums.length.toLocaleString("en")} numbers.${p.skipped.length ? ` Skipped ${p.skipped.length.toLocaleString("en")} that ${p.skipped.length === 1 ? "isn't a number" : "aren't numbers"}: ${p.skipped.slice(0, 3).join(", ")}${p.skipped.length > 3 ? "…" : ""}` : ""}`
+      ? `${p.nums.length.toLocaleString("en")} ${p.nums.length === 1 ? "number" : "numbers"}.${p.grouped ? readAs(p.grouped) : ""}${p.skipped.length ? ` Skipped ${p.skipped.length.toLocaleString("en")} that ${p.skipped.length === 1 ? "isn't a number" : "aren't numbers"}: ${some(p.skipped)}` : ""}`
       : "Separate them with commas, spaces or new lines.";
+  const leftOut = (name: string) => {
+    const left = cols.find((c) => c.name === name)?.left ?? [];
+    return left.length
+      ? `Left out ${left.length.toLocaleString("en")} ${left.length === 1 ? "cell that isn't a number" : "cells that aren't numbers"}: ${some(left.map((c) => (c.length > 20 ? `${c.slice(0, 20)}…` : c)))}`
+      : undefined;
+  };
 
   // What to show and copy.
   const oneRows = (s: Summary): [string, string, string?][] => [
@@ -246,11 +258,11 @@ export function Statistics() {
           {fileNote && <Note tone="warn">{fileNote}</Note>}
           {cols.length > 0 && (
             <div className="flex flex-col gap-3">
-              <Field label={two ? "Column for the first set" : "Column"}>
+              <Field label={two ? "Column for the first set" : "Column"} hint={leftOut(picked[0])}>
                 <ColumnChips label={two ? "Column for the first set" : "Column"} cols={cols} value={picked[0]} onPick={(v) => pick(0, v)} />
               </Field>
               {two && (
-                <Field label="Column for the second set">
+                <Field label="Column for the second set" hint={leftOut(picked[1])}>
                   <ColumnChips label="Column for the second set" cols={cols} value={picked[1]} onPick={(v) => pick(1, v)} />
                 </Field>
               )}

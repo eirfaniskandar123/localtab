@@ -33,13 +33,30 @@ function valueOf(s: string, comma: boolean): number {
   return POINT.test(t) ? Number(t.replace(/,/g, "")) : NaN;
 }
 
-/** Numbers by value, then words, then empty cells, which stay last in both directions. */
-function sortRows(rows: string[][], col: number, dir: 1 | -1): string[][] {
-  // One cell such as "1,25", which can only be a decimal, says how the whole column is written.
-  const comma = rows.some((r) => {
-    const t = plain(r[col] ?? "");
+/** One cell such as "1,25", which can only be a decimal, says how the whole column is written. */
+const decimalComma = (cells: readonly string[]) =>
+  cells.some((c) => {
+    const t = plain(c);
     return t.includes(",") && COMMA.test(t) && !THOUSANDS.test(t);
   });
+
+/** A column's cells as plain numbers, one value to a cell: "1,200" is 1200. Blank cells don't count, and anything else is listed as left out. */
+export function columnNumbers(cells: readonly string[]): { numbers: string[]; left: string[] } {
+  const comma = decimalComma(cells);
+  const numbers: string[] = [];
+  const left: string[] = [];
+  for (const cell of cells) {
+    const t = plain(cell);
+    if (!t) continue;
+    if (POINT.test(t) && !(comma && t.includes(","))) numbers.push(t.replace(/,/g, "").replace(/%$/, ""));
+    else left.push(cell.trim());
+  }
+  return { numbers, left };
+}
+
+/** Numbers by value, then words, then empty cells, which stay last in both directions. */
+function sortRows(rows: string[][], col: number, dir: 1 | -1): string[][] {
+  const comma = decimalComma(rows.map((r) => r[col] ?? ""));
   return rows
     .map((row) => ({ row, text: row[col] ?? "", n: valueOf(row[col] ?? "", comma) }))
     .sort((a, b) => {

@@ -3,17 +3,44 @@
  * Quartiles use the inclusive method (Excel QUARTILE.INC, Google Sheets QUARTILE, R type 7).
  */
 
-/** Numbers from pasted text: split on spaces, new lines, commas, semicolons and tabs. Anything else is skipped. */
-export function parseNumbers(text: string): { nums: number[]; skipped: string[] } {
+/** Digits in groups of three, such as 1,200 or -12,000.5. */
+const GROUPED = /^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?%?$/;
+/** Grouped digits that a list is unlikely to explain: 1,200 or 12,500 (a short first group), 120,000 or 120,500.5. */
+const THOUSANDS_PROOF = /^[+-]?([1-9]\d?,|[1-9]\d{0,2}(,\d{3})*,0|[1-9]\d{0,2}(,\d{3})+\.)/;
+/** Numbers with a comma between them or inside them, and nothing else. */
+const WITH_COMMA = /^[+-]?[\d.]+(,[\d.]+)+(e[+-]?\d+)?%?$/i;
+/** Grouped digits with something stuck on, such as $1,200 or 1,200kg. */
+const STUCK = /^[^\d,]*\d{1,3}(,\d{3})+(\.\d+)?[^\d,]*$/;
+const minus = (s: string) => s.replace(/^[−–]/, "-");
+
+/**
+ * Numbers from pasted text: split on spaces, new lines, commas, semicolons and tabs. Anything else is skipped.
+ * A comma is read as a thousands separator only when the whole text says so: other things separate the numbers,
+ * every comma sits in a group of three, and one of them can hardly be a list. `grouped` is a number that could
+ * be read either way, and how it was read.
+ */
+export function parseNumbers(text: string): { nums: number[]; skipped: string[]; grouped?: { as: string; thousands: boolean } } {
   const nums: number[] = [];
   const skipped: string[] = [];
-  for (const raw of text.split(/[\s,;]+/)) {
-    if (!raw) continue;
-    const t = raw.replace(/^[−–]/, "-").replace(/%$/, "");
-    if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) nums.push(Number(t));
-    else skipped.push(raw);
+  const tokens = text
+    .split(/[\s;]+/)
+    .map((x) => x.replace(/^,+|,+$/g, ""))
+    .filter(Boolean);
+  const proof = (x: string) => GROUPED.test(minus(x)) && THOUSANDS_PROOF.test(minus(x));
+  const thousands = tokens.length > 1 && tokens.some(proof) && tokens.every((x) => !WITH_COMMA.test(minus(x)) || GROUPED.test(minus(x)));
+  for (const token of tokens) {
+    const whole = GROUPED.test(minus(token));
+    const stuck = !WITH_COMMA.test(minus(token)) && STUCK.test(token);
+    const pieces = whole && thousands ? [token.replace(/,/g, "")] : !whole && stuck ? [token] : token.split(",");
+    for (const raw of pieces) {
+      if (!raw) continue;
+      const t = minus(raw).replace(/%$/, "");
+      if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) nums.push(Number(t));
+      else skipped.push(raw);
+    }
   }
-  return { nums, skipped };
+  const as = tokens.find((x) => proof(x) && (thousands || x.split(",").length <= 3));
+  return as ? { nums, skipped, grouped: { as, thousands } } : { nums, skipped };
 }
 
 /** The value at share p (0 to 1) of a sorted list, inclusive method. */

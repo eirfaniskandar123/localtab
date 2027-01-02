@@ -229,7 +229,7 @@ export function CitationGenerator() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
         <Card label="Add a source">
           <div id="cg-form" className="scroll-mt-24" />
-          <Field id="cg-doi" label="Find a paper by its DOI" hint="Only the DOI is sent, to Crossref, which keeps the details of most journal papers, books and conference papers.">
+          <Field id="cg-lookup" label="Find a paper by its DOI" hint="Only the DOI is sent, to Crossref, which keeps the details of most journal papers, books and conference papers.">
             <form
               className="flex flex-wrap gap-2"
               onSubmit={(e) => {
@@ -237,7 +237,7 @@ export function CitationGenerator() {
                 void lookUp();
               }}
             >
-              <Input id="cg-doi" value={doi} onChange={(e) => setDoi(e.target.value)} placeholder="10.1234/abcd or https://doi.org/…" spellCheck={false} autoComplete="off" className="min-w-0 flex-[1_1_220px]" />
+              <Input id="cg-lookup" value={doi} onChange={(e) => setDoi(e.target.value)} placeholder="10.1234/abcd or https://doi.org/…" spellCheck={false} autoComplete="off" className="min-w-0 flex-[1_1_220px]" />
               <Button type="submit" variant="outline" disabled={look.state === "busy"}>
                 {look.state === "busy" ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Search aria-hidden="true" />}
                 Look up

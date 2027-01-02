@@ -30,6 +30,30 @@ test("Statistics calculator: one set, a CSV column, and comparing two sets", asy
   expect(errors).toEqual([]);
 });
 
+test("Statistics calculator: thousands commas, typed and from a CSV", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/statistics-calculator");
+  const box = page.getByRole("textbox", { name: "Your numbers" });
+  const result = page.getByRole("complementary", { name: "Result" });
+
+  await box.fill("1,200 1,350 980");
+  await expect(page.getByText("3 numbers. 1,200 is read as 1200. To separate numbers, put a space after each comma.")).toBeVisible();
+  await expect(result).toContainText("Sum3,530.00");
+  await box.fill("1,200");
+  await expect(page.getByText("2 numbers. 1,200 is read as 1 and 200. For one number, leave out the comma.")).toBeVisible();
+  await box.fill("165,172,180");
+  await expect(page.getByText("3 numbers.", { exact: true })).toBeVisible();
+
+  const csv = 'item,price,stock\nA,"1,200","120,300"\nB,980,"250,100"\nC,n/a,"99,500"\n';
+  await page.locator('input[type="file"]').setInputFiles({ name: "shop.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await expect(box).toHaveValue("1200\n980");
+  await expect(page.getByText("Left out 1 cell that isn't a number: n/a")).toBeVisible();
+  await page.getByRole("group", { name: "Column" }).getByRole("button", { name: /^stock/ }).click();
+  await expect(box).toHaveValue("120300\n250100\n99500");
+  await expect(page.getByText(/^Left out/)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("Caption helper: counts per app, tidies hashtags, undo, and one app at a time", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/caption-helper");

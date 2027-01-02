@@ -33,7 +33,16 @@ test("Citation generator: looks up a DOI, switches style, keeps the list and sav
   const preview = page.getByRole("main").locator("[aria-live=polite]").first();
   await expect(preview).toContainText("Yusof");
 
+  // Each label leads to its own box, and no ID is used twice.
   const doi = page.getByLabel("Find a paper by its DOI");
+  await page.getByText("Find a paper by its DOI", { exact: true }).click();
+  await expect(doi).toBeFocused();
+  await page.locator("label").filter({ hasText: /^DOI/ }).click();
+  await expect(page.getByRole("textbox", { name: /^DOI/ })).toBeFocused();
+  expect(await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+    return ids.filter((id, i) => ids.indexOf(id) !== i);
+  })).toEqual([]);
   await doi.fill("https://doi.org/10.5555/missing");
   await page.getByRole("button", { name: "Look up" }).click();
   await expect(page.getByRole("status").filter({ hasText: /Crossref/ })).toBeVisible();
