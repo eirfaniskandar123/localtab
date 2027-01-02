@@ -14,7 +14,7 @@ export default function Privacy() {
   return (
     <TextPage
       title="Privacy Policy"
-      updated="29 December 2026"
+      updated="3 January 2027"
       line={
         <>
           LocalTab is designed so that <strong>your files never leave your device</strong>. This policy explains that, and the small amount of data involved in hosting the website
@@ -222,6 +222,10 @@ export default function Privacy() {
               <p>
                 If you write to the address there, your message and email address are used only to answer you and to fix what you reported. The mail is
                 forwarded by Cloudflare and kept in a normal inbox. Ask for it to be deleted at any time.
+              </p>
+              <p>
+                <strong>Request a tool</strong> on the home page sends what you write, and your email address if you add one, to that same inbox
+                through Cloudflare. To stop floods of requests, Cloudflare counts for a minute how many come from your IP address.
               </p>
             </>
           ),

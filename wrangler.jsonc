@@ -1,13 +1,18 @@
-// LocalTab on Cloudflare Workers: the built site (`out/`) served as static files. There is no Worker script, so every
-// request is a free static asset request. Headers and redirects come from out/_headers and out/_redirects.
+// LocalTab on Cloudflare Workers: the built site (`out/`) served as static files, which are free requests. Headers and
+// redirects come from out/_headers and out/_redirects. One address, /api/request, runs worker/index.ts: the footer's
+// "Request a tool" form, which emails the request to the address in the REQUEST_TO secret (see README).
 // Workers Builds runs `npm run build`, then `npx wrangler deploy` on main and `npx wrangler preview` on other branches.
 // `npm run preview` serves the same files locally, with the same headers and redirects (the browser tests use it).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "localtab",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./out",
+    // So the Worker can hand anything that isn't the form back to the files.
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     // /about serves about.html, and /about.html moves to /about.
     "html_handling": "auto-trailing-slash",
     // Unknown addresses get out/404.html with a 404 status.
@@ -22,6 +27,13 @@
   // Preview links for branches, on workers.dev, before anything goes live.
   "workers_dev": true,
   "preview_urls": true,
-  // `npx wrangler preview` needs this block, even empty. Assets and compatibility settings stay at the top level.
-  "previews": {},
+  // Sends the form's email. The address it goes to is a secret, never written here.
+  "send_email": [{ "name": "EMAIL" }],
+  // At most 3 requests a minute from one visitor.
+  "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "270101", "simple": { "limit": 3, "period": 60 } }],
+  // Previews take nothing from above except assets and compatibility settings, so the bindings are repeated.
+  "previews": {
+    "send_email": [{ "name": "EMAIL" }],
+    "ratelimits": [{ "name": "REQUEST_LIMIT", "namespace_id": "270102", "simple": { "limit": 3, "period": 60 } }],
+  },
 }

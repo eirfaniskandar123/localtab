@@ -117,7 +117,17 @@
   font-size: 17px;
   font-weight: 600;
 }
-.ask-pop textarea {
+.ask-pop .ask-second {
+  margin-top: 14px;
+}
+.ask-second span {
+  margin-left: 4px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 400;
+}
+.ask-pop textarea,
+.ask-pop input[type="email"] {
   display: block;
   width: 100%;
   margin-top: 10px;
@@ -130,15 +140,25 @@
   line-height: 1.45;
   resize: none;
 }
-.ask-pop textarea:focus {
+.ask-pop textarea:focus,
+.ask-pop input[type="email"]:focus {
   border-color: var(--foreground);
   box-shadow: 0 0 0 1px var(--foreground);
 }
-.ask-pop textarea[aria-invalid] {
+.ask-pop textarea[aria-invalid],
+.ask-pop input[aria-invalid] {
   border-color: var(--destructive);
 }
 .ask-pop textarea::placeholder {
   color: var(--muted-foreground);
+}
+/* Out of sight and out of reach: only programs that fill in forms find it. */
+.ask-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .ask-note {
   margin: 10px 0 14px;
@@ -354,6 +374,13 @@
     inset: 116px 16px auto;
     width: auto;
     transform-origin: 60px 0;
+  }
+  /* On a short screen the form scrolls inside, so its button is always in reach. */
+  .ask-pop form {
+    max-height: calc(100dvh - 176px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
   }
   .foot-ask > h2 + p {
     margin-top: 12px;

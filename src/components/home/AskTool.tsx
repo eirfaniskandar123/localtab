@@ -3,44 +3,65 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { PencilLine, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { REQUEST_MAX, requestMail } from "@/lib/request";
+import { REPLY_ADDRESS, REQUEST_MAX, REQUEST_PATH, requestMail } from "@/lib/request";
 import { CONTACT_EMAIL } from "@/lib/site";
 
+/** What the line under the fields is saying. "mail" is the way out when sending fails: the person's own email app. */
+type Said = "start" | "empty" | "email" | "sending" | "sent" | "limit" | "failed" | "mail";
+
 /**
- * "Request a tool": a button, and a small form that opens above it. `onWords` gets what is being written while the form is
- * open, and an empty text once the email has opened or the form is closed.
+ * "Request a tool": a button, and a small form that opens above it. The form sends the request itself. `onWords` gets what
+ * is being written while the form is open, and an empty text once it is sent or the form is closed.
  */
 export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; onOpen: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  /** The email was opened with these words. */
-  const [filed, setFiled] = useState(false);
-  const [empty, setEmpty] = useState(false);
+  const [email, setEmail] = useState("");
+  /** A box people can't see. Only programs that fill in forms write in it. */
+  const [trap, setTrap] = useState("");
+  const [said, setSaid] = useState<Said>("start");
   const [copied, setCopied] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
+  const address = useRef<HTMLInputElement>(null);
 
   const turn = (on: boolean) => {
     setOpen(on);
     onOpen(on);
-    setEmpty(false);
     // What isn't sent yet is still there next time.
-    if (on && filed) {
-      setText("");
-      setFiled(false);
-      setCopied("");
-    }
-    onWords(on && !filed ? text : "");
+    if (on && said !== "sending") setSaid("start");
+    onWords(on ? text : "");
   };
-  const send = (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (said === "sending") return;
     if (!text.trim()) {
-      setEmpty(true);
+      setSaid("empty");
       field.current?.focus();
       return;
     }
-    setFiled(true);
-    setCopied("");
+    if (email.trim() && !REPLY_ADDRESS.test(email.trim())) {
+      setSaid("email");
+      address.current?.focus();
+      return;
+    }
+    setSaid("sending");
+    const status = await fetch(REQUEST_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: text.trim(), email: email.trim(), trap }),
+      signal: AbortSignal.timeout(15_000),
+    }).then(
+      (response) => response.status,
+      () => 0,
+    );
+    if (status !== 200) return setSaid(status === 429 ? "limit" : "failed");
+    setSaid("sent");
+    setText("");
     onWords("");
+  };
+  const write = () => {
+    setSaid("mail");
+    setCopied("");
     window.location.href = requestMail(text);
   };
   const copy = () =>
@@ -48,6 +69,8 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
       () => setCopied("Copied."),
       () => setCopied("Copying didn't work. Select the text above and copy it."),
     );
+  /** After a change to either field, an old message no longer fits. */
+  const changed = () => setSaid((was) => (was === "sending" ? was : "start"));
 
   return (
     <Dialog.Root open={open} onOpenChange={turn} modal={false}>
@@ -75,18 +98,48 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
               value={text}
               placeholder="Make a shopping list from my recipes"
               aria-describedby="ask-note"
-              aria-invalid={empty || undefined}
+              aria-invalid={said === "empty" || undefined}
               onChange={(e) => {
                 setText(e.target.value);
-                setFiled(false);
-                setEmpty(false);
+                changed();
                 onWords(e.target.value);
               }}
             />
+            <label htmlFor="ask-email" className="ask-second">
+              Your email <span>optional, for a reply</span>
+            </label>
+            <input
+              ref={address}
+              id="ask-email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              value={email}
+              aria-describedby="ask-note"
+              aria-invalid={said === "email" || undefined}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                changed();
+              }}
+            />
+            <input className="ask-trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} />
             <div id="ask-note" className="ask-note" role="status">
-              {empty ? (
-                "Write what the tool should do first."
-              ) : filed ? (
+              {said === "start" && "Your request goes straight to LocalTab."}
+              {said === "empty" && "Write what the tool should do first."}
+              {said === "email" && "Check the email address, or leave it empty."}
+              {said === "sending" && "Sending your request."}
+              {said === "sent" && "Sent. Thank you for the idea."}
+              {said === "limit" && "You sent a few just now. Wait a minute, then try again."}
+              {said === "failed" && (
+                <>
+                  It didn&apos;t send. Your text is still here. Try again, or{" "}
+                  <button type="button" onClick={write}>
+                    write an email
+                  </button>{" "}
+                  instead.
+                </>
+              )}
+              {said === "mail" && (
                 <>
                   Your email app opens with the request. Press Send there. If nothing opened,{" "}
                   <button type="button" onClick={copy}>
@@ -94,12 +147,10 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
                   </button>{" "}
                   and email it to <span className="whitespace-nowrap">{CONTACT_EMAIL}.</span> {copied}
                 </>
-              ) : (
-                "This opens your email app with the request filled in."
               )}
             </div>
-            <button type="submit" className="ask-send">
-              Write the email
+            <button type="submit" className="ask-send" aria-disabled={said === "sending" || undefined}>
+              {said === "sending" ? "Sending…" : "Send request"}
             </button>
           </form>
           <Dialog.Close className="ask-close" aria-label="Close">

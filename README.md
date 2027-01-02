@@ -134,10 +134,11 @@ Never click your own ads or ask others to.
 
 ## Hosting (Cloudflare)
 
-The site is plain files, built by `npm run build` into `out/` and served by Cloudflare Workers as static assets (`wrangler.jsonc`). There is no Worker script, so requests are free on the free plan. Limits to keep in mind: 20,000 files and 25 MiB per file.
+The site is plain files, built by `npm run build` into `out/` and served by Cloudflare Workers as static assets (`wrangler.jsonc`), so page requests are free on the free plan. The one Worker script, `worker/index.ts`, answers `/api/request` for the footer's "Request a tool" form. Limits to keep in mind: 20,000 files and 25 MiB per file.
 
 - **Headers and redirects**: `src/lib/site-headers.mjs` is the only place to change them. Cloudflare joins two values of the same header with a comma, so `Cache-Control` is only set on narrow paths, and the recorder page removes `Permissions-Policy` (`! Permissions-Policy`) before setting its own.
 - **Builds**: the Worker in the dashboard must be named `localtab`, like `name` in `wrangler.jsonc`. Workers Builds runs `npm run build` on every push. `main` deploys to localtab.cc and www.localtab.cc (`routes` in `wrangler.jsonc`). Other branches get a preview link on workers.dev, sent with `X-Robots-Tag: noindex`.
+- **Request a tool**: the form emails each request through Email Routing to the address in the `REQUEST_TO` secret. It must be a verified destination address, and it is never written in the code. Set it once for the live site, after this code is deployed (`npx wrangler secret put REQUEST_TO`), and once for a branch's preview (`npx wrangler preview secret put REQUEST_TO --name <branch>`). Without it the form offers to write an email instead. To try the form locally, put `REQUEST_TO=someone@example.com` in `.dev.vars`: nothing is sent, and the message is written to a local file.
 - **Dashboard settings** (not in the code):
   - Web Analytics: turn on automatic setup for localtab.cc. The CSP already allows its beacon. If the beacon (`static.cloudflareinsights.com/beacon.min.js`) doesn't show up in the pages, copy the site token from the Web Analytics page into the build variable `NEXT_PUBLIC_CF_BEACON_TOKEN` and rebuild: the site then adds the script itself.
   - Rules → Templates → **Redirect from WWW to root** (301).

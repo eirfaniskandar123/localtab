@@ -131,27 +131,6 @@ test("home: the folder in the footer moves while it is on the screen, and waits 
   await expect(foot).not.toContainText("Bootstrap");
 });
 
-test("home: asking for a tool opens an email with the words in it", async ({ page }) => {
-  await page.goto("/");
-  const foot = page.getByRole("contentinfo");
-  const mails: string[] = [];
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.enable");
-  cdp.on("Page.frameRequestedNavigation", (e) => e.url.startsWith("mailto:") && mails.push(e.url));
-  await expect(async () => {
-    if (!(await foot.getByRole("dialog").count())) await foot.getByRole("button", { name: "Request a tool" }).click();
-    await expect(foot.getByRole("dialog", { name: "Tool request" })).toBeVisible({ timeout: 1000 });
-  }).toPass();
-  await expect(foot.getByLabel("What should it do?")).toBeFocused();
-  await foot.getByRole("button", { name: "Write the email" }).click();
-  await expect(foot.getByText("Write what the tool should do first.")).toBeVisible();
-  await expect(foot.getByLabel("What should it do?")).toBeFocused();
-  await foot.getByLabel("What should it do?").fill("Read a gas meter & save 50%");
-  await foot.getByRole("button", { name: "Write the email" }).click();
-  await expect(foot.getByText("Press Send there.")).toBeVisible();
-  await expect.poll(() => mails).toEqual(["mailto:hello@localtab.cc?subject=Tool%20request&body=Read%20a%20gas%20meter%20%26%20save%2050%25"]);
-});
-
 test("home: the bar comes back at the footer, and its menu lists the sections", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/");
