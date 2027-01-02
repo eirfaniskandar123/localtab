@@ -25,3 +25,23 @@ export async function copyRich(html: string, text: string): Promise<boolean> {
   box.remove();
   return ok;
 }
+
+const FIELDS = "input, textarea, [contenteditable=true]";
+
+/** Pasted words stay in the box you're typing in. A pasted picture goes to the tool, also from a box. */
+export function pasteIsForText(target: EventTarget | null, types: readonly string[] = []): boolean {
+  return !!(target as Element | null)?.closest?.(FIELDS) && types.includes("text/plain");
+}
+
+/** A copied picture arrives as a PNG, so only tools that take a PNG can have a paste button. */
+export const takesPicture = (accept: readonly string[]) => accept.includes("image/png") || accept.includes("image/*");
+
+/** The pictures on the clipboard, as files. */
+export async function picturesIn(items: readonly Pick<ClipboardItem, "types" | "getType">[]): Promise<File[]> {
+  const files: File[] = [];
+  for (const item of items) {
+    const type = item.types.find((t) => t.startsWith("image/"));
+    if (type) files.push(new File([await item.getType(type)], `image.${type.slice(6).replace("+xml", "")}`, { type }));
+  }
+  return files;
+}

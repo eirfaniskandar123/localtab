@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Copy, Download, Image
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkImage, refusedText } from "@/components/tool/file-check";
 import { ColourRow, Main, Range, Settings, SwitchRow } from "@/components/tool/design/parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "@/components/tool/design/use-files";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -317,6 +318,7 @@ export function CarouselMaker() {
                 <ImageIcon /> Choose a photo
               </Button>
             )}
+            {cur.kind === "photo" && <PastePicture onFiles={take} />}
           </Section>
         )}
         <Section title="Look, for every slide">

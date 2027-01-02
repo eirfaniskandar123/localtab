@@ -139,7 +139,8 @@
   color: inherit;
   text-wrap: balance;
 }
-.tf-tool [data-start] button {
+/* "Paste picture" is a button of its own: everywhere else the folder is the "choose" button. */
+.tf-tool [data-start] button:where(:not(.dz-clip)) {
   height: auto;
   margin: 0;
   padding: 0;
@@ -150,8 +151,8 @@
   scale: none;
   transition: none;
 }
-.tf-tool [data-start] button::after,
-.tf-tool .dropzone:not([data-start]) button::after {
+.tf-tool [data-start] button:where(:not(.dz-clip))::after,
+.tf-tool .dropzone:not([data-start]) button:where(:not(.dz-clip))::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -164,10 +165,10 @@
 .tf-tool [data-start] .dz-click {
   display: inline;
 }
-.tf-tool [data-start] button:focus-visible {
+.tf-tool [data-start] button:where(:not(.dz-clip)):focus-visible {
   outline: none;
 }
-.tf-stage:has([data-start] button:focus-visible) {
+.tf-stage:has([data-start] button:where(:not(.dz-clip)):focus-visible) {
   outline: 3px solid var(--foreground);
   outline-offset: 4px;
 }
@@ -176,10 +177,10 @@
   max-width: max(150px, (100svh - 550px) * 1.333);
 }
 /* The picture comes up, to make room for yours. */
-.tf-stage:has([data-start] button:hover) .tf-sheet {
+.tf-stage:has([data-start] button:where(:not(.dz-clip)):hover) .tf-sheet {
   transform: translateY(-7px) rotate(-1.8deg);
 }
-.tf-stage:has([data-start] button:hover) [data-start] {
+.tf-stage:has([data-start] button:where(:not(.dz-clip)):hover) [data-start] {
   background: rgb(255 255 255 / 0.16);
 }
 .tf-stage:has(.tf-tool[data-held] [data-start]) .tf-sheet {
@@ -188,6 +189,20 @@
 .tf-stage:has(.tf-tool[data-held]) [data-start] {
   border-color: var(--on);
   background: rgb(255 255 255 / 0.3);
+}
+/* Above the folder's "choose" layer, under the line of accepted types. */
+.tf-tool .dropzone :is(.dz-clip, .dz-clip-msg) {
+  position: relative;
+  z-index: 1;
+}
+.tf-tool [data-start] :is(.dz-clip, .dz-clip-msg) {
+  order: 2;
+}
+.tf-tool [data-start] .dz-clip {
+  margin-top: 4px;
+}
+.tf-tool .dz-clip-msg {
+  background: var(--card);
 }
 /* Files that were left out */
 .tf-tool:has([data-start]) > div > ul {
@@ -242,12 +257,12 @@
   .tf-tool .dz-tap {
     display: inline;
   }
-  .tf-tool [data-start] button {
+  .tf-tool [data-start] button:where(:not(.dz-clip)) {
     font-size: clamp(21px, 5.4vw, 28px);
     font-weight: 600;
     letter-spacing: -0.03em;
   }
-  .tf-stage:has([data-start] button:active) [data-start] {
+  .tf-stage:has([data-start] button:where(:not(.dz-clip)):active) [data-start] {
     background: rgb(255 255 255 / 0.3);
   }
 }

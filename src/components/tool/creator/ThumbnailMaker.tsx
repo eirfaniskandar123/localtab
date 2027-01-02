@@ -4,6 +4,7 @@ import { Check, Download, Image as ImageIcon, LoaderCircle, Plus, Trash2, Triang
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { checkImage, refusedText } from "@/components/tool/file-check";
 import { ColourRow, Main, Range, Settings, SwitchRow, tileButton } from "@/components/tool/design/parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "@/components/tool/design/use-files";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -489,6 +490,7 @@ export function ThumbnailMaker() {
             <Button variant="outline" onClick={() => choose("photo")} disabled={!pics}>
               <ImageIcon /> Choose a photo
             </Button>
+            {pics && <PastePicture onFiles={(files) => void take(files, "photo")} />}
             <SwitchRow
               id="tm-cut"
               label="Cut out the person"

@@ -195,7 +195,7 @@ export function TextFromPicture() {
     return (
       <div className="flex flex-col gap-4">
         {notes}
-        <Dropzone accept={ACCEPT} onFiles={add} title={opening ? "Opening…" : "Drop a picture with text in it"} noun={["pictures", "pictures"]} hint="Photos, screenshots, scans and scanned PDFs. You can also paste with Ctrl + V. They stay on your device." />
+        <Dropzone accept={ACCEPT} onFiles={add} title={opening ? "Opening…" : "Drop a picture with text in it"} noun={["pictures", "pictures"]} hint="Photos, screenshots, scans and scanned PDFs, all kept on your device · or paste with Ctrl + V" />
         <FirstNote
           names={["find", "read"]}
           busy={opening}

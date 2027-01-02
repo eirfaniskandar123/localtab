@@ -15,6 +15,7 @@ import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { STILL_IMAGES } from "@/tools/registry";
 import { Block, Main, Range, Settings, SwitchRow } from "./parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "./use-files";
 
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -231,6 +232,9 @@ export function ImageCompare() {
           {([0, 1] as const).map((i) => (
             <EmptySlot key={i} which={i} picture={pair[i]} main={i === (pair[0] ? 1 : 0)} onPick={() => pick(i)} />
           ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2 empty:hidden">
+          <PastePicture onFiles={(files) => void add(files, null)} />
         </div>
         <p className="text-center text-sm text-muted-foreground">
           No pictures at hand?{" "}

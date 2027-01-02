@@ -3,6 +3,7 @@
 import { Stamp, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ColourRow, Range, SwitchRow } from "@/components/tool/design/parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "@/components/tool/design/use-files";
 import { checkImage, refusedText } from "@/components/tool/file-check";
 import { Button } from "@/components/ui/button";
@@ -151,6 +152,7 @@ function Editor({ media, onClose }: { media: OpenVideo; onClose: () => void }) {
                     <Button variant="outline" size="sm" onClick={open}>
                       <Upload /> {picture ? "Use another logo" : "Choose your logo"}
                     </Button>
+                    <PastePicture onFiles={(files) => void take(files[0])} />
                   </div>
                 </div>
                 <ErrorNote text={refused} />

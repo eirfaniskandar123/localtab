@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { STILL_IMAGES } from "@/tools/registry";
 import { Block, Main, Range, Settings } from "./parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "./use-files";
 
 /** Big enough to look sharp on the page, small enough to redraw while the slider moves. The download is full size. */
@@ -162,9 +163,12 @@ export function ColorBlindness() {
             ]}
           />
           {isPicture && (
-            <Button variant="outline" onClick={open}>
-              <Upload /> Choose a picture
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={open}>
+                <Upload /> Choose a picture
+              </Button>
+              <PastePicture onFiles={take} size="lg" />
+            </div>
           )}
         </div>
         {error && (

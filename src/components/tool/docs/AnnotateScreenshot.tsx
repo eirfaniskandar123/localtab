@@ -4,10 +4,12 @@ import { Check, Copy, Download, FolderOpen, ImagePlus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card } from "@/components/tool/creator/parts";
 import { Dropzone } from "@/components/tool/Dropzone";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { Button } from "@/components/ui/button";
 import { emptyMarks, type Marks } from "@/lib/annot/annot";
 import { flatten, type Picture, SAMPLE_MARKS, sampleScreenshot } from "@/lib/annot/paint";
 import { decode } from "@/lib/image/decode";
+import { pasteIsForText } from "@/lib/clipboard";
 import { downloadBlob } from "@/lib/image/process";
 import { copyPicture } from "@/lib/image/svg-png";
 import { useHandoff } from "@/lib/store/use-handoff";
@@ -69,7 +71,7 @@ export function AnnotateScreenshot() {
   useEffect(() => {
     if (!shot) return;
     const onPaste = (e: ClipboardEvent) => {
-      if (e.target instanceof Element && e.target.closest("input,textarea,[contenteditable=true]")) return;
+      if (pasteIsForText(e.target, e.clipboardData?.types)) return;
       const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
       if (files.length) {
         e.preventDefault();
@@ -83,7 +85,7 @@ export function AnnotateScreenshot() {
   if (!shot || !marks)
     return (
       <div className="flex flex-col gap-3">
-        <Dropzone accept={STILL_IMAGES} multiple={false} onFiles={load} title="Drop a screenshot here" noun={["a screenshot", "screenshots"]} hint="Or paste one with Ctrl + V. PNG, JPG, WebP or HEIC, up to 50 MB." />
+        <Dropzone accept={STILL_IMAGES} multiple={false} onFiles={load} title="Drop a screenshot here" noun={["a screenshot", "screenshots"]} hint="PNG, JPG, WebP or HEIC, up to 50 MB · or paste with Ctrl + V" />
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
@@ -146,6 +148,7 @@ export function AnnotateScreenshot() {
               <Button variant="ghost" size="lg" onClick={() => fileRef.current?.click()}>
                 <FolderOpen aria-hidden="true" /> Open another
               </Button>
+              <PastePicture onFiles={load} size="lg" quiet />
             </div>
             {msg && (
               <p role="status" className={cn("flex flex-wrap items-center gap-x-2 text-sm", msg.fail ? "text-destructive" : "text-muted-foreground")}>

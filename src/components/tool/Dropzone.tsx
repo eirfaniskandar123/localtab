@@ -2,7 +2,9 @@
 
 import { CloudUpload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { Button } from "@/components/ui/button";
+import { pasteIsForText, takesPicture } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 const NAMES: Record<string, string> = {
@@ -70,8 +72,7 @@ export function Dropzone({
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       // Text pasted into a field stays text. Spreadsheets also put a picture of the cells on the clipboard.
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable) && e.clipboardData?.types.includes("text/plain")) return;
+      if (pasteIsForText(e.target, e.clipboardData?.types)) return;
       const files = Array.from(e.clipboardData?.files ?? []);
       if (files.length) onFiles(files);
     };
@@ -82,6 +83,7 @@ export function Dropzone({
   // Nobody pastes with keys on a phone, so that part of the line can be hidden.
   const paste = " · or paste with Ctrl + V";
   const line = hint ?? `${acceptLabel(accept)} · ${multiple ? "up to 50 files, 50 MB each" : "one file, up to 50 MB"}${paste}`;
+  const clip = takesPicture(accept) && <PastePicture onFiles={(files) => onFiles(multiple ? files : files.slice(0, 1))} />;
 
   const pick = (
     <input
@@ -159,6 +161,7 @@ export function Dropzone({
             <span className="dz-pick">Browse</span>
             <span className="dz-tap hidden">Add more {noun[1]}</span>
           </Button>
+          {clip}
         </>
       ) : (
         <>
@@ -176,6 +179,7 @@ export function Dropzone({
             <span className="dz-click hidden">or click to choose {multiple ? noun[1] : noun[0]}</span>
             <span className="dz-tap hidden">Tap to choose {multiple ? noun[1] : noun[0]}</span>
           </Button>
+          {clip}
         </>
       )}
     </div>

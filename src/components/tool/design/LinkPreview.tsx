@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Section } from "@/tools/image-tools";
 import { STILL_IMAGES } from "@/tools/registry";
 import { Block, CodeOut, ColourRow, Main, Range, Settings } from "./parts";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { useFiles } from "./use-files";
 
 const START: Card = {
@@ -205,6 +206,7 @@ export function LinkPreview() {
               <ImageIcon /> Choose a picture
             </Button>
           )}
+          <PastePicture onFiles={take} />
         </Section>
         <Section title="Words">
           <Field id="lp-title" label="Title">

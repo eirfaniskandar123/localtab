@@ -2,6 +2,7 @@
 
 import { Download, ImageUp, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PastePicture } from "@/components/tool/PastePicture";
 import { Button } from "@/components/ui/button";
 import { canvasToBlob, fileToCanvas } from "@/lib/image/decode";
 import { downloadBlob } from "@/lib/image/process";
@@ -278,6 +279,7 @@ export function SafeZones() {
             <ImageUp aria-hidden="true" />
             Open a picture or video
           </Button>
+          <PastePicture onFiles={(files) => void open(files[0])} size="lg" />
           <input ref={fileRef} type="file" accept="image/*,video/*,.heic,.heif" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => (open(e.target.files?.[0]), (e.target.value = ""))} />
         </div>
         <div className="flex flex-wrap gap-2 border-t border-border pt-4">
