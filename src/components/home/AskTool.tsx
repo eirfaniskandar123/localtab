@@ -129,7 +129,7 @@ export function AskTool({ onWords, onOpen }: { onWords: (text: string) => void; 
               {said === "email" && "Check the email address, or leave it empty."}
               {said === "sending" && "Sending your request."}
               {said === "sent" && "Sent. Thank you for the idea."}
-              {said === "limit" && "You sent a few just now. Wait a minute, then try again."}
+              {said === "limit" && "You sent a few in the last minute. Wait a minute, then try again."}
               {said === "failed" && (
                 <>
                   It didn&apos;t send. Your text is still here. Try again, or{" "}
