@@ -173,6 +173,22 @@ export const TEXT_ART: Record<string, ReactNode> = {
       <Ink d="M12 77h20M37 77h20M62 77h20M87 77h20" c={GREEN} w={4.4} />
     </Sheet>
   ),
+  "token-generator": (
+    <Sheet>
+      <Dark />
+      <Words x={17} y={27} s={12} font={MONO} c={SOFT}>
+        SECRET_KEY=
+      </Words>
+      <Go an="wipe">
+        <Words x={17} y={50} s={16} font={MONO} c="#fff">
+          tk_9fQ2x7
+        </Words>
+        <Words x={17} y={71} s={16} font={MONO} c="#fff">
+          Lm4Rz0aVb
+        </Words>
+      </Go>
+    </Sheet>
+  ),
   "uuid-hash-generator": (
     <Sheet>
       <Words x={60} y={46} s={46} w={700} c={KIND} mid>

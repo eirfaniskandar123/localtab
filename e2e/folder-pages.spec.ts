@@ -70,7 +70,7 @@ const PAGES: [string, string, number][] = [
   ["/design-tools", "Design tools", 12],
   ["/creator-tools", "Creator tools", 26],
   ["/data-tools", "Excel & data tools", 16],
-  ["/text-tools", "Text & code tools", 27],
+  ["/text-tools", "Text & code tools", 28],
   ["/file-tools", "File tools", 6],
   ["/media-tools", "Media tools", 12],
   ["/research-tools", "Research tools", 11],

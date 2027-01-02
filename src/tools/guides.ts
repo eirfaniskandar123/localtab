@@ -1458,6 +1458,35 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
     },
   ],
 
+  "token-generator": [
+    {
+      h: "Which format to pick",
+      table: {
+        head: ["Format", "At its usual length", "Good for"],
+        rows: [
+          ["Letters and numbers", "32 characters, 191 bits", "API keys that people copy by hand"],
+          ["Hex", "32 bytes, 64 characters", "Signing keys and settings files"],
+          ["Base64", "32 bytes, 43 characters when safe for links", "Keys that go in links or headers"],
+        ],
+      },
+    },
+    {
+      h: "What the starting word is for",
+      p: [
+        "A starting word such as `tk_` shows what a key belongs to. It also makes a key easier to find if it ends up in your code by mistake.",
+        "Anyone can see the word, so it adds no strength. Only the random part protects you.",
+      ],
+    },
+    {
+      h: "Keeping a secret safe",
+      list: [
+        "Put it in a settings file that stays off shared code, such as `.env`.",
+        "Give each service its own token.",
+        "Make a new one if it was shown in a chat, a screenshot or a log.",
+      ],
+    },
+  ],
+
   "uuid-hash-generator": [
     {
       h: "Telling hashes apart",

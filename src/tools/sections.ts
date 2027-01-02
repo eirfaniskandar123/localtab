@@ -163,7 +163,7 @@ const RAW: Raw[] = [
       ["Text", ["word-counter", "case-converter", "text-cleaner", "+link-cleaner", "text-compare", "text-from-picture", "lorem-ipsum"]],
       ["Documents", ["docs-builder", "flowchart-maker", "+annotate-screenshot", "markdown-editor"]],
       ["Word files", ["merge-word", "compare-word", "clean-word", "word-to-text", "pictures-from-word", "+word-to-pdf", "+pdf-to-word"]],
-      ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "uuid-hash-generator"]],
+      ["Encode & generate", ["image-to-base64", "encode-decode", "qr-code-generator", "password-generator", "token-generator", "uuid-hash-generator"]],
       ["Developer", ["json-formatter", "regex-tester", "jwt-decoder", "time-converter"]],
     ],
   },

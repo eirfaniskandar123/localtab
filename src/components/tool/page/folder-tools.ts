@@ -11,7 +11,7 @@ export const FILE_TOOLS =
 
 /** You type or pick, and the answer is in the folder: the part of the tool with data-answer (tool-answer.css). */
 export const TYPING_TOOLS =
-  "bibtex-ris-converter calendar-event caption-helper case-converter citation-generator color-blindness-check contrast-checker css-effects csv-to-table email-sms-link encode-decode fancy-text gradient-generator json-formatter json-to-typescript jwt-decoder link-cleaner link-extractor lorem-ipsum password-generator pattern-generator qr-code-generator random-groups regex-tester sample-size-calculator shadow-generator statistics-calculator text-cleaner text-compare time-converter type-scale utm-builder uuid-hash-generator whatsapp-link word-counter".split(
+  "bibtex-ris-converter calendar-event caption-helper case-converter citation-generator color-blindness-check contrast-checker css-effects csv-to-table email-sms-link encode-decode fancy-text gradient-generator json-formatter json-to-typescript jwt-decoder link-cleaner link-extractor lorem-ipsum password-generator pattern-generator qr-code-generator random-groups regex-tester sample-size-calculator shadow-generator statistics-calculator text-cleaner text-compare time-converter token-generator type-scale utm-builder uuid-hash-generator whatsapp-link word-counter".split(
     " ",
   );
 
