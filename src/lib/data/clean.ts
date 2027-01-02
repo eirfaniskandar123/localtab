@@ -20,6 +20,37 @@ export interface Cleaned extends Table {
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
+// The collator reads each run of digits by itself, so it misses minus signs and decimals.
+const POINT = /^[-+]?((\d{1,3}(,\d{3})+|\d+)(\.\d*)?|\.\d+)([eE][-+]?\d+)?%?$/;
+const COMMA = /^[-+]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?%?$/;
+const THOUSANDS = /^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?%?$/;
+const plain = (s: string) => s.trim().replace("−", "-");
+
+/** A cell as a number, or NaN for words. With `comma`, "1.234,5" is read as European Excel writes it. */
+function valueOf(s: string, comma: boolean): number {
+  const t = plain(s).replace(/%$/, "");
+  if (comma && COMMA.test(t)) return Number(t.replace(/\./g, "").replace(",", "."));
+  return POINT.test(t) ? Number(t.replace(/,/g, "")) : NaN;
+}
+
+/** Numbers by value, then words, then empty cells, which stay last in both directions. */
+function sortRows(rows: string[][], col: number, dir: 1 | -1): string[][] {
+  // One cell such as "1,25", which can only be a decimal, says how the whole column is written.
+  const comma = rows.some((r) => {
+    const t = plain(r[col] ?? "");
+    return t.includes(",") && COMMA.test(t) && !THOUSANDS.test(t);
+  });
+  return rows
+    .map((row) => ({ row, text: row[col] ?? "", n: valueOf(row[col] ?? "", comma) }))
+    .sort((a, b) => {
+      if (a.text === "" || b.text === "") return a.text === b.text ? 0 : a.text === "" ? 1 : -1;
+      const words = Number(Number.isNaN(a.n)) - Number(Number.isNaN(b.n));
+      // Equal values fall back to the text, which also tells very long IDs apart.
+      return (words || (a.n - b.n || 0) || collator.compare(a.text, b.text)) * dir;
+    })
+    .map((x) => x.row);
+}
+
 /** Tidies a table in a fixed order: trim, drop empty rows, drop repeats, search, sort, then pick columns. */
 export function cleanTable(t: Table, o: CleanOptions): Cleaned {
   let rows = t.rows;
@@ -48,15 +79,7 @@ export function cleanTable(t: Table, o: CleanOptions): Cleaned {
   const q = o.search.trim().toLowerCase();
   const beforeSearch = rows.length;
   if (q) rows = rows.filter((r) => o.keep.some((i) => (r[i] ?? "").toLowerCase().includes(q)));
-  if (o.sort) {
-    const { col, dir } = o.sort;
-    rows = [...rows].sort((a, b) => {
-      const x = a[col] ?? "";
-      const y = b[col] ?? "";
-      if (x === "" || y === "") return x === y ? 0 : x === "" ? 1 : -1; // empty cells last either way
-      return collator.compare(x, y) * dir;
-    });
-  }
+  if (o.sort) rows = sortRows(rows, o.sort.col, o.sort.dir);
   return {
     headers: o.keep.map((i) => t.headers[i]),
     rows: rows.map((r) => o.keep.map((i) => r[i] ?? "")),

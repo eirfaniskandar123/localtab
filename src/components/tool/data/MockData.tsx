@@ -261,7 +261,7 @@ export function MockData() {
           <CopyOutline text={full} label="Copy" disabled={count > 20_000} />
         </div>
         <p className="text-xs text-muted-foreground">
-          Emails use example.com and phone numbers use +1 555-01xx, numbers set aside for examples, so they can never reach a real person.{count > 20_000 && " Copying is for up to 20,000 rows; download bigger files."}
+          Emails use example.com, example.org or example.net, and phone numbers use +1 555-01xx. All are set aside for examples, so they can never reach a real person.{count > 20_000 && " Copying is for up to 20,000 rows; download bigger files."}
         </p>
       </section>
     </div>

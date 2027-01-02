@@ -2854,7 +2854,7 @@ const ALL_TOOLS: ToolDef[] = [
     details: [
       "Each column has a kind, such as first name, email, city, price or date. Numbers and dates take a range, and any column can leave some cells blank so you can test how your app handles gaps.",
       "Names, cities and postcodes can be English or Malaysian. Malaysian names follow how they're really written, such as bin and binti, a/l and a/p, and Chinese names with the family name first.",
-      "Emails use example.com and phone numbers use +1 555-01xx. Both are set aside for examples, so the data never reaches a real person.",
+      "Emails use example.com, example.org or example.net, and phone numbers use +1 555-01xx. All are set aside for examples, so the data never reaches a real person.",
       "With the same seed you get the same rows each time, which is handy for tests that need to repeat.",
     ],
     faq: [
