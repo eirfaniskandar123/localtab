@@ -249,7 +249,7 @@ test("each step shows what you have chosen in it, and the page has its help", as
   await page.getByRole("button", { name: "Back" }).click();
   await expect(steps.getByRole("button", { name: "Start" })).toHaveAttribute("aria-current", "step");
   const parts = page.getByRole("navigation", { name: "On this page" });
-  await expect(parts.getByRole("link")).toHaveText(["How to use it", "About Theme Builder", "Questions", "Use your theme"]);
+  await expect(parts.getByRole("link")).toHaveText(["How to use it", "About Theme Builder", "Good to know", "What lands in your project", "Making the file smaller", "After you replace the file", "Questions", "Use your theme"]);
   await expect(page.locator("#main").getByRole("link", { name: /^Add ui\.css to your project/ })).toHaveAttribute("href", "/components/install");
 });
 
