@@ -7,6 +7,7 @@ import { HomeBar } from "@/components/home/HomeBar";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { shadesOf } from "@/components/home/shades";
 import { Ad } from "@/components/site/Ad";
+import { ToolGuide } from "@/components/tool/ToolGuide";
 import { GROUPS, UI_COMPONENTS } from "@/lib/ui-theme/components";
 import { DRAWINGS, SUMMARIES } from "@/lib/ui-theme/overview";
 import { UTILITY_PAGES, utilityHref } from "@/lib/ui-theme/utility-pages";
@@ -14,6 +15,7 @@ import { RELEASES, UI_VERSION } from "@/lib/ui-theme/versions";
 import { Finder } from "./Finder";
 import "@/components/folder/folder-page.css";
 import "@/components/bootstrap/bootstrap-page.css";
+import "@/components/tool/page/tool-help.css";
 import "./components-page.css";
 
 const COUNT = UI_COMPONENTS.length;
@@ -114,6 +116,13 @@ export function ComponentsHome() {
             </li>
           </Part>
         </Finder>
+        <section className="bp-part cp-know" aria-labelledby="good-to-know">
+          <Rule />
+          <h2 id="good-to-know">Good to know</h2>
+          <div className="tf-read">
+            <ToolGuide slug="components" under />
+          </div>
+        </section>
         <div className="cp-end">
           <Rule />
           <Ad />

@@ -67,9 +67,9 @@ function Part({ part, under }: { part: GuidePart; under?: boolean }) {
 }
 
 /** The longer guide under a tool: measured results, worked examples and limits. Nothing when the tool has none. */
-export function ToolGuide({ slug }: { slug: string }) {
+export function ToolGuide({ slug, under }: { slug: string; under?: boolean }) {
   const parts = GUIDES[slug];
-  return parts ? <GuideParts parts={parts} /> : null;
+  return parts ? <GuideParts parts={parts} under={under} /> : null;
 }
 
 /** With `under`, the parts stand under a heading of their own, and each has an address. */

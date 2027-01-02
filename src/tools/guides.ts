@@ -3016,4 +3016,1101 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
       after: "Say in the caption which one you used. For the numbers themselves, try [Statistics calculator](/statistics-calculator).",
     },
   ],
+
+  "link-cleaner": [
+    {
+      h: "What comes off and what stays",
+      table: {
+        wrap: true,
+        head: ["Link from", "Removed", "Kept"],
+        rows: [
+          ["**YouTube**", "`si`, `feature`, `pp`", "The video and its start time, `t`"],
+          ["**X**", "`s`, `t`", "The post's address"],
+          ["**Amazon**", "`qid`, `sr`, `th` and the `/ref=` ending", "The product code"],
+          ["**Spotify**", "`si`, `context`", "The track or list"],
+        ],
+      },
+      after: "`utm_` tags, `fbclid`, `gclid` and the like come off links from any site. A setting the tool doesn't know stays.",
+    },
+    {
+      h: "Redirect links it opens",
+      p: ["Some sites wrap a link in one of their own, to count the click. The real address is inside, so the tool reads it out."],
+      list: [
+        "**Google** search results.",
+        "**Facebook**, **Messenger** and **Instagram** outside links.",
+        "**Reddit**, **YouTube**, **LinkedIn** and **Tumblr** outside links.",
+      ],
+      after: "A short link such as a bit.ly one stays as it is, because its address isn't written inside it.",
+    },
+    {
+      h: "Cleaning a whole message",
+      p: [
+        "The words around your links come out as they went in, with their commas and full stops.",
+        "A part after `#` usually points to a place on the page, so it stays. Tracking written there comes off.",
+      ],
+    },
+  ],
+
+  "utm-builder": [
+    {
+      h: "How your words are written",
+      table: {
+        wrap: true,
+        head: ["You type", "Spaces become", "In the link"],
+        rows: [
+          ["News Letter", "Underscore", "`news_letter`"],
+          ["Winter Sale", "Dash", "`winter-sale`"],
+          ["Winter sale", "%20", "`winter%20sale`"],
+        ],
+      },
+      after: "Spaces at the start and end are trimmed. A character such as `&` is written as `%26`, so it can't break the link.",
+    },
+    {
+      h: "Names that sort well later",
+      p: ["These are suggestions. What matters most is using the same pair every time."],
+      table: {
+        wrap: true,
+        head: ["Where the link goes", "Source", "Medium"],
+        rows: [
+          ["Your email newsletter", "newsletter", "email"],
+          ["A post on Instagram", "instagram", "social"],
+          ["A paid search link", "google", "paid"],
+          ["A poster with a QR code", "poster", "qr"],
+        ],
+      },
+    },
+    {
+      h: "Links that already have settings",
+      list: [
+        "Your tags go after the settings the link already has, and before any `#` part.",
+        "Old `utm_` tags for these five names are replaced, and a note says which.",
+        "A link typed without `https://` gets it added.",
+      ],
+    },
+  ],
+
+  "whatsapp-link": [
+    {
+      h: "How your number is written",
+      p: ["Here is what ends up in the link when Malaysia is the country picked."],
+      table: {
+        head: ["You type", "In the link"],
+        mono: true,
+        rows: [
+          ["012-345 6789", "wa.me/60123456789"],
+          ["+44 7700 900123", "wa.me/447700900123"],
+          ["0044 7700 900123", "wa.me/447700900123"],
+        ],
+      },
+      after: "The country box starts on your device's region. A number that begins with `+` or `00` keeps its own country code.",
+    },
+    {
+      h: "Before you print the code",
+      list: [
+        "The number is written into the link. If you change numbers, make a new link and a new QR code.",
+        "Anyone who has the link can see your number in it.",
+        "Use **Test it** first, and check that the chat opens with the right person.",
+      ],
+    },
+    {
+      h: "What the message looks like inside",
+      p: ["Spaces become `%20` and a new line becomes `%0A`. That looks odd in the link, but the chat shows your words as you typed them."],
+    },
+  ],
+
+  "email-sms-link": [
+    {
+      h: "What an email link holds",
+      p: ["This one writes to two people, with a subject. The parts after `?` fill in the new email."],
+      code: "mailto:hello@example.com,sales@example.com?subject=Order%2012",
+      after: "Commas, semicolons or spaces between addresses all work. The link is written with commas.",
+    },
+    {
+      h: "Which format to copy",
+      table: {
+        wrap: true,
+        head: ["Where it goes", "Copy as"],
+        rows: [
+          ["A link-in-bio page or a QR code", "**Link**"],
+          ["A web page you edit as code", "**HTML**"],
+          ["A README or a notes app that reads Markdown", "**Markdown**"],
+        ],
+      },
+      after: "Without link text of your own, the HTML and Markdown links get ready-made words. Type your own if those don’t fit.",
+    },
+    {
+      h: "What others can read",
+      p: [
+        "An address in a link can be read by anyone who has the page, including programs that collect addresses for spam.",
+        "For a public page, consider an address you keep for enquiries only.",
+      ],
+    },
+  ],
+
+  "calendar-event": [
+    {
+      h: "Which parts each way carries",
+      table: {
+        head: ["Way", "Repeats", "Reminder"],
+        rows: [
+          [".ics file", "Yes", "Yes"],
+          ["Google Calendar link", "Yes", "No"],
+          ["Outlook.com link", "No", "No"],
+        ],
+      },
+      after: "When people add the event from a link, they set their own reminder.",
+    },
+    {
+      h: "How times are saved",
+      list: [
+        "**A one-off event** is saved as one moment, so each calendar shows it in its own time zone.",
+        "**A repeating event** keeps the zone you picked, so 18:00 stays 18:00 after a clock change.",
+        "**An all-day event** has dates and no times.",
+      ],
+    },
+    {
+      h: "Repeats have no end date",
+      p: [
+        "A weekly event in the file repeats until someone deletes the series in their calendar.",
+        "For a course with six sessions, put the last date in the details, so people know when to remove it.",
+      ],
+    },
+  ],
+
+  "link-extractor": [
+    {
+      h: "What counts as a link",
+      table: {
+        wrap: true,
+        head: ["In your text", "Found"],
+        rows: [
+          ["An address that starts with `https://` or `http://`", "Yes"],
+          ["One that starts with `www.`", "Yes, with `https://` added"],
+          ["A bare name such as example.com", "No"],
+          ["An email address", "With **Include email addresses** on"],
+        ],
+      },
+      after: "A full stop or comma at the end of a sentence is left off the link.",
+    },
+    {
+      h: "When two links look the same",
+      p: [
+        "Addresses have to match letter for letter to count once. A slash at the end makes a second link.",
+        "Turn on **Clean tracking too** when the same page was shared with different tags.",
+      ],
+    },
+    {
+      h: "What the CSV file holds",
+      list: [
+        "Three columns: the link, its site, and how many times it was found.",
+        "The site is written without `www.`.",
+        "With **Only links to** set to example.com, links to blog.example.com stay too.",
+      ],
+    },
+  ],
+
+  "fancy-text": [
+    {
+      h: "What each style changes",
+      table: {
+        wrap: true,
+        head: ["Styles", "Changes"],
+        rows: [
+          ["Bold, Bold sans, Outline, Typewriter, Circles", "Letters and numbers"],
+          ["Italic, Bold italic, Script, Gothic, Small caps", "Letters only"],
+          ["Squares", "Letters, all as capitals"],
+          ["Wide", "Letters, numbers, punctuation and spaces"],
+          ["Upside down", "Letters, numbers and some punctuation, in reverse order"],
+        ],
+      },
+      after: "Strikethrough and Underline add a line to the characters you typed, including accented letters.",
+    },
+    {
+      h: "Where to keep plain letters",
+      p: ["A fancy letter is a different character from the plain one, even when it looks alike. Keep these plain:"],
+      list: ["Usernames and handles.", "Hashtags.", "Links and email addresses.", "Your shop or product name, so people can search for it."],
+    },
+  ],
+
+  "caption-helper": [
+    {
+      h: "How X counts differently",
+      table: {
+        head: ["In the caption", "Most apps", "X"],
+        rows: [
+          ["One plain letter", "1", "1"],
+          ["One emoji or flag", "1", "2"],
+          ["One Chinese character", "1", "2"],
+          ["A link 57 characters long", "57", "23"],
+        ],
+      },
+    },
+    {
+      h: "What the hashtag buttons do",
+      list: [
+        "**Remove repeats** keeps the first of each tag. Capitals don't matter.",
+        "**Move to the end** puts every tag on one line under your text.",
+        "**Remove all** takes every tag out.",
+        "**Undo** steps back through your last 20 changes from these buttons.",
+      ],
+    },
+    {
+      h: "Room for the blank lines",
+      p: [
+        "With **Keep blank lines when you paste** on, the copied caption gets one extra character on each blank line.",
+        "The bars don't count those, so leave a little room when a caption is close to the limit.",
+      ],
+    },
+  ],
+
+  "safe-zones": [
+    {
+      h: "Starting sizes for each choice",
+      p: ["All are in pixels. The five video choices are 1080 × 1920."],
+      table: {
+        head: ["Choice", "Top, bottom", "Left, right"],
+        rows: [
+          ["All short video apps", "260, 260", "90, 90"],
+          ["TikTok", "108, 320", "60, 120"],
+          ["Instagram Reels", "210, 310", "60, 84"],
+          ["YouTube Shorts", "120, 300", "48, 96"],
+          ["Stories", "250, 250", "64, 64"],
+        ],
+      },
+      after: "**Feed post 4:5** is 1080 × 1350 and only trims the sides, by 34 pixels each.",
+    },
+    {
+      h: "Guide or preview",
+      list: [
+        "**Download guide** gives the zones alone, on a see-through background. Use it as a layer in your editor.",
+        "**Save preview** gives your picture with the zones on top. Send it to someone to show what gets covered.",
+      ],
+    },
+    {
+      h: "When your video has another shape",
+      p: [
+        "A picture or video that isn't 9:16 fills the screen and loses its edges, as it does in the apps. A note shows your size.",
+        "To keep the whole picture, change its shape first with [Vertical video](/vertical-video) or [Social media sizes](/social-media-sizes).",
+      ],
+    },
+  ],
+
+  "thumbnail-maker": [
+    {
+      h: "What the four checks measure",
+      table: {
+        wrap: true,
+        head: ["Check", "Passes when"],
+        rows: [
+          ["Number of words", "There are 5 or fewer. A big number counts as one."],
+          ["Size of the letters", "All words fit, at about 84 pixels or more on the 1280 × 720 picture."],
+          ["Contrast", "The words stand out from the background, outline or box."],
+          ["Video length", "No words sit in the bottom right corner, where YouTube shows the length."],
+        ],
+      },
+      after: "A failed check is advice. You can still download the picture.",
+    },
+    {
+      h: "What the download holds",
+      list: [
+        "One version gives **thumbnail.jpg**.",
+        "Two or three versions give a ZIP, named thumbnail-a.jpg, thumbnail-b.jpg and so on.",
+        "Pictures are JPG at 94% quality, in the size you picked.",
+      ],
+    },
+    {
+      h: "Photos that cut out well",
+      p: [
+        "A person who stands clear of the background works best, with even light and the whole head in the picture.",
+        "Check the hair and hands after the cut-out. If they look rough, turn **Cut out the person** off.",
+      ],
+    },
+  ],
+
+  "carousel-maker": [
+    {
+      h: "How your text picks the slide type",
+      table: {
+        wrap: true,
+        head: ["In your text", "The slide becomes"],
+        rows: [
+          ["The first block", "Cover"],
+          ["Lines that start with `-`, `•` or `*`", "List"],
+          ["A title that starts with a quote mark", "Quote"],
+          ["The last block, with three slides or more", "Last slide"],
+          ["Anything else", "Point"],
+        ],
+      },
+      after: "You can change a slide's type by hand, and it keeps your choice.",
+    },
+    {
+      h: "When a slide has too many words",
+      p: [
+        "The letters shrink to fit. If the words still don't fit, the page says so.",
+        "Split a long slide in two. One idea a slide is easier to read on a phone.",
+      ],
+    },
+    {
+      h: "Files for each app",
+      list: [
+        "**Instagram:** PNG pictures, named slide-01.png onwards, in a ZIP.",
+        "**LinkedIn:** one PDF, with one page a slide. Photo slides are saved as JPG inside it, to keep the file small.",
+      ],
+    },
+  ],
+
+  "feed-planner": [
+    {
+      h: "How the days are picked",
+      p: [
+        "The planned post lowest in the grid goes up first, on the next day you post on. The one above it takes the day after that.",
+        "Days that have passed are skipped, so marking a post as posted never leaves the next one on an old date.",
+      ],
+      after: "A new plan starts with Monday, Wednesday and Friday at 18:00.",
+    },
+    {
+      h: "What's in the calendar file",
+      list: [
+        "One event for each planned post, 15 minutes long.",
+        "The title is the first line of your caption, and the whole caption is in the details.",
+        "No reminder is set. Add one in your calendar if you want an alert.",
+      ],
+      after: "Each event keeps its identity, so adding a newer file should update it, not copy it.",
+    },
+    {
+      h: "Before you clear your browser",
+      p: [
+        "The plan is kept in this browser only. Download your photos and captions before you clear site data or change devices.",
+      ],
+    },
+  ],
+
+  "random-groups": [
+    {
+      h: "What 23 names turn into",
+      table: {
+        wrap: true,
+        head: ["You ask for", "Group sizes"],
+        rows: [
+          ["4 groups", "6, 6, 6, 5"],
+          ["At most 5 people in each group", "5, 5, 5, 4, 4"],
+        ],
+      },
+    },
+    {
+      h: "Keep a copy of the split",
+      p: [
+        "Each press of the button makes a new split, and the old one isn't kept. Copy or download it before you press again.",
+        "If you need to show how it was made, save the CSV with the date in its name.",
+      ],
+    },
+    {
+      h: "Balancing study groups",
+      p: [
+        "A plain random split doesn't balance age, sex or anything else.",
+        "To balance one of these, split each set of people on its own, then join the results. Researchers call this stratified randomisation.",
+      ],
+    },
+  ],
+
+  "sample-size-calculator": [
+    {
+      h: "Answers needed at 95% confidence",
+      p: ["These use an expected answer of 50%."],
+      table: {
+        head: ["Margin", "Large group", "2,000 people", "500 people"],
+        rows: [
+          ["±10%", "97", "92", "81"],
+          ["±5%", "385", "323", "218"],
+          ["±3%", "1,068", "697", "341"],
+        ],
+      },
+    },
+    {
+      h: "Small changes need many people",
+      p: ["Each group needs this many, from a rate of 10% now, at 95% confidence and 80% power."],
+      table: {
+        head: ["Change to find", "In each group"],
+        rows: [
+          ["10% to 15%", "686"],
+          ["10% to 12%", "3,841"],
+          ["10% to 11%", "14,751"],
+        ],
+      },
+    },
+    {
+      h: "Answers, not invitations",
+      p: [
+        "The number you need is the number of finished answers. Set **Response rate** to see how many people to ask.",
+        "With 1,200 people, ±5% and a 30% response rate, you need 292 answers, so ask 974.",
+      ],
+    },
+  ],
+
+  "statistics-calculator": [
+    {
+      h: "What one odd value does",
+      p: ["Change one number in a set of five, from 16 to 95."],
+      table: {
+        head: ["Measure", "12 14 15 13 16", "12 14 15 13 95"],
+        rows: [
+          ["Mean", "14", "29.8"],
+          ["Median", "14", "14"],
+          ["Standard deviation", "1.58", "36.47"],
+        ],
+      },
+      after: "Check an odd value before you remove it. It may be a typing slip, or it may be real.",
+    },
+    {
+      h: "Type numbers without commas inside",
+      list: [
+        "Write 1200, not 1,200. A comma separates numbers, so 1,200 is read as 1 and 200.",
+        "Write 1.5, not 1,5.",
+        "A `%` sign is fine. A value such as $40 is skipped, and the page says so.",
+        "In a CSV file, a cell written as 1,200 is left out of the column.",
+      ],
+    },
+    {
+      h: "Why pairing matters",
+      p: [
+        "Take 10, 12, 14, 16, 18 before, and 11, 13, 16, 17, 20 after.",
+        "As two separate groups, p is about 0.53. As the same people measured twice, p is about 0.005.",
+        "Pick the option that matches how you collected the numbers, not the one with the smaller p.",
+      ],
+    },
+  ],
+
+  "pixel-profile-maker": [
+    {
+      h: "Keyboard shortcuts",
+      table: {
+        head: ["Key", "What it does"],
+        rows: [
+          ["B", "Pencil"],
+          ["E", "Eraser"],
+          ["G", "Fill an area"],
+          ["I", "Pick a colour from the drawing"],
+          ["M", "Mirror on or off"],
+          ["Ctrl Z", "Undo. Add Shift to redo."],
+        ],
+      },
+      after: "On a Mac, use the Cmd key in place of Ctrl.",
+    },
+    {
+      h: "Changing the grid size",
+      p: [
+        "Going from 16 to 32 splits every pixel into four, so the drawing looks the same and you can add detail.",
+        "Going back to 16 keeps one of each four, so fine lines can vanish. Undo brings them back.",
+      ],
+    },
+    {
+      h: "Empty squares and round pictures",
+      p: [
+        "A square you erase stays see-through in the PNG. Some apps show that as white or black.",
+        "**Round** cuts the corners away. Many apps crop to a circle anyway, so keep eyes and ears away from the corners.",
+      ],
+    },
+  ],
+
+  "icon-refactor": [
+    {
+      h: "One-colour sets",
+      table: {
+        wrap: true,
+        head: ["Set", "Colour", "Sizes"],
+        rows: [
+          ["Tab bar", "Black", "25, 50 and 75 px"],
+          ["Notification", "White", "24 to 96 px"],
+          ["Toolbar", "Near black, `#111827`", "16 to 48 px"],
+        ],
+      },
+      after: "These use only the shape of your picture, so a simple logo reads best. A plain background around it is taken out first.",
+    },
+    {
+      h: "What your starting image needs",
+      list: [
+        "**PNG, JPG, SVG or WebP**, up to 15 MB.",
+        "At least 512 × 512 pixels, or an SVG. Under 64 pixels is refused.",
+        "A wide or tall picture can be cropped and placed in the edit step.",
+      ],
+    },
+    {
+      h: "Recent files",
+      p: [
+        "Up to five recent images are kept in this browser, so you can open one again. Images of 1.5 MB or more aren't kept.",
+        "On a shared computer, clear this site's data in your browser when you finish.",
+      ],
+    },
+  ],
+
+  "theme-builder": [
+    {
+      h: "What lands in your project",
+      table: {
+        wrap: true,
+        head: ["File", "When you get it"],
+        rows: [
+          ["`public/css/ui.css`", "Always. With **Minified** on, it's `ui.min.css`."],
+          ["`public/js/ui.js`", "When something you kept needs it, such as a select menu."],
+          ["`public/css/fonts/`", "When you upload your own font."],
+          ["`app.blade.php`", "Only if you download the starter layout."],
+        ],
+      },
+      after: "With more than one file, the download is a ZIP with the folders already in place.",
+    },
+    {
+      h: "Making the file smaller",
+      list: [
+        "**Only what my page uses** reads a page you give it and ticks what that page needs.",
+        "**Let me pick** lets you untick components and classes you don't use.",
+        "**Minified** takes out spaces and comments. It's smaller, and harder to read.",
+        "A page you add later may need more. Open your file here again and tick it.",
+      ],
+    },
+    {
+      h: "After you replace the file",
+      p: [
+        "A browser may keep the old ui.css for a while. If a page looks the same, reload it without the cache.",
+        "Keep a copy of the old file until your pages look right.",
+      ],
+    },
+  ],
+
+  "components": [
+    {
+      h: "Blade or plain HTML",
+      table: {
+        wrap: true,
+        head: ["Your project", "What you copy"],
+        rows: [
+          ["Laravel", "The component's file once, then its tag, such as `<x-ui.button>`, on any page."],
+          ["Plain HTML or another back end", "The HTML of the example, where you want it."],
+        ],
+      },
+    },
+    {
+      h: "Using your own folder name",
+      p: [
+        "Blade files go in `resources/views/components/ui` by default, and tags start with `x-ui.`.",
+        "If your project already has a `ui` folder, type another name on a component's page. The paths and tags in the code change to match.",
+      ],
+    },
+    {
+      h: "Updating later",
+      p: [
+        "The **What's new** page in the components docs lists the changes in each version of ui.css.",
+        "Replace ui.css, and ui.js if you use it. Then copy again only the Blade files for components that changed.",
+      ],
+    },
+  ],
+
+  "icons": [
+    {
+      h: "Adding icons to a file you have",
+      list: [
+        "Open your file on this page, tick the new icons and download it again.",
+        "Or copy the new lines and paste them above `</svg>` at the end of your file.",
+        "To take an icon out, untick it and download the whole file.",
+      ],
+    },
+    {
+      h: "What's in ui-icons.min.svg",
+      p: [
+        "Each icon is one line, named `ui-i-` and then the icon's name. A page draws only the icons it calls.",
+        "A short licence note sits at the top. Keep it in the file.",
+      ],
+    },
+    {
+      h: "Text for screen readers",
+      table: {
+        wrap: true,
+        head: ["The icon", "What to add"],
+        rows: [
+          ["Sits beside words that say the same", "Nothing. Leave it hidden from screen readers."],
+          ["Stands alone, such as in a button with no text", "A `label` that says what it does"],
+        ],
+      },
+    },
+  ],
+
+  "color-palette": [
+    {
+      h: "How the colours are picked",
+      p: [
+        "The picture is made smaller first, then similar pixels are gathered into groups. Each group becomes one colour, with its share of the picture.",
+        "See-through pixels are left out, so the empty area around a logo doesn't count. The same picture gives the same colours every time.",
+        "You can get fewer colours than you asked for. A flat logo with three colours has only three to give.",
+      ],
+    },
+    {
+      h: "What the export looks like",
+      table: {
+        wrap: true,
+        head: ["Format", "What you get"],
+        rows: [
+          ["CSS", "Variables named `--color-1`, `--color-2` and so on"],
+          ["SCSS", "Variables named `$color-1`, `$color-2` and so on"],
+          ["JSON", "A list with each colour's HEX, RGB and share of the picture"],
+        ],
+      },
+      after: "The numbers follow the order on screen, so `1` is the colour that covers the most.",
+    },
+  ],
+
+  "contrast-checker": [
+    {
+      h: "Pairs worth knowing",
+      table: {
+        wrap: true,
+        head: ["Pair", "Ratio", "Normal text at AA"],
+        rows: [
+          ["`#767676` grey on white", "4.54", "Passes"],
+          ["`#777777` grey on white", "4.47", "Fails"],
+          ["`#949494` grey on white", "3.03", "Fails. Large text passes."],
+          ["White on `#2563eb` blue", "5.16", "Passes"],
+          ["White on `#16a34a` green", "3.29", "Fails. Large text passes."],
+        ],
+      },
+      after: "Two greys that look the same can fall on different sides of the line, so check the exact code.",
+    },
+    {
+      h: "When there is no passing colour",
+      p: [
+        "A middle grey or a middle-toned background limits how high the ratio can go. On `#808080`, neither white nor black text reaches 7 to 1.",
+        "Make the background lighter or darker then, and check again.",
+      ],
+    },
+    {
+      h: "Text over a picture",
+      p: ["The ratio compares two flat colours. For text on a photo or a gradient, check it against the lightest spot and the darkest spot behind it."],
+    },
+  ],
+
+  "gradient-generator": [
+    {
+      h: "What the angle means",
+      table: {
+        wrap: true,
+        head: ["Angle", "A linear gradient runs"],
+        rows: [
+          ["0°", "From the bottom to the top"],
+          ["90°", "From left to right"],
+          ["135°", "From the top left towards the bottom right"],
+          ["180°", "From the top to the bottom"],
+        ],
+      },
+    },
+    {
+      h: "Sharp edges and stripes",
+      p: [
+        "Give two colours the same position to get a hard edge in place of a blend. Two colours that both sit at 50% split a box into two halves.",
+        "Repeat that with more colours to make stripes, up to the limit of 8.",
+      ],
+    },
+  ],
+
+  "shadow-generator": [
+    {
+      h: "What the sliders do",
+      table: {
+        wrap: true,
+        head: ["Slider", "What it changes"],
+        rows: [
+          ["Across", "Moves the shadow right, or left below zero"],
+          ["Down", "Moves the shadow down, or up below zero"],
+          ["Blur", "How soft the edge is. Zero gives a sharp copy of the box."],
+          ["Spread", "Makes the shadow bigger or smaller than the box"],
+          ["Opacity", "How strongly the shadow shows"],
+        ],
+      },
+    },
+    {
+      h: "One light for the whole page",
+      p: [
+        "Keep **Across** and **Down** pointing the same way on every shadow of a page. Mixed directions look like several lamps.",
+        "To show that something is higher, raise **Down** and **Blur** together.",
+      ],
+    },
+  ],
+
+  "css-effects": [
+    {
+      h: "What each effect needs",
+      table: {
+        wrap: true,
+        head: ["Effect", "Before you use it"],
+        rows: [
+          ["Glass", "A photo, a gradient or shapes behind the element"],
+          ["Soft shadows", "A page in the same colour as the element"],
+          ["Gradient border", "One flat colour inside the box, which you pick"],
+          ["Gradient text", "Large, bold words, so the colours can be seen"],
+          ["Hover lift", "A link or a button, so the keyboard can reach it too"],
+        ],
+      },
+    },
+    {
+      h: "Putting the class on your page",
+      p: ["Paste the code into your stylesheet, then add the class to the element."],
+      code: '<div class="glass">\n  Your content\n</div>',
+      after: "The class sets the look only. Add your own `padding` and width.",
+    },
+  ],
+
+  "type-scale": [
+    {
+      h: "The sizes it starts with",
+      p: ["These are the sizes before you change anything: 16px body text on a phone, 18px on a desktop."],
+      table: {
+        head: ["Name", "Phone", "Desktop"],
+        rows: [
+          ["xs", "11.1px", "11.5px"],
+          ["sm", "13.3px", "14.4px"],
+          ["base", "16px", "18px"],
+          ["lg", "19.2px", "22.5px"],
+          ["xl", "23px", "28.1px"],
+          ["2xl", "27.6px", "35.2px"],
+          ["3xl", "33.2px", "43.9px"],
+        ],
+      },
+      after: "Use `base` for paragraphs, the smaller names for notes and labels, and the larger ones for headings.",
+    },
+    {
+      h: "Warnings you may see",
+      list: [
+        "The smallest size is under 11px. Ask for fewer small sizes, or start from bigger body text.",
+        "A size grows more than 2.5 times between the two screens. Zooming may then not make it bigger, so bring the two steps closer.",
+      ],
+    },
+  ],
+
+  "pattern-generator": [
+    {
+      h: "Download sizes",
+      table: {
+        head: ["Size", "Pixels"],
+        rows: [
+          ["Desktop", "1920 × 1080"],
+          ["Phone", "1080 × 1920"],
+          ["Square post", "1080 × 1080"],
+          ["Large screen", "2560 × 1440"],
+        ],
+      },
+    },
+    {
+      h: "On a bigger box",
+      p: [
+        "A bigger box shows more tiles, not bigger ones, so the CSS looks the same on a phone and a wide screen.",
+        "To make the shapes larger, raise the spacing and copy the code again.",
+      ],
+    },
+  ],
+
+  "color-blindness-check": [
+    {
+      h: "Pairs that catch people out",
+      p: ["These were checked at full strength. **Flagged** means the tool lists the two as easy to mix up."],
+      table: {
+        wrap: true,
+        head: ["Colours", "Green-weak", "Red-weak"],
+        rows: [
+          ["Red `#dc2626` and green `#16a34a`", "Flagged", "Not flagged"],
+          ["Orange `#ea580c` and green `#65a30d`", "Flagged", "Not flagged"],
+          ["Blue `#2563eb` and purple `#9333ea`", "Flagged", "Flagged"],
+          ["Red `#dc2626` and blue `#2563eb`", "Not flagged", "Not flagged"],
+        ],
+      },
+      after: "That red looks much darker to someone red-weak, so it still differs from the green by brightness. Check both kinds, not one.",
+    },
+  ],
+
+  "link-preview-image": [
+    {
+      h: "Where the picture goes",
+      p: [
+        "The tags expect the picture at the top level of your site, under the name you download. If you put it in a folder, add the folder to the address in the `og:image` line.",
+        "Fill in **Your site** before you copy the tags. Left empty, they point to `example.com`.",
+      ],
+    },
+    {
+      h: "PNG or JPG",
+      p: ["A card made of colours and text downloads as a PNG, which keeps letters sharp. With your own picture in it, you get a JPG, which is much smaller for photos."],
+    },
+  ],
+
+  "svg-optimizer": [
+    {
+      h: "What you can copy",
+      table: {
+        wrap: true,
+        head: ["Copy as", "What you get"],
+        rows: [
+          ["SVG", "The cleaned file as code"],
+          ["React", "A component named after the file, so `arrow left-2.svg` becomes `ArrowLeft2`"],
+          ["CSS", "A `.icon` class with the drawing as its background"],
+        ],
+      },
+      after: "The React version leaves out scripts and event handlers. A `<title>` in the file stays, so screen readers keep the name.",
+    },
+    {
+      h: "Colour in the CSS copy",
+      p: ["A background picture can't follow the text colour of the page. For an icon that changes colour, paste the SVG or the React version instead."],
+    },
+  ],
+
+  "file-hash": [
+    {
+      h: "How long each checksum is",
+      table: {
+        head: ["Kind", "Characters"],
+        rows: [
+          ["MD5", "32"],
+          ["SHA-1", "40"],
+          ["SHA-256", "64"],
+          ["SHA-384", "96"],
+          ["SHA-512", "128"],
+        ],
+      },
+      after: "Count the characters when a download page doesn't name the kind.",
+    },
+    {
+      h: "The same check without a website",
+      p: ["Your computer can work out SHA-256 by itself. Replace `file.iso` with your file's name."],
+      table: {
+        mono: true,
+        wrap: true,
+        head: ["Command", "Where to type it"],
+        rows: [
+          ["Get-FileHash file.iso", "Windows PowerShell"],
+          ["shasum -a 256 file.iso", "Mac Terminal"],
+          ["sha256sum file.iso", "Linux terminal"],
+        ],
+      },
+    },
+    {
+      h: "What a match tells you",
+      p: [
+        "A match shows your file is the same as the one the checksum was made from.",
+        "Someone who can change the download may be able to change the checksum beside it too. Take both from the maker's own site.",
+      ],
+    },
+  ],
+
+  "encrypt-file": [
+    {
+      h: "What the locked file gives away",
+      p: [
+        "The download is named after your file, such as `payslip.pdf.locked`. Rename it before sending if the name itself is private.",
+        "Unlocking still gives back the first name, because a copy is locked inside. The size of the locked file also shows roughly how big yours is.",
+      ],
+    },
+    {
+      h: "Sending a locked file",
+      list: [
+        "Send the password another way than the file. For a file sent by email, give the password by phone or chat.",
+        "Keep your own unlocked copy until the other person has opened theirs.",
+        "Use a fresh password for each person. Anyone with a copy of the file can keep guessing at it.",
+      ],
+    },
+  ],
+
+  "batch-rename": [
+    {
+      h: "Patterns and what they give",
+      p: ["For a file called `IMG_4471.JPG`, last changed on 5 March 2026 at 14:05:09:"],
+      table: {
+        wrap: true,
+        head: ["Pattern", "New name"],
+        rows: [
+          ["`Holiday [Number]`", "`Holiday 01.jpg`"],
+          ["`[Date] [Name]`", "`2026-03-05 IMG_4471.jpg`"],
+          ["`[Date] [Time]`", "`2026-03-05 14.05.09.jpg`"],
+        ],
+      },
+      after: "The ending turns into small letters unless you switch that off.",
+    },
+    {
+      h: "Before you run the script",
+      list: [
+        "Put the script in the same folder as the files. It renames only what is beside it.",
+        "Copy the folder first if the files matter. The script has no undo.",
+        "Run it once. After that, the old names it looks for are gone.",
+      ],
+    },
+  ],
+
+  "what-is-this-file": [
+    {
+      h: "When the name and the inside differ",
+      table: {
+        wrap: true,
+        head: ["The file", "What the page says"],
+        rows: [
+          ["A program named `invoice.pdf.exe`", "A warning that it's made to look like a document"],
+          ["An iPhone photo named `photo.jpg`", "The ending is wrong. You can save it as `photo.heic`."],
+          ["A PDF named `scan`", "The ending is missing. Saving it gives `scan.pdf`."],
+        ],
+      },
+      after: "Renaming never changes what is inside a file. It only helps your computer pick the right app.",
+    },
+    {
+      h: "Kinds it can only guess",
+      p: [
+        "Text files have no marker, so the words are read instead. A file counts as CSV when its first lines split into the same number of columns.",
+        "Word, Excel and PowerPoint files from 2003 or older share one marker, so they show as one kind.",
+      ],
+    },
+  ],
+
+  "duplicate-finder": [
+    {
+      h: "What counts as a look-alike",
+      list: [
+        "The two pictures must have nearly the same shape, so a cropped copy is usually missed.",
+        "A turned or mirrored photo isn't matched.",
+        "Very plain pictures, such as one flat colour, are left out. They would all match each other.",
+        "Shots taken a second apart can be grouped together. Look at them before you delete any.",
+      ],
+    },
+  ],
+
+  "csv-to-table": [
+    {
+      h: "How numbers are written",
+      p: ["With the settings you start with:"],
+      table: {
+        wrap: true,
+        head: ["You paste", "The table shows"],
+        rows: [
+          ["`7.105`", "7.11"],
+          ["`8120.95`", "8,120.95"],
+          ["`-4.443`", "−4.44"],
+          ["`0.004` in a column headed `p`", ".004"],
+          ["`0.0003` in a column headed `p`", "< .001"],
+        ],
+      },
+    },
+    {
+      h: "Years, counts and ID numbers",
+      p: [
+        "Decimal places and thousands separators apply to every number column. A year then shows as 2,024.00 and a count of 45 as 45.00.",
+        "For a table with years or ID numbers, pick **As typed** and switch off **Thousands separators**.",
+      ],
+    },
+  ],
+
+  "citation-generator": [
+    {
+      h: "One paper in six styles",
+      p: ["How to cite a 2024 article by Tan, Lim and Wong that starts on page 45:"],
+      table: {
+        wrap: true,
+        head: ["Style", "In your text"],
+        rows: [
+          ["APA 7th", "(Tan et al., 2024)"],
+          ["MLA 9th", "(Tan et al. 45)"],
+          ["Chicago author-date", "(Tan, Lim, and Wong 2024)"],
+          ["Harvard", "(Tan, Lim and Wong, 2024)"],
+          ["IEEE", "[1]"],
+          ["Vancouver", "(1)"],
+        ],
+      },
+    },
+    {
+      h: "Before you hand it in",
+      p: [
+        "Compare names, year and page numbers with the paper itself. A record found by DOI can have gaps or mistakes.",
+        "Your school or journal may ask for its own changes to a style, so follow its guide where the two differ.",
+      ],
+    },
+  ],
+
+  "bibtex-ris-converter": [
+    {
+      h: "What to check after converting",
+      list: [
+        "Keep your old file until the new one opens well in your reference manager.",
+        "`@comment` and `@preamble` lines in a BibTeX file are not carried over.",
+        "An entry type the tool doesn't know becomes a general item. The page names each one.",
+        "If your keys changed, the `\\cite` commands in your paper need the new keys.",
+      ],
+    },
+  ],
+
+  "remove-personal-details": [
+    {
+      h: "What happens to each column at first",
+      p: ["These are only the starting choices. You can change any of them."],
+      table: {
+        wrap: true,
+        head: ["Column holds", "Starts as"],
+        rows: [
+          ["Names", "Swapped for codes"],
+          ["Emails, phone numbers, ID numbers, addresses, links", "Removed"],
+          ["Dates of birth and ages", "Made into ten-year groups"],
+          ["Postcodes", "Cut to two digits"],
+          ["Other dates", "Moved by a secret number of days"],
+          ["Comments", "Found details covered"],
+          ["Places, sex or gender, jobs, numbers", "Kept as they are"],
+        ],
+      },
+      after: "All of one person's dates move by the same number of days, so the gaps between them stay.",
+    },
+    {
+      h: "What it can miss",
+      list: [
+        "A name in a comment that isn't in any name column.",
+        "A column with an unclear heading, which may be read as the wrong kind. Check every one.",
+        "A date written in a way it can't read. It is left blank and counted, so check the count.",
+        "Details that only your readers would recognise, such as a nickname or a rare event.",
+      ],
+    },
+  ],
+
+  "journal-figure": [
+    {
+      h: "What each publisher asks for",
+      p: ["Read on 22 December 2026 from each publisher's own page. Sharpness is in dpi."],
+      table: {
+        wrap: true,
+        head: ["Publisher", "Widths", "Photos", "Line art"],
+        rows: [
+          ["Elsevier", "90, 140, 190 mm", "300", "1000"],
+          ["IEEE", "88.9, 182 mm", "300", "600"],
+          ["Nature", "89, 183 mm", "450", "450"],
+          ["PLOS ONE", "132, 190.5 mm", "300", "600"],
+          ["MDPI", "Not given", "300", "300"],
+        ],
+      },
+      after: "Rules change, and single journals can differ. Check the guide for authors before you send.",
+    },
+    {
+      h: "How tall a letter must be",
+      p: ["A capital letter is a bit over two thirds of its point size. To print at 7 pt, it needs to be about 1.8 mm tall on the page."],
+    },
+  ],
+
+  "equation-editor": [
+    {
+      h: "LaTeX worth knowing",
+      table: {
+        mono: true,
+        head: ["LaTeX", "What it makes"],
+        rows: [
+          ["\\frac{a}{b}", "A fraction"],
+          ["x^{2}", "A power"],
+          ["x_{i}", "A lower index"],
+          ["\\sqrt{x}", "A square root"],
+          ["\\bar{x}", "A bar over a letter"],
+          ["\\sum_{i=1}^{n}", "A sum from 1 to n"],
+        ],
+      },
+    },
+    {
+      h: "Matching your text size",
+      p: [
+        "The letter size is in points, as in a word processor. Set it to the size of your body text, often 10 or 12 pt.",
+        "Then insert the picture without stretching it, so the equation stays the same size as the words around it.",
+      ],
+    },
+  ],
 };

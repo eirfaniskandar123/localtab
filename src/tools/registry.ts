@@ -177,7 +177,7 @@ export const BASE64_IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gi
 
 const PRIVACY_FAQ: Faq = {
   q: "Are my images uploaded?",
-  a: "No. LocalTab processes every file in your browser. Nothing is sent to a server, and files are cleared when you close the tab.",
+  a: "No. LocalTab processes every file in your browser, and nothing is sent to a server. Up to 5 recent images under 1.5 MB are kept in this browser, so you can reopen them.",
 };
 
 const PDF = ["application/pdf"];
