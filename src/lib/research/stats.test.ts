@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { columnNumbers } from "@/lib/data/clean";
-import { compare, effectWord, histogram, parseNumbers, quantile, summarise, tCdf, tQuantile } from "./stats";
+import { compare, effectWord, histogram, pairNumbers, parseNumbers, quantile, summarise, tCdf, tQuantile } from "./stats";
 
 describe("parseNumbers", () => {
   it("reads numbers split by commas, spaces, tabs and new lines, and lists what it skipped", () => {
@@ -25,20 +25,46 @@ describe("parseNumbers", () => {
     expect(parseNumbers("1,200")).toEqual({ nums: [1, 200], skipped: [], grouped: { as: "1,200", thousands: false } });
   });
 
+  it("says how it read a number that might have meant one, three digits either side", () => {
+    expect(parseNumbers("120,300 250,100")).toEqual({ nums: [120, 300, 250, 100], skipped: [], grouped: { as: "120,300", thousands: false } });
+    expect(parseNumbers("120,300").grouped).toEqual({ as: "120,300", thousands: false });
+    expect(parseNumbers("165,172,180").grouped).toBeUndefined();
+    expect(parseNumbers("12,14,15 120,300").grouped).toBeUndefined();
+  });
+
   it("skips money with a thousands comma whole, and never counts its last digits", () => {
     expect(parseNumbers("$1,200 50")).toEqual({ nums: [50], skipped: ["$1,200"] });
     expect(parseNumbers("RM1,200.00 1,350 2,000")).toMatchObject({ nums: [1350, 2000], skipped: ["RM1,200.00"] });
   });
 });
 
+describe("pairNumbers", () => {
+  it("pairs line by line when each line holds at most one number", () => {
+    expect(pairNumbers("10\n\n30\n40", "11\n50\n\n41")).toEqual({ a: [10, 40], b: [11, 41], byLine: true, left: 2, shifted: false });
+    expect(pairNumbers("10\nn/a\n30", "11\n50\n31")).toMatchObject({ a: [10, 30], b: [11, 31], left: 1, shifted: false });
+    expect(pairNumbers("\n20\n30", "11\n21\n31")).toMatchObject({ a: [20, 30], b: [21, 31], left: 1 });
+    expect(pairNumbers("10\n20\n", "11\n21")).toMatchObject({ a: [10, 20], b: [11, 21], byLine: true, left: 0 });
+    expect(pairNumbers("10\n20\n", "11\n21\n31")).toMatchObject({ a: [10, 20], b: [11, 21], byLine: true, left: 1 });
+    expect(pairNumbers("before\n10\n20", "after\n11\n21")).toMatchObject({ a: [10, 20], b: [11, 21], left: 0, shifted: false });
+    expect(pairNumbers("1,200\n980", "1,350\n990")).toMatchObject({ a: [1200, 980], b: [1350, 990], byLine: true });
+  });
+
+  it("pairs in order otherwise, and says when a skipped value may have shifted them", () => {
+    expect(pairNumbers("10 20 30\n40", "11 21 31\n41")).toEqual({ a: [10, 20, 30, 40], b: [11, 21, 31, 41], byLine: false, left: 0, shifted: false });
+    expect(pairNumbers("10 n/a 30 40", "11 50 n/a 41")).toMatchObject({ byLine: false, shifted: true });
+    // A line missing from one side is a count that doesn't match, not a guess.
+    expect(pairNumbers("10\n30\n40", "11\n21\n31\n41")).toMatchObject({ a: [10, 30, 40], b: [11, 21, 31, 41], byLine: false });
+  });
+});
+
 describe("columnNumbers", () => {
   it("reads one value to a cell, and lists the cells it leaves out", () => {
-    expect(columnNumbers(["1,200", "980", "", " 12% ", "−3", "n/a", "$40"])).toEqual({ numbers: ["1200", "980", "12", "-3"], left: ["n/a", "$40"] });
+    expect(columnNumbers(["1,200", "980", "", " 12% ", "−3", "n/a", "$40"])).toEqual({ numbers: ["1200", "980", "12", "-3"], left: ["n/a", "$40"], byRow: ["1200", "980", "", "12", "-3", "", ""] });
     expect(columnNumbers(["120,300", "250,100"]).numbers).toEqual(["120300", "250100"]);
   });
 
   it("leaves commas alone in a column written with decimal commas", () => {
-    expect(columnNumbers(["1,5", "1,250", "3"])).toEqual({ numbers: ["3"], left: ["1,5", "1,250"] });
+    expect(columnNumbers(["1,5", "1,250", "3"])).toEqual({ numbers: ["3"], left: ["1,5", "1,250"], byRow: ["", "", "3"] });
   });
 });
 

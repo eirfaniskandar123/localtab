@@ -40,18 +40,21 @@ const decimalComma = (cells: readonly string[]) =>
     return t.includes(",") && COMMA.test(t) && !THOUSANDS.test(t);
   });
 
-/** A column's cells as plain numbers, one value to a cell: "1,200" is 1200. Blank cells don't count, and anything else is listed as left out. */
-export function columnNumbers(cells: readonly string[]): { numbers: string[]; left: string[] } {
+/**
+ * A column's cells as plain numbers, one value to a cell: "1,200" is 1200. Blank cells don't count, and anything else
+ * is listed as left out. `byRow` keeps every row's place, with "" where it has no number.
+ */
+export function columnNumbers(cells: readonly string[]): { numbers: string[]; left: string[]; byRow: string[] } {
   const comma = decimalComma(cells);
-  const numbers: string[] = [];
   const left: string[] = [];
-  for (const cell of cells) {
+  const byRow = cells.map((cell) => {
     const t = plain(cell);
-    if (!t) continue;
-    if (POINT.test(t) && !(comma && t.includes(","))) numbers.push(t.replace(/,/g, "").replace(/%$/, ""));
-    else left.push(cell.trim());
-  }
-  return { numbers, left };
+    if (!t) return "";
+    if (POINT.test(t) && !(comma && t.includes(","))) return t.replace(/,/g, "").replace(/%$/, "");
+    left.push(cell.trim());
+    return "";
+  });
+  return { numbers: byRow.filter(Boolean), left, byRow };
 }
 
 /** Numbers by value, then words, then empty cells, which stay last in both directions. */

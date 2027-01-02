@@ -13,6 +13,36 @@ const WITH_COMMA = /^[+-]?[\d.]+(,[\d.]+)+(e[+-]?\d+)?%?$/i;
 const STUCK = /^[^\d,]*\d{1,3}(,\d{3})+(\.\d+)?[^\d,]*$/;
 const minus = (s: string) => s.replace(/^[−–]/, "-");
 
+/** The text line by line. Whether commas are thousands separators is decided on the whole text. */
+function scan(text: string) {
+  const split = text.split(/\r\n|\r|\n/).map((line) =>
+    line
+      .split(/[\s;]+/)
+      .map((x) => x.replace(/^,+|,+$/g, ""))
+      .filter(Boolean),
+  );
+  const tokens = split.flat();
+  const proof = (x: string) => GROUPED.test(minus(x)) && THOUSANDS_PROOF.test(minus(x));
+  const thousands = tokens.length > 1 && tokens.some(proof) && tokens.every((x) => !WITH_COMMA.test(minus(x)) || GROUPED.test(minus(x)));
+  const lines = split.map((line) => {
+    const nums: number[] = [];
+    const skipped: string[] = [];
+    for (const token of line) {
+      const whole = GROUPED.test(minus(token));
+      const stuck = !WITH_COMMA.test(minus(token)) && STUCK.test(token);
+      const pieces = whole && thousands ? [token.replace(/,/g, "")] : !whole && stuck ? [token] : token.split(",");
+      for (const raw of pieces) {
+        if (!raw) continue;
+        const t = minus(raw).replace(/%$/, "");
+        if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) nums.push(Number(t));
+        else skipped.push(raw);
+      }
+    }
+    return { nums, skipped, blank: !line.length };
+  });
+  return { tokens, proof, thousands, lines };
+}
+
 /**
  * Numbers from pasted text: split on spaces, new lines, commas, semicolons and tabs. Anything else is skipped.
  * A comma is read as a thousands separator only when the whole text says so: other things separate the numbers,
@@ -20,27 +50,46 @@ const minus = (s: string) => s.replace(/^[−–]/, "-");
  * be read either way, and how it was read.
  */
 export function parseNumbers(text: string): { nums: number[]; skipped: string[]; grouped?: { as: string; thousands: boolean } } {
-  const nums: number[] = [];
-  const skipped: string[] = [];
-  const tokens = text
-    .split(/[\s;]+/)
-    .map((x) => x.replace(/^,+|,+$/g, ""))
-    .filter(Boolean);
-  const proof = (x: string) => GROUPED.test(minus(x)) && THOUSANDS_PROOF.test(minus(x));
-  const thousands = tokens.length > 1 && tokens.some(proof) && tokens.every((x) => !WITH_COMMA.test(minus(x)) || GROUPED.test(minus(x)));
-  for (const token of tokens) {
-    const whole = GROUPED.test(minus(token));
-    const stuck = !WITH_COMMA.test(minus(token)) && STUCK.test(token);
-    const pieces = whole && thousands ? [token.replace(/,/g, "")] : !whole && stuck ? [token] : token.split(",");
-    for (const raw of pieces) {
-      if (!raw) continue;
-      const t = minus(raw).replace(/%$/, "");
-      if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t)) nums.push(Number(t));
-      else skipped.push(raw);
-    }
-  }
-  const as = tokens.find((x) => proof(x) && (thousands || x.split(",").length <= 3));
+  const { tokens, proof, thousands, lines } = scan(text);
+  const nums = lines.flatMap((l) => l.nums);
+  const skipped = lines.flatMap((l) => l.skipped);
+  let as = tokens.find((x) => proof(x) && (thousands || x.split(",").length <= 3));
+  // Three digits either side, such as 120,300: read as two numbers, though one may have been meant.
+  const commas = tokens.filter((x) => WITH_COMMA.test(minus(x)));
+  if (!as && !tokens.some(proof) && commas.every((x) => GROUPED.test(minus(x)))) as = commas.find((x) => x.split(",").length === 2);
   return as ? { nums, skipped, grouped: { as, thousands } } : { nums, skipped };
+}
+
+/**
+ * Two boxes of paired numbers. With at most one number on each line, a line is a pair, and a line with a number
+ * on one side only is left out. Otherwise they pair in order, and `shifted` says a skipped value may have moved them.
+ */
+export function pairNumbers(textA: string, textB: string): { a: number[]; b: number[]; byLine: boolean; left: number; shifted: boolean } {
+  const first = scan(textA).lines;
+  const second = scan(textB).lines;
+  let x = first;
+  let y = second;
+  if (x.length !== y.length) {
+    // A new line at the end of one box doesn't count.
+    const trim = (lines: typeof first) => lines.slice(0, lines.findLastIndex((l) => !l.blank) + 1);
+    x = trim(x);
+    y = trim(y);
+  }
+  if (x.length > 1 && x.length === y.length && [...x, ...y].every((l) => l.nums.length <= 1)) {
+    const a: number[] = [];
+    const b: number[] = [];
+    let left = 0;
+    x.forEach((line, i) => {
+      const p = line.nums[0];
+      const q = y[i].nums[0];
+      if (p !== undefined && q !== undefined) {
+        a.push(p);
+        b.push(q);
+      } else if (p !== undefined || q !== undefined) left++;
+    });
+    return { a, b, byLine: true, left, shifted: false };
+  }
+  return { a: first.flatMap((l) => l.nums), b: second.flatMap((l) => l.nums), byLine: false, left: 0, shifted: [...first, ...second].some((l) => l.skipped.length > 0) };
 }
 
 /** The value at share p (0 to 1) of a sorted list, inclusive method. */

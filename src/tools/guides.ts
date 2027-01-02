@@ -3478,6 +3478,7 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
         "Take 10, 12, 14, 16, 18 before, and 11, 13, 16, 17, 20 after.",
         "As two separate groups, p is about 0.53. As the same people measured twice, p is about 0.005.",
         "Pick the option that matches how you collected the numbers, not the one with the smaller p.",
+        "For pairs, put one number on each line and leave a line empty where one is missing. A CSV file does that for you.",
       ],
     },
   ],

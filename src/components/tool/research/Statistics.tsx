@@ -9,7 +9,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { columnNumbers } from "@/lib/data/clean";
 import { decodeText, parseCsv, writeCsv } from "@/lib/data/csv";
 import { downloadBlob } from "@/lib/image/process";
-import { compare, effectWord, parseNumbers, type Summary, summarise } from "@/lib/research/stats";
+import { compare, effectWord, pairNumbers, parseNumbers, type Summary, summarise } from "@/lib/research/stats";
 import { useHandoff } from "@/lib/store/use-handoff";
 import { cn } from "@/lib/utils";
 import { BoxPlots, Histogram } from "./StatsChart";
@@ -103,10 +103,14 @@ export function Statistics() {
   const fmt = (v: number) => (Number.isFinite(v) ? v.toLocaleString("en", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
   const pa = parseNumbers(da);
   const pb = parseNumbers(db);
-  const sa = summarise(pa.nums, { population: pop === "pop", confidence });
-  const sb = summarise(pb.nums, { population: pop === "pop", confidence });
   const two = mode === "two";
-  const cmp = two && sa && sb ? compare(pa.nums, pb.nums, { paired: paired === "paired", confidence }) : null;
+  // Paired sets use only the pairs, everywhere: averages, test and box plots.
+  const pairs = two && paired === "paired" ? pairNumbers(da, db) : null;
+  const xa = pairs ? pairs.a : pa.nums;
+  const xb = pairs ? pairs.b : pb.nums;
+  const sa = summarise(xa, { population: pop === "pop", confidence });
+  const sb = summarise(xb, { population: pop === "pop", confidence });
+  const cmp = two && sa && sb ? compare(xa, xb, { paired: paired === "paired", confidence }) : null;
   const pc = `${Math.round(confidence * 100)}%`;
 
   const open = useCallback(async (f: File | undefined) => {
@@ -122,8 +126,9 @@ export function Statistics() {
     const t = parseCsv(text);
     const found: Col[] = t.headers
       .map((name, i) => {
-        const { numbers, left } = columnNumbers(t.rows.map((r) => r[i] ?? ""));
-        return { name, text: numbers.join("\n"), count: numbers.length, left };
+        // A row with no number keeps an empty line, so two columns still pair row by row.
+        const { numbers, left, byRow } = columnNumbers(t.rows.map((r) => r[i] ?? ""));
+        return { name, text: byRow.join("\n"), count: numbers.length, left };
       })
       .filter((c) => c.count >= 2);
     if (!found.length) return setFileNote(`${f.name} has no column with numbers in it.`);
@@ -219,7 +224,10 @@ export function Statistics() {
         : `That could be chance (p = ${pText(cmp.p)}): the range includes no difference at all.`
     }`;
   }
-  const pairProblem = two && paired === "paired" && sa && sb && pa.nums.length !== pb.nums.length;
+  const pairProblem = pairs && !pairs.byLine && sa && sb && pairs.a.length !== pairs.b.length;
+  const matched = pairs?.byLine
+    ? `${pairs.a.length.toLocaleString("en")} ${pairs.a.length === 1 ? "pair" : "pairs"}, matched line by line.${pairs.left ? ` Left out ${pairs.left.toLocaleString("en")} ${pairs.left === 1 ? "line" : "lines"} with a number on one side only.` : ""}`
+    : "";
 
   return (
     <div className="flex flex-col gap-4">
@@ -281,7 +289,7 @@ export function Statistics() {
           {!two && a === SAMPLE && <p className="-mt-3 text-xs text-muted-foreground">Sample numbers: minutes 24 people took to finish a task.</p>}
           <div className="flex flex-wrap items-start gap-5">
             {two ? (
-              <Field label="The two sets are" hint={paired === "paired" ? "The same people measured twice, like before and after. Numbers are paired in order." : "Different people or things in each set."}>
+              <Field label="The two sets are" hint={paired === "paired" ? "The same people measured twice, like before and after. With one number on each line, a line is a pair. Otherwise they pair in order." : "Different people or things in each set."}>
                 <Segmented
                   label="The two sets are"
                   value={paired}
@@ -319,6 +327,10 @@ export function Statistics() {
               Paired sets need the same count: {names[0]} has {pa.nums.length} and {names[1]} has {pb.nums.length}.
             </Note>
           )}
+          {matched && (pairs?.left ? <Note tone="warn">{matched}</Note> : <p className="text-xs text-muted-foreground">{matched}</p>)}
+          {pairs?.shifted && !pairProblem && (
+            <Note tone="warn">Pairs are matched in order, so a skipped value can shift them. Put one number on each line, and leave the line empty where one is missing.</Note>
+          )}
         </section>
 
         <aside aria-label="Result" data-answer="Your results" className="motion-enter flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-2xl border border-border bg-card p-5">
@@ -344,7 +356,7 @@ export function Statistics() {
           {summary ? (
             <p aria-live="polite" className="rounded-xl bg-muted p-3 text-sm leading-relaxed">{summary}</p>
           ) : (
-            <p className="text-sm text-muted-foreground">{two ? (pairProblem ? "Give both sets the same count to pair them." : "Add at least 2 numbers to each set to compare them.") : "Add at least 2 numbers to see the results."}</p>
+            <p className="text-sm text-muted-foreground">{two ? (pairProblem ? "Give both sets the same count to pair them." : pairs?.byLine ? "Pairing needs at least 2 lines with a number on both sides." : "Add at least 2 numbers to each set to compare them.") : "Add at least 2 numbers to see the results."}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <CopyMain text={copyText} label="Copy results" />

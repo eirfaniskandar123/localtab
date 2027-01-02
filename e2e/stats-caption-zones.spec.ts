@@ -46,11 +46,49 @@ test("Statistics calculator: thousands commas, typed and from a CSV", async ({ p
 
   const csv = 'item,price,stock\nA,"1,200","120,300"\nB,980,"250,100"\nC,n/a,"99,500"\n';
   await page.locator('input[type="file"]').setInputFiles({ name: "shop.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-  await expect(box).toHaveValue("1200\n980");
+  await expect(box).toHaveValue("1200\n980\n");
   await expect(page.getByText("Left out 1 cell that isn't a number: n/a")).toBeVisible();
   await page.getByRole("group", { name: "Column" }).getByRole("button", { name: /^stock/ }).click();
   await expect(box).toHaveValue("120300\n250100\n99500");
   await expect(page.getByText(/^Left out/)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("Statistics calculator: pairs stay on their own rows", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/statistics-calculator");
+  const result = page.getByRole("complementary", { name: "Result" });
+  await page.locator('input[type="file"]').setInputFiles({ name: "gaps.csv", mimeType: "text/csv", buffer: Buffer.from("before,after\n10,11\n,50\n30,\n40,42\n") });
+  await page.getByRole("button", { name: "Compare two sets" }).click();
+
+  // Different people: every number counts.
+  await expect(result).toContainText("before26.67average");
+  await expect(result).toContainText("3 numbers");
+
+  // The same people: only rows with both numbers.
+  await page.getByRole("button", { name: "Same people, twice" }).click();
+  await expect(page.getByText("2 pairs, matched line by line. Left out 2 lines with a number on one side only.")).toBeVisible();
+  await expect(result).toContainText("before25.00average");
+  await expect(result).toContainText("after26.50average");
+  await expect(result).toContainText("After averages 1.50 higher than before, pair by pair.");
+
+  // An edit survives switching back and forth.
+  const first = page.getByRole("textbox", { name: "before" });
+  await first.fill("10\n45\n\n40");
+  await page.getByRole("button", { name: "Different people" }).click();
+  await page.getByRole("button", { name: "Same people, twice" }).click();
+  await expect(first).toHaveValue("10\n45\n\n40");
+  await expect(page.getByText("3 pairs, matched line by line.", { exact: true })).toBeVisible();
+
+  // On one line they pair in order, so a skipped value gets a warning.
+  await first.fill("10 n/a 30 40");
+  await page.getByRole("textbox", { name: "after" }).fill("11 50 n/a 41");
+  await expect(page.getByText(/^Pairs are matched in order, so a skipped value can shift them\./)).toBeVisible();
+
+  // Three digits either side of a comma: read as two numbers, and said.
+  await page.getByRole("button", { name: "One set of numbers" }).click();
+  await page.getByRole("textbox", { name: "Your numbers" }).fill("120,300 250,100");
+  await expect(page.getByText("4 numbers. 120,300 is read as 120 and 300. For one number, leave out the comma.")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
