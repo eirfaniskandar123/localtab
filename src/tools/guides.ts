@@ -3770,6 +3770,8 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
           ["xl", "23px", "28.1px"],
           ["2xl", "27.6px", "35.2px"],
           ["3xl", "33.2px", "43.9px"],
+          ["4xl", "39.8px", "54.9px"],
+          ["5xl", "47.8px", "68.7px"],
         ],
       },
       after: "Use `base` for paragraphs, the smaller names for notes and labels, and the larger ones for headings.",
@@ -4053,7 +4055,7 @@ INSERT INTO "customers" ("id", "name", "postcode", "price", "paid", "joined") VA
           ["Places, sex or gender, jobs, numbers", "Kept as they are"],
         ],
       },
-      after: "All of one person's dates move by the same number of days, so the gaps between them stay.",
+      after: "Dates move back by 30 to 365 days. One person's dates move together, so the gaps stay. That needs an ID number, email, phone or name column to show who is who.",
     },
     {
       h: "What it can miss",
