@@ -83,7 +83,13 @@ test("Statistics calculator: pairs stay on their own rows", async ({ page }) => 
   // On one line they pair in order, so a skipped value gets a warning.
   await first.fill("10 n/a 30 40");
   await page.getByRole("textbox", { name: "after" }).fill("11 50 n/a 41");
-  await expect(page.getByText(/^Pairs are matched in order, so a skipped value can shift them\./)).toBeVisible();
+  const shifted = page.getByText(/^Pairs are matched in order here, so a skipped value or an empty line may have shifted them\./);
+  await expect(shifted).toBeVisible();
+
+  // An empty line in one box only, with fewer lines in the other: also said.
+  await first.fill("10\n\n30\n40");
+  await page.getByRole("textbox", { name: "after" }).fill("11\n50\n41");
+  await expect(shifted).toBeVisible();
 
   // Three digits either side of a comma: read as two numbers, and said.
   await page.getByRole("button", { name: "One set of numbers" }).click();

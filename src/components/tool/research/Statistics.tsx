@@ -329,7 +329,7 @@ export function Statistics() {
           )}
           {matched && (pairs?.left ? <Note tone="warn">{matched}</Note> : <p className="text-xs text-muted-foreground">{matched}</p>)}
           {pairs?.shifted && !pairProblem && (
-            <Note tone="warn">Pairs are matched in order, so a skipped value can shift them. Put one number on each line, and leave the line empty where one is missing.</Note>
+            <Note tone="warn">Pairs are matched in order here, so a skipped value or an empty line may have shifted them. Put one number on each line in both boxes, and leave the line empty where one is missing.</Note>
           )}
         </section>
 

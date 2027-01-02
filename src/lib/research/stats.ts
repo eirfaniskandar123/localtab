@@ -62,34 +62,36 @@ export function parseNumbers(text: string): { nums: number[]; skipped: string[];
 
 /**
  * Two boxes of paired numbers. With at most one number on each line, a line is a pair, and a line with a number
- * on one side only is left out. Otherwise they pair in order, and `shifted` says a skipped value may have moved them.
+ * on one side only is left out. Otherwise they pair in order, and `shifted` says a skipped value or an empty line
+ * may have moved them.
  */
 export function pairNumbers(textA: string, textB: string): { a: number[]; b: number[]; byLine: boolean; left: number; shifted: boolean } {
   const first = scan(textA).lines;
   const second = scan(textB).lines;
-  let x = first;
-  let y = second;
-  if (x.length !== y.length) {
-    // A new line at the end of one box doesn't count.
-    const trim = (lines: typeof first) => lines.slice(0, lines.findLastIndex((l) => !l.blank) + 1);
-    x = trim(x);
-    y = trim(y);
-  }
+  // Without the empty lines at the end.
+  const trim = (lines: typeof first) => lines.slice(0, lines.findLastIndex((l) => !l.blank) + 1);
+  const p = trim(first);
+  const q = trim(second);
+  // A new line at the end of one box doesn't count, but two boxes with as many lines each keep them all.
+  const [x, y] = first.length === second.length ? [first, second] : [p, q];
   if (x.length > 1 && x.length === y.length && [...x, ...y].every((l) => l.nums.length <= 1)) {
     const a: number[] = [];
     const b: number[] = [];
     let left = 0;
     x.forEach((line, i) => {
-      const p = line.nums[0];
-      const q = y[i].nums[0];
-      if (p !== undefined && q !== undefined) {
-        a.push(p);
-        b.push(q);
-      } else if (p !== undefined || q !== undefined) left++;
+      const m = line.nums[0];
+      const n = y[i].nums[0];
+      if (m !== undefined && n !== undefined) {
+        a.push(m);
+        b.push(n);
+      } else if (m !== undefined || n !== undefined) left++;
     });
     return { a, b, byLine: true, left, shifted: false };
   }
-  return { a: first.flatMap((l) => l.nums), b: second.flatMap((l) => l.nums), byLine: false, left: 0, shifted: [...first, ...second].some((l) => l.skipped.length > 0) };
+  const skipped = [...first, ...second].some((l) => l.skipped.length > 0);
+  // An empty line between numbers keeps its place only when both boxes are laid out the same way.
+  const gap = [...p, ...q].some((l) => l.blank) && (p.length !== q.length || p.some((l, i) => l.nums.length !== q[i].nums.length));
+  return { a: first.flatMap((l) => l.nums), b: second.flatMap((l) => l.nums), byLine: false, left: 0, shifted: skipped || gap };
 }
 
 /** The value at share p (0 to 1) of a sorted list, inclusive method. */

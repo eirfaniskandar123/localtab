@@ -49,6 +49,14 @@ describe("pairNumbers", () => {
     expect(pairNumbers("1,200\n980", "1,350\n990")).toMatchObject({ a: [1200, 980], b: [1350, 990], byLine: true });
   });
 
+  it("says when an empty line may have shifted pairs matched in order", () => {
+    expect(pairNumbers("10\n\n30\n40", "11\n50\n41")).toMatchObject({ a: [10, 30, 40], b: [11, 50, 41], byLine: false, shifted: true });
+    expect(pairNumbers("\n20\n30", "11\n21")).toMatchObject({ byLine: false, shifted: true });
+    // The same layout in both boxes lines up, and so do boxes with no empty line between numbers.
+    expect(pairNumbers("1 2 3\n\n4 5 6", "7 8 9\n\n10 11 12").shifted).toBe(false);
+    expect(pairNumbers("10\n30\n40\n\n", "11 21 31").shifted).toBe(false);
+  });
+
   it("pairs in order otherwise, and says when a skipped value may have shifted them", () => {
     expect(pairNumbers("10 20 30\n40", "11 21 31\n41")).toEqual({ a: [10, 20, 30, 40], b: [11, 21, 31, 41], byLine: false, left: 0, shifted: false });
     expect(pairNumbers("10 n/a 30 40", "11 50 n/a 41")).toMatchObject({ byLine: false, shifted: true });
